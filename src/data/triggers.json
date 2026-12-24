@@ -9,6 +9,11 @@
   { "id": "t_jazero", "on": "area:enter", "match": { "area": "jazero" }, "do": [{ "do": "bark", "who": "pirri", "text": "Voda. Toľko vody. Ja počkám tuto na suchu." }] },
   { "id": "t_hora", "on": "area:enter", "match": { "area": "hora" }, "do": [{ "do": "bark", "who": "gadin", "text": "Tie stopy v snehu sú väčšie než môj štít. Držte sa za mnou." }] },
   { "id": "t_siena", "on": "area:enter", "match": { "area": "siena" }, "do": [{ "do": "bark", "who": "belle", "text": "Tu ma otec učil tancovať. Pozrite, čo z toho spravil." }] },
+  { "id": "t_kas", "on": "area:enter", "match": { "area": "kasarne" }, "do": [{ "do": "bark", "who": "gadin", "text": "Na tejto figuríne som sa učil sekať. Stále má moju chybu na ľavom pleci." }] },
+  { "id": "t_hrob", "on": "area:enter", "match": { "area": "hrobka" }, "do": [{ "do": "bark", "who": "pirri", "text": "Chladno, ticho, mŕtvi ľudia. Ideálne miesto na spanie." }] },
+  { "id": "t_uc", "on": "area:enter", "match": { "area": "ucenci" }, "do": [{ "do": "bark", "who": "mussuh", "text": "Študoval som tu, kým ma nevyhodili. Vraj som rozprával so stolmi." }] },
+  { "id": "t_kniz", "on": "area:enter", "match": { "area": "kniznica" }, "do": [{ "do": "bark", "who": "belle", "text": "Celé leto som tu čítala pod stolom. Elina sa tvárila, že o mne nevie." }] },
+  { "id": "t_veteran", "on": "elite:spawned", "do": [{ "do": "bark", "who": "pirri", "text": "Tí väčší so zlatým leskom sú veteráni. Čím sme bližšie k trónu, tým lepších ľudí má." }] },
   { "id": "t_svat", "on": "area:enter", "match": { "area": "svatyna" }, "do": [{ "do": "bark", "who": "bistusk", "text": "Štyri malé plamienky. Zhasnem vás po jednom." }] },
   { "id": "t_final", "on": "area:enter", "match": { "area": "srdce" }, "step": "m20", "repeat": true, "unlessFlag": "final", "do": [{ "do": "dialogue", "id": "smilenus_ponuka" }] }
 ]

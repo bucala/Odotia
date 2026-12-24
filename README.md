@@ -47,6 +47,8 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 
 * **Schopnosť:** uprav záznam v `characters.json`. Pole `type` vyberá správanie z `src/combat/abilities.js`.
 * **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect` alebo `interact`.
+* **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
+* **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
 ## Grafické podklady

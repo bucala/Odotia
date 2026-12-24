@@ -33,3 +33,8 @@ test('každý dialóg sa dá prejsť do konca každou voľbou', () => {
     assert.ok(ended, id);
   }
 });
+
+test('podmienená replika zaznie iba s príznakom', () => {
+  const lines = (f) => { const d = new DialogueSystem({ data: dialogues, bus: new EventBus(), flag: (x) => x === f }); d.play('prisaha'); return d.lines.length; };
+  assert.equal(lines('vargo_zije'), lines('nic') + 1);
+});

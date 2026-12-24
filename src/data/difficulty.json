@@ -1,0 +1,6 @@
+{
+  "_": "Krivky sú [na začiatku hry, pred finále]. Medzi nimi rastie obtiažnosť s každou splnenou hlavnou úlohou.",
+  "enemy": { "hp": [1.15, 2.6], "damage": [1.25, 2.25], "cooldown": [1.1, 0.75], "speed": [0.95, 1.15], "skill": [0, 1] },
+  "boss": { "hp": [1, 1.35], "damage": [1, 1.35], "cooldown": [1.05, 0.85], "speed": [1, 1.08], "skill": [0, 1] },
+  "elite": { "from": "m12", "every": 4, "name": "Veterán", "hp": 1.6, "damage": 1.2, "scale": 1.12, "xp": 1.8, "types": ["vojak", "straz", "lukostrelec", "temnik"] }
+}

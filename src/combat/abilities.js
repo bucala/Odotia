@@ -135,7 +135,7 @@ function aimDir(c, a, aim, w) {
   const t = aim.target;
   if (t && t.active && Math.abs(angDiff(c.yaw, yawTo(c.pos, t.pos))) < 0.6) {
     const from = hand(c), to = t.pos.clone(); to.y += t.height * 0.6;
-    if (c.team === 'hero') to.addScaledVector(t.move, (from.distanceTo(to) / a.speed) * 0.8);
+    const lead = c.team === 'hero' ? 0.8 : Math.max(0, c.mods.skill - 0.35); if (lead) to.addScaledVector(t.move, (from.distanceTo(to) / a.speed) * lead);
     return to.sub(from).normalize();
   }
   const d = dirOf(c.yaw); d.y = c.form ? -0.22 : 0; return d.normalize();

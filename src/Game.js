@@ -21,6 +21,8 @@ import { animateBeast, animateDragon, animateHuman } from './render/anim.js';
 import { buildZone } from './world/zones.js';
 import { makeBarrier, makeProp } from './world/props.js';
 import { tickWind } from './world/kit.js';
+import { waypoint } from './world/route.js';
+import { elite, scaling, tuned } from './combat/difficulty.js';
 import { angDiff, clamp, damp, dist2, yawTo } from './core/math.js';
 import { Hud } from './ui/Hud.js';
 import * as Screens from './ui/Screens.js';
@@ -29,8 +31,8 @@ import mussuh from './assets/mussuh.jpg?inline';
 import belle from './assets/belle.jpg?inline';
 import pirri from './assets/pirri.jpg?inline';
 
-const ART = { gadin, mussuh, belle, pirri }, SAVE = 'odotia-save-v1';
-const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povstalec1: 'povstalec', povstalec2: 'povstalkyna', smilenus1: 'smilenus' };
+const ART = { gadin, mussuh, belle, pirri }, SAVE = 'odotia-save-v1', { reached, stepOf } = data;
+const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povstalec1: 'povstalec', povstalec2: 'povstalkyna', povstalec3: 'povstalec', povstalec4: 'povstalkyna', smilenus1: 'smilenus' };
 const GRADE = { uniforms: { tDiffuse: { value: null }, uV: { value: 0.32 } }, vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse; uniform float uV; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06); c+=vec3(-.012,.0,.022)*(1.-l)+vec3(.018,.006,-.012)*l; float d=length((vUv-.5)*vec2(1.05,1.)); c*=1.-uV*smoothstep(.32,.8,d); gl_FragColor=vec4(c,1.);}' };
 
 export class Game {
@@ -48,13 +50,13 @@ export class Game {
 
   // ---- stav hry -------------------------------------------------------------
   reset() {
-    this.combat = new Combat({ bus: (this.bus = new EventBus()), fx: this.fx, map: null }); this.prog = { level: 1, xp: 0, need: data.upgrades.xpCurve.base, points: 0, up: {} }; this.hope = 0; this.flags = {}; this.perks = {}; this.usedProps = {};
-    this.quests = new QuestSystem({ data: data.quests, zones: data.zones, bus: this.bus, run: (a, d) => this.run(a, d) }); this.dialogue = new DialogueSystem({ data: data.dialogues, bus: this.bus, format: (s) => s.replaceAll('{hero}', this.hero?.name ?? ''), run: (a) => this.run(a) }); this.triggers = new Triggers({ data: data.triggers, bus: this.bus, game: this }); this.bindEvents(); this.boss = null; this.target = null;
+    this.combat = new Combat({ bus: (this.bus = new EventBus()), fx: this.fx, map: null }); this.prog = { level: 1, xp: 0, need: data.upgrades.xpCurve.base, points: 0, up: {} }; this.hope = 0; this.flags = {}; this.perks = {}; this.usedProps = {}; this.recruits = 0;
+    this.quests = new QuestSystem({ data: data.quests, zones: data.zones, bus: this.bus, run: (a, d) => this.run(a, d) }); this.dialogue = new DialogueSystem({ data: data.dialogues, bus: this.bus, format: (s) => s.replaceAll('{hero}', this.hero?.name ?? ''), run: (a) => this.run(a), flag: (f) => !!this.flags[f] }); this.triggers = new Triggers({ data: data.triggers, bus: this.bus, game: this }); this.bindEvents(); this.boss = null; this.target = null;
   }
   bindEvents() {
     const b = this.bus, h = () => this.hud;
     b.on('dialogue:line', (l) => { h().line(l); this.speaker = l.who; this.talkEnd = this.time + Math.min(5, (l.text?.length ?? 40) / 17); }); b.on('dialogue:start', () => { this.input.setEnabled(false); this.inTalk = 0; }); b.on('dialogue:end', () => { h().endDialogue(); this.speaker = null; if (this.state === 'play') this.input.setEnabled(true); }); b.on('bark', ({ who, text }) => h().bark(who, text));
-    b.on('quest:update', () => h().quest()); b.on('quest:start', ({ quest }) => { this.areaNow = new Set(); if (this.hero) this.checkpoint = this.hero.pos.clone(); h().toast('Nová úloha', quest.title); this.save(); }); b.on('quest:complete', ({ quest }) => { this.audio.play('quest'); this.gainXp(40 + this.quests.step * 6); for (const c of this.barriers) if (c.until <= this.quests.step && c.opening === undefined) c.open(); });
+    b.on('quest:update', () => h().quest()); b.on('quest:start', ({ quest }) => { this.areaNow = new Set(); if (this.hero) this.checkpoint = this.hero.pos.clone(); h().toast('Nová úloha', quest.title); this.save(); }); b.on('quest:complete', ({ quest }) => { this.audio.play('quest'); this.gainXp(40 + this.quests.step * 6); for (const c of this.barriers) if (reached(this.quests.step, c.after) && c.opening === undefined) c.open(); this.addNpcs(); });
     b.on('side:start', ({ quest }) => h().toast('Vedľajšia úloha', quest.title)); b.on('side:ready', () => this.audio.play('pickup')); b.on('side:done', ({ quest }) => { this.audio.play('quest'); this.prog.points += quest.reward.points; this.gainXp(quest.reward.xp); h().toast('Splnené, bod vylepšenia navyše', quest.title); this.save(); });
     b.on('enemy:killed', ({ char }) => { if (char.def.boss) { this.slow = 1.1; if (this.boss === char) this.boss = null; } this.gainXp(char.def.xp); this.fx.burst(char.pos, '#ffcf80', 10, { up: 4 }); }); b.on('enemy:summon', ({ type, pos }) => { const e = this.spawnEnemy(type, pos.x, pos.z); e.ai.awake = true; this.fx.burst(pos, '#ff7040', 26, { up: 5 }); }); b.on('boss:engaged', ({ char }) => { this.boss = char; h().toast(char.def.title ?? '', char.name); this.audio.play('roar'); });
     b.on('char:removed', ({ char }) => { this.fx.burst(char.pos, '#c8b8a8', 14, { up: 2 }); this.dropView(char); }); b.on('char:damaged', ({ char, source }) => { if (source === this.hero && char.team === 'enemy') this.combat.focus = char; if (char === this.hero && char.hp > 0 && char.hp < char.maxHp * 0.3) b.emit('hero:low'); });
@@ -65,7 +67,7 @@ export class Game {
     i.on('key', (k) => { if (this.dialogue.active) { if (['KeyE', 'Enter', 'Space'].includes(k) && document.activeElement?.closest?.('#s-choices') == null) this.advanceDialogue(); const n = +k.replace('Digit', ''); if (n) this.choose(n - 1); return; } if (this.state !== 'play') { if (['KeyU', 'KeyP', 'Escape'].includes(k) && this.state === 'pause' && this.resumable) this.resume(); return; } if (k === 'KeyE') this.interact(); if (k === 'KeyU') this.openUpgrades(); if (k === 'KeyP' || k === 'Escape') this.pause(); if (k === 'Space') this.dodge(); });
   }
 
-  mods() { const u = this.prog.up, t = Object.fromEntries(data.upgrades.tree.map((x) => [x.stat, 1 + (u[x.id] ?? 0) * x.per])), L = this.prog.level - 1, lb = data.upgrades.levelBonus, dmg = (1 + L * lb.damage), hp = 1 + L * lb.hp; return { hero: { hp: hp * t.hp, damage: dmg * t.damage * (this.perks.ukradnuta_sila ? 1.2 : 1), manaRegen: t.manaRegen, cooldown: 2 - t.cooldown }, party: { hp: hp * 1.35 * t.party, damage: dmg * 0.42 * t.party, manaRegen: 1, cooldown: 1.35 } }; }
+  mods() { const u = this.prog.up, t = Object.fromEntries(data.upgrades.tree.map((x) => [x.stat, 1 + (u[x.id] ?? 0) * x.per])), L = this.prog.level - 1, lb = data.upgrades.levelBonus, dmg = (1 + L * lb.damage), hp = (1 + L * lb.hp) * (this.perks.alwin ? 1.1 : 1) * (this.perks.rany ? 1.15 : 1); return { hero: { hp: hp * t.hp, damage: dmg * t.damage * (this.perks.ukradnuta_sila ? 1.2 : 1) * (this.perks.cepele ? 1.15 : 1), manaRegen: t.manaRegen, cooldown: 2 - t.cooldown }, party: { hp: hp * 1.35 * t.party, damage: dmg * 0.42 * t.party, manaRegen: 1, cooldown: 1.35 } }; }
   applyMods() { const m = this.mods(); for (const c of this.party) { const k = c.hp / c.maxHp; c.mods = { ...c.mods, ...(c === this.hero ? m.hero : m.party) }; if (!c.immortal) { c.maxHp = Math.round(c.def.stats.hp * c.mods.hp); c.hp = c.maxHp * k; } } }
   gainXp(n) { const p = this.prog; p.xp += n; let up = false; while (p.xp >= p.need) { p.xp -= p.need; p.level++; p.points++; p.need = Math.round(p.need * data.upgrades.xpCurve.growth); up = true; } if (up) { this.applyMods(); if (this.hero.active) this.hero.hp = this.hero.maxHp; this.fx.ring(this.hero.pos, 4, '#ffe08a', 0.9); this.fx.burst(this.hero.pos, '#ffe08a', 50, { up: 8 }); this.audio.play('buff'); this.hud.toast('Nová úroveň', `${p.level}. úroveň`); this.bus.emit('level:up', {}); } }
   buyUpgrade(id) { const u = data.upgrades.tree.find((x) => x.id === id), n = this.prog.up[id] ?? 0; if (!this.prog.points || n >= u.max) return false; this.prog.points--; this.prog.up[id] = n + 1; this.applyMods(); this.audio.play('pickup'); this.save(); return true; }
@@ -86,7 +88,11 @@ export class Game {
     this.party = []; for (const id of [heroId, ...data.PLAYABLE.filter((p) => p !== heroId), 'pirri']) { const c = new Character(id, data.characters[id], { team: 'hero', control: id === heroId ? 'player' : 'ai' }); this.view(c, c.def.model); this.party.push(c); this.combat.chars.push(c); }
     this.hero = this.combat.hero = this.party[0]; this.hero.cooldowns.super = { t: 20, max: this.hero.abilities.super.cooldown }; this.applyMods(); for (const c of this.party) c.hp = c.maxHp; this.hud.setParty(this.hero, this.party.slice(1));
   }
-  spawnEnemy(type, x, z, group) { const def = data.enemies[type], tier = this.zone.def.tier, m = def.boss ? { hp: type === 'smilenus2' ? clamp(1 - this.hope * 0.05, 0.75, 1.1) : 1, damage: 1 } : { hp: tier.hp, damage: tier.damage }; const c = new Character(type, def, { team: 'enemy', mods: m }); c.group = group; c.pos.set(x, 0, z); this.zoneMap.resolve(c.pos, c.radius, 'enemy'); c.yaw = yawTo(c.pos, this.hero.pos); this.view(c, def.model); return this.combat.add(c); }
+  spawnEnemy(type, x, z, group) {
+    const step = this.quests.step, cfg = data.difficulty, m = scaling(cfg, step, data.quests.main.length, data.enemies[type].boss); let def = tuned(data.enemies[type], step, stepOf), scale; if (type === 'smilenus2') m.hp *= clamp(1 - this.hope * 0.04, 0.72, 1.08);
+    const vet = cfg.elite.types.includes(type) && step >= stepOf(cfg.elite.from) && ++this.recruits % cfg.elite.every === 0; if (vet) { def = elite(def, cfg); m.hp *= cfg.elite.hp; m.damage *= cfg.elite.damage; scale = (def.scale ?? 1) * cfg.elite.scale; }
+    const c = new Character(type, def, { team: 'enemy', mods: m, scale }); c.group = group; c.pos.set(x, 0, z); this.zoneMap.resolve(c.pos, c.radius, 'enemy'); c.yaw = yawTo(c.pos, this.hero.pos); this.view(c, def.model); this.combat.add(c); if (vet) { c.addBuff('elite', {}, 1e9, '#ffb030'); this.bus.emit('elite:spawned', { char: c }); } return c;
+  }
   spawnGroup(g) { for (const [t, x, z] of this.zone.def.groups[g]) this.spawnEnemy(t, x, z, g); }
   nameOf(who) { return data.characters[who]?.name ?? data.enemies[who]?.name ?? { smilenus: 'Kráľ Smilenus' }[who] ?? Object.values(data.zones).flatMap((z) => z.npcs).find((n) => n.id === who)?.name ?? who; }
   /** Hrdinovia majú portrét z obálky, ostatným sa odfotí 3D model. */
@@ -103,10 +109,14 @@ export class Game {
   setZone(id, pos) {
     this.clearZone(); const def = data.zones[id]; const z = (this.zone = buildZone(id, def, this.scene)); z.id = id; z.def = def; this.zoneMap = this.combat.map = z.map; this.fx.heightAt = z.map.heightAt; this.env.set(def.environment); this.audio.setZone(id); this.combat.enemyDamage = 1;
     const [sx, sz] = pos ?? def.spawn; this.party.forEach((c, i) => { c.pos.set(sx + [0, 1.6, -1.6, 0.8][i], 0, sz + [0, 1.4, 1.6, 0.8][i]); z.map.resolve(c.pos, c.radius); z.map.ground(c.pos); c.yaw = def.spawn[2] * Math.PI / 180; c.knock.set(0, 0, 0); c.move.set(0, 0, 0); if (c.downT > 0) { c.downT = 0; c.anim = null; } c.hp = c.maxHp; c.mana = c.maxMana; }); this.camYaw = def.spawn[2] * Math.PI / 180; this.camPitch = 0.2; this.snapCam = true; this.checkpoint = this.hero.pos.clone();
-    for (const n of def.npcs) { const rig = makeRig(n.model), p = new THREE.Vector3(n.pos[0], 0, n.pos[1]); z.map.ground(p); rig.group.position.copy(p); rig.group.rotation.y = n.pos[2] * Math.PI / 180; this.scene.add(rig.group); z.map.add({ x: p.x, z: p.z, r: 0.45, h: 1.8 }); this.npcs.push({ ...n, pos: p, yaw0: n.pos[2] * Math.PI / 180, yaw: n.pos[2] * Math.PI / 180, rig }); }
-    for (const [i, d] of def.props.entries()) { const p = makeProp(d, z.map, this.scene, z.lights); p.key = `${id}:${i}`; if (this.propDone(d.tag) || this.usedProps[p.key]) p.use(true); this.props.push(p); } for (const d of def.barriers ?? []) if (d.until > this.quests.step) this.barriers.push(makeBarrier(d, z.map, this.scene));
+    this.addNpcs();
+    for (const [i, d] of def.props.entries()) { const p = makeProp(d, z.map, this.scene, z.lights); p.key = `${id}:${i}`; if (this.propDone(d.tag) || this.usedProps[p.key]) p.use(true); this.props.push(p); } for (const d of def.barriers ?? []) if (!reached(this.quests.step, d.after)) this.barriers.push(makeBarrier(d, z.map, this.scene));
     for (const d of def.portals) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40).scale(1, 1.35, 1).translate(0, 2.2, 0), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uT; void main(){ float r=length(vU),a=atan(vU.y,vU.x); float s=sin(a*3.+r*9.-uT*2.6)*.5+.5; float e=smoothstep(1.,.75,r); vec3 c=mix(vec3(.12,.35,.9),vec3(.75,.92,1.),s*r); gl_FragColor=vec4(c*1.4,e*(.35+s*.5));}' })); m.position.set(d.pos[0], z.map.heightAt(...d.pos), d.pos[1]); m.visible = false; this.scene.add(m); this.portals.push({ ...d, mesh: m, x: d.pos[0], z: d.pos[1] }); }
     this.hud.bakeMap(z.map, id === 'les' ? 220 : 190, id); this.hud.area(def.name); this.areaNow = new Set(); for (const [t, x, zz] of def.ambient) this.spawnEnemy(t, x, zz); for (const q of this.quests.data.side) { const s = this.quests.side[q.id]; if (q.zone === id && s?.state === 'active') { s.n = 0; if (q.objective.type === 'kill') q.objective.groups.forEach((g) => this.spawnGroup(g)); } }
+  }
+  /** Postavy s `after` prídu do zóny až po splnení danej úlohy. */
+  addNpcs() {
+    for (const n of this.zone.def.npcs) { if (!reached(this.quests.step, n.after) || this.npcs.some((x) => x.id === n.id)) continue; const rig = makeRig(n.model), p = new THREE.Vector3(n.pos[0], 0, n.pos[1]), yaw = n.pos[2] * Math.PI / 180, map = this.zoneMap; map.ground(p); rig.group.position.copy(p); rig.group.rotation.y = yaw; this.scene.add(rig.group); map.add({ x: p.x, z: p.z, r: 0.45, h: 1.8 }); this.npcs.push({ ...n, pos: p, yaw0: yaw, yaw, rig }); }
   }
   /** Predmety už splnených úloh sa po načítaní nevracajú. */
   propDone(tag) { const i = data.quests.main.findIndex((q) => q.objective.tag === tag); if (i >= 0) return i < this.quests.step; const s = data.quests.side.find((q) => q.objective.tag === tag); return ['done', 'return'].includes(this.quests.side[s?.id]?.state); }
@@ -123,8 +133,8 @@ export class Game {
     this.audio.start(); this.audio.play('quest'); Screens.closeScreen(); this.state = 'load';
     return this.fade(() => { this.dropMenu(); this.clearZone(); this.reset(); Object.assign(this.prog, s.prog ?? {}); this.hope = s.hope ?? 0; this.flags = s.flags ?? {}; delete this.flags.final; this.perks = s.perks ?? {}; this.usedProps = s.usedProps ?? {}; this.triggers.done = s.triggers ?? {}; this.quests.step = s.step ?? 0; this.quests.side = s.side ?? {}; this.makeParty(s.hero); const zone = s.zone ?? this.quests.current.zone; this.setZone(zone); this.state = 'play'; this.hud.show(true); this.input.setEnabled(true); this.bus.emit('zone:enter', { zone }); this.quests.enterZone(zone); }, data.zones[s.zone ?? 'mesto'].name);
   }
-  save() { if (!this.hero || !this.zone) return; const s = { hero: this.hero.id, zone: this.zone.id, step: this.quests.step, side: this.quests.side, prog: this.prog, hope: this.hope, flags: this.flags, perks: this.perks, usedProps: this.usedProps, triggers: this.triggers.done, level: this.prog.level }; try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { this.memSave = structuredClone(s); } }
-  savedGame() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && data.characters[s.hero] && data.quests.main[s.step] ? s : null; } catch { return this.memSave ?? null; } } wipeSave() { this.memSave = null; try { localStorage.removeItem(SAVE); } catch { /* úložisko nie je dostupné */ } }
+  save() { if (!this.hero || !this.zone) return; const s = { hero: this.hero.id, zone: this.zone.id, step: this.quests.step, quest: this.quests.current?.id, side: this.quests.side, prog: this.prog, hope: this.hope, flags: this.flags, perks: this.perks, usedProps: this.usedProps, triggers: this.triggers.done, level: this.prog.level }; try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { this.memSave = structuredClone(s); } }
+  savedGame() { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (!s || !data.characters[s.hero]) return null; const id = s.quest ?? `m${s.step + 1}`, step = data.quests.main.findIndex((q) => q.id === id); return step < 0 ? null : { ...s, step }; } catch { return this.memSave ?? null; } } wipeSave() { this.memSave = null; try { localStorage.removeItem(SAVE); } catch { /* úložisko nie je dostupné */ } }
   pause() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.settings(this, () => this.resume(), true); } openUpgrades() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.upgradesScreen(this, () => this.resume()); }
   halt() { this.state = 'pause'; this.resumable = true; this.input.setEnabled(false); } resume() { Screens.closeScreen(); this.state = 'play'; this.resumable = false; this.input.setEnabled(true); this.last = performance.now(); }
   onDeath() {
@@ -147,7 +157,7 @@ export class Game {
   talk(n) {
     const q = this.quests, o = q.here?.objective; n.talking = true; const end = () => { n.talking = false; }; if (q.started && o?.type === 'talk' && o.npc === n.id) { this.dialogue.play(o.dialogue, () => { end(); this.bus.emit('npc:talked', { npc: n.id }); }); return; }
     const s = q.sideFor(n.id); if (s && q.side[s.id]?.state === 'return') { this.dialogue.play(s.doneDialogue, () => { end(); q.finishSide(s); }); return; } if (s) { this.dialogue.play(s.dialogue, () => { end(); q.startSide(s); if (s.objective.type === 'kill') s.objective.groups.forEach((g) => this.spawnGroup(g)); this.save(); }); return; }
-    this.bus.emit('bark', { who: n.id, text: data.dialogues.idle[n.id] ?? '…' }); setTimeout(end, 2500);
+    this.bus.emit('bark', { who: n.id, text: data.dialogues.idle[n.idle ?? n.id].replaceAll('{hero}', this.hero.name) }); setTimeout(end, 2500);
   }
   advanceDialogue() { this.audio.play('ui'); this.dialogue.advance(); } choose(i) { this.audio.play('ui'); this.dialogue.choose(i); }
 
@@ -157,7 +167,7 @@ export class Game {
     const p = near(this.props.filter((x) => x.tag === o.tag && !x.used)); return p && { x: p.x, z: p.z, h: p.h, beam: 1 };
   }
   /** Ak medzi hrdinom a cieľom stojí múr s bránou, ukazovateľ najprv vedie k bráne. */
-  route(t) { if (!t) return t; const h = this.hero.pos; let best = null; for (const g of this.zone.def.barriers ?? []) { const [x, z] = g.pos; if ((h.z - z) * (t.z - z) < 0 && (!best || Math.abs(h.z - z) < Math.abs(h.z - best.z))) best = { x, z: Math.hypot(h.x - x, h.z - z) < 4 ? z - Math.sign(h.z - z) * 2.5 : z, h: 3, beam: 1 }; } return best ?? t; }
+  route(t) { return t && waypoint(this.zone.def, this.hero.pos, t); }
   checkAreas() { const def = this.zone.def, h = this.hero.pos, now = new Set(); let name = def.name; if (def.sectors) { const a = Math.atan2(h.z, h.x) * 180 / Math.PI; for (const s of def.sectors) if ([a, a + 360].some((v) => v >= s.from && v < s.to)) { now.add(s.id); name = s.name; } } for (const [id, a] of Object.entries(def.areas)) if (Math.hypot(h.x - a.pos[0], h.z - a.pos[1]) < a.r) { now.add(id); name = a.name; } this.hud.area(name); const prev = this.areaNow; this.areaNow = now; for (const a of now) if (!prev.has(a)) this.bus.emit('area:enter', { area: a }); }
 
   // ---- krok hry -------------------------------------------------------------
@@ -170,7 +180,7 @@ export class Game {
   step(dt) {
     this.time += dt; const h = this.hero; if (this.slow > 0) { this.slow -= dt; dt *= 0.3; } else if (this.fx.stop > 0) { this.fx.stop -= dt; dt *= 0.12; } const talk = this.dialogue.active; if (talk) { this.inTalk += dt; h.move.set(0, 0, 0); for (const c of this.combat.chars) if (c.team === 'hero' && c !== h && !c.busy) c.move.set(0, 0, 0); } else { this.control(dt); this.combat.tick(dt); this.checkAreas(); this.triggers.tick(dt); this.near = this.state === 'play' ? this.nearest() : null; this.audio.combat = this.fighting ? 1 : 0; }
     this.hud.prompt(!talk && this.near ? this.near.label : ''); this.target = this.route(this.findTarget()); const b = this.beam; b.visible = !!this.target?.beam && !talk && dist2(h.pos, this.target) > 5; if (b.visible) b.position.set(this.target.x, this.zoneMap.heightAt(this.target.x, this.target.z), this.target.z);
-    for (const p of this.portals) { p.mesh.visible = this.quests.step >= p.unlockStep; p.mesh.material.uniforms.uT.value += dt; } for (const p of this.props) p.update(dt, this.time); for (const g of this.barriers) { if (g.group.pulse) g.group.pulse.material.uniforms.uT.value = this.time; if (g.opening !== undefined && g.opening < 1) { g.opening += dt * 0.4; g.group.position.y += dt * (g.kind === 'gate' ? 2.4 : 0); if (g.kind === 'magic') g.group.scale.y = Math.max(0.001, 1 - g.opening); if (g.opening >= 1) g.group.visible = false; } }
+    for (const p of this.portals) { p.mesh.visible = reached(this.quests.step, p.after); p.mesh.material.uniforms.uT.value += dt; } for (const p of this.props) p.update(dt, this.time); for (const g of this.barriers) { if (g.group.pulse) g.group.pulse.material.uniforms.uT.value = this.time; if (g.opening !== undefined && g.opening < 1) { g.opening += dt * 0.4; g.group.position.y += dt * (g.kind === 'gate' ? 2.4 : 0); if (g.kind === 'magic') g.group.scale.y = Math.max(0.001, 1 - g.opening); if (g.opening >= 1) g.group.visible = false; } }
   }
 
   syncViews(dt) {

@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { clamp } from '../core/math.js';
 import { ABILITY_TYPES } from './abilities.js';
 
-const NO_MODS = { hp: 1, damage: 1, manaRegen: 1, cooldown: 1 };
+const NO_MODS = { hp: 1, damage: 1, manaRegen: 1, cooldown: 1, speed: 1, skill: 0.5 };
 let uid = 0;
 
 /**
@@ -84,7 +84,7 @@ export class Character {
     if (!this.canUse(slot)) return false;
     const a = this.ability(slot);
     const speed = this.stat('attackSpeed');
-    const cd = a.cooldown * this.mods.cooldown / (slot.startsWith('a') ? speed : 1);
+    const cd = a.cooldown * this.mods.cooldown / (slot.startsWith('a') ? speed : 1) * (this.def.elite ? 0.9 : 1);
     this.cooldowns[this.cdKey(slot)] = { t: cd, max: cd };
     this.mana -= a.cost ?? 0;
     if (aim.yaw !== undefined) this.yaw = aim.yaw;

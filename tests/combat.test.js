@@ -36,7 +36,7 @@ test('Gadinov štít tlmí zásahy a Bellina korunka ich ruší', () => {
 });
 
 test('neviditeľný Mussuh stratí pozornosť nepriateľov', () => {
-  const { w, hero, foe, run } = arena('mussuh'), e = foe('vojak', 8); run(0.8); hero.use('bonus', { yaw: 0 }, w); run(0.5); assert.ok(hero.invisible); assert.notEqual(e.ai.target, hero);
+  const { w, hero, foe, run } = arena('mussuh'), e = foe('vojak', 8); run(0.8); hero.use('bonus', { yaw: 0 }, w); run(1.6); assert.ok(hero.invisible); assert.notEqual(e.ai.target, hero);
 });
 
 test('Pirri nemôže zomrieť', () => { const p = new Character('pirri', characters.pirri, { team: 'hero' }); p.takeDamage(1e6, {}, arena('gadin').w); assert.ok(p.active); });

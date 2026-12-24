@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.js';
+import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { TAU, clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 
@@ -89,10 +90,11 @@ function les(def) {
 }
 
 function hrad(def) {
-  const H = (x, z) => { const o = Math.max(Math.abs(x) - 47, Math.abs(z) - 88); return smooth(5, -5, z) * 3 - (o > 0 ? smooth(0, 26, o) * 46 + (fbm(x * 0.08 + 40, z * 0.08 + 40) - 0.5) * 14 * smooth(0, 10, o) : 0); };
-  const map = new CollisionMap({ bounds: { x: 42.6, z: 82.5 }, height: H }), k = new Kit(map, 23), r = rng(9), W = Math.PI / 2, S = '#dcd2cc';
-  const ground = terrain({ size: 330, seg: 220, layers: ['cobble', 'stone', 'rock', 'dirt'], height: H, weights: (x, z, ny) => { const hall = Math.abs(x) < 17 && z < -31 && z > -79 ? 1 : 0, out = Math.abs(x) > 47.5 || Math.abs(z) > 88 ? 1 : 0, d = out ? 0 : smooth(0.52, 0.7, fbm(x * 0.09 + 20, z * 0.09 + 20, 3)) * 0.75 * (1 - hall); return [(1 - hall) * (1 - out) * (1 - d), hall * (1 - out), out, d]; } });
-  for (const s of [1, -1]) { k.wall(s * 44, -84, s * 44, 84, 10, 2, { color: S }); for (const z of [84, 60, 30, 2, -32, -84]) k.tower(s * 44, z, 3.4, 15, { color: S }); k.wall(s * 7, 60, s * 44, 60, 9, 1.8, { color: S }); k.wall(s * 7, 2, s * 44, 2, 11, 2, { color: S }); k.wall(s * 6, 84, s * 44, 84, 9, 2, { color: S }); } k.wall(-44, -84, 44, -84, 14, 2, { color: S });
+  const box = (x, z, a, b, c, d) => Math.max(a - x, x - c, b - z, z - d), out = (x, z) => Math.min(box(x, z, -44, -84, 44, 84), box(x, z, 44, -80, 88, 56), box(x, z, -88, -80, -44, -5)) - 3;
+  const H = (x, z) => { const o = out(x, z); return smooth(5, -5, z) * 3 - (o > 0 ? smooth(0, 26, o) * 46 + (fbm(x * 0.08 + 40, z * 0.08 + 40) - 0.5) * 14 * smooth(0, 10, o) : 0); };
+  const map = new CollisionMap({ bounds: { x: 86.6, z: 82.5 }, height: H }), k = new Kit(map, 23), r = rng(9), W = Math.PI / 2, S = '#dcd2cc';
+  const ground = terrain({ size: 420, seg: 252, layers: ['cobble', 'stone', 'rock', 'grass'], height: H, weights: (x, z) => { const o = out(x, z) > 0.5 ? 1 : 0, hall = (Math.abs(x) < 17 && z < -31 && z > -79) || (Math.abs(Math.abs(x) - 66) < 12 && z < -45 && z > -80) ? 1 : 0, park = x < -45 && z < -6 && z > -46 ? smooth(-0.3, 0.5, gardenPath(x, z) + (fbm(x * 0.5 + 60, z * 0.5 + 60, 2) - 0.5)) : 0, d = o ? 0 : Math.max(park, smooth(0.56, 0.74, fbm(x * 0.09 + 20, z * 0.09 + 20, 3)) * 0.6 * (1 - hall)); return [(1 - hall) * (1 - o) * (1 - d), hall * (1 - o), o, d]; } });
+  for (const s of [1, -1]) { for (const z of (s > 0 ? [84, 60, 33, 2, -36, -84] : [84, 60, 30, 2, -36, -84])) k.tower(s * 44, z, 3.4, 15, { color: S }); k.wall(s * 7, 60, s * 44, 60, 9, 1.8, { color: S }); k.wall(s * 7, 2, s * 44, 2, 11, 2, { color: S }); k.wall(s * 17, -32, s * 44, -32, 13, 2, { color: S }); k.wall(s * 6, 84, s * 44, 84, 9, 2, { color: S }); } k.wall(-44, -84, 44, -84, 14, 2, { color: S }); const garden = castleWings(k, r, S);
   k.gate(0, 84, Math.PI, { color: S }); k.gate(0, 60, 0, { color: S }); k.gate(0, 2, 0, { color: S, h: 11 });
   // dolné nádvorie
   const slate = { roofMat: 'slate', lit: 0.7, tint: '#e8dcd0' }; for (const [x, z, y] of [[37, 50, -W], [-37, 50, W], [38, 11, -W], [-20, 54.5, Math.PI], [21, 54.5, Math.PI]]) k.at(x, 0, z, y, () => k.house(8.5, 7, slate));
@@ -111,8 +113,8 @@ function hrad(def) {
     for (let i = 0; i < 3; i++) k.box('stone', 0, i * 0.18, -71 - i * 0.6, 10 - i * 1.4, 0.18, 7 - i * 1.0, S); k.box('stone', 0, 0.5, -71.6, 2.0, 0.6, 1.5, '#8a7a78'); k.box('stone', 0, 0.5, -72.4, 2.2, 3.6, 0.45, '#8a7a78'); for (const s of [1, -1]) { k.box('stone', s * 0.95, 0.5, -71.6, 0.3, 1.1, 1.5, '#8a7a78'); k.add('metal', new THREE.ConeGeometry(0.2, 1.4, 6), s * 1, 4.6, -72.4, 0, 0, 0, '#c8a050'); } k.box('flag', 0, 1.1, -71.5, 1.5, 0.12, 1.2, '#7c1418'); k.box('metal', 0, 4.0, -72.4, 1.4, 0.3, 0.5, '#c8a050'); k.solidBox(0, -72, 1.2, 0.8, 4);
     k.wall(-17, -80, 17, -80, h + 4, 1.8, { color: S }); k.add('glow', new THREE.CircleGeometry(3.1, 24), 0, 11, -78.9, 0, 0, 0, '#ff7a40'); for (let i = 0; i < 6; i++) k.add('stone', new THREE.BoxGeometry(0.22, 6.3, 0.2), 0, 11, -78.8, 0, 0, i * Math.PI / 6, S); k.add('stone', new THREE.TorusGeometry(3.2, 0.35, 8, 30), 0, 11, -78.8, 0, 0, 0, S);
   });
-  const below = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 100 + r() * 60, x = Math.cos(a) * d, z = Math.sin(a) * d * 1.2; below.push([x, H(x, z) - 1, z, 1 + r() * 0.8, r()]); }
-  return { map, kit: k, meshes: [ground, trees(below), mountains({ seed: 14, r0: 160, height: 210, snow: 0.4, y: -60 })] };
+  const below = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 132 + r() * 50, x = Math.cos(a) * d, z = Math.sin(a) * d * 1.2; below.push([x, H(x, z) - 1, z, 1 + r() * 0.8, r()]); }
+  return { map, kit: k, meshes: [ground, trees([...below, ...garden.list]), grass(garden.blades), mountains({ seed: 14, r0: 195, height: 210, snow: 0.4, y: -60 })] };
 }
 
 function podsvetie(def) {
@@ -124,6 +126,8 @@ function podsvetie(def) {
   for (const [cx, cz, R, n, c] of [[0, 8, 19.5, 10, '#b060ff'], [0, -52, 21, 12, '#ff6a30']]) for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU, x = cx + Math.sin(a) * R, z = cz + Math.cos(a) * R; if (Math.abs(x) < 5.5) continue; const h = 6 + r() * 6; k.at(x, 0, z, a, () => { k.box('basalt', 0, 0, 0, 1.9, 0.8, 1.9, G); k.cyl('basalt', 0, 0.8, 0, 0.75, 0.62, h, G, 9, { ao: 0.4 }); if (r() < 0.6) k.box('basalt', 0, h + 0.8, 0, 1.7, 0.6, 1.7, G); k.solid(0, 0, 1, 7); k.box('glow', 0, 2.2, -0.72, 0.16, 1.3, 0.06, c); k.box('glow', 0, 2.6, -0.72, 0.5, 0.14, 0.06, c); }); k.light(x * 0.93 + cx * 0.07, 2.4, cz + (z - cz) * 0.93, c, 1.3, false); }
   const ringG = (R, c, cz, w = 0.14) => k.add('glow', new THREE.RingGeometry(R, R + w, 72), 0, 0.03, cz, -Math.PI / 2, 0, 0, c, { vary: 0 }); ringG(7, '#8a3ad0', 8); ringG(9.5, '#8a3ad0', 8, 0.25); ringG(12, '#c04818', -52, 0.25); ringG(5, '#c04818', -52); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; k.add('glow', new THREE.PlaneGeometry(0.16, i % 2 ? 1.3 : 2), Math.sin(a) * 8.3, 0.03, 8 + Math.cos(a) * 8.3, -Math.PI / 2, 0, a + (i % 3) * 0.4, '#8a3ad0'); k.add('glow', new THREE.PlaneGeometry(0.2, 6.6), Math.sin(a) * 8.5, 0.03, -52 + Math.cos(a) * 8.5, -Math.PI / 2, 0, a, '#7a2c10'); }
   k.at(0, 0, 25, Math.PI, () => {}); k.box('basalt', 0, 0, -73, 5, 1, 3, G); k.box('basalt', 0, 1, -73.6, 2.6, 5, 1, G); k.solidBox(0, -73, 2.5, 1.5, 4); k.light(0, 5.5, -72, '#ff5a20', 2);
+  // visiace klietky a reťaze duší
+  for (const [x, z, y] of [[-17, 1, 7], [16, -4, 9], [-9, 26, 8], [10, 30, 6.5], [-19, -44, 9], [18, -60, 8]]) k.at(x, y, z, r() * 6, () => { k.cyl('metal', 0, 0, 0, 0.75, 0.75, 0.12, '#4a3a38', 10); k.cyl('metal', 0, 1.9, 0, 0.75, 0.1, 0.5, '#4a3a38', 10); for (let i = 0; i < 9; i++) k.box('metal', Math.sin(i * 0.698) * 0.7, 0, Math.cos(i * 0.698) * 0.7, 0.05, 2, 0.05, '#5a4a48'); k.add('glow', new THREE.IcosahedronGeometry(0.32, 2).scale(0.8, 1.5, 0.8), 0, 0.9, 0, 0, 0, 0, '#5ab0d0'); for (let i = 0; i < 26; i++) k.add('metal', new THREE.TorusGeometry(0.13, 0.035, 5, 10), 0, 2.45 + i * 0.22, 0, 0, i % 2 ? 1.57 : 0, 0, '#4a3a38'); });
   // jaskyňa
   const dome = new THREE.SphereGeometry(1, 80, 44, 0, TAU, 0, 1.75), p = dome.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = 0.72 + fbm(x * 3.2 + 40, z * 3.2 + y * 3 + 40, 5) * 0.6; p.setXYZ(i, x * 74 * q, y * 48 * q - 6, z * 118 * q); } dome.computeVertexNormals(); { const n = dome.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); dome.index.array.reverse(); } k.add('basalt', dome, 0, 0, 0, 0, 0, 0, '#a08a98', { vary: 0 });
   for (let i = 0; i < 130; i++) { const a = r() * TAU, d = 26 + r() * 24, x = Math.cos(a) * d, z = -4 + Math.sin(a) * d * 1.9, up = r() < 0.5, h = 5 + r() * 15; if (def.bounds.walk.some((q) => q.c && Math.hypot(x - q.c[0], z - q.c[1]) < q.r + 4) || Math.abs(x) < 8) continue; const g = new THREE.ConeGeometry(0.8 + r() * 2.2, h, 9, 5), P = g.attributes.position; for (let j = 0; j < P.count; j++) { P.setX(j, P.getX(j) + (noise(P.getY(j) + i * 7, j) - 0.5) * 0.6); } g.computeVertexNormals(); k.add('basalt', g, x, up ? h / 2 - 8 : 27 - h / 2, z, up ? 0 : Math.PI, 0, 0, G); }

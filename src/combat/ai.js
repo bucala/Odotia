@@ -24,7 +24,7 @@ function steer(c, target, speed, w, stop = 0.4) {
 }
 
 const face = (c, t, k = 0.25) => { c.yaw += angDiff(c.yaw, yawTo(c.pos, t.pos)) * k; };
-const speedOf = (c) => c.def.stats.speed * c.stat('speed');
+const speedOf = (c) => c.def.stats.speed * c.stat('speed') * c.mods.speed;
 
 export function think(c, dt, w) {
   c.ai.face = false;
@@ -127,7 +127,7 @@ function enemy(c, dt, w) {
       const reach = a.type === 'melee' ? a.range * 0.85 : a.type === 'smash' ? a.offset + a.radius * 0.55 : a.type === 'nova' ? a.radius * 0.6 : a.range ?? 24;
       if (d > reach || (a.type === 'charge' && d < 5) || (a.look === 'rock' && d < 7)) continue;
       if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue;
-      c.use(s, aim, w); c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7);
+      c.use(s, aim, w); c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
       c.move.set(0, 0, 0); return;
     }
   }
