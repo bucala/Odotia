@@ -1,0 +1,44 @@
+import * as THREE from 'three';
+import { noise, smooth } from '../core/math.js';
+
+/** Modelovanie z hladko spojených tvarov. Tvar: { a:[x,y,z], b?, r, r2?, s?:[sx,sy,sz], bone, k? } – elipsoid alebo kužeľová kapsula. */
+const dist = (p, x, y, z) => {
+  if (p.b) { const [ax, ay, az] = p.a, dx = p.b[0] - ax, dy = p.b[1] - ay, dz = p.b[2] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz))); return Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - (p.r + ((p.r2 ?? p.r) - p.r) * t); }
+  const [sx, sy, sz] = p.s ?? [1, 1, 1], u = (x - p.a[0]) / sx, v = (y - p.a[1]) / sy, w = (z - p.a[2]) / sz, l = Math.hypot(u, v, w), g = Math.hypot(u / sx, v / sy, w / sz); return l < 1e-6 ? -p.r * Math.min(sx, sy, sz) : (l * (l - p.r)) / g;
+};
+export function field(prims, k = 0.02) { return (x, y, z) => { let d = 1e3; for (const p of prims) { const q = dist(p, x, y, z), kk = p.k ?? k; if (p.cut) { const h = Math.max(0, 1 - Math.abs(-q - d) / kk); d = Math.max(d, -q) + h * h * kk * 0.25; continue; } const h = Math.max(0, 1 - Math.abs(d - q) / kk); d = Math.min(d, q) - h * h * kk * 0.25; } return d; }; }
+
+/** Surface nets: hladká sieť nulovej hladiny + váhy kostí podľa najbližších tvarov. */
+export function sculpt(prims, bones, { cell = 0.008, k, soft = 0.012 } = {}) {
+  const f = field(prims, k), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of prims) if (!p.cut) for (const q of [p.a, p.b ?? p.a]) for (let i = 0; i < 3; i++) { const r = Math.max(p.r, p.r2 ?? 0) * (p.s?.[i] ?? 1) + cell * 2; lo[i] = Math.min(lo[i], q[i] - r); hi[i] = Math.max(hi[i], q[i] + r); }
+  const n = lo.map((v, i) => Math.ceil((hi[i] - v) / cell) + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz).fill(1), at = (i, j, l) => i + nx * (j + ny * l);
+  // hrubá mriežka preskočí prázdny priestor
+  const S = 4; for (let l = 0; l < nz; l += S) for (let j = 0; j < ny; j += S) for (let i = 0; i < nx; i += S) { const c = f(lo[0] + (i + S / 2) * cell, lo[1] + (j + S / 2) * cell, lo[2] + (l + S / 2) * cell); const far = Math.abs(c) > cell * S * 1.9; for (let c3 = l; c3 < Math.min(nz, l + S); c3++) for (let b = j; b < Math.min(ny, j + S); b++) for (let a = i; a < Math.min(nx, i + S); a++) D[at(a, b, c3)] = far ? c : f(lo[0] + a * cell, lo[1] + b * cell, lo[2] + c3 * cell); }
+  const id = new Int32Array(D.length).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
+  for (let l = 0; l < nz - 1; l++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let m = 0; for (let c = 0; c < 8; c++) { v[c] = D[at(i + (c & 1), j + ((c >> 1) & 1), l + (c >> 2))]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, e = 0; for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; e++; } id[at(i, j, l)] = P.length / 3; P.push(lo[0] + (i + x / e) * cell, lo[1] + (j + y / e) * cell, lo[2] + (l + z / e) * cell); }
+  const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; flip ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); };
+  for (let l = 1; l < nz - 1; l++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const d = D[at(i, j, l)] < 0; if (d !== D[at(i + 1, j, l)] < 0) quad(id[at(i, j - 1, l - 1)], id[at(i, j, l - 1)], id[at(i, j, l)], id[at(i, j - 1, l)], d); if (d !== D[at(i, j + 1, l)] < 0) quad(id[at(i - 1, j, l - 1)], id[at(i - 1, j, l)], id[at(i, j, l)], id[at(i, j, l - 1)], d); if (d !== D[at(i, j, l + 1)] < 0) quad(id[at(i - 1, j - 1, l)], id[at(i, j - 1, l)], id[at(i, j, l)], id[at(i - 1, j, l)], d); }
+  const N = P.length / 3, nr = new Float32Array(N * 3), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), h = cell * 0.6;
+  for (let i = 0; i < N; i++) { let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let a = f(x + h, y, z) - f(x - h, y, z), b = f(x, y + h, z) - f(x, y - h, z), c = f(x, y, z + h) - f(x, y, z - h); const q = Math.hypot(a, b, c) || 1; nr.set([a / q, b / q, c / q], i * 3); const W = {}; for (const p of prims) if (p.bone) { const w = Math.exp(-Math.max(0, dist(p, x, y, z)) / soft); W[p.bone] = Math.max(W[p.bone] ?? 0, w); } const t = Object.entries(W).sort((u, w) => w[1] - u[1]).slice(0, 4), s = t.reduce((u, w) => u + w[1], 0); t.forEach(([bn, w], j) => { si[i * 4 + j] = bones[bn].i; sw[i * 4 + j] = w / s; }); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(I); return g;
+}
+
+/** Vrstvená srsť: kópie povrchu posunuté po normále, v každej ostanú len dlhšie chlpy. style(x,y,z,n) → { c, len, comb:[x,y,z] } */
+export function furShells(g, style, layers = 14) {
+  const p = g.attributes.position, n = g.attributes.normal, N = p.count, out = new THREE.BufferGeometry(), rep = (a, T) => { const r = new T(a.length * layers); for (let l = 0; l < layers; l++) r.set(a, l * a.length); return r; }, col = new Float32Array(N * 3), comb = new Float32Array(N * 4), sh = new Float32Array(N * layers), idx = new Uint32Array(g.index.count * layers);
+  for (let i = 0; i < N; i++) { const s = style(p.getX(i), p.getY(i), p.getZ(i), [n.getX(i), n.getY(i), n.getZ(i)]); col.set([s.c.r, s.c.g, s.c.b], i * 3); comb.set([...s.comb, s.len], i * 4); }
+  const order = Array.from({ length: layers }, (_, l) => (l * 9 + layers - 1) % layers); for (let l = 0; l < layers; l++) { sh.fill((order[l] + 1) / layers, l * N, (l + 1) * N); for (let i = 0; i < g.index.count; i++) idx[l * g.index.count + i] = g.index.getX(i) + l * N; }
+  for (const [k, s, T] of [['position', 3, Float32Array], ['normal', 3, Float32Array], ['skinIndex', 4, Uint16Array], ['skinWeight', 4, Float32Array]]) out.setAttribute(k, new THREE.BufferAttribute(rep(g.attributes[k].array, T), s)); out.setAttribute('color', new THREE.BufferAttribute(rep(col, Float32Array), 3)); out.setAttribute('aComb', new THREE.BufferAttribute(rep(comb, Float32Array), 4)); out.setAttribute('aSh', new THREE.BufferAttribute(sh, 1)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.noShadow = true; out.userData.shells = [layers, g.index.count]; // poradie vrstiev je premiešané, takže zďaleka stačí kresliť len prvých pár
+  return out;
+}
+export function furMaterial(density = 620) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDen: { value: density } };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, m.userData.u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aComb; attribute float aSh; varying float vSh; varying vec3 vRP,vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSh=aSh; vRP=position; vRN=normal; transformed+=(normal*(1.-aSh*.35)+aComb.xyz*aSh*1.1)*aComb.w*aSh;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSh; varying vec3 vRP,vRN; uniform vec3 uFlash; uniform float uFade,uDen; float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 an=abs(vRN); vec2 q=(an.y>an.x&&an.y>an.z?vRP.xz:an.x>an.z?vRP.zy:vRP.xy)*uDen; vec2 ce=floor(q),fr=fract(q)-.5; float r1=hs(ce),r2=hs(ce+17.3); float clump=hs(floor(q*.16+r1*.7)); float L=.35+.65*r1*(.65+.35*clump); if(vSh>L||length(fr+(vec2(r2,r1)-.5)*.5)>.62*(1.-vSh/L*.72)||uFade<.5&&r2>.25) discard;
+ diffuseColor.rgb*=mix(.42,1.22,pow(vSh,.75))*(.8+.4*r2);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uFlash+diffuseColor.rgb*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)*.35;'); };
+  m.customProgramCacheKey = () => 'odotia-fur'; m.userData.u = u; return m;
+}
+export { noise, smooth };

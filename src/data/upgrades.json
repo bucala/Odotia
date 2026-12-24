@@ -1,0 +1,11 @@
+{
+  "xpCurve": { "base": 70, "growth": 1.22 },
+  "levelBonus": { "hp": 0.05, "damage": 0.04 },
+  "tree": [
+    { "id": "sila", "name": "Sila", "desc": "+10 % poškodenie útokov", "max": 5, "stat": "damage", "per": 0.10 },
+    { "id": "zivot", "name": "Životaschopnosť", "desc": "+12 % zdravie", "max": 5, "stat": "hp", "per": 0.12 },
+    { "id": "sustredenie", "name": "Sústredenie", "desc": "+15 % obnova many a výdrže", "max": 4, "stat": "manaRegen", "per": 0.15 },
+    { "id": "pohotovost", "name": "Pohotovosť", "desc": "−7 % čas obnovy schopností", "max": 4, "stat": "cooldown", "per": 0.07 },
+    { "id": "druzina", "name": "Družina", "desc": "+15 % poškodenie a zdravie spoločníkov", "max": 4, "stat": "party", "per": 0.15 }
+  ]
+}

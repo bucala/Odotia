@@ -1,0 +1,82 @@
+import { clamp, dist2 } from '../core/math.js';
+
+const CELL = 8;
+
+/** Kolízie v rovine XZ. Kruh: {x,z,r,h}; kváder: {x,z,hx,hz,rot,h}. `team` prepúšťa vlastnú stranu. */
+export class CollisionMap {
+  constructor({ bounds, height = () => 0 }) { this.bounds = bounds; this.heightAt = height; this.grid = new Map(); this.statics = []; this.dynamic = []; }
+
+  add(col) {
+    this.statics.push(col);
+    const R = col.r ?? Math.hypot(col.hx, col.hz);
+    for (let i = Math.floor((col.x - R - 1.5) / CELL); i <= Math.floor((col.x + R + 1.5) / CELL); i++)
+      for (let j = Math.floor((col.z - R - 1.5) / CELL); j <= Math.floor((col.z + R + 1.5) / CELL); j++) {
+        const k = i * 1000 + j; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(col);
+      }
+    return col;
+  }
+  removeStatic(col) { this.statics = this.statics.filter((c) => c !== col); for (const [k, l] of this.grid) this.grid.set(k, l.filter((c) => c !== col)); }
+  near(x, z) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? []; }
+  ground(p) { p.y = this.heightAt(p.x, p.z); return p; }
+
+  resolve(p, r, team) {
+    for (let it = 0; it < 2; it++) {
+      for (const c of this.near(p.x, p.z)) push(p, r, c);
+      for (const c of this.dynamic) if (c.team !== team) push(p, r, c);
+    }
+    const b = this.bounds;
+    if (b.r) { const d = Math.hypot(p.x, p.z); if (d > b.r - r) { p.x *= (b.r - r) / d; p.z *= (b.r - r) / d; } }
+    else if (b.walk) this.clampWalk(p, r, b.walk);
+    else { p.x = clamp(p.x, -b.x + r, b.x - r); p.z = clamp(p.z, -b.z + r, b.z - r); }
+    return p;
+  }
+
+  clampWalk(p, r, areas) {
+    let best = null, bd = Infinity;
+    for (const a of areas) {
+      let x, z;
+      if (a.c) { const dx = p.x - a.c[0], dz = p.z - a.c[1], d = Math.hypot(dx, dz), R = a.r - r; if (d <= R) return; x = a.c[0] + dx / d * R; z = a.c[1] + dz / d * R; }
+      else { const [x0, z0, x1, z1] = a.rect; x = clamp(p.x, x0 + r, x1 - r); z = clamp(p.z, z0, z1); if (x === p.x && z === p.z) return; }
+      const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = [x, z]; }
+    }
+    p.x = best[0]; p.z = best[1];
+  }
+
+  solidAt(p, team) {
+    const base = this.heightAt(p.x, p.z);
+    for (const c of this.near(p.x, p.z)) if (p.y - (c.y ?? base) < c.h && inside(p.x, p.z, c, 0)) return true;
+    for (const c of this.dynamic) if (c.team !== team && p.y - c.y < c.h && inside(p.x, p.z, c, 0.15)) return true;
+    return false;
+  }
+
+  blocked(p, yaw, dist, r, team) {
+    const s = Math.sin(yaw), k = Math.cos(yaw), q = { x: 0, z: 0 };
+    for (let d = 0.6; d <= dist; d += 0.7) {
+      q.x = p.x + s * d; q.z = p.z + k * d;
+      for (const c of this.near(q.x, q.z)) if (inside(q.x, q.z, c, r)) return true;
+      for (const c of this.dynamic) if (c.team !== team && inside(q.x, q.z, c, r)) return true;
+      if (this.bounds.walk) { const o = { ...q }; this.clampWalk(o, r, this.bounds.walk); if (Math.abs(o.x - q.x) + Math.abs(o.z - q.z) > 0.01) return true; }
+    }
+    return false;
+  }
+
+  rayBlocked(a, b) {
+    const d = dist2(a, b), n = Math.ceil(d / 0.8);
+    for (let i = 1; i < n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; for (const c of this.near(x, z)) if (c.h > 1.4 && inside(x, z, c, 0)) return true; }
+    return false;
+  }
+}
+
+function local(px, pz, c) { const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = px - c.x, dz = pz - c.z; return [dx * k - dz * s, dx * s + dz * k, s, k]; }
+export function inside(px, pz, c, r) {
+  if (c.r !== undefined) return Math.hypot(px - c.x, pz - c.z) < c.r + r;
+  const [lx, lz] = local(px, pz, c); return Math.abs(lx) < c.hx + r && Math.abs(lz) < c.hz + r;
+}
+function push(p, r, c) {
+  if (c.r !== undefined) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), R = c.r + r; if (d < R) { const k = d > 1e-4 ? R / d : 0; p.x = c.x + (k ? dx * k : R); p.z = c.z + (k ? dz * k : 0); } return; }
+  const [lx, lz, s, k] = local(p.x, p.z, c);
+  const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let nx = lx, nz = lz;
+  if (qx === lx && qz === lz) { const ex = c.hx - Math.abs(lx), ez = c.hz - Math.abs(lz); if (ex < ez) nx = Math.sign(lx || 1) * (c.hx + r); else nz = Math.sign(lz || 1) * (c.hz + r); }
+  else { const dx = lx - qx, dz = lz - qz, d = Math.hypot(dx, dz); if (d >= r) return; nx = qx + dx / d * r; nz = qz + dz / d * r; }
+  p.x = c.x + nx * k + nz * s; p.z = c.z - nx * s + nz * k;
+}

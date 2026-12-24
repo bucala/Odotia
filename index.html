@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Odotia</title>
+<meta name="claude:search" content="Odotia je hrateľná stredoveká fantasy akčná RPG v slovenčine s pohľadom tretej osoby. Hráč si vyberie rytiera, čarodeja alebo princeznú a s družinou a hovoriacou mačkou oslobodzuje horské kráľovstvo. 3D hra v prehliadači s bojom, questami, dialógmi, bossmi a dvomi koncami; ovládanie klávesnicou, myšou alebo dotykom.">
+<meta name="theme-color" content="#10131b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+</head>
+<body>
+<canvas id="view" aria-label="Herný svet"></canvas>
+<div id="floats" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <section class="hero" aria-label="Aktívna postava">
+    <div class="face"><img id="h-face" alt=""><b id="h-lvl">1</b></div>
+    <div class="vitals">
+      <strong id="h-name"></strong>
+      <div class="bar hp"><i id="h-hp"></i><em id="h-sh"></em><span id="h-hpt"></span></div>
+      <div class="bar mp"><i id="h-mp"></i><span id="h-mpt"></span></div>
+      <div class="bar xp"><i id="h-xp"></i></div>
+    </div>
+    <div class="buff" id="h-buff"></div>
+  </section>
+  <section class="side">
+    <div class="map"><canvas id="mini" width="336" height="336" aria-label="Minimapa"></canvas><span id="m-area"></span></div>
+    <div class="quest" aria-live="polite"><small id="q-kind"></small><strong id="q-title"></strong><p id="q-text"></p><div id="q-side"></div></div>
+  </section>
+  <section class="boss" id="boss" hidden><strong id="b-name"></strong><small id="b-title"></small><div class="bar"><i id="b-hp"></i></div></section>
+  <section class="team" id="team" aria-label="Družina"></section>
+  <section class="actions" id="actions" aria-label="Schopnosti"></section>
+  <button class="round dodge" id="t-dodge" aria-label="Úskok"></button>
+  <div class="prompt" id="prompt" hidden></div>
+  <div class="tools"><button id="b-up">Vylepšenia<b id="b-pts" hidden></b></button><button id="b-pause" aria-label="Pauza"></button></div>
+  <div class="mark" id="mark"><i></i><span></span></div>
+  <div class="stick" id="stick" hidden><i></i></div>
+</div>
+<div id="sub" hidden><img id="s-face" alt=""><div><strong id="s-who"></strong><p id="s-text" aria-live="polite"></p><div id="s-choices"></div><small id="s-next"></small></div></div>
+<div id="toast" aria-live="polite"></div>
+<div id="hurt"></div>
+<div id="screen"></div>
+<div id="fade"><p id="load">Otváram kráľovstvo…</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

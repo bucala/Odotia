@@ -1,0 +1,183 @@
+{
+  "mesto": {
+    "name": "Mesto pod hradom", "group": "kralovstvo", "share": 0.2333333333,
+    "bounds": { "x": 62, "z": 66 }, "spawn": [0, 56, 180],
+    "environment": "dusk",
+    "areas": {
+      "brana_juh": { "name": "Južná brána", "pos": [0, 54], "r": 9 },
+      "namestie": { "name": "Námestie", "pos": [0, 4], "r": 15 },
+      "kovacna": { "name": "Kováčska ulica", "pos": [-40, 4], "r": 13 },
+      "sypka": { "name": "Sýpka", "pos": [42, 4], "r": 15 },
+      "brana_sever": { "name": "Severná brána", "pos": [0, -48], "r": 15 }
+    },
+    "npcs": [
+      { "id": "radim", "name": "Kováč Radim", "model": "kovac", "pos": [-38, 6, 90] },
+      { "id": "agata", "name": "Bylinkárka Agáta", "model": "agata", "pos": [11, 11, 220] },
+      { "id": "mestan1", "name": "Mešťan", "model": "mestan", "pos": [-9, 14, 140] },
+      { "id": "mestan2", "name": "Mešťanka", "model": "mestanka", "pos": [-13, -8, 40] }
+    ],
+    "props": [
+      { "kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-22, 31] },
+      { "kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [26, 27] },
+      { "kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-25, -27] },
+      { "kind": "cage", "tag": "vaznice", "label": "Otvoriť klietku", "pos": [47, 0] },
+      { "kind": "cage", "tag": "vaznice", "label": "Otvoriť klietku", "pos": [47, 9] },
+      { "kind": "herb", "tag": "byliny", "label": "Odtrhnúť bylinu", "pos": [-48, 46] },
+      { "kind": "herb", "tag": "byliny", "label": "Odtrhnúť bylinu", "pos": [49, 44] },
+      { "kind": "herb", "tag": "byliny", "label": "Odtrhnúť bylinu", "pos": [50, -44] },
+      { "kind": "herb", "tag": "byliny", "label": "Odtrhnúť bylinu", "pos": [-49, -40] }
+    ],
+    "portals": [{ "id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "m7" }],
+    "groups": {
+      "trh": [["vojak", -4, -5], ["vojak", 5, -6], ["vojak", 8, 2]],
+      "zasoby_a": [["vojak", -22, 25], ["lukostrelec", -26, 29]],
+      "zasoby_b": [["vojak", 26, 21], ["vojak", 29, 26]],
+      "zasoby_c": [["vojak", -23, -21], ["lukostrelec", -28, -24]],
+      "sypka": [["vojak", 34, 2], ["vojak", 36, 8], ["lukostrelec", 42, -3], ["lukostrelec", 43, 11], ["straz", 41, 4]],
+      "vargo": [["vargo", 0, -48], ["vojak", -6, -44], ["vojak", 6, -44]]
+    },
+    "ambient": []
+  },
+  "les": {
+    "name": "Čarovný les", "group": "les", "share": 0.20,
+    "bounds": { "r": 100 }, "spawn": [-4, 88, 180],
+    "environment": "forest",
+    "sectors": [
+      { "id": "jazero", "name": "Zakliate jazero", "from": -77.4, "to": 77.4, "share": 0.43 },
+      { "id": "osada", "name": "Povstalecká osada", "from": 77.4, "to": 163.8, "share": 0.24 },
+      { "id": "hora", "name": "Zasnežená hora obrov", "from": 163.8, "to": 282.6, "share": 0.33 }
+    ],
+    "areas": {
+      "osada": { "name": "Povstalecká osada", "pos": [-22, 56], "r": 16 },
+      "breh": { "name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10 },
+      "vrchol": { "name": "Sieň obrov", "pos": [-46, -42], "r": 20 },
+      "cesta_hrad": { "name": "Cesta k hradu", "pos": [10, -82], "r": 10 }
+    },
+    "npcs": [
+      { "id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20] },
+      { "id": "povstalec1", "name": "Povstalec", "model": "povstalec", "pos": [-32, 57, 90] },
+      { "id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250] },
+      { "id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270] }
+    ],
+    "props": [
+      { "kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [40, 44] },
+      { "kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [84, -18] },
+      { "kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [38, -36] }
+    ],
+    "portals": [{ "id": "do_hradu", "to": "hrad", "pos": [12, -92], "label": "Vystúpiť k hradu", "after": "l_cesta" }],
+    "groups": {
+      "kamen_a": [["prizrak", 38, 39], ["prizrak", 44, 46]],
+      "kamen_b": [["prizrak", 81, -21], ["prizrak", 85, -12], ["vlk", 80, -10]],
+      "kamen_c": [["prizrak", 35, -33], ["prizrak", 41, -40]],
+      "hrungar": [["hrungar", -48, -44]],
+      "svah": [["obor", -24, -22], ["vlk", -18, -26], ["vlk", -28, -16]],
+      "prepad": [["vojak", -10, 50], ["vojak", -8, 57], ["vojak", -30, 68], ["lukostrelec", -6, 62], ["straz", -14, 68]],
+      "vlci": [["vlk", -62, 22], ["vlk", -66, 27], ["vlk", -58, 28], ["vlk", -64, 18]]
+    },
+    "ambient": [["vlk", 6, 26], ["vlk", 10, 22]]
+  },
+  "hrad": {
+    "name": "Hrad nad mestom", "group": "kralovstvo", "share": 0.4666666667,
+    "bounds": { "x": 88, "z": 84 }, "spawn": [0, 76, 180],
+    "environment": "castle",
+    "areas": {
+      "barbakan": { "name": "Barbakan", "pos": [0, 56], "r": 8 },
+      "nadvorie": { "name": "Dolné nádvorie", "pos": [0, 28], "r": 22 },
+      "kasarne": { "name": "Kasárne", "pos": [67, 30], "r": 22 },
+      "horne": { "name": "Horné nádvorie", "pos": [0, -12], "r": 16 },
+      "zahrady": { "name": "Kráľovské záhrady", "pos": [-67, -25], "r": 20 },
+      "hrobka": { "name": "Hrobka kráľov", "pos": [-66, -64], "r": 16 },
+      "ucenci": { "name": "Nádvorie učencov", "pos": [67, -25], "r": 20 },
+      "kniznica": { "name": "Kráľovská knižnica", "pos": [66, -64], "r": 16 },
+      "siena": { "name": "Trónna sieň", "pos": [0, -54], "r": 20 }
+    },
+    "rooms": {
+      "predhradie": [-44, 60, 44, 84], "dolne": [-44, 2, 44, 60], "horne": [-44, -32, 44, 2], "siena": [-17, -84, 17, -32],
+      "kasarne": [44, 4, 88, 56], "zahrady": [-88, -46, -44, -5], "hrobka": [-78, -80, -54, -46], "ucenci": [44, -46, 88, -5], "kniznica": [54, -80, 78, -46]
+    },
+    "doors": [
+      { "pos": [0, 60], "rooms": ["predhradie", "dolne"] }, { "pos": [0, 2], "rooms": ["dolne", "horne"] }, { "pos": [0, -32], "rooms": ["horne", "siena"] },
+      { "pos": [44, 20], "side": true, "rooms": ["dolne", "kasarne"] }, { "pos": [-44, -22], "side": true, "rooms": ["horne", "zahrady"] }, { "pos": [-66, -46], "rooms": ["zahrady", "hrobka"] },
+      { "pos": [44, -23], "side": true, "rooms": ["horne", "ucenci"] }, { "pos": [66, -46], "rooms": ["ucenci", "kniznica"] }
+    ],
+    "npcs": [
+      { "id": "oldrich", "name": "Kancelár Oldrich", "model": "oldrich", "pos": [-26, -10, 90] },
+      { "id": "alwin", "name": "Kráľ Alwin", "model": "alwin", "pos": [-66, -67, 0] },
+      { "id": "elina", "name": "Elina, kráľovská vychovávateľka", "model": "elina", "pos": [77.5, 22, 80], "after": "h_kobky" },
+      { "id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [9, -15, 270], "after": "m14", "idle": "zora_hrad" },
+      { "id": "povstalec3", "name": "Povstalec", "model": "povstalec", "pos": [13, -18, 250], "after": "m14" },
+      { "id": "povstalec4", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [12, -9, 220], "after": "m14" }
+    ],
+    "props": [
+      { "kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 40] },
+      { "kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [32, 34] },
+      { "kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 14] },
+      { "kind": "seal", "tag": "pecate", "label": "Vziať časť pečate", "pos": [28, -6] },
+      { "kind": "seal", "tag": "pecate", "label": "Vziať časť pečate", "pos": [81, -39] },
+      { "kind": "seal", "tag": "pecate", "label": "Vziať časť pečate", "pos": [-82, -39] },
+      { "kind": "raven", "tag": "havrany", "label": "Vypustiť havrana", "pos": [34, 26] },
+      { "kind": "raven", "tag": "havrany", "label": "Vypustiť havrana", "pos": [-36, 30] },
+      { "kind": "raven", "tag": "havrany", "label": "Vypustiť havrana", "pos": [20, -20] },
+      { "kind": "cage", "tag": "kobky", "label": "Otvoriť kobku", "to": [46, 20], "pos": [83, 14] },
+      { "kind": "cage", "tag": "kobky", "label": "Otvoriť kobku", "to": [46, 20], "pos": [83, 24] },
+      { "kind": "cage", "tag": "kobky", "label": "Otvoriť kobku", "to": [46, 20], "pos": [83, 34] },
+      { "kind": "page", "tag": "dennik", "label": "Vziať strany denníka", "pos": [58, -56] },
+      { "kind": "page", "tag": "dennik", "label": "Vziať strany denníka", "pos": [74, -63] },
+      { "kind": "page", "tag": "dennik", "label": "Vziať strany denníka", "pos": [66, -75] },
+      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-57, -12] },
+      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-80, -14] },
+      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-54, -40] },
+      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-74, -40] }
+    ],
+    "portals": [{ "id": "do_podsvetia", "to": "podsvetie", "pos": [0, -76], "label": "Zostúpiť do podsvetia", "after": "m18" }],
+    "barriers": [
+      { "pos": [44, 20], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Kasárne sú zamknuté. Najprv nádvorie." },
+      { "pos": [0, 2], "hx": 3, "after": "m14", "kind": "gate", "hint": "Brána sa otvorí, keď povstalci uvidia tri ohne." },
+      { "pos": [-44, -22], "hx": 2.5, "side": true, "after": "m15", "kind": "gate", "hint": "Kľúč od záhrad má kancelár Oldrich." },
+      { "pos": [-66, -46], "hx": 3.4, "after": "h_zahrady", "kind": "magic", "hint": "Hrobku drží kliatba záhrad. Zbavme sa toho, kto ju živí." },
+      { "pos": [44, -23], "hx": 2.5, "side": true, "after": "h_hrobka", "kind": "magic", "hint": "Pečať pekelného mága. Prelomí ju iba kráľovská krv alebo kráľovský duch." },
+      { "pos": [66, -46], "hx": 3.4, "after": "h_vespera", "kind": "magic", "hint": "Kým Vespera stojí, knižnica zostane zamknutá." },
+      { "pos": [0, -32], "hx": 3.4, "after": "h_prisaha", "kind": "gate", "hint": "Trónnu sieň otvorí kráľovská pečať. A nevojdeme tam bez Zorinho plánu." }
+    ],
+    "groups": {
+      "nadvorie": [["straz", -6, 32], ["straz", 6, 32], ["lukostrelec", -14, 22], ["lukostrelec", 14, 22], ["vojak", 0, 26], ["vojak", -4, 20]],
+      "posadka": [["straz", 58, 26], ["vojak", 60, 13], ["lukostrelec", 74, 40], ["lukostrelec", 75, 9], ["vojak", 64, 38]],
+      "morvan": [["morvan", 70, 23]],
+      "ohne": [["vojak", -29, 36], ["vojak", 29, 31], ["lukostrelec", 27, 38], ["straz", -29, 17], ["straz", -28, 38]],
+      "zahrady": [["vlk", -58, -16], ["vlk", -60, -20], ["temnik", -76, -20], ["prizrak", -58, -36], ["temnik", -72, -38], ["vlk", -74, -32], ["vlk", -78, -28]],
+      "akademia": [["temnik", 58, -14], ["straz", 58, -30], ["temnik", 74, -14], ["straz", 74, -32]],
+      "vespera": [["vespera", 66, -36]],
+      "kniznica": [["temnik", 60, -62], ["temnik", 72, -72], ["prizrak", 66, -58], ["straz", 66, -68]],
+      "pecate": [["straz", 25, -9], ["lukostrelec", 31, -10], ["straz", 77, -36], ["temnik", 80, -33], ["straz", -78, -36], ["temnik", -80, -33]],
+      "garda": [["straz", -8, -44], ["straz", 8, -44], ["straz", 0, -48], ["lukostrelec", -8, -58], ["lukostrelec", 8, -58], ["temnik", 0, -60]],
+      "smilenus1": [["smilenus1", 0, -62]]
+    },
+    "ambient": []
+  },
+  "podsvetie": {
+    "name": "Podsvetie hradu", "group": "podsvetie", "share": 0.10,
+    "bounds": { "walk": [ { "c": [0, 62], "r": 10 }, { "rect": [-4.5, 24, 4.5, 62] }, { "c": [0, 8], "r": 22 }, { "rect": [-4, -34, 4, 0] }, { "c": [0, -52], "r": 24 } ] },
+    "spawn": [0, 64, 180],
+    "environment": "underworld",
+    "areas": {
+      "vstup": { "name": "Zabudnuté schody", "pos": [0, 62], "r": 9 },
+      "svatyna": { "name": "Bistuskova svätyňa", "pos": [0, 8], "r": 19 },
+      "srdce": { "name": "Srdce podsvetia", "pos": [0, -52], "r": 21 }
+    },
+    "npcs": [],
+    "props": [
+      { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [-6, 58] },
+      { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [6, 58] },
+      { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [-13, 12] },
+      { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [13, 12] }
+    ],
+    "portals": [],
+    "barriers": [{ "pos": [0, -15.5], "hx": 4.5, "after": "m19", "kind": "magic", "hint": "Kým Bistusk žije, cez túto bariéru neprejdeš." }],
+    "groups": {
+      "most": [["temnik", -2, 42], ["temnik", 2, 36], ["prizrak", -8, 16], ["prizrak", 8, 16], ["temnik", 0, 4]],
+      "bistusk": [["bistusk", 0, 0]],
+      "smilenus2": [["smilenus2", 0, -58]]
+    },
+    "ambient": []
+  }
+}

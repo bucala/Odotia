@@ -1,0 +1,53 @@
+/** Hlavná dejová línia + vedľajšie questy. Postup riadia výhradne udalosti z EventBusu. */
+export class QuestSystem {
+  constructor({ data, zones, bus, run }) {
+    this.data = data; this.zones = zones; this.bus = bus; this.run = run;
+    this.step = 0; this.progress = 0; this.side = {}; this.zone = null; this.started = false;
+    bus.on('enemy:killed', ({ char }) => this.each('kill', (o) => o.groups.includes(char.group)));
+    bus.on('area:enter', ({ area }) => this.each('reach', (o) => o.area === area));
+    bus.on('prop:used', ({ prop }) => this.each(['collect', 'interact'], (o) => o.tag === prop.tag));
+    bus.on('npc:talked', ({ npc }) => this.each('talk', (o) => o.npc === npc));
+  }
+  get current() { return this.data.main[this.step] ?? null; }
+  /** Aktívny hlavný quest, ak patrí do tejto zóny. */
+  get here() { const q = this.current; return q && q.zone === this.zone ? q : null; }
+  need(o) { return o.type === 'kill' ? o.groups.reduce((n, g) => n + this.groupSize(g), 0) : o.count ?? 1; }
+  groupSize(g) { for (const z of Object.values(this.zones)) if (z.groups[g]) return z.groups[g].length; return 0; }
+
+  enterZone(zone) { this.zone = zone; this.begin(); }
+  begin() {
+    this.progress = 0; this.started = !!this.here;
+    if (this.here) { this.run(this.here.onStart ?? []); this.bus.emit('quest:start', { quest: this.here }); }
+    this.bus.emit('quest:update', {});
+  }
+  each(type, match) {
+    const ok = (o) => [].concat(type).includes(o.type) && match(o);
+    if (this.here && this.started && ok(this.here.objective)) { this.progress++; if (this.progress >= this.need(this.here.objective)) this.complete(); }
+    for (const q of this.data.side) {
+      const s = this.side[q.id];
+      if (s?.state === 'active' && q.zone === this.zone && ok(q.objective)) {
+        s.n++; if (s.n >= this.need(q.objective)) { s.state = 'return'; this.bus.emit('side:ready', { quest: q }); }
+      }
+    }
+    this.bus.emit('quest:update', {});
+  }
+  complete() {
+    const q = this.here; this.started = false; this.step++;
+    this.bus.emit('quest:complete', { quest: q });
+    this.run(q.onComplete ?? [], () => { if (this.current) this.begin(); });
+  }
+  /** Vedľajší quest, ktorý môže NPC práve ponúknuť alebo uzavrieť. */
+  sideFor(npc) {
+    return this.data.side.find((q) => q.giver === npc && q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active'
+      && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step));
+  }
+  startSide(q) { this.side[q.id] = { state: 'active', n: 0 }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
+  finishSide(q) { this.side[q.id].state = 'done'; this.bus.emit('side:done', { quest: q }); this.bus.emit('quest:update', {}); }
+  get activeSide() { return this.data.side.filter((q) => q.zone === this.zone && ['active', 'return'].includes(this.side[q.id]?.state)); }
+}
+
+/** Výsledok hry závisí od rozhodnutia (pokľaknúť) a od finálneho súboja. */
+export function resolveEnding({ knelt = false, won = false, hope = 0 }, texts) {
+  const id = !knelt && won ? 'GOOD_ENDING' : 'BAD_ENDING', t = texts[id];
+  return { id, title: t.title, text: id === 'GOOD_ENDING' ? [t.text, hope >= 3 ? t.high : t.low] : [knelt ? t.knelt : t.lost] };
+}

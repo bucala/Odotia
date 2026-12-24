@@ -1,0 +1,261 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import * as data from './data/index.js';
+import { EventBus } from './core/EventBus.js';
+import { Input } from './core/Input.js';
+import { Audio } from './core/Audio.js';
+import { Combat } from './combat/Combat.js';
+import { Character } from './combat/Character.js';
+import { DialogueSystem } from './quests/Dialogue.js';
+import { QuestSystem, resolveEnding } from './quests/Quests.js';
+import { Triggers } from './quests/Triggers.js';
+import { FX } from './render/fx.js';
+import { Environment } from './render/environment.js';
+import { AtmosPass } from './render/atmos.js';
+import { makeRig } from './render/models.js';
+import { animateBeast, animateDragon, animateHuman } from './render/anim.js';
+import { buildZone } from './world/zones.js';
+import { makeBarrier, makeProp } from './world/props.js';
+import { tickWind } from './world/kit.js';
+import { waypoint } from './world/route.js';
+import { elite, scaling, tuned } from './combat/difficulty.js';
+import { angDiff, clamp, damp, dist2, yawTo } from './core/math.js';
+import { Hud } from './ui/Hud.js';
+import * as Screens from './ui/Screens.js';
+import gadin from './assets/gadin.jpg?inline';
+import mussuh from './assets/mussuh.jpg?inline';
+import belle from './assets/belle.jpg?inline';
+import pirri from './assets/pirri.jpg?inline';
+
+const ART = { gadin, mussuh, belle, pirri }, SAVE = 'odotia-save-v1', { reached, stepOf } = data;
+const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povstalec1: 'povstalec', povstalec2: 'povstalkyna', povstalec3: 'povstalec', povstalec4: 'povstalkyna', smilenus1: 'smilenus' };
+const GRADE = { uniforms: { tDiffuse: { value: null }, uV: { value: 0.32 } }, vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse; uniform float uV; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06); c+=vec3(-.012,.0,.022)*(1.-l)+vec3(.018,.006,-.012)*l; float d=length((vUv-.5)*vec2(1.05,1.)); c*=1.-uV*smoothstep(.32,.8,d); gl_FragColor=vec4(c,1.);}' };
+
+export class Game {
+  constructor(canvas) {
+    this.data = data; this.canvas = canvas; canvas.tabIndex = 0;
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, 1, 0.1, 2200); this.input = new Input(canvas); this.env = new Environment(this.scene, r, { shadow: this.input.touch ? 1024 : 2048 }); this.audio = new Audio(); this.bus = new EventBus();
+    this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) t.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(GRADE));
+    this.fx = new FX(this.scene, { sound: (n) => this.audio.play(n), text: (c, t, k) => this.hud.text(c, t, k) });
+    this.fx.camera = this.camera; if (this.input.touch) this.fx.density = 0.55; this.lamps = Array.from({ length: this.input.touch ? 3 : 5 }, () => { const l = new THREE.PointLight('#ff9a4a', 0, 17, 1.7); this.scene.add(l); return l; });
+    this.quality = 'auto'; this.scale = Math.min(devicePixelRatio || 1, this.input.touch ? 1.25 : 1.5); this.frameAvg = 16; this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null;
+    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 14, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vY; void main(){vY=position.y/26.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float vY; void main(){ float a=pow(1.-vY,2.)*.34; gl_FragColor=vec4(vec3(1.,.78,.34)*a,a);}' })); this.beam.visible = false; this.scene.add(this.beam);
+    this.reset(); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.resize(); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // telefón po uspaní zahodí grafickú pamäť; postup je uložený
+  }
+
+  // ---- stav hry -------------------------------------------------------------
+  reset() {
+    this.combat = new Combat({ bus: (this.bus = new EventBus()), fx: this.fx, map: null }); this.prog = { level: 1, xp: 0, need: data.upgrades.xpCurve.base, points: 0, up: {} }; this.hope = 0; this.flags = {}; this.perks = {}; this.usedProps = {}; this.recruits = 0;
+    this.quests = new QuestSystem({ data: data.quests, zones: data.zones, bus: this.bus, run: (a, d) => this.run(a, d) }); this.dialogue = new DialogueSystem({ data: data.dialogues, bus: this.bus, format: (s) => s.replaceAll('{hero}', this.hero?.name ?? ''), run: (a) => this.run(a), flag: (f) => !!this.flags[f] }); this.triggers = new Triggers({ data: data.triggers, bus: this.bus, game: this }); this.bindEvents(); this.boss = null; this.target = null;
+  }
+  bindEvents() {
+    const b = this.bus, h = () => this.hud;
+    b.on('dialogue:line', (l) => { h().line(l); this.speaker = l.who; this.talkEnd = this.time + Math.min(5, (l.text?.length ?? 40) / 17); }); b.on('dialogue:start', () => { this.input.setEnabled(false); this.inTalk = 0; }); b.on('dialogue:end', () => { h().endDialogue(); this.speaker = null; if (this.state === 'play') this.input.setEnabled(true); }); b.on('bark', ({ who, text }) => h().bark(who, text));
+    b.on('quest:update', () => h().quest()); b.on('quest:start', ({ quest }) => { this.areaNow = new Set(); if (this.hero) this.checkpoint = this.hero.pos.clone(); h().toast('Nová úloha', quest.title); this.save(); }); b.on('quest:complete', ({ quest }) => { this.audio.play('quest'); this.gainXp(40 + this.quests.step * 6); for (const c of this.barriers) if (reached(this.quests.step, c.after) && c.opening === undefined) c.open(); this.addNpcs(); });
+    b.on('side:start', ({ quest }) => h().toast('Vedľajšia úloha', quest.title)); b.on('side:ready', () => this.audio.play('pickup')); b.on('side:done', ({ quest }) => { this.audio.play('quest'); this.prog.points += quest.reward.points; this.gainXp(quest.reward.xp); h().toast('Splnené, bod vylepšenia navyše', quest.title); this.save(); });
+    b.on('enemy:killed', ({ char }) => { if (char.def.boss) { this.slow = 1.1; if (this.boss === char) this.boss = null; } this.gainXp(char.def.xp); this.fx.burst(char.pos, '#ffcf80', 10, { up: 4 }); }); b.on('enemy:summon', ({ type, pos }) => { const e = this.spawnEnemy(type, pos.x, pos.z); e.ai.awake = true; this.fx.burst(pos, '#ff7040', 26, { up: 5 }); }); b.on('boss:engaged', ({ char }) => { this.boss = char; h().toast(char.def.title ?? '', char.name); this.audio.play('roar'); });
+    b.on('char:removed', ({ char }) => { this.fx.burst(char.pos, '#c8b8a8', 14, { up: 2 }); this.dropView(char); }); b.on('char:damaged', ({ char, source }) => { if (source === this.hero && char.team === 'enemy') this.combat.focus = char; if (char === this.hero && char.hp > 0 && char.hp < char.maxHp * 0.3) b.emit('hero:low'); });
+    b.on('form:start', ({ char }) => { this.formRig(char, char.form.model); }); b.on('form:end', ({ char }) => { this.formRig(char, null); this.fx.burst(char.pos, '#ff9a50', 40, { up: 6 }); }); b.on('hero:dead', () => this.onDeath()); b.on('ability:used', ({ char, slot }) => { if (char === this.hero && slot === 'super') this.audio.play('buff'); });
+  }
+  bindInput() {
+    const i = this.input; i.on('ability', (s) => { this.queued = { s, t: 0.28 }; }); i.on('unlock', () => { if (this.state === 'play' && i.enabled) this.pause(); });
+    i.on('key', (k) => { if (this.dialogue.active) { if (['KeyE', 'Enter', 'Space'].includes(k) && document.activeElement?.closest?.('#s-choices') == null) this.advanceDialogue(); const n = +k.replace('Digit', ''); if (n) this.choose(n - 1); return; } if (this.state !== 'play') { if (['KeyU', 'KeyP', 'Escape'].includes(k) && this.state === 'pause' && this.resumable) this.resume(); return; } if (k === 'KeyE') this.interact(); if (k === 'KeyU') this.openUpgrades(); if (k === 'KeyP' || k === 'Escape') this.pause(); if (k === 'Space') this.dodge(); });
+  }
+
+  mods() { const u = this.prog.up, t = Object.fromEntries(data.upgrades.tree.map((x) => [x.stat, 1 + (u[x.id] ?? 0) * x.per])), L = this.prog.level - 1, lb = data.upgrades.levelBonus, dmg = (1 + L * lb.damage), hp = (1 + L * lb.hp) * (this.perks.alwin ? 1.1 : 1) * (this.perks.rany ? 1.15 : 1); return { hero: { hp: hp * t.hp, damage: dmg * t.damage * (this.perks.ukradnuta_sila ? 1.2 : 1) * (this.perks.cepele ? 1.15 : 1), manaRegen: t.manaRegen, cooldown: 2 - t.cooldown }, party: { hp: hp * 1.35 * t.party, damage: dmg * 0.42 * t.party, manaRegen: 1, cooldown: 1.35 } }; }
+  applyMods() { const m = this.mods(); for (const c of this.party) { const k = c.hp / c.maxHp; c.mods = { ...c.mods, ...(c === this.hero ? m.hero : m.party) }; if (!c.immortal) { c.maxHp = Math.round(c.def.stats.hp * c.mods.hp); c.hp = c.maxHp * k; } } }
+  gainXp(n) { const p = this.prog; p.xp += n; let up = false; while (p.xp >= p.need) { p.xp -= p.need; p.level++; p.points++; p.need = Math.round(p.need * data.upgrades.xpCurve.growth); up = true; } if (up) { this.applyMods(); if (this.hero.active) this.hero.hp = this.hero.maxHp; this.fx.ring(this.hero.pos, 4, '#ffe08a', 0.9); this.fx.burst(this.hero.pos, '#ffe08a', 50, { up: 8 }); this.audio.play('buff'); this.hud.toast('Nová úroveň', `${p.level}. úroveň`); this.bus.emit('level:up', {}); } }
+  buyUpgrade(id) { const u = data.upgrades.tree.find((x) => x.id === id), n = this.prog.up[id] ?? 0; if (!this.prog.points || n >= u.max) return false; this.prog.points--; this.prog.up[id] = n + 1; this.applyMods(); this.audio.play('pickup'); this.save(); return true; }
+
+  /** Vykoná akcie z JSON-u po poradí; dialóg pozdrží pokračovanie. */
+  run(actions, done) {
+    const list = [...actions]; const next = () => { const a = list.shift(); if (!a) return done?.(); switch (a.do) {
+      case 'bark': this.bus.emit('bark', a); break; case 'dialogue': if (!this.retrying) return this.dialogue.play(a.id, next); break; case 'spawn': this.spawnGroup(a.group); break;
+      case 'hope': this.hope += a.n; break; case 'xp': this.gainXp(a.n); break; case 'flag': this.flags[a.id] = true; break; case 'perk': this.perks[a.id] = true; this.applyMods(); break;
+      case 'heal': for (const c of this.party) if (c.active) c.hp = c.maxHp; break; case 'ending': this.finish(a); break; default: throw new Error(`Neznáma akcia: ${a.do}`); } next(); }; next();
+  }
+
+  // ---- postavy --------------------------------------------------------------
+  view(c, model) { const r = makeRig(model); r.group.scale.setScalar(c.scale); this.scene.add(r.group); c.view = r; return r; }
+  dropView(c) { for (const r of [c.view, c.baseView]) if (r) { this.scene.remove(r.group); r.dispose(); } if (c.dome) { this.scene.remove(c.dome); this.fx.drop(c.dome); } c.view = c.baseView = c.dome = null; }
+  formRig(c, model) { if (model) { c.baseView = c.view; c.baseView.group.visible = false; this.view(c, model); } else if (c.baseView) { this.scene.remove(c.view.group); c.view.dispose(); c.view = c.baseView; c.view.group.visible = true; c.baseView = null; } }
+  makeParty(heroId) {
+    this.party = []; for (const id of [heroId, ...data.PLAYABLE.filter((p) => p !== heroId), 'pirri']) { const c = new Character(id, data.characters[id], { team: 'hero', control: id === heroId ? 'player' : 'ai' }); this.view(c, c.def.model); this.party.push(c); this.combat.chars.push(c); }
+    this.hero = this.combat.hero = this.party[0]; this.hero.cooldowns.super = { t: 20, max: this.hero.abilities.super.cooldown }; this.applyMods(); for (const c of this.party) c.hp = c.maxHp; this.hud.setParty(this.hero, this.party.slice(1));
+  }
+  spawnEnemy(type, x, z, group) {
+    const step = this.quests.step, cfg = data.difficulty, m = scaling(cfg, step, data.quests.main.length, data.enemies[type].boss); let def = tuned(data.enemies[type], step, stepOf), scale; if (type === 'smilenus2') m.hp *= clamp(1 - this.hope * 0.04, 0.72, 1.08);
+    const vet = cfg.elite.types.includes(type) && step >= stepOf(cfg.elite.from) && ++this.recruits % cfg.elite.every === 0; if (vet) { def = elite(def, cfg); m.hp *= cfg.elite.hp; m.damage *= cfg.elite.damage; scale = (def.scale ?? 1) * cfg.elite.scale; }
+    const c = new Character(type, def, { team: 'enemy', mods: m, scale }); c.group = group; c.pos.set(x, 0, z); this.zoneMap.resolve(c.pos, c.radius, 'enemy'); c.yaw = yawTo(c.pos, this.hero.pos); this.view(c, def.model); this.combat.add(c); if (vet) { c.addBuff('elite', {}, 1e9, '#ffb030'); this.bus.emit('elite:spawned', { char: c }); } return c;
+  }
+  spawnGroup(g) { for (const [t, x, z] of this.zone.def.groups[g]) this.spawnEnemy(t, x, z, g); }
+  nameOf(who) { return data.characters[who]?.name ?? data.enemies[who]?.name ?? { smilenus: 'Kráľ Smilenus' }[who] ?? Object.values(data.zones).flatMap((z) => z.npcs).find((n) => n.id === who)?.name ?? who; }
+  /** Hrdinovia majú portrét z obálky, ostatným sa odfotí 3D model. */
+  portrait(who) {
+    if (ART[who]) return ART[who]; if (this.portraits[who]) return this.portraits[who]; const N = 160, rig = makeRig(MODEL_OF[who] ?? who), s = new THREE.Scene(), t = new THREE.WebGLRenderTarget(N, N, { samples: 4 }), cam = new THREE.PerspectiveCamera(24, 1, 0.1, 10); t.texture.colorSpace = THREE.SRGBColorSpace;
+    const beast = rig.kind === 'wolf'; animateHuman.length; (beast ? animateBeast : animateHuman)(rig, { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true }, 1, { speed: 0, idle: 0 }); s.background = new THREE.Color('#39435a'); s.environment = this.scene.environment; s.environmentIntensity = 0.6; const k = new THREE.DirectionalLight('#ffd8b0', 3); k.position.set(1.5, 2.5, 3); s.add(k, new THREE.HemisphereLight('#a0b0d8', '#403028', 1.5), rig.group); rig.group.updateMatrixWorld(true); cam.position.set(0.32, 1.7, 1.55); cam.lookAt(0, 1.62, 0);
+    const R = this.renderer, tm = R.toneMapping; R.toneMapping = THREE.NoToneMapping; R.setRenderTarget(t); R.render(s, cam); const px = new Uint8Array(N * N * 4); R.readRenderTargetPixels(t, 0, 0, N, N, px); R.setRenderTarget(null); R.toneMapping = tm; const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N); for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; x.putImageData(im, 0, 0); t.dispose(); rig.dispose(); return (this.portraits[who] = c.toDataURL('image/jpeg', 0.9));
+  }
+
+  // ---- zóny -----------------------------------------------------------------
+  clearZone() { for (const c of this.combat.chars) if (c.team === 'enemy') this.dropView(c); this.combat.clear(); for (const n of this.npcs) { this.scene.remove(n.rig.group); n.rig.dispose(); if (n.mark) this.fx.drop(n.mark); } for (const p of [...this.props, ...this.barriers]) p.remove(); for (const p of this.portals) this.scene.remove(p.mesh); this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.zone?.dispose(); this.zone = null; this.boss = null; this.target = null; }
+  async fade(fn, label = '') { const f = document.getElementById('fade'); document.getElementById('load').textContent = label; f.classList.remove('off'); await wait(this.fast ? 0 : 560); await paint(); fn(); this.warm(); await paint(); f.classList.add('off'); }
+  warm() { this.renderer.compile(this.scene, this.camera); this.last = performance.now(); }
+  setZone(id, pos) {
+    this.clearZone(); const def = data.zones[id]; const z = (this.zone = buildZone(id, def, this.scene)); z.id = id; z.def = def; this.zoneMap = this.combat.map = z.map; this.fx.heightAt = z.map.heightAt; this.env.set(def.environment); this.audio.setZone(id); this.combat.enemyDamage = 1;
+    const [sx, sz] = pos ?? def.spawn; this.party.forEach((c, i) => { c.pos.set(sx + [0, 1.6, -1.6, 0.8][i], 0, sz + [0, 1.4, 1.6, 0.8][i]); z.map.resolve(c.pos, c.radius); z.map.ground(c.pos); c.yaw = def.spawn[2] * Math.PI / 180; c.knock.set(0, 0, 0); c.move.set(0, 0, 0); if (c.downT > 0) { c.downT = 0; c.anim = null; } c.hp = c.maxHp; c.mana = c.maxMana; }); this.camYaw = def.spawn[2] * Math.PI / 180; this.camPitch = 0.2; this.snapCam = true; this.checkpoint = this.hero.pos.clone();
+    this.addNpcs();
+    for (const [i, d] of def.props.entries()) { const p = makeProp(d, z.map, this.scene, z.lights); p.key = `${id}:${i}`; if (this.propDone(d.tag) || this.usedProps[p.key]) p.use(true); this.props.push(p); } for (const d of def.barriers ?? []) if (!reached(this.quests.step, d.after)) this.barriers.push(makeBarrier(d, z.map, this.scene));
+    for (const d of def.portals) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40).scale(1, 1.35, 1).translate(0, 2.2, 0), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uT; void main(){ float r=length(vU),a=atan(vU.y,vU.x); float s=sin(a*3.+r*9.-uT*2.6)*.5+.5; float e=smoothstep(1.,.75,r); vec3 c=mix(vec3(.12,.35,.9),vec3(.75,.92,1.),s*r); gl_FragColor=vec4(c*1.4,e*(.35+s*.5));}' })); m.position.set(d.pos[0], z.map.heightAt(...d.pos), d.pos[1]); m.visible = false; this.scene.add(m); this.portals.push({ ...d, mesh: m, x: d.pos[0], z: d.pos[1] }); }
+    this.hud.bakeMap(z.map, id === 'les' ? 220 : 190, id); this.hud.area(def.name); this.areaNow = new Set(); for (const [t, x, zz] of def.ambient) this.spawnEnemy(t, x, zz); for (const q of this.quests.data.side) { const s = this.quests.side[q.id]; if (q.zone === id && s?.state === 'active') { s.n = 0; if (q.objective.type === 'kill') q.objective.groups.forEach((g) => this.spawnGroup(g)); } }
+  }
+  /** Postavy s `after` prídu do zóny až po splnení danej úlohy. */
+  addNpcs() {
+    for (const n of this.zone.def.npcs) { if (!reached(this.quests.step, n.after) || this.npcs.some((x) => x.id === n.id)) continue; const rig = makeRig(n.model), p = new THREE.Vector3(n.pos[0], 0, n.pos[1]), yaw = n.pos[2] * Math.PI / 180, map = this.zoneMap; map.ground(p); rig.group.position.copy(p); rig.group.rotation.y = yaw; this.scene.add(rig.group); map.add({ x: p.x, z: p.z, r: 0.45, h: 1.8 }); this.npcs.push({ ...n, pos: p, yaw0: yaw, yaw, rig }); }
+  }
+  /** Predmety už splnených úloh sa po načítaní nevracajú. */
+  propDone(tag) { const i = data.quests.main.findIndex((q) => q.objective.tag === tag); if (i >= 0) return i < this.quests.step; const s = data.quests.side.find((q) => q.objective.tag === tag); return ['done', 'return'].includes(this.quests.side[s?.id]?.state); }
+  propNeeded(tag) { const o = this.quests.here?.objective; return (this.quests.started && o?.tag === tag) || data.quests.side.some((q) => q.zone === this.zone.id && q.objective.tag === tag && this.quests.side[q.id]?.state === 'active'); }
+  travel(id) { if (this.moving) return; this.moving = true; this.input.setEnabled(false); this.fade(() => { this.setZone(id); this.moving = false; this.input.setEnabled(true); this.bus.emit('zone:enter', { zone: id }); this.hud.toast(id === 'podsvetie' ? 'Pod trónnou sieňou' : 'Vstupuješ do oblasti', data.zones[id].name); this.quests.enterZone(id); this.save(); }, data.zones[id].name); }
+
+  // ---- priebeh --------------------------------------------------------------
+  async toMenu(clear) { if (clear) this.wipeSave(); this.state = 'menu'; this.input.setEnabled(false); this.hud.show(false); document.getElementById('sub').hidden = true; await this.fade(() => { if (this.party) { for (const c of this.party) this.dropView(c); } this.clearZone(); this.party = null; this.hero = null; this.reset(); this.loadMenu(); }, 'Odotia'); Screens.title(this); }
+  setMood(m) { this.env.set(m); const e = this.env; this.atmos.mood(e.disc, e.mood.sunColor, e.mood.rays ?? 0, e.mood.mist); }
+  loadMenu() { this.zone = buildZone('menu', {}, this.scene); this.fx.heightAt = this.zone.map.heightAt; this.setMood('menu'); this.audio.setZone('menu'); this.menuFocus = null; this.menuRigs = [['mussuh', -1.55, 0.1, 0.22], ['gadin', 0, 0.55, 0], ['belle', 1.5, 0.15, -0.25], ['pirri', 0.72, 1.35, -0.2]].map(([m, x, z, y]) => { const r = makeRig(m); r.group.position.set(x, 0, z); r.group.rotation.y = y; this.scene.add(r.group); r.id = m; return r; }); this.snapCam = true; this.beam.visible = false; }
+  dropMenu() { for (const r of this.menuRigs) { this.scene.remove(r.group); r.dispose(); } this.menuRigs = []; }
+  newGame(hero) { this.immerse(); this.wipeSave(); this.begin({ hero, step: 0 }); } continueGame() { this.immerse(); this.begin(this.savedGame()); }
+  /** Na dotyku celá obrazovka na šírku a displej, ktorý nezhasne. Čo prehliadač nepodporuje, to sa preskočí. */
+  async immerse() {
+    if (!this.input.touch) return; const wake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; wake(); if (!this.wakeOn) { this.wakeOn = true; document.addEventListener('visibilitychange', wake); }
+    try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* hrá sa ďalej v okne */ }
+  }
+  begin(s) {
+    this.audio.start(); this.audio.play('quest'); Screens.closeScreen(); this.state = 'load';
+    return this.fade(() => { this.dropMenu(); this.clearZone(); this.reset(); Object.assign(this.prog, s.prog ?? {}); this.hope = s.hope ?? 0; this.flags = s.flags ?? {}; delete this.flags.final; this.perks = s.perks ?? {}; this.usedProps = s.usedProps ?? {}; this.triggers.done = s.triggers ?? {}; this.quests.step = s.step ?? 0; this.quests.side = s.side ?? {}; this.makeParty(s.hero); const zone = s.zone ?? this.quests.current.zone; this.setZone(zone); this.state = 'play'; this.hud.show(true); this.input.setEnabled(true); this.bus.emit('zone:enter', { zone }); this.quests.enterZone(zone); }, data.zones[s.zone ?? 'mesto'].name);
+  }
+  save() { if (!this.hero || !this.zone) return; const s = { hero: this.hero.id, zone: this.zone.id, step: this.quests.step, quest: this.quests.current?.id, side: this.quests.side, prog: this.prog, hope: this.hope, flags: this.flags, perks: this.perks, usedProps: this.usedProps, triggers: this.triggers.done, level: this.prog.level }; try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { this.memSave = structuredClone(s); } }
+  savedGame() { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (!s || !data.characters[s.hero]) return null; const id = s.quest ?? `m${s.step + 1}`, step = data.quests.main.findIndex((q) => q.id === id); return step < 0 ? null : { ...s, step }; } catch { return this.memSave ?? null; } } wipeSave() { this.memSave = null; try { localStorage.removeItem(SAVE); } catch { /* úložisko nie je dostupné */ } }
+  pause() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.settings(this, () => this.resume(), true); } openUpgrades() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.upgradesScreen(this, () => this.resume()); }
+  halt() { this.state = 'pause'; this.resumable = true; this.input.setEnabled(false); } resume() { Screens.closeScreen(); this.state = 'play'; this.resumable = false; this.input.setEnabled(true); this.last = performance.now(); }
+  onDeath() {
+    if (this.perks.pozehnanie && !this.perks.pozehnanieUsed) { this.perks.pozehnanieUsed = true; const h = this.hero; h.dead = false; h.anim = null; h.hp = h.maxHp * 0.6; h.addBuff('pozehnanie', { invulnerable: 1 }, 3, '#a0f0ff'); this.fx.ring(h.pos, 9, '#a0f0ff', 1); this.combat.area(h, h.pos, 9, 40, { knock: 10 }); this.bus.emit('bark', { who: 'neala', text: 'Jazero si ťa pamätá. Vstaň.' }); return; }
+    this.state = 'dead'; this.input.setEnabled(false); this.slow = 1.6; setTimeout(() => { if (this.state !== 'dead') return; if (this.flags.final) this.finish({ won: false }); else Screens.fallen(this); }, this.fast ? 0 : 2300);
+  }
+  respawn(final) {
+    Screens.closeScreen(); this.fade(() => { delete this.flags.final; const old = this.checkpoint.clone(); if (final) this.quests.step = Math.min(this.quests.step, data.quests.main.length - 1); for (const c of this.party) { c.dead = false; c.anim = null; c.downT = 0; c.buffs = []; c.stunT = c.lockT = 0; } this.setZone(this.zone.id, final ? [0, -26] : [old.x, old.z]); this.checkpoint = old; this.state = 'play'; this.hud.show(true); this.input.setEnabled(true); this.retrying = true; this.quests.enterZone(this.zone.id); this.retrying = false; this.checkpoint = old; }, 'Pirri ťa vracia späť…');
+  }
+  finish({ won = false, knelt = false }) { const e = resolveEnding({ won, knelt, hope: this.hope }, data.endings); this.state = 'end'; this.lastEnding = e.id; this.input.setEnabled(false); this.bus.emit('game:end', e); setTimeout(() => { this.hud.show(false); document.getElementById('sub').hidden = true; if (e.id === 'GOOD_ENDING') this.setMood('menu'); Screens.ending(this, e); }, this.fast ? 0 : won ? 2600 : 700); }
+
+  // ---- interakcie -----------------------------------------------------------
+  nearest() {
+    const h = this.hero.pos; let best = null, bd = 3.1; const t = (d, o) => { if (d < bd) { bd = d; best = o; } };
+    for (const n of this.npcs) t(dist2(h, n.pos), { label: `Porozprávať sa: ${n.name}`, go: () => this.talk(n) }); for (const p of this.props) if (!p.used && this.propNeeded(p.tag)) t(dist2(h, p) - (p.kind === 'cage' ? 0.8 : 0), { label: p.label, go: () => this.useProp(p) });
+    for (const p of this.portals) if (p.mesh.visible) t(dist2(h, p) - 0.6, { label: p.label, go: () => this.travel(p.to) }); for (const b of this.barriers) if (b.opening === undefined) t(dist2(h, { x: b.pos[0], z: b.pos[1] }) - 0.5, { label: 'Preskúmať bránu', go: () => this.bus.emit('bark', { who: 'pirri', text: b.hint }) }); return best;
+  }
+  interact() { if (this.state === 'play' && !this.dialogue.active && this.near) { this.audio.play('ui'); this.near.go(); } } dodge() { const h = this.hero; if (this.state !== 'play' || this.dialogue.active || !h.active || h.dash || h.stunT > 0 || (h.dodgeCd ?? 0) > 0 || h.form) return; const a = this.moveDir(), d = a.lengthSq() > 0.01 ? a.normalize() : new THREE.Vector3(-Math.sin(h.yaw), 0, -Math.cos(h.yaw)); h.dash = { dir: d, speed: 13, t: 0.3 }; if (a.lengthSq() > 0.01) h.yaw = Math.atan2(d.x, d.z); h.queue = []; h.lockT = 0; h.anim = null; h.dodgeT = 0.42; h.dodgeCd = 0.85; this.audio.play('swing'); }
+  useProp(p) { p.use(); this.usedProps[p.key] = true; this.audio.play('pickup'); this.fx.burst(new THREE.Vector3(p.x, this.zoneMap.heightAt(p.x, p.z) + 1, p.z), p.kind === 'brazier' ? '#ff8a40' : '#ffe6a0', 30, { up: 5 }); this.bus.emit('prop:used', { prop: p }); }
+  talk(n) {
+    const q = this.quests, o = q.here?.objective; n.talking = true; const end = () => { n.talking = false; }; if (q.started && o?.type === 'talk' && o.npc === n.id) { this.dialogue.play(o.dialogue, () => { end(); this.bus.emit('npc:talked', { npc: n.id }); }); return; }
+    const s = q.sideFor(n.id); if (s && q.side[s.id]?.state === 'return') { this.dialogue.play(s.doneDialogue, () => { end(); q.finishSide(s); }); return; } if (s) { this.dialogue.play(s.dialogue, () => { end(); q.startSide(s); if (s.objective.type === 'kill') s.objective.groups.forEach((g) => this.spawnGroup(g)); this.save(); }); return; }
+    this.bus.emit('bark', { who: n.id, text: data.dialogues.idle[n.idle ?? n.id].replaceAll('{hero}', this.hero.name) }); setTimeout(end, 2500);
+  }
+  advanceDialogue() { this.audio.play('ui'); this.dialogue.advance(); } choose(i) { this.audio.play('ui'); this.dialogue.choose(i); }
+
+  findTarget() {
+    const q = this.quests, c = q.current; if (!c || !this.hero) return null; const near = (l) => l.reduce((b, p) => (!b || dist2(this.hero.pos, p) < dist2(this.hero.pos, b) ? p : b), null); if (c.zone !== this.zone.id) { const p = this.portals.find((x) => x.to === c.zone); return p ? { x: p.x, z: p.z, h: 4.5, beam: 1 } : null; } const o = c.objective;
+    if (o.type === 'reach') { const a = this.zone.def.areas[o.area]; return { x: a.pos[0], z: a.pos[1], beam: 1 }; } if (o.type === 'talk') { const n = this.npcs.find((x) => x.id === o.npc); return n && { x: n.pos.x, z: n.pos.z, h: 2.5, beam: 1 }; } if (o.type === 'kill') { const e = near(this.combat.chars.filter((x) => x.active && o.groups.includes(x.group)).map((x) => ({ x: x.pos.x, z: x.pos.z, h: x.height * 1.6 + 0.5 }))); if (e) return e; if (o.area) { const a = this.zone.def.areas[o.area]; return { x: a.pos[0], z: a.pos[1], beam: 1 }; } return null; }
+    const p = near(this.props.filter((x) => x.tag === o.tag && !x.used)); return p && { x: p.x, z: p.z, h: p.h, beam: 1 };
+  }
+  /** Ak medzi hrdinom a cieľom stojí múr s bránou, ukazovateľ najprv vedie k bráne. */
+  route(t) { return t && waypoint(this.zone.def, this.hero.pos, t); }
+  checkAreas() { const def = this.zone.def, h = this.hero.pos, now = new Set(); let name = def.name; if (def.sectors) { const a = Math.atan2(h.z, h.x) * 180 / Math.PI; for (const s of def.sectors) if ([a, a + 360].some((v) => v >= s.from && v < s.to)) { now.add(s.id); name = s.name; } } for (const [id, a] of Object.entries(def.areas)) if (Math.hypot(h.x - a.pos[0], h.z - a.pos[1]) < a.r) { now.add(id); name = a.name; } this.hud.area(name); const prev = this.areaNow; this.areaNow = now; for (const a of now) if (!prev.has(a)) this.bus.emit('area:enter', { area: a }); }
+
+  // ---- krok hry -------------------------------------------------------------
+  moveDir() { const a = this.input.axis(), s = Math.sin(this.camYaw), c = Math.cos(this.camYaw); return new THREE.Vector3(s * a.y - c * a.x, 0, c * a.y + s * a.x); }
+  control(dt) {
+    const h = this.hero, i = this.input, w = this.combat; h.dodgeCd = Math.max(0, (h.dodgeCd ?? 0) - dt); if (!h.active) { h.move.set(0, 0, 0); return; } const d = this.moveDir(), fight = w.chars.some((c) => c.team === 'enemy' && c.active && c.ai.awake && dist2(c.pos, h.pos) < 22); this.fighting = fight; let v = h.def.stats.speed * h.stat('speed'); const sp = i.keys.has('ShiftLeft') || i.keys.has('ShiftRight'); if (sp || (!fight && Math.hypot(i.stick.x, i.stick.y) > 0.95)) { if (!fight) v *= 1.45; else if (h.mana > 1) { v *= 1.3; h.mana -= 20 * dt; } } h.move.copy(d).multiplyScalar(v); h.ai.face = false;
+    let s = null; if (this.queued) { s = this.queued.s; this.queued.t -= dt; if (this.queued.t <= 0) this.queued = null; } if (!s || !h.canUse(s)) for (const k of ['a1', 'a2', 'a3']) if (i.held.has(k) && h.canUse(k)) { s = k; break; }
+    if (s && h.canUse(s)) { const a = h.ability(s), t = w.softTarget(h, this.camYaw, a.range ? a.range + 2 : 12, i.touch ? 1.5 : 0.75); const aim = { yaw: ['buff', 'shield', 'heal'].includes(a.type) ? h.yaw : t ? yawTo(h.pos, t.pos) : this.camYaw, target: t }; if (h.use(s, aim, w)) { if (this.queued?.s === s) this.queued = null; } }
+  }
+  step(dt) {
+    this.time += dt; const h = this.hero; if (this.slow > 0) { this.slow -= dt; dt *= 0.3; } else if (this.fx.stop > 0) { this.fx.stop -= dt; dt *= 0.12; } const talk = this.dialogue.active; if (talk) { this.inTalk += dt; h.move.set(0, 0, 0); for (const c of this.combat.chars) if (c.team === 'hero' && c !== h && !c.busy) c.move.set(0, 0, 0); } else { this.control(dt); this.combat.tick(dt); this.checkAreas(); this.triggers.tick(dt); this.near = this.state === 'play' ? this.nearest() : null; this.audio.combat = this.fighting ? 1 : 0; }
+    this.hud.prompt(!talk && this.near ? this.near.label : ''); this.target = this.route(this.findTarget()); const b = this.beam; b.visible = !!this.target?.beam && !talk && dist2(h.pos, this.target) > 5; if (b.visible) b.position.set(this.target.x, this.zoneMap.heightAt(this.target.x, this.target.z), this.target.z);
+    for (const p of this.portals) { p.mesh.visible = reached(this.quests.step, p.after); p.mesh.material.uniforms.uT.value += dt; } for (const p of this.props) p.update(dt, this.time); for (const g of this.barriers) { if (g.group.pulse) g.group.pulse.material.uniforms.uT.value = this.time; if (g.opening !== undefined && g.opening < 1) { g.opening += dt * 0.4; g.group.position.y += dt * (g.kind === 'gate' ? 2.4 : 0); if (g.kind === 'magic') g.group.scale.y = Math.max(0.001, 1 - g.opening); if (g.opening >= 1) g.group.visible = false; } }
+  }
+
+  syncViews(dt) {
+    for (const c of this.combat.chars) { const r = c.view; if (!r) continue; const g = r.group; g.position.copy(c.pos); if (c.form) g.position.y -= 0.6; c.vy = c.vy === undefined ? c.yaw : c.vy + angDiff(c.vy, c.yaw) * (1 - Math.exp(-16 * dt)); g.rotation.y = c.vy; const sp = c.dash ? 2 : Math.min(c.speedNow ?? 0, 12); c.idleT = sp > 0.3 ? 0 : (c.idleT ?? 0) + dt; const o = { speed: this.dialogue.active ? 0 : sp, guard: c.team === 'enemy' ? !!c.ai.awake : this.fighting, idle: c.idleT }; this.face(c, o, c.vy); (r.kind === 'dragon' ? animateDragon : r.kind === 'cat' || r.kind === 'wolf' ? animateBeast : animateHuman)(r, c, dt, o); if (r.b.weapon) { r.b.weapon.scale.setScalar(c.swordOut ? 0.001 : 1); this.weaponTrail(c, r); }
+      if (c.corpseT > 2.6) g.position.y -= (c.corpseT - 2.6) * 0.9; const u = r.material.userData.u, f = c.hitT > 0 ? Math.min(0.32, c.hitT * 1.8) : 0; u.uFlash.value.setRGB(f, f * 0.55, f * 0.4); const buff = c.buffs.find((b) => b.color && !b.mods.invisible); if (buff && f <= 0) u.uFlash.value.set(buff.color).multiplyScalar(0.05 + Math.sin(this.time * 9) * 0.02 + (buff.mods.invulnerable ? 0.16 : 0)); u.uGlow.value = c.stat('glow', 0) ? 3.2 : 1; const ghost = c.invisible; r.ghost(ghost); u.uFade.value = ghost ? 0.18 : 1;
+      if (c.shield > 0 && !c.dome) { c.dome = new THREE.Mesh(new THREE.SphereGeometry(1.25, 28, 18), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN,vV; void main(){vec4 p=modelViewMatrix*vec4(position,1.); vN=normalMatrix*normal; vV=-p.xyz; gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 vN,vV; void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2); gl_FragColor=vec4(vec3(1.,.82,.4)*(f*1.5+.05),f);}' })); this.scene.add(c.dome); } if (c.dome) { c.dome.visible = c.shield > 0; c.dome.position.copy(c.pos).setY(c.pos.y + 1); } }
+    const h = this.hero; for (const n of this.npcs) { const d = dist2(n.pos, h.pos), w = d < 5 ? yawTo(n.pos, h.pos) : n.yaw0; n.yaw += angDiff(n.yaw, w) * (1 - Math.exp(-4 * dt)); n.rig.group.rotation.y = n.yaw; if (d < 45) { const o = { speed: 0, idle: 0 }; this.face(n, o, n.yaw); if (o.look === undefined && d < 7) { o.look = angDiff(n.yaw, yawTo(n.pos, h.pos)); if (Math.abs(o.look) > 1.5) o.look = undefined; } animateHuman(n.rig, STILL, dt, o); } n.offer = !!this.quests.sideFor(n.id); if (n.offer && !n.mark) { n.mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.13).scale(1, 1.8, 1), new THREE.MeshBasicMaterial({ color: '#ffd25e' })); this.scene.add(n.mark); } if (n.mark) { n.mark.visible = n.offer && !this.dialogue.active; n.mark.position.set(n.pos.x, n.pos.y + 2.25 + Math.sin(this.time * 3) * 0.06, n.pos.z); n.mark.rotation.y += dt * 2; } } for (const p of this.props) if (p.rig && p.group.visible) animateHuman(p.rig, STILL, dt, { speed: p.t > 0 ? 3 : 0, idle: 0 });
+  }
+  weaponTrail(c, r) {
+    const a = c.anim, on = !!a && SWING.has(a.name) && r.blade && a.t / a.dur > a.windup * 0.8 && a.t / a.dur < a.windup + 0.34; if (!on && !this.fx.trails.has(c.uid)) return;
+    r.b.weapon.updateWorldMatrix(true, false); this.fx.trail(c.uid, TB.set(0, 0, r.blade * 0.3).applyMatrix4(r.b.weapon.matrixWorld), TT.set(0, 0, r.blade).applyMatrix4(r.b.weapon.matrixWorld), c.def.id === 'gadin' || c.id === 'gadin' ? '#6fc4ff' : c.def.boss ? '#ff7a40' : '#dfe6f0', on);
+  }
+  /** Kam sa postava pozerá, či práve hovorí a ako sa tvári. */
+  face(c, o, yaw) {
+    const h = this.hero, id = c.id ?? c.def?.id, mine = c.def?.model; if (this.dialogue.active) { o.talk = this.time < this.talkEnd && (this.speaker === id || (mine && this.speaker === mine)); const other = this.speaker === id || c !== h ? h : this.npcs.find((n) => n.id === this.speaker) ?? this.combat.chars.find((x) => x.id === this.speaker || x.def.model === this.speaker); if (other && other !== c) o.look = angDiff(yaw, yawTo(c.pos, other.pos)); if (c.team === 'enemy') o.mood = 'angry'; }
+    else { const t = c.target ?? c.ai?.target ?? (c === h ? this.near?.at : null); if (t?.pos && t !== c && !t.dead) o.look = angDiff(yaw, yawTo(c.pos, t.pos)); }
+    if (o.look !== undefined && Math.abs(o.look) > 1.9) o.look = undefined;
+  }
+  updateLights(dt, at) {
+    this.lampT = (this.lampT ?? 0) - dt; if (this.lampT <= 0) { this.lampT = 0.25; this.lit = this.zone.lights.map((l) => [l, l.pos.distanceTo(at)]).filter((x) => x[1] < 46).sort((a, b) => a[1] - b[1]).map((x) => x[0]); } this.lamps.forEach((l, i) => { const s = this.lit?.[i]; if (!s) { l.intensity = 0; return; } l.position.copy(s.pos).y += 0.25; l.color.set(s.color); l.intensity = s.power * 26 * (s.flame ? 0.88 + Math.sin(this.time * 11 + i * 3) * 0.07 + Math.sin(this.time * 23 + i) * 0.05 : 1); });
+    this.flameT = (this.flameT ?? 0) - dt; if (this.flameT <= 0 && this.lit) { this.flameT = 0.05; for (const l of this.lit.slice(0, 14)) if (l.flame) this.fx.flame(l.pos, l.color, l.big ?? (l.power > 2 ? 2 : 1)); const z = this.zone; if (z.fireflies || z.embers) for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28, d = 3 + Math.random() * 18, x = at.x + Math.cos(a) * d, y = at.y + (z.embers ? -3 + Math.random() * 5 : 0.4 + Math.random() * 2.4), q = at.z + Math.sin(a) * d; this.fx.particle(x, y, q, (Math.random() - 0.5), z.embers ? 1.2 : 0.2, (Math.random() - 0.5), z.embers ?? z.fireflies, 0.13, 2.2, 0.3); } }
+  }
+
+  updateCamera(dt) {
+    const cam = this.camera, h = this.hero, L = this.input.takeLook(dt); const dragon = !!h.form; this.camYaw -= L.x * 0.0026; this.camPitch = clamp(this.camPitch + L.y * 0.0022, -0.35, 1.15); this.zoom = clamp(this.zoom + L.zoom * 0.5, 3.2, 9);
+    let pos, look; const who = this.dialogue.active && this.speaker && (this.npcs.find((n) => n.id === this.speaker) ?? this.combat.chars.find((c) => c.id === this.speaker || c.def.model === this.speaker));
+    if (this.dialogue.active && who) { const s = who.scale ?? 1, cat = who.id === 'pirri', y = who.pos.y + (cat ? 0.42 : 1.55 * s); let d = who === h ? h.yaw : yawTo(who.pos, h.pos); if (dist2(who.pos, h.pos) < 0.5) d = h.yaw; const R = cat ? 1.35 : 1.75 * s + 0.35; if (this.lastWho !== who && who !== h && who.yaw !== undefined) who.yaw = who.vy = d; if (this.lastWho !== who) this.talkAng = this.freeAngle(who, d, R); const a = d + this.talkAng; pos = new THREE.Vector3(who.pos.x + Math.sin(a) * R, y + 0.12, who.pos.z + Math.cos(a) * R); look = new THREE.Vector3(who.pos.x + Math.cos(a) * -0.22, y - 0.12 * s, who.pos.z + Math.sin(a) * 0.22); if (this.lastWho !== who) { this.lastWho = who; this.snapCam = true; } who.vy = who.vy ?? 0; if (who.yaw !== undefined && who !== h && who.active !== false) who.yaw += angDiff(who.yaw, yawTo(who.pos, h.pos)) * Math.min(1, dt * 5); }
+    else {
+      if (this.lastWho) { this.lastWho = null; this.snapCam = true; } const D = dragon ? this.zoom + 5.5 : this.zoom, cp = Math.cos(this.camPitch), f = new THREE.Vector3(-Math.sin(this.camYaw) * cp, Math.sin(this.camPitch), -Math.cos(this.camYaw) * cp); look = h.pos.clone(); look.y += dragon ? 3.4 : 1.55; look.x -= Math.cos(this.camYaw) * 0.45; look.z += Math.sin(this.camYaw) * 0.45;
+      let d = D; const p = new THREE.Vector3(), z = this.zoneMap; for (let t = 0.5; t <= D; t += 0.25) { p.copy(look).addScaledVector(f, t); const g = z.heightAt(p.x, p.z); if (p.y < g + 0.25 || z.near(p.x, p.z).some((c) => c.h > 1.5 && !(c.r < 0.6) && p.y - g < c.h && inBox(p, c))) { d = Math.max(0.7, t - 0.35); break; } } this.camDist = d < this.camDist ? d : damp(this.camDist, d, 5, dt); pos = look.clone().addScaledVector(f, this.camDist); const g = this.zoneMap.heightAt(pos.x, pos.z) + 0.25; if (pos.y < g) pos.y = g;
+    }
+    if (this.snapCam) { this.camPos.copy(pos); this.camLook = look.clone(); this.snapCam = false; } else { const k = this.dialogue.active ? 6 : 22; this.camPos.lerp(pos, 1 - Math.exp(-k * dt)); this.camLook.lerp(look, 1 - Math.exp(-k * dt)); } cam.position.copy(this.camPos); this.atmos.shock(this.fx.wave); const s = this.fx.shakeAmt; if (s > 0) { cam.position.x += (Math.random() - 0.5) * s * 0.35; cam.position.y += (Math.random() - 0.5) * s * 0.35; } cam.lookAt(this.camLook); const F = this.dialogue.active ? 40 : (h.dash || h.stat('speed') > 1.3 ? 64 : 58) + (cam.aspect < 0.8 ? 12 : 0) - this.fx.kick * 5; if (Math.abs(cam.fov - F) > 0.1) { cam.fov = this.dialogue.active ? F : damp(cam.fov, F, 8, dt); cam.updateProjectionMatrix(); }
+    this.cull(who);
+  }
+  /** Skryje postavy nalepené na kamere, ďaleko za ňou alebo za hranicou dohľadu. */
+  cull(who) {
+    const cam = this.camera, f = PV.set(0, 0, -1).applyQuaternion(cam.quaternion), fx = f.x, fz = f.z, talk = this.dialogue.active, near = talk ? 1.35 : 0.85;
+    const test = (c, g) => { const x = c.pos.x - cam.position.x, z = c.pos.z - cam.position.z, d = Math.hypot(x, z), s = c.scale ?? 1; g.visible = c === who || !((d < near * s && cam.position.y - c.pos.y < 2.4 * s && !c.form && (talk || c !== this.hero || d < 0.6)) || (d > 9 * s && x * fx + z * fz < -4 * s) || d > 85); };
+    for (const c of this.combat.chars) if (c.view) { test(c, c.view.group); if (c.view.kind === 'cat') { const d = c.pos.distanceTo(cam.position), top = this.input.touch || this.quality === 'low' ? 7 : 14; c.view.group.traverse((m) => { const f = m.geometry?.userData.shells; if (f) m.geometry.setDrawRange(0, Math.min(f[0], d < 2.5 ? top : d < 6 ? 8 : 5) * f[1]); }); } } for (const n of this.npcs) test(n, n.rig.group);
+  }
+  /** Uhol záberu na hovoriaceho, z ktorého nestojí v ceste iná postava ani stena. */
+  freeAngle(who, yaw, R) {
+    const others = [...this.combat.chars, ...this.npcs].filter((c) => c !== who && c.id !== 'pirri'), score = (o) => { const a = yaw + o, dx = Math.sin(a), dz = Math.cos(a); let bad = Math.abs(o) * 0.4; for (const c of others) { const x = c.pos.x - who.pos.x, z = c.pos.z - who.pos.z, t = clamp(x * dx + z * dz, 0, R + 0.7); if (Math.hypot(x - dx * t, z - dz * t) < 0.75) bad += 5; } if (this.zoneMap.solidAt({ x: who.pos.x + dx * R, y: who.pos.y + 1, z: who.pos.z + dz * R })) bad += 6; return bad; };
+    return [0.5, -0.5, 0.85, -0.85, 0.15, 1.25, -1.25, 1.7, -1.7].reduce((b, o) => (score(o) < score(b) ? o : b));
+  }
+  menuEmbers(dt) { // iskry a čarovný dym ako okolo loga
+    this.emberT = (this.emberT ?? 0) - dt; if (this.emberT > 0) return; this.emberT = 0.07; const r = Math.random; const s = r() < 0.5 ? -1 : 1; this.fx.particle(s * (1.5 + r() * 5), 0.1 + r() * 1.5, -1 + r() * 4, (r() - 0.5) * 0.7 - s * 0.2, 0.35 + r() * 0.7, (r() - 0.5) * 0.4, s < 0 ? '#ff9a3c' : r() < 0.6 ? '#a06aff' : '#5ab8ff', 0.035 + r() * 0.045, 3 + r() * 2.5, 0.05, 0, 0.1);
+  }
+  menuCamera(dt) {
+    this.menuEmbers(dt);
+    this.time += dt; const c = this.camera, f = this.menuRigs.find((r) => r.id === this.menuFocus), tall = c.aspect < 0.85, sw = Math.sin(this.time * 0.13) * 0.35; let pos, look; if (f) { const p = f.group.position; pos = new THREE.Vector3(p.x + 0.7 + sw * 0.3, tall ? 1.35 : 1.45, p.z + (tall ? 4.6 : 3.5)); look = new THREE.Vector3(p.x + (tall ? 0 : 0.75), tall ? 0.45 : 1.02, p.z); } else { pos = new THREE.Vector3(0.2 + sw, tall ? 1.6 : 1.25, tall ? 8.4 : 6.9); look = new THREE.Vector3(0.05, tall ? 1.9 : 1.5, 0); }
+    if (this.snapCam) { this.camPos.copy(pos); this.camLook = look; this.snapCam = false; } else { this.camPos.lerp(pos, 1 - Math.exp(-3 * dt)); this.camLook.lerp(look, 1 - Math.exp(-3 * dt)); } c.position.copy(this.camPos); c.lookAt(this.camLook); const F = 44; if (c.fov !== F) { c.fov = F; c.updateProjectionMatrix(); } for (const r of this.menuRigs) (r.kind === 'cat' ? animateBeast : animateHuman)(r, STILL, dt, { speed: 0, guard: r.id !== 'pirri', idle: 0 }); this.env.update(dt, CENTER); this.fx.update(dt); this.updateLights(dt, CENTER);
+  }
+
+  project(p) { const v = PV.copy(p).project(this.camera); const behind = v.z > 1; return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, behind, hidden: behind || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1 }; }
+  resize() { const w = innerWidth, h = innerHeight, s = this.quality === 'low' ? Math.min(this.scale, 0.8) : this.scale; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(s); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(s); this.composer.setSize(w, h); this.fx.pm.uniforms.uK.value = h * s * 0.9; }
+  setQuality(q) { this.quality = q; const m = Math.min(devicePixelRatio || 1, 1.5); this.scale = q === 'high' ? Math.min(devicePixelRatio || 1, 2) : m; const low = q === 'low', sh = !low; if (this.env.sun.castShadow !== sh) this.env.sun.castShadow = sh; this.usePost = !low; this.resize(); }
+  /** Pri nízkom FPS najprv klesá rozlíšenie, potom sa vypnú efekty. */
+  adapt(ms) { if (this.quality !== 'auto') return; this.frameAvg = this.frameAvg * 0.97 + ms * 0.03; this.adaptT = (this.adaptT ?? 0) + ms; if (this.adaptT < 2500) return; if (this.frameAvg > 27) { if (this.scale > 0.75) { this.scale = Math.max(0.7, this.scale - 0.2); this.resize(); } else if (this.usePost !== false) this.usePost = false; else if (this.env.sun.castShadow) this.env.sun.castShadow = false; else return; this.adaptT = 0; this.frameAvg = 18; } }
+
+  frame(now) {
+    const ms = clamp(now - (this.last ?? now), 0, 200); this.last = now; const dt = clamp(ms / 1000, 0.001, 0.05); if (!this.zone || this.state === 'load') return;
+    if (this.hero && this.state !== 'menu') { if (this.state !== 'pause') this.advance(dt); } else this.menuCamera(dt); tickWind(this.time); if (this.noRender) return;
+    if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.composer.render(dt); if (!document.hidden) this.adapt(ms);
+  }
+  advance(dt) { this.step(dt); if (!this.hero || !this.zone) return; this.syncViews(dt); this.updateCamera(dt); this.fx.listener.copy(this.hero.pos); this.fx.update(dt); this.updateLights(dt, this.hero.pos); this.env.update(dt, this.hero.pos); this.hud.update(dt); }
+  async start() { await document.fonts?.ready; this.loadMenu(); this.warm(); this.state = 'menu'; Screens.title(this); const loop = (t) => { requestAnimationFrame(loop); this.frame(t); }; requestAnimationFrame(loop); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
+}
+const SWING = new Set(['slash', 'overhead', 'charge']), TB = new THREE.Vector3(), TT = new THREE.Vector3();
+const PV = new THREE.Vector3(), CENTER = new THREE.Vector3(), STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), paint = () => new Promise((r) => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 120); });
+function inBox(p, c) { if (c.r !== undefined) return Math.hypot(p.x - c.x, p.z - c.z) < c.r + 0.2; const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = p.x - c.x, dz = p.z - c.z; return Math.abs(dx * k - dz * s) < c.hx + 0.2 && Math.abs(dx * s + dz * k) < c.hz + 0.2; }
