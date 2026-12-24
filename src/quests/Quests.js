@@ -6,6 +6,7 @@ export class QuestSystem {
     bus.on('enemy:killed', ({ char }) => this.each('kill', (o) => o.groups.includes(char.group)));
     bus.on('area:enter', ({ area }) => this.each('reach', (o) => o.area === area));
     bus.on('prop:used', ({ prop }) => this.each(['collect', 'interact'], (o) => o.tag === prop.tag));
+    bus.on('escort:out', ({ quest }) => this.each('escort', (o) => o === quest.objective));
     bus.on('npc:talked', ({ npc }) => this.each('talk', (o) => o.npc === npc));
   }
   get current() { return this.data.main[this.step] ?? null; }
@@ -41,7 +42,7 @@ export class QuestSystem {
     return this.data.side.find((q) => q.giver === npc && q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active'
       && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step));
   }
-  startSide(q) { this.side[q.id] = { state: 'active', n: 0 }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
+  startSide(q) { this.side[q.id] = { state: 'active', n: 0, ...(q.objective.type === 'escort' && { free: [], out: [] }) }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
   finishSide(q) { this.side[q.id].state = 'done'; this.bus.emit('side:done', { quest: q }); this.bus.emit('quest:update', {}); }
   get activeSide() { return this.data.side.filter((q) => q.zone === this.zone && ['active', 'return'].includes(this.side[q.id]?.state)); }
 }

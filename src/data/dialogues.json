@@ -179,6 +179,8 @@
   "povstalec1_done": [
     { "who": "povstalec1", "text": "Dnes sa vyspia aj deti. Ďakujeme." }
   ],
+  "fusal": [{"who": "fusal", "text": "Psst! Tu dole. Nie, nižšie. Ja som Fusal, lesný škriatok, a nie, nekradnem lyžičky."}, {"who": "pirri", "text": "To hovorí každý škriatok."}, {"who": "fusal", "text": "Smilenusovi vojaci prišli do lesa so sieťami. Vzali mi rodinu. Quv, moju ženu. Nolkina, Tuktu aj malého Ho."}, {"who": "fusal", "text": "Držia ich v temnici za západnou bránou nádvoria. Lámu tam kameň od svitania do tmy. V putách."}, {"who": "belle", "text": "Vyvedieme ich. Všetkých štyroch."}, {"who": "fusal", "text": "Ochranka ich nenechá odísť. Pôjdu po vás celou cestou, z každých dverí. Priveďte mi ich sem, pred bránu. Prosím."}],
+  "fusal_done": [{"who": "ho", "text": "Ocko! Ocko, videl si, ako rýchlo bežím?"}, {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."}, {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."}, {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."}, {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}],
   "idle": {
     "radim": "Čepeľ treba brúsiť každý deň. Odvahu tiež.",
     "agata": "Dávajte na seba pozor. Obväzov mám málo.",
@@ -193,6 +195,17 @@
     "elina": "Narovnaj sa, {hero}. Hrad ťa sleduje.",
     "zora_hrad": "Hradby držíme. Ty drž krok.",
     "povstalec3": "Nikdy som nebol v hrade. Je tu menej zlata, než hovorili.",
-    "povstalec4": "Našla som brata! Stál pri kasárňach s kladivom od Radima."
+    "povstalec4": "Našla som brata! Stál pri kasárňach s kladivom od Radima.",
+    "ehtna": "Dýchajte zhlboka. Áno, takto. Predpisujem vám menej mečov a viac polievky.",
+    "urshula": "Čerstvý chlieb, ešte teplý! Pre teba, {hero}, aj s kôrkou navyše. Kráľ z neho daň nedostane.",
+    "icbon": "Deti sa pýtajú, prečo z učebníc zmizol kráľ Alwin. Hovorím im, že dobrí králi sa občas vrátia.",
+    "ynudu": "Pomaly, nech ich nevyplašíš. Ten na pleci je Hrášok. Nosí listy povstalcom, ale to si odo mňa nepočul.",
+    "mestan3": "Vrany z polí sa sťahujú do mesta. Starí vravia, že cítia zmenu.",
+    "mestan4": "Doktor Ehtna mi vyliečil kolená. Teraz ma bolia iba nohy.",
+    "fusal": "Tadiaľto chodia veľké čižmy. Keď vyčistíte nádvorie, príďte. Mám prosbu.",
+    "quv": "Doma v lese mám hríbový koláč. Ak ho Fusal nespálil.",
+    "nolkin": "Ten kameň, čo som lámal? Každý druhý som zámerne pokazil.",
+    "tukta": "Naučila som sa pískať ako strážnik. Zišlo sa mi to dvakrát.",
+    "ho": "Keď vyrastiem, budem rytier. Taký na veľkom jazvecovi."
   }
 }

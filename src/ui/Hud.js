@@ -48,7 +48,7 @@ export class Hud {
   }
 
   // ---- texty vo svete -------------------------------------------------------
-  text(char, txt, cls) { if (this.floats.length > 26) this.floats.shift().e.remove(); const e = document.createElement('div'); e.className = `f ${cls}`; e.textContent = txt; $('floats').append(e); this.floats.push({ e, p: char.pos.clone().setY(char.pos.y + char.height * 1.25 + (char.form ? 2.5 : 0)), t: 0, x: (Math.random() - 0.5) * 50, d: cls === 'crit' ? 1.1 : 0.8 }); }
+  text(char, txt, cls) { if (this.floats.length > 26) this.floats.shift().e.remove(); const e = document.createElement('div'); e.className = `f ${cls}`; e.textContent = txt; $('floats').append(e); this.floats.push({ e, p: char.pos.clone().setY(char.pos.y + char.height * 1.25 + (char.hover ? 2.5 : 0)), t: 0, x: (Math.random() - 0.5) * 50, d: cls === 'crit' ? 1.1 : 0.8 }); }
   updateFloats(dt) { for (const f of this.floats) { f.t += dt; const s = this.g.project(f.p), k = f.t / f.d; f.e.style.transform = `translate(${s.x + f.x * k}px,${s.y - 60 * (1 - (1 - k) ** 2)}px) translate(-50%,-50%)`; f.e.style.opacity = s.hidden ? 0 : 1 - Math.max(0, k - 0.6) / 0.4; } this.floats = this.floats.filter((f) => f.t < f.d || (f.e.remove(), false)); }
   clearFloats() { this.floats.forEach((f) => f.e.remove()); this.floats = []; this.bars.forEach((b) => b.remove()); this.bars.clear(); }
   updateBars() {
@@ -61,7 +61,7 @@ export class Hud {
   quest() {
     const q = this.g.quests, c = q.current; if (!c) return; const here = q.here, o = c.objective, n = q.need(o); setT($('q-kind'), 'Hlavná úloha'); setT($('q-title'), c.title);
     $('q-text').innerHTML = here ? esc(o.text) + (n > 1 ? ` <b>${q.progress}/${n}</b>` : '') : `Pokračuj do oblasti ${esc(this.g.data.zones[c.zone].name)}`;
-    $('q-side').innerHTML = q.activeSide.map((s) => { const st = q.side[s.id], m = q.need(s.objective); return `<div>${esc(s.title)}: ${st.state === 'return' ? 'vráť sa po odmenu' : `${esc(s.objective.text)} <b>${st.n}/${m}</b>`}</div>`; }).join('');
+    $('q-side').innerHTML = q.activeSide.map((s) => { const st = q.side[s.id], m = q.need(s.objective); return `<div>${esc(s.title)}: ${st.state === 'return' ? 'vráť sa po odmenu' : `${esc(st.free?.length || st.n ? s.objective.text2 ?? s.objective.text : s.objective.text)} <b>${st.free && !st.n && !st.free.length ? 0 : st.n}/${m}</b>`}${st.free?.length && st.state === 'active' ? ` · idú s tebou: ${st.free.length}` : ''}${``}</div>`; }).join('');
   }
   area(name) { setT($('m-area'), name); }
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }

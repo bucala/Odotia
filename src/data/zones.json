@@ -14,7 +14,13 @@
       { "id": "radim", "name": "Kováč Radim", "model": "kovac", "pos": [-38, 6, 90] },
       { "id": "agata", "name": "Bylinkárka Agáta", "model": "agata", "pos": [11, 11, 220] },
       { "id": "mestan1", "name": "Mešťan", "model": "mestan", "pos": [-9, 14, 140] },
-      { "id": "mestan2", "name": "Mešťanka", "model": "mestanka", "pos": [-13, -8, 40] }
+      { "id": "mestan2", "name": "Mešťanka", "model": "mestanka", "pos": [-13, -8, 40] },
+      {"id": "ehtna", "name": "Lekár Dr. Ehtna", "model": "ehtna", "pos": [2.6, 44, 180], "path": [[2.6, 44], [2.4, 22], [-2.4, 22], [-2.4, 44]], "speed": 1.15},
+      {"id": "urshula", "name": "Pekárka Urshula", "model": "urshula", "pos": [6.5, 9, 180], "path": [[6.5, 9], [-5.5, 9.5], [-6, -4], [6, -3]], "speed": 1.1},
+      {"id": "icbon", "name": "Učiteľ Icbon", "model": "icbon", "pos": [-18, 2, 270], "path": [[-18, 2], [-33, 2], [-33, 5.6], [-18, 6]], "speed": 1.0},
+      {"id": "ynudu", "name": "Chovateľ holubov Ynudu", "model": "ynudu", "pos": [-3.4, -10, 90], "path": [[-3.4, -10], [3.4, -9.6], [3, -13], [-3, -13]], "speed": 0.8},
+      {"id": "mestan3", "name": "Mešťan", "model": "mestan", "pos": [25, 36, 180], "path": [[25, 36], [25.6, 19], [27.2, 15], [27.4, 5], [27.2, 15], [25.6, 19]], "speed": 1.3},
+      {"id": "mestan4", "name": "Mešťanka", "model": "mestanka", "pos": [-24, 34, 180], "path": [[-24, 34], [-24.6, 20], [-25.8, 15], [-25.6, 6], [-25.8, 15], [-24.6, 20]], "speed": 1.25}
     ],
     "props": [
       { "kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-22, 31] },
@@ -89,16 +95,20 @@
       "hrobka": { "name": "Hrobka kráľov", "pos": [-66, -64], "r": 16 },
       "ucenci": { "name": "Nádvorie učencov", "pos": [67, -25], "r": 20 },
       "kniznica": { "name": "Kráľovská knižnica", "pos": [66, -64], "r": 16 },
-      "siena": { "name": "Trónna sieň", "pos": [0, -54], "r": 20 }
+      "siena": { "name": "Trónna sieň", "pos": [0, -54], "r": 20 },
+      "temnica": {"name": "Temnica", "pos": [-66, 30], "r": 21},
+      "brana_hrad": {"name": "Pred hradnou bránou", "pos": [0, 74], "r": 9}
     },
     "rooms": {
       "predhradie": [-44, 60, 44, 84], "dolne": [-44, 2, 44, 60], "horne": [-44, -32, 44, 2], "siena": [-17, -84, 17, -32],
-      "kasarne": [44, 4, 88, 56], "zahrady": [-88, -46, -44, -5], "hrobka": [-78, -80, -54, -46], "ucenci": [44, -46, 88, -5], "kniznica": [54, -80, 78, -46]
+      "kasarne": [44, 4, 88, 56], "zahrady": [-88, -46, -44, -5], "hrobka": [-78, -80, -54, -46], "ucenci": [44, -46, 88, -5], "kniznica": [54, -80, 78, -46],
+      "temnica": [-88, 4, -44, 56]
     },
     "doors": [
       { "pos": [0, 60], "rooms": ["predhradie", "dolne"] }, { "pos": [0, 2], "rooms": ["dolne", "horne"] }, { "pos": [0, -32], "rooms": ["horne", "siena"] },
       { "pos": [44, 20], "side": true, "rooms": ["dolne", "kasarne"] }, { "pos": [-44, -22], "side": true, "rooms": ["horne", "zahrady"] }, { "pos": [-66, -46], "rooms": ["zahrady", "hrobka"] },
-      { "pos": [44, -23], "side": true, "rooms": ["horne", "ucenci"] }, { "pos": [66, -46], "rooms": ["ucenci", "kniznica"] }
+      { "pos": [44, -23], "side": true, "rooms": ["horne", "ucenci"] }, { "pos": [66, -46], "rooms": ["ucenci", "kniznica"] },
+      {"pos": [-44, 16], "side": true, "rooms": ["dolne", "temnica"]}
     ],
     "npcs": [
       { "id": "oldrich", "name": "Kancelár Oldrich", "model": "oldrich", "pos": [-26, -10, 90] },
@@ -106,7 +116,12 @@
       { "id": "elina", "name": "Elina, kráľovská vychovávateľka", "model": "elina", "pos": [77.5, 22, 80], "after": "h_kobky" },
       { "id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [9, -15, 270], "after": "m14", "idle": "zora_hrad" },
       { "id": "povstalec3", "name": "Povstalec", "model": "povstalec", "pos": [13, -18, 250], "after": "m14" },
-      { "id": "povstalec4", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [12, -9, 220], "after": "m14" }
+      { "id": "povstalec4", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [12, -9, 220], "after": "m14" },
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "pos": [-12, 71, 120]},
+      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "out": "s_fusal", "pos": [-14.2, 72.4, 100]},
+      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "out": "s_fusal", "pos": [-13.6, 68.6, 60]},
+      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "out": "s_fusal", "pos": [-10.4, 73.6, 150]},
+      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "out": "s_fusal", "pos": [-10.6, 69.4, 60]}
     ],
     "props": [
       { "kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 40] },
@@ -127,7 +142,11 @@
       { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-57, -12] },
       { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-80, -14] },
       { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-54, -40] },
-      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-74, -40] }
+      { "kind": "rose", "tag": "ruze", "label": "Odtrhnúť ružu", "pos": [-74, -40] },
+      {"kind": "slave", "tag": "rodina", "who": "quv", "label": "Rozbiť putá: Quv", "pos": [-74, 15], "yaw": 0.3, "scale": 0.6},
+      {"kind": "slave", "tag": "rodina", "who": "nolkin", "label": "Rozbiť putá: Nolkin", "pos": [-77, 46], "yaw": 0.2, "scale": 0.62},
+      {"kind": "slave", "tag": "rodina", "who": "tukta", "label": "Rozbiť putá: Tukta", "pos": [-56, 47], "yaw": -0.2, "scale": 0.55},
+      {"kind": "slave", "tag": "rodina", "who": "ho", "label": "Rozbiť putá: Ho", "pos": [-65, 29], "yaw": 2.6, "scale": 0.44}
     ],
     "portals": [{ "id": "do_podsvetia", "to": "podsvetie", "pos": [0, -76], "label": "Zostúpiť do podsvetia", "after": "m18" }],
     "barriers": [
@@ -137,7 +156,8 @@
       { "pos": [-66, -46], "hx": 3.4, "after": "h_zahrady", "kind": "magic", "hint": "Hrobku drží kliatba záhrad. Zbavme sa toho, kto ju živí." },
       { "pos": [44, -23], "hx": 2.5, "side": true, "after": "h_hrobka", "kind": "magic", "hint": "Pečať pekelného mága. Prelomí ju iba kráľovská krv alebo kráľovský duch." },
       { "pos": [66, -46], "hx": 3.4, "after": "h_vespera", "kind": "magic", "hint": "Kým Vespera stojí, knižnica zostane zamknutá." },
-      { "pos": [0, -32], "hx": 3.4, "after": "h_prisaha", "kind": "gate", "hint": "Trónnu sieň otvorí kráľovská pečať. A nevojdeme tam bez Zorinho plánu." }
+      { "pos": [0, -32], "hx": 3.4, "after": "h_prisaha", "kind": "gate", "hint": "Trónnu sieň otvorí kráľovská pečať. A nevojdeme tam bez Zorinho plánu." },
+      {"pos": [-44, 16], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Temnica je zamknutá. Najprv nádvorie."}
     ],
     "groups": {
       "nadvorie": [["straz", -6, 32], ["straz", 6, 32], ["lukostrelec", -14, 22], ["lukostrelec", 14, 22], ["vojak", 0, 26], ["vojak", -4, 20]],
@@ -150,7 +170,8 @@
       "kniznica": [["temnik", 60, -62], ["temnik", 72, -72], ["prizrak", 66, -58], ["straz", 66, -68]],
       "pecate": [["straz", 25, -9], ["lukostrelec", 31, -10], ["straz", 77, -36], ["temnik", 80, -33], ["straz", -78, -36], ["temnik", -80, -33]],
       "garda": [["straz", -8, -44], ["straz", 8, -44], ["straz", 0, -48], ["lukostrelec", -8, -58], ["lukostrelec", 8, -58], ["temnik", 0, -60]],
-      "smilenus1": [["smilenus1", 0, -62]]
+      "smilenus1": [["smilenus1", 0, -62]],
+      "temnica": [["straz", -60, 14], ["vojak", -68, 19], ["lukostrelec", -74, 38], ["vojak", -62, 37], ["straz", -70, 42]]
     },
     "ambient": []
   },

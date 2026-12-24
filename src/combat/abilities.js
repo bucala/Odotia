@@ -3,7 +3,7 @@ import { DEG, angDiff, dist2, yawTo } from '../core/math.js';
 
 const dirOf = (yaw) => new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
 const ahead = (c, d) => c.pos.clone().addScaledVector(dirOf(c.yaw), d);
-const hand = (c) => { const p = ahead(c, 0.6 * c.scale); p.y += (c.form ? 3.4 : 1.25) * c.scale; return p; };
+const hand = (c) => { const p = ahead(c, 0.6 * c.scale); p.y += (c.form ? (c.hover ? 3.4 : 0.9) : 1.25) * c.scale; return p; };
 
 /** Zasiahne nepriateľov v kuželi pred postavou. */
 function cone(c, a, w, { damage = a.damage, knock = a.knock } = {}) {
@@ -77,7 +77,12 @@ export const ABILITY_TYPES = {
     },
   },
   buff: { fire(c, a, w) { c.addBuff(a.id, a.buff, a.duration, a.color); if (a.buff.invisible) w.fx.vanish(c.pos.clone(), a.color); else w.fx.aura(c.pos.clone(), a.color); w.fx.sound('buff'); } },
-  shield: { fire(c, a, w) { c.shield = a.amount * c.mods.hp; c.shieldT = a.duration; c.addBuff('shield', { dome: 1 }, a.duration, a.color); w.fx.aura(c.pos.clone(), a.color, 1.7); w.fx.sound('buff'); } },
+  shield: {
+    fire(c, a, w) {
+      c.shield = a.amount * c.mods.hp; c.shieldT = a.duration; c.addBuff('shield', { dome: 1 }, a.duration, a.color); w.fx.aura(c.pos.clone(), a.color, 1.7); w.fx.sound('buff');
+      if (a.heal) { const n = c.heal(c.maxHp * a.heal); if (n > 1) w.fx.text(c, `+${Math.round(n)}`, 'heal'); w.fx.healing(c.pos.clone(), '#8affa0'); }
+    },
+  },
   wall: { fire(c, a, w) { w.addWall(c, a); w.fx.sound('magic'); } },
   transform: {
     start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 3.4, a.color, ctx.windup + 1, { spin: 4 }); },
@@ -117,6 +122,21 @@ export const ABILITY_TYPES = {
       w.fx.sound('magic');
     },
   },
+  /** Ruky z tieňa: kruhy pod nohami, z ktorých po chvíli vystrelia ruky a chytia toho, kto v nich ostal. */
+  hands: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 2.6, a.color, ctx.windup + a.delay, { spin: 2 }); },
+    fire(c, a, w, ctx) { const t = ctx.aim.target ?? c; w.addHands(c, a, spread(t.pos, a, w)); w.fx.sound('magic'); },
+  },
+  portals: { fire(c, a, w, ctx) { w.addPortals(c, a, ctx.aim.target ?? c); w.fx.sound('portal'); } },
+  /** Zemetrasenie: vlna beží po zemi od úderu von. Dá sa ňou prekotúľať. */
+  quake: {
+    start(c, a, w, ctx) { w.fx.telegraph(c.pos, 3, ctx.windup, a.color); },
+    fire(c, a, w) { w.fx.smash(c.pos.clone(), 3, a.color); for (let i = 0; i < (a.waves ?? 1); i++) w.addQuake(c, a, c.pos.clone(), i * 0.95); },
+  },
+  raise: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 4.2, a.color, ctx.windup + 1.4, { spin: 3 }); w.fx.pillar(c.pos.clone(), 0.6, a.color, ctx.windup + 0.8, 14); },
+    fire(c, a, w) { w.raise(c, a); w.fx.sound('roar'); w.fx.shake(0.35, c.pos); },
+  },
   teleport: {
     fire(c, a, w, ctx) {
       w.fx.vanish(c.pos.clone(), a.color);
@@ -131,6 +151,11 @@ export const ABILITY_TYPES = {
   },
 };
 
+/** Miesta okolo cieľa: prvé priamo pod ním, ostatné do kruhu. */
+function spread(at, a, w) {
+  return Array.from({ length: a.count }, (_, i) => { const p = at.clone(), g = (i / Math.max(1, a.count - 1)) * Math.PI * 2 + w.random(); if (i) { p.x += Math.cos(g) * a.spread * (0.5 + w.random() * 0.5); p.z += Math.sin(g) * a.spread * (0.5 + w.random() * 0.5); } return w.map.ground(p); });
+}
+
 function aimDir(c, a, aim, w) {
   const t = aim.target;
   if (t && t.active && Math.abs(angDiff(c.yaw, yawTo(c.pos, t.pos))) < 0.6) {
@@ -138,5 +163,5 @@ function aimDir(c, a, aim, w) {
     const lead = c.team === 'hero' ? 0.8 : Math.max(0, c.mods.skill - 0.35); if (lead) to.addScaledVector(t.move, (from.distanceTo(to) / a.speed) * lead);
     return to.sub(from).normalize();
   }
-  const d = dirOf(c.yaw); d.y = c.form ? -0.22 : 0; return d.normalize();
+  const d = dirOf(c.yaw); d.y = c.hover ? -0.22 : 0; return d.normalize();
 }

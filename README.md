@@ -97,7 +97,7 @@ Princezná na úteku, kuša. Rýchla strelkyňa. Bojuje z diaľky a z problémov
 | --- | --- |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Strela, Dashkick, Výbušná strela |
 | <kbd>Q</kbd> bonus | Nezničiteľná korunka |
-| <kbd>F</kbd> obrana | Korunka |
+| <kbd>F</kbd> obrana | Korunka: magický štít a okamžité vyliečenie |
 | <kbd>R</kbd> super útok | Dážď šípov |
 | Zdravie | 125 |
 
@@ -121,7 +121,7 @@ Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útok
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
-Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa.
+Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, učiteľ Icbon aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -136,7 +136,7 @@ Zoženieš zásoby pre odboj, oslobodíš väzňov z klietok a pri bráne sa pos
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
-Povstalecká osada, Zakliate jazero a Zasnežená hora obrov.
+Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spievajú a poletujú farebné vtáky.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -151,12 +151,16 @@ Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s d
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
-Kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
+Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
 Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
+
+Vedľajší quest: lesný škriatok Fusal prosí o svoju rodinu. Quv, Nolkin, Tukta a Ho lámu kameň v temnici. Treba ich oslobodiť a vyviesť pred bránu, kým na vás v celom hrade útočí ochranka.
+
+Vespera sa vie premeniť na temného vlka. Smilenus má okrem meča Rubínové žezlo boja: spôsobí ním zemetrasenie a povolá padlých vojakov.
 
 </details>
 </details>
@@ -171,7 +175,7 @@ Zabudnuté schody, láva a duše v reťaziach.
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Oslobodíš spútané duše, porazíš pekelného mága Bistuska a v srdci podsvetia rozhodneš o osude kráľovstva.
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia rozhodneš o osude kráľovstva.
 
 </details>
 </details>

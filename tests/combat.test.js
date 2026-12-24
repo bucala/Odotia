@@ -44,3 +44,28 @@ test('Pirri nemôže zomrieť', () => { const p = new Character('pirri', charact
 test('nepriateľ po smrti vyšle udalosť pre úlohy', () => {
   const { bus, w, foe } = arena('gadin'), e = foe('vojak', 2); e.group = 'x'; let g; bus.on('enemy:killed', ({ char }) => { g = char.group; }); e.takeDamage(1e6, {}, w); assert.equal(g, 'x');
 });
+
+test('Bellina korunka štít nielen zapne, ale Belle aj vylieči', () => {
+  const { w, hero, run } = arena('belle'); hero.hp = hero.maxHp * 0.4; const hp = hero.hp; hero.use('defense', { yaw: 0 }, w); run(0.6); assert.ok(hero.shield > 0); assert.ok(hero.hp >= hp + hero.maxHp * hero.def.abilities.defense.heal * 0.95);
+});
+
+const cast = (type, slot, dist) => { const a = arena('gadin'), e = a.foe(type, dist); a.hero.maxHp = a.hero.hp = 1e5; e.cooldowns = {}; e.ai.wait = 1e9; e.yaw = Math.PI; assert.ok(e.use(slot, { yaw: Math.PI, target: a.hero }, a.w)); return { ...a, e }; };
+
+test('Vespera sa na čas premení na temného vlka a ten hryzie', () => {
+  const { e, hero, run } = cast('vespera', 'super', 3); run(1.2); assert.equal(e.form?.model, 'temny_vlk'); assert.equal(e.hover, 0); const hp = hero.hp; e.ai.wait = 0; run(5); assert.ok(hero.hp < hp); run(8); assert.equal(e.form, null);
+});
+
+test('temné ruky a portály Bistuska zraňujú, uhnúť sa im dá', () => {
+  for (const slot of ['super', 'bonus']) { const { hero, run } = cast('bistusk', slot, 8), hp = hero.hp; run(5); assert.ok(hero.hp < hp, slot); }
+  const { hero, run } = cast('bistusk', 'super', 8), hp = hero.hp; run(0.8); hero.pos.set(-30, 0, -30); run(3); assert.equal(hero.hp, hp);
+});
+
+test('zemetrasenie zasiahne raz za vlnu a úskok ho prekoná', () => {
+  const a = cast('smilenus1', 'bonus', 6), hp = a.hero.hp; a.run(3); assert.ok(a.hero.hp < hp);
+  const b = cast('smilenus1', 'bonus', 6), h2 = b.hero.hp; for (let i = 0; i < 180; i++) { b.hero.dodgeT = 0.4; b.w.tick(1 / 60); } assert.equal(b.hero.hp, h2);
+});
+
+test('padlí vojaci majú strop a s kráľom sa rozpadnú', () => {
+  const a = arena('gadin'); a.bus.on('enemy:summon', (ev) => { ev.char = a.foe(ev.type, ev.pos.z, ev.pos.x); }); const e = a.foe('smilenus2', 9), max = e.def.abilities.super.max; a.hero.maxHp = a.hero.hp = 1e6;
+  for (let i = 0; i < 4; i++) { e.cooldowns = {}; e.lockT = 0; e.stunT = 0; e.anim = null; e.queue = []; e.use('super', { yaw: 0, target: a.hero }, a.w); a.run(2.2); e.ai.wait = 0.5; } assert.ok(a.w.risen(e) > 0 && a.w.risen(e) <= max); e.takeDamage(1e9, {}, a.w); a.run(0.5); assert.equal(a.w.risen(e), 0);
+});

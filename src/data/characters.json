@@ -51,7 +51,7 @@
       "a2": { "id": "dashkick", "name": "Dashkick", "icon": "kick", "desc": "Kopnutie a úskok, ktorý vytvorí odstup.", "type": "dashkick", "anim": "kick", "cooldown": 4, "cost": 14, "windup": 0.12, "lock": 0.5, "damage": 30, "range": 3.4, "arc": 120, "knock": 11, "stun": 0.8, "dash": 15, "color": "#ffb84a" },
       "a3": { "id": "vybusna_strela", "name": "Výbušná strela", "icon": "bomb", "desc": "Šíp sa zabodne a o chvíľu vybuchne.", "type": "projectile", "anim": "shoot", "cooldown": 6, "cost": 22, "windup": 0.16, "lock": 0.42, "damage": 52, "speed": 34, "range": 30, "splash": 4, "fuse": 0.9, "knock": 6, "look": "bomb", "color": "#ff9a4a" },
       "bonus": { "id": "neznicitelna_korunka", "name": "Nezničiteľná korunka", "icon": "crownstar", "desc": "Dočasná imunita voči poškodeniu.", "type": "buff", "anim": "power", "cooldown": 24, "cost": 25, "duration": 4, "buff": { "invulnerable": 1 }, "color": "#ffd76a" },
-      "defense": { "id": "korunka", "name": "Korunka", "icon": "crown", "desc": "Magický štít okolo postavy.", "type": "shield", "anim": "power", "cooldown": 12, "cost": 15, "duration": 7, "amount": 55, "color": "#ffe9a8" },
+      "defense": { "id": "korunka", "name": "Korunka", "icon": "crown", "desc": "Magický štít okolo postavy, ktorý ju zároveň vylieči.", "type": "shield", "anim": "power", "cooldown": 12, "cost": 15, "duration": 7, "amount": 55, "heal": 0.3, "color": "#ffe9a8" },
       "super": { "id": "dazd_sipov", "name": "Dážď šípov", "icon": "rain", "desc": "Zasype šípmi celú zónu.", "type": "rain", "anim": "shootup", "cooldown": 40, "cost": 0, "windup": 0.5, "lock": 0.8, "damage": 21, "tick": 0.3, "duration": 4.5, "radius": 6.5, "range": 20, "color": "#ffc44a" }
     }
   },
