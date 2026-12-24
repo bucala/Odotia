@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
-import { surface } from './textures.js';
+import { SURF, detailArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
 export function loft(sections, seg = 16, { capTop = true, capBottom = true, shape } = {}) {
@@ -23,46 +23,59 @@ export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export const tube = (pts, r, seg = 12, rad = 6, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const g = new THREE.TubeGeometry(c, seg, r, rad); if (taper) { const p = g.attributes.position; for (let j = 0; j <= seg; j++) { const q = c.getPointAt(j / seg), k = 1 - taper * (j / seg); for (let i = 0; i <= rad; i++) { const n = j * (rad + 1) + i; p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k); } } g.computeVertexNormals(); } return g; };
 export const T = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
 
-let charMat;
-/** Jeden materiál pre všetky postavy: farba, kovovosť, drsnosť a žiara idú cez vertexy. */
-export function characterMaterial() {
-  if (charMat) return charMat;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, normalMap: surface('cloth', 1, 1.2).normalMap, side: THREE.DoubleSide });
-  m.normalScale.set(0.35, 0.35); charMat = m; return m;
-}
+const VERT = 'attribute vec4 aMR; varying vec4 vMR; varying vec3 vRP,vRN;', FRAG = `varying vec4 vMR; varying vec3 vRP,vRN; uniform vec3 uFlash; uniform float uGlow,uFade; uniform mediump sampler2DArray uDet;
+const float DSC[8]=float[8](9.,5.,3.2,9.,9.,6.,3.,5.); const float DBU[8]=float[8](.0024,.003,.0012,.0026,.0011,.006,.005,.012); vec4 gDet; vec3 gGr;
+void tri(float l,float s){ vec3 w=pow(abs(normalize(vRN)),vec3(5.)); w/=w.x+w.y+w.z; vec4 t; float k=0.; gDet=vec4(0.); gGr=vec3(0.);
+ if(w.x>.02){t=texture(uDet,vec3(vRP.zy*s,l)); gDet+=w.x*t; k+=w.x; t-=.502; gGr+=w.x*vec3(0.,t.b,t.g);} if(w.y>.02){t=texture(uDet,vec3(vRP.xz*s,l)); gDet+=w.y*t; k+=w.y; t-=.502; gGr+=w.y*vec3(t.g,0.,t.b);} if(w.z>.02){t=texture(uDet,vec3(vRP.xy*s,l)); gDet+=w.z*t; k+=w.z; t-=.502; gGr+=w.z*vec3(t.g,t.b,0.);} gDet/=k; gGr*=256.*s/k; }`;
+/** Jeden materiál pre výstroj všetkých postáv: farba, kovovosť, drsnosť, žiara a druh povrchu idú cez vertexy, detail je trojplošne premietaný. */
 export function instanceMaterial() {
-  const m = characterMaterial().clone(); const u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 } };
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDet: { value: detailArray() } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMR; varying vec3 vMR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=aMR;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMR; uniform vec3 uFlash; uniform float uGlow; uniform float uFade;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vMR.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMR.x;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vMR.z*uGlow + uFlash;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=aMR; vRP=position; vRN=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ float gLay=floor(vMR.w+.5); int li=int(gLay); tri(gLay,DSC[li]); float big=texture(uDet,vec3(vRP.xy*.9+vRP.z*.7,0.)).a; float glowing=step(.3,vMR.z);
+ float cav=gLay==3.?mix(.12,1.25,gDet.r):gLay==4.?mix(.58,1.08,smoothstep(.12,.5,gDet.r)):gLay==2.?mix(.82,1.08,gDet.r):mix(.5,1.38,gDet.r); diffuseColor.rgb*=mix(cav*mix(.78,1.16,big),1.,glowing);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vMR.y+(gDet.r-.5)*(vMR.x>.5?-.3:.3)+(big-.5)*.14,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMR.x*(gLay==3.?smoothstep(.1,.5,gDet.r):1.);')
+      .replace('#include <normal_fragment_maps>', '{ vec3 gg=gGr*DBU[li]*(1.-glowing); vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dot(gg,dFdx(vRP))*r1+dot(gg,dFdy(vRP))*r2); normal=normalize(abs(dt)*normal-gr); }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vMR.z*uGlow+uFlash;')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n if(uFade<0.999){ float r=pow(1.0-abs(dot(normalize(vViewPosition),normal)),2.0); gl_FragColor=vec4(mix(vec3(0.35,1.0,0.7),gl_FragColor.rgb,uFade),max(uFade,r*0.8)); }');
   };
   m.customProgramCacheKey = () => 'odotia-char'; m.userData.u = u; return m;
 }
 
 export class RigBuilder {
-  constructor(bones) { this.bones = {}; this.order = []; this.parts = []; for (const [n, parent, x, y, z] of bones) this.bone(n, parent, x, y, z); }
+  constructor(bones) { this.bones = {}; this.order = []; this.parts = []; this.extra = []; for (const [n, parent, x, y, z] of bones) this.bone(n, parent, x, y, z); }
   /** Pozície kostí sú v súradniciach modelu (bind póza). */
   bone(name, parent, x, y, z) { this.bones[name] = { parent, p: new THREE.Vector3(x, y, z), i: this.order.length }; this.order.push(name); return this; }
-  /** bone = názov, alebo funkcia (x,y,z) → [kosťA, kosťB, váhaB]. */
-  add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn } = {}) {
+  /** bone = názov, funkcia (x,y,z) → [kosťA, kosťB, váhaB], alebo null, ak má geometria vlastné váhy. */
+  add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn, surf } = {}) {
     g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-    const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 3), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position;
+    const lay = SURF[surf ?? (metal > 0.5 ? 'steel' : rough < 0.75 ? 'leather' : 'cloth')], own = bone === null;
+    for (const k of Object.keys(g.attributes)) if (!(own ? ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'] : ['position', 'normal', 'uv']).includes(k)) g.deleteAttribute(k);
+    const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position;
     for (let i = 0; i < N; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i); c.copy(base); if (colorFn) colorFn(c, x, y, z);
-      const k = 1 - vary + vary * 2 * noise(x * 23 + 50, y * 23 + z * 19 + 50); col.set([c.r * k, c.g * k, c.b * k], i * 3); mr.set([metal, clamp(rough + (k - 1) * 0.8, 0.05, 1), glow], i * 3);
+      const k = 1 - vary + vary * 2 * noise(x * 23 + 50, y * 23 + z * 19 + 50); col.set([c.r * k, c.g * k, c.b * k], i * 3); mr.set([metal, clamp(rough + (k - 1) * 0.8, 0.05, 1), glow, lay], i * 4);
+      if (own) continue;
       if (typeof bone === 'string') { si[i * 4] = this.bones[bone].i; sw[i * 4] = 1; }
       else { const [a, b, w] = bone(x, y, z); si[i * 4] = this.bones[a].i; si[i * 4 + 1] = this.bones[b].i; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(mr, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(mr, 4)); if (!own) g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); if (!own) g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     this.parts.push(g); return this;
   }
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
-  build() { return { geometry: mergeGeometries(this.parts), bones: this.bones, order: this.order }; }
+  build() { for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+}
+
+/** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. */
+function occlude(g, C = 0.028) {
+  const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, m = g.attributes.aMR, cells = new Set(), key = (x, y, z) => ((x / C + 400) | 0) + ((y / C + 400) | 0) * 1024 + ((z / C + 400) | 0) * 1048576, ix = g.index.array;
+  if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox.max.y > 3) return;
+  for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], d = ix[i + 2]; for (const [u, v] of [[0.33, 0.33], [0, 0], [1, 0], [0, 1], [0.5, 0.5], [0.5, 0], [0, 0.5]]) { const w = 1 - u - v; cells.add(key(p.getX(a) * w + p.getX(b) * u + p.getX(d) * v, p.getY(a) * w + p.getY(b) * u + p.getY(d) * v, p.getZ(a) * w + p.getZ(b) * u + p.getZ(d) * v)); } }
+  const D = [[0, 0, 0], [0.7, 0.3, 0], [-0.7, 0.3, 0], [0, 0.3, 0.7], [0, 0.3, -0.7], [0, 0.8, 0]];
+  for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } const a = 1 - (o / t) * 0.72; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
 }
 
 /** Živá inštancia modelu so skeletom. */
@@ -71,10 +84,13 @@ export class Rig {
     this.kind = kind; this.b = {}; const list = [];
     for (const n of proto.order) { const d = proto.bones[n], o = new THREE.Bone(); o.name = n; o.position.copy(d.p); if (d.parent) { o.position.sub(proto.bones[d.parent].p); this.b[d.parent].add(o); } o.userData.rest = o.position.clone(); this.b[n] = o; list.push(o); }
     this.material = instanceMaterial(); this.mesh = new THREE.SkinnedMesh(proto.geometry, this.material); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
-    this.mesh.add(list[0]); this.mesh.bind(new THREE.Skeleton(list)); this.group = new THREE.Group(); this.group.add(this.mesh);
+    this.mesh.add(list[0]); this.mesh.bind(new THREE.Skeleton(list)); this.group = new THREE.Group(); this.group.add(this.mesh); this.face = [];
+    for (const e of proto.extra ?? []) { const mat = e.material(); Object.assign(mat.userData.u, { uFlash: this.material.userData.u.uFlash, uGlow: this.material.userData.u.uGlow, uFade: this.material.userData.u.uFade }); const m = new THREE.SkinnedMesh(e.geometry, mat); m.castShadow = !e.geometry.userData.noShadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.mesh.skeleton, this.mesh.bindMatrix); this.group.add(m); if (m.morphTargetInfluences) this.face.push(m); }
+    this.materials = this.group.children.map((m) => m.material); this.expr = { blink: 0, open: 0, smile: 0, angry: 0, brow: 0 }; this.blinkT = 1 + Math.random() * 3;
     this.phase = Math.random() * 6; this.time = Math.random() * 10; this.pose = {}; for (const n of proto.order) this.pose[n] = [0, 0, 0]; this.lift = 0; this.liftNow = 0; this.lean = 0;
   }
-  dispose() { this.material.dispose(); this.mesh.skeleton.dispose(); }
+  ghost(on) { if (this.material.transparent === on) return; for (const m of this.materials) { m.transparent = on; m.needsUpdate = true; } }
+  dispose() { for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
   zero() { for (const n in this.pose) { const p = this.pose[n]; p[0] = p[1] = p[2] = 0; } this.lift = 0; }
   addPose(o, w = 1) { for (const n in o) { const p = this.pose[n]; if (!p) continue; const q = o[n]; p[0] += (q[0] ?? 0) * w; p[1] += (q[1] ?? 0) * w; p[2] += (q[2] ?? 0) * w; } }
   fadePose(names, w) { for (const n of names) { const p = this.pose[n]; if (p) { p[0] *= w; p[1] *= w; p[2] *= w; } } }

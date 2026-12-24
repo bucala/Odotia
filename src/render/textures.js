@@ -65,16 +65,40 @@ export function surface(name, tile = 3, strength = 2.4) {
   const out = { map: make(rgba, true), normalMap: make(nm, false) }; cache.set(name, out); return out;
 }
 
-function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
-export const branchTexture = () => canvasTex(256, 256, (g, w, h) => {
-  const r = rng(4); g.lineCap = 'round';
-  const needle = (x, y, a, l) => { const k = 0.6 + r() * 0.7; g.strokeStyle = `rgb(${44 * k | 0},${70 * k | 0},${38 * k | 0})`; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); };
-  const twig = (x, y, a, len) => { g.strokeStyle = '#3a2a1c'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); for (let i = 0; i < len / 2.2; i++) { const t = i / (len / 2.2), px = x + Math.cos(a) * len * t, py = y + Math.sin(a) * len * t; for (const s of [-1, 1]) needle(px, py, a + s * (0.7 + r() * 0.5), 20 * (1.1 - t * 0.6)); } };
-  for (let i = 0; i < 9; i++) { const t = i / 9; for (const s of [-1, 1]) twig(128, 250 - t * 210, -Math.PI / 2 + s * (1.0 - t * 0.35), 105 * (1 - t * 0.72)); }
-  twig(128, 250, -Math.PI / 2, 236);
+export const branchTexture = () => canvasTex(512, 512, (g) => {
+  const r = rng(4); g.lineCap = 'round'; g.scale(2, 2);
+  const needle = (x, y, a, l, d) => { const k = (0.45 + r() * 0.5) * d; g.strokeStyle = `rgb(${50 * k | 0},${84 * k | 0},${44 * k | 0})`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6, x + Math.cos(a) * l, y + Math.sin(a) * l + 1.5); g.stroke(); };
+  const twig = (x, y, a, len) => { g.strokeStyle = '#33251a'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); const N = len * 1.15; for (let i = 0; i < N; i++) { const t = i / N, px = x + Math.cos(a) * len * t, py = y + Math.sin(a) * len * t; for (const s of [-1, 1]) needle(px, py, a + s * (0.55 + r() * 0.6), 15 * (1.15 - t * 0.55) * (0.7 + r() * 0.5), 0.75 + t * 0.6 + r() * 0.2); } };
+  for (let i = 0; i < 12; i++) { const t = i / 12; for (const s of [-1, 1]) twig(128, 250 - t * 212, -Math.PI / 2 + s * (1.02 - t * 0.4 + (r() - 0.5) * 0.12), 108 * (1 - t * 0.74) * (0.85 + r() * 0.2)); }
+  twig(128, 252, -Math.PI / 2, 236);
 });
-export const grassTexture = () => canvasTex(128, 128, (g, w, h) => {
-  const r = rng(9); for (let i = 0; i < 46; i++) { const x = 14 + r() * 100, k = 0.6 + r() * 0.7, H = 50 + r() * 70, b = (r() - 0.5) * 44; g.fillStyle = `rgb(${104 * k | 0},${112 * k | 0},${50 * k | 0})`; g.beginPath(); g.moveTo(x - 3, h); g.quadraticCurveTo(x, h - H * 0.6, x + b, h - H); g.quadraticCurveTo(x + 2, h - H * 0.5, x + 3, h); g.fill(); }
+export const grassTexture = () => canvasTex(256, 256, (g, w, h) => {
+  const r = rng(9); for (let i = 0; i < 95; i++) { const x = 18 + r() * 220, k = 0.45 + (i / 95) * 0.6 + r() * 0.2, H = 70 + r() ** 1.4 * 175, b = (r() - 0.5) * 95, dry = r() < 0.2, W = 2.2 + r() * 2.6, gr = g.createLinearGradient(0, h, 0, h - H); const c = dry ? [150, 128, 66] : [92, 112, 44]; gr.addColorStop(0, `rgb(${c[0] * k * 0.35 | 0},${c[1] * k * 0.35 | 0},${c[2] * k * 0.35 | 0})`); gr.addColorStop(1, `rgb(${c[0] * k * 1.25 | 0},${c[1] * k * 1.2 | 0},${c[2] * k | 0})`); g.fillStyle = gr; g.beginPath(); g.moveTo(x - W, h); g.quadraticCurveTo(x - W * 0.3, h - H * 0.6, x + b, h - H); g.quadraticCurveTo(x + W * 0.8, h - H * 0.5, x + W, h); g.fill(); if (r() < 0.05) { g.fillStyle = '#e8d8a0'; g.beginPath(); g.arc(x + b, h - H, 4, 0, 7); g.fill(); } }
 });
 export const glowTexture = () => canvasTex(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(0.35, 'rgba(255,255,255,.45)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); });
+
+/** Detail materiálov postáv: vrstvy 0 látka, 1 koža, 2 oceľ, 3 krúžky, 4 rytina, 5 kožušina, 6 drevo, 7 prešívanica. R výška, G a B sklon výšky, A veľké škvrny. */
+export const SURF = { cloth: 0, leather: 1, steel: 2, mail: 3, engraved: 4, fur: 5, wood: 6, quilt: 7 };
+let detail;
+export function detailArray() {
+  if (detail) return detail; const S = 256, L = 8, d = new Uint8Array(S * S * 4 * L), T2 = Math.PI * 2;
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+  const curl = (x, y, r, a, dir, w) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, q = a + dir * t * 7.2, rr = r * (1 - t * 0.86), px = x + ox + Math.cos(q) * rr, py = y + oy + Math.sin(q) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.strokeStyle = '#1c1c1c'; g.lineWidth = w; g.stroke(); g.beginPath(); g.ellipse(x + ox + Math.cos(a + dir * 0.9) * r * 1.12, y + oy + Math.sin(a + dir * 0.9) * r * 1.12, r * 0.24, r * 0.09, a + dir * 1.9, 0, 7); g.fillStyle = '#262626'; g.fill(); } };
+  for (const [x, y, r, a, s] of [[64, 64, 50, 0, 1], [192, 64, 50, 3.14, -1], [64, 192, 50, 3.14, -1], [192, 192, 50, 0, 1], [128, 128, 26, 1.5, 1], [0, 128, 26, 4.7, -1], [128, 0, 26, 4.7, 1], [0, 0, 26, 1.5, -1]]) curl(x, y, r, a, s, 6);
+  const eng = g.getImageData(0, 0, S, S).data; const scr = new Float32Array(S * S), rr = rng(12); for (let i = 0; i < 260; i++) { let x = rr() * S, y = rr() * S; const a = rr() * T2, l = 8 + rr() * 60, k = 0.15 + rr() * 0.5; for (let j = 0; j < l; j++) { scr[((y | 0) & 255) * S + ((x | 0) & 255)] = k; x += Math.cos(a); y += Math.sin(a); } }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S, q = y * S + x, big = f(u, v, 3, 70, 4), fine = n(u, v, 128, 71), mid = f(u, v, 8, 72, 4);
+    const put = (l, h) => { const o = (l * S * S + q) * 4; d[o] = clamp(h, 0, 1) * 255; d[o + 3] = clamp(big * 1.5 - 0.25, 0, 1) * 255; };
+    const wx = Math.sin(u * T2 * 32), wy = Math.sin(v * T2 * 32), over = Math.sign(Math.sin(u * T2 * 16) * Math.sin(v * T2 * 16)); put(0, 0.5 + 0.2 * (over > 0 ? Math.abs(wx) : Math.abs(wy)) + (mid - 0.5) * 0.5 + (fine - 0.5) * 0.25, 0.5 + (mid - 0.5));
+    const [cd] = cells(u + mid * 0.02, v, 26, 73), [c2] = cells(u, v, 6, 74); put(1, 0.3 + smooth(0, 0.35, cd) * 0.35 + mid * 0.35 - smooth(0.05, 0, c2) * 0.3, 0.35 + mid * 0.5);
+    const dent = f(u, v, 5, 75, 3); put(2, 0.55 + (dent - 0.5) * 0.5 - scr[q] * 0.5 + (fine - 0.5) * 0.08, 0.35 + mid * 0.5 + scr[q] * 0.4);
+    let h = 0; for (const [ox, oy, tl] of [[0, 0, 1], [0.5, 0.5, -1]]) { const rx = ((u * 12 + ox) % 1) - 0.5, ry = ((v * 12 + oy) % 1) - 0.5, rd = Math.abs(Math.hypot(rx, ry * 1.15) - 0.34); h = Math.max(h, smooth(0.15, 0.02, rd) * (0.75 + 0.25 * tl * ry * 2)); } put(3, h, 0.7 - h * 0.4);
+    const e = eng[q * 4] / 128; put(4, e * 0.6 + (dent - 0.5) * 0.25 - scr[q] * 0.2, 0.75 - e * 0.35 + mid * 0.2);
+    put(5, n(u, v * 0.12, 96, 76) * 0.6 + f(u, v * 0.5, 16, 77, 3) * 0.5, 0.8); put(6, f(u, v * 0.14, 24, 78, 3) * 0.75 + n(u, v * 0.3, 90, 79) * 0.25, 0.6 + mid * 0.3);
+    const qv = Math.abs(((u * 4) % 1) - 0.5) * 2; put(7, Math.sqrt(1 - qv * qv * 0.92) * 0.75 + (mid - 0.5) * 0.25 + (over > 0 ? 0.03 : 0), 0.75);
+  }
+  for (let l = 0; l < L; l++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = l * S * S, o = (b + y * S + x) * 4, h = (X, Y) => d[(b + ((Y + S) % S) * S + ((X + S) % S)) * 4]; d[o + 1] = clamp(128 + (h(x + 1, y) - h(x - 1, y)) * 0.5, 0, 255); d[o + 2] = clamp(128 + (h(x, y + 1) - h(x, y - 1)) * 0.5, 0, 255); }
+  detail = new THREE.DataArrayTexture(d, S, S, L); detail.wrapS = detail.wrapT = THREE.RepeatWrapping; detail.minFilter = THREE.LinearMipmapLinearFilter; detail.magFilter = THREE.LinearFilter; detail.generateMipmaps = true; detail.anisotropy = 4; detail.needsUpdate = true; return detail;
+}

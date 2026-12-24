@@ -8,8 +8,10 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-ext-700.css';
 import './ui/style.css';
 import { Game } from './Game.js';
+import { loadHumans } from './render/humans.js';
 
 try {
+  await loadHumans();
   const game = new Game(document.getElementById('view'));
   window.odotia = game; // ladenie z konzoly a testy v prehliadači
   game.start();

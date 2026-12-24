@@ -26,7 +26,7 @@ export class Combat {
     if (dealt <= 0) return 0;
     if (knock && dst.dodgeT <= 0) { tmp.copy(dst.pos).sub(from ?? src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); dst.push(tmp.normalize(), knock); }
     const p = dst.pos.clone(); p.y += dst.height * 0.65;
-    this.fx.burst(p, color ?? '#ffd0a0', 7, { speed: 4, size: 0.7 });
+    const d = p.clone().sub(from ?? src.pos).setY(0); this.fx.impact(p, d.lengthSq() > 1e-4 ? d.normalize() : d.set(0, 0, 1), color ?? '#ffd0a0', Math.min(1.6, dealt / 45) + (crit ? 0.5 : 0), src === this.hero);
     if (src === this.hero || dst === this.hero) this.fx.text(dst, Math.round(dealt), dst === this.hero ? 'hurt' : crit ? 'crit' : 'dmg');
     if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt'); }
     const ai = dst.ai; if (dst.team === 'enemy') { ai.threat ??= new Map(); ai.threat.set(src, (ai.threat.get(src) ?? 0) + dealt * (src.def.ai?.taunt ?? 1)); ai.awake = true; }
@@ -94,7 +94,7 @@ export class Combat {
         t -= dt; k -= dt; pos.addScaledVector(dir, a.speed * dt * Math.min(1, t)); this.map.ground(pos); view.set(pos, dir);
         for (const e of this.foes(c)) { const d = dist2(e.pos, pos); if (d < a.radius * 1.7 && !e.def.boss) { tmp.copy(pos).sub(e.pos).setY(0).normalize(); e.knock.addScaledVector(tmp, 26 * dt / e.scale); } }
         if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.4, color: a.color }); }
-        if (t <= 0) { this.area(c, pos, a.radius * 1.3, a.damage * 2, { knock: 13, color: a.color }); this.fx.ring(pos, a.radius * 1.3, a.color); o.done = true; }
+        if (t <= 0) { this.area(c, pos, a.radius * 1.3, a.damage * 2, { knock: 13, color: a.color }); this.fx.smash(pos.clone(), a.radius * 1.3, a.color); o.done = true; }
       },
     });
   }

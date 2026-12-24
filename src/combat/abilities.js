@@ -45,7 +45,7 @@ export const ABILITY_TYPES = {
     fire(c, a, w) {
       const p = ahead(c, a.offset);
       w.area(c, p, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color });
-      w.fx.ring(p, a.radius, a.color); w.fx.burst(p, a.color, 22, { up: 5, speed: 5 }); w.fx.slash(c, a); w.fx.shake(0.25, p); w.fx.sound('smash');
+      w.fx.smash(p, a.radius, a.color); w.fx.slash(c, a); w.fx.shake(0.32, p); w.fx.sound('smash');
     },
   },
   nova: {
@@ -53,7 +53,7 @@ export const ABILITY_TYPES = {
     fire(c, a, w) {
       w.area(c, c.pos, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color });
       if (a.buff) c.addBuff(a.id, a.buff, a.duration, a.color);
-      w.fx.ring(c.pos, a.radius, a.color, 0.7); w.fx.flash(c.pos, a.color, 60, 0.6); w.fx.burst(c.pos, a.color, 60, { up: 6, speed: 9 }); w.fx.shake(0.4, c.pos); w.fx.sound('nova');
+      w.fx.supernova(c.pos.clone(), a.radius, a.color, c.def.boss || c.form ? 'fire' : 'light'); w.fx.sound('nova');
     },
   },
   boomerang: { fire(c, a, w) { w.addBoomerang(c, a, hand(c), dirOf(c.yaw)); w.fx.sound('swing'); } },
@@ -67,7 +67,7 @@ export const ABILITY_TYPES = {
       w.fx.sound('magic');
     },
   },
-  tornado: { fire(c, a, w) { w.addTornado(c, a, ahead(c, 2.5), dirOf(c.yaw)); w.fx.sound('wind'); } },
+  tornado: { start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 2, a.color, ctx.windup + 1, { spin: 3 }); }, fire(c, a, w) { w.addTornado(c, a, ahead(c, 2.5), dirOf(c.yaw)); w.fx.sound('wind'); } },
   dashkick: {
     fire(c, a, w) {
       const n = cone(c, a, w);
@@ -76,17 +76,19 @@ export const ABILITY_TYPES = {
       c.dodgeT = 0.35;
     },
   },
-  buff: { fire(c, a, w) { c.addBuff(a.id, a.buff, a.duration, a.color); w.fx.ring(c.pos, 2, a.color); w.fx.burst(c.pos, a.color, 20, { up: 4 }); w.fx.sound('buff'); } },
-  shield: { fire(c, a, w) { c.shield = a.amount * c.mods.hp; c.shieldT = a.duration; c.addBuff('shield', { dome: 1 }, a.duration, a.color); w.fx.ring(c.pos, 2, a.color); w.fx.sound('buff'); } },
+  buff: { fire(c, a, w) { c.addBuff(a.id, a.buff, a.duration, a.color); if (a.buff.invisible) w.fx.vanish(c.pos.clone(), a.color); else w.fx.aura(c.pos.clone(), a.color); w.fx.sound('buff'); } },
+  shield: { fire(c, a, w) { c.shield = a.amount * c.mods.hp; c.shieldT = a.duration; c.addBuff('shield', { dome: 1 }, a.duration, a.color); w.fx.aura(c.pos.clone(), a.color, 1.7); w.fx.sound('buff'); } },
   wall: { fire(c, a, w) { w.addWall(c, a); w.fx.sound('magic'); } },
   transform: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 3.4, a.color, ctx.windup + 1, { spin: 4 }); },
     fire(c, a, w) {
       w.area(c, c.pos, a.radius, a.damage, { knock: 8, color: a.color });
-      w.fx.ring(c.pos, a.radius, a.color, 0.7); w.fx.burst(c.pos, a.color, 80, { up: 8, speed: 9 }); w.fx.flash(c.pos, a.color, 70, 0.6); w.fx.shake(0.5, c.pos); w.fx.sound('roar');
+      w.fx.supernova(c.pos.clone(), a.radius * 1.4, a.color, 'fire'); w.fx.sound('roar');
       c.startForm(c.def.forms[a.form], a.duration, w);
     },
   },
   rain: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 1.7, a.color, ctx.windup + 0.8, { spin: 2.4 }); },
     fire(c, a, w, ctx) {
       const t = ctx.aim.target;
       const p = t && dist2(c.pos, t.pos) < a.range ? t.pos.clone() : ahead(c, 9);
@@ -95,7 +97,7 @@ export const ABILITY_TYPES = {
   },
   heal: {
     fire(c, a, w) {
-      for (const f of w.allies(c)) if (dist2(c.pos, f.pos) < a.radius && f.active && !f.immortal) { const n = f.heal(f.maxHp * a.amount); if (n > 1) w.fx.text(f, `+${Math.round(n)}`, 'heal'); w.fx.burst(f.pos, a.color, 12, { up: 3 }); }
+      for (const f of w.allies(c)) if (dist2(c.pos, f.pos) < a.radius && f.active && !f.immortal) { const n = f.heal(f.maxHp * a.amount); if (n > 1) w.fx.text(f, `+${Math.round(n)}`, 'heal'); w.fx.healing(f.pos.clone(), a.color); }
       w.fx.sound('purr');
     },
   },
@@ -104,6 +106,7 @@ export const ABILITY_TYPES = {
     fire(c, a, w) { c.dash = { dir: dirOf(c.yaw), speed: a.speed, t: a.range / a.speed, ram: a, hit: new Set() }; w.fx.sound('swing'); },
   },
   meteors: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 3, a.color, ctx.windup + 1.4, { spin: 2 }); },
     fire(c, a, w, ctx) {
       const t = ctx.aim.target ?? c;
       for (let i = 0; i < a.count; i++) {
@@ -116,14 +119,14 @@ export const ABILITY_TYPES = {
   },
   teleport: {
     fire(c, a, w, ctx) {
-      w.fx.burst(c.pos, a.color, 40, { up: 4 });
+      w.fx.vanish(c.pos.clone(), a.color);
       const t = ctx.aim.target ?? c;
       const g = w.random() * Math.PI * 2;
       c.pos.set(t.pos.x + Math.cos(g) * 3, 0, t.pos.z + Math.sin(g) * 3); w.map.resolve(c.pos, c.radius); w.map.ground(c.pos);
       c.yaw = yawTo(c.pos, t.pos);
-      w.fx.telegraph(c.pos, a.radius, 0.75, a.color); w.fx.burst(c.pos, a.color, 40, { up: 4 });
+      w.fx.telegraph(c.pos, a.radius, 0.75, a.color); w.fx.vanish(c.pos.clone(), a.color);
       c.lockT = 1.2; c.playAnim('raise', 1.2, 0.75);
-      c.after(0.75, () => { w.area(c, c.pos, a.radius, a.damage, { knock: a.knock }); w.fx.ring(c.pos, a.radius, a.color); w.fx.shake(0.3, c.pos); w.fx.sound('nova'); });
+      c.after(0.75, () => { w.area(c, c.pos, a.radius, a.damage, { knock: a.knock }); w.fx.smash(c.pos.clone(), a.radius, a.color); w.fx.shake(0.3, c.pos); w.fx.sound('nova'); });
     },
   },
 };
