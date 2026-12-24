@@ -1,0 +1,189 @@
+import { Vector3 } from 'three';
+import { dist2, yawTo, damp, angDiff } from '../core/math.js';
+import { think } from './ai.js';
+
+const tmp = new Vector3();
+
+/** Bojový svet: pohyb, zásahy, projektily a plošné efekty. Nezávisí od vykresľovania; vizuál rieši `fx`. */
+export class Combat {
+  constructor({ bus, fx, map, random = Math.random }) {
+    this.bus = bus; this.fx = fx; this.map = map; this.random = random;
+    this.chars = []; this.objects = []; this.hero = null; this.time = 0;
+    this.enemyDamage = 1;
+  }
+
+  clear() { for (const o of this.objects) o.view?.remove(); this.objects = []; this.chars = this.chars.filter((c) => c.team === 'hero'); }
+  add(c) { this.chars.push(c); this.map.ground(c.pos); return c; }
+  foes(c) { return this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal); }
+  allies(c) { return this.chars.filter((o) => o.team === c.team); }
+
+  hit(src, dst, base, { knock = 0, stun = 0, color, from } = {}) {
+    if (!dst.active) return 0;
+    let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
+    const crit = src.team === 'hero' && this.random() < 0.1;
+    if (crit) dmg *= 1.6;
+    const dealt = dst.takeDamage(dmg, src, this, { stun });
+    if (dealt <= 0) return 0;
+    if (knock && dst.dodgeT <= 0) { tmp.copy(dst.pos).sub(from ?? src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); dst.push(tmp.normalize(), knock); }
+    const p = dst.pos.clone(); p.y += dst.height * 0.65;
+    this.fx.burst(p, color ?? '#ffd0a0', 7, { speed: 4, size: 0.7 });
+    if (src === this.hero || dst === this.hero) this.fx.text(dst, Math.round(dealt), dst === this.hero ? 'hurt' : crit ? 'crit' : 'dmg');
+    if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt'); }
+    const ai = dst.ai; if (dst.team === 'enemy') { ai.threat ??= new Map(); ai.threat.set(src, (ai.threat.get(src) ?? 0) + dealt * (src.def.ai?.taunt ?? 1)); ai.awake = true; }
+    return dealt;
+  }
+
+  area(src, p, r, dmg, opts = {}) {
+    let n = 0;
+    for (const e of this.foes(src)) if (dist2(p, e.pos) - e.radius < r) { this.hit(src, e, dmg, { ...opts, from: p }); n++; }
+    return n;
+  }
+
+  // ---- objekty vo svete -------------------------------------------------
+  spawnObject(o) { this.objects.push(o); return o; }
+
+  addProjectile(c, a, pos, dir) {
+    const view = this.fx.projectile(a.look, a.size ?? 1, a.color);
+    let left = a.range;
+    const boom = (o, p, target) => {
+      if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom'); }
+      else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color });
+      o.done = true;
+    };
+    this.spawnObject({
+      view, tick: (dt, o) => {
+        if (o.stuck) {
+          o.fuse -= dt;
+          if (o.stuck.active) pos.copy(o.stuck.pos).setY(o.stuck.pos.y + o.stuck.height * 0.6);
+          view.set(pos, dir);
+          if (o.fuse <= 0) boom(o, pos);
+          return;
+        }
+        const step = a.speed * dt; const n = Math.max(1, Math.ceil(step / 0.5));
+        for (let i = 0; i < n && !o.done && !o.stuck; i++) {
+          pos.addScaledVector(dir, step / n); left -= step / n;
+          const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && pos.y > f.pos.y - 0.3 && pos.y < f.pos.y + f.height * 1.35 + (f.form ? 4 : 0.3));
+          const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
+          if (e || wall || left <= 0) {
+            if (a.fuse) { o.stuck = e ?? { active: false }; o.fuse = a.fuse; this.fx.sound('hit'); }
+            else { boom(o, pos, e); if (!e && !a.splash) this.fx.burst(pos, a.color, 5, { speed: 2 }); }
+          }
+        }
+        view.set(pos, dir);
+      },
+    });
+  }
+
+  addBoomerang(c, a, pos, dir) {
+    const view = this.fx.projectile('sword', 1, a.color); let gone = 0, back = false; const hits = new Set();
+    c.swordOut = true;
+    this.spawnObject({
+      view, end: () => { c.swordOut = false; }, tick: (dt, o) => {
+        if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
+        else { tmp.copy(c.pos).setY(c.pos.y + 1.2).sub(pos); const d = tmp.length(); if (d < a.speed * dt + 0.6) { o.done = true; } pos.addScaledVector(tmp.normalize(), a.speed * 1.15 * dt); }
+        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color }); this.fx.sound('hit'); }
+        view.set(pos, dir);
+      },
+    });
+  }
+
+  addTornado(c, a, pos, dir) {
+    const view = this.fx.tornado(a.radius, a.color); let t = a.duration, k = 0;
+    this.spawnObject({
+      view, tick: (dt, o) => {
+        t -= dt; k -= dt; pos.addScaledVector(dir, a.speed * dt * Math.min(1, t)); this.map.ground(pos); view.set(pos, dir);
+        for (const e of this.foes(c)) { const d = dist2(e.pos, pos); if (d < a.radius * 1.7 && !e.def.boss) { tmp.copy(pos).sub(e.pos).setY(0).normalize(); e.knock.addScaledVector(tmp, 26 * dt / e.scale); } }
+        if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.4, color: a.color }); }
+        if (t <= 0) { this.area(c, pos, a.radius * 1.3, a.damage * 2, { knock: 13, color: a.color }); this.fx.ring(pos, a.radius * 1.3, a.color); o.done = true; }
+      },
+    });
+  }
+
+  addRain(c, a, pos) {
+    const view = this.fx.rain(pos, a.radius, a.color, a.duration); let t = a.duration, k = 0.25;
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; k -= dt; if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.15, color: a.color }); this.fx.sound('hit'); } if (t <= 0) o.done = true; } });
+  }
+
+  addMeteor(c, a, pos, delay) {
+    this.fx.telegraph(pos, a.radius, delay, a.color); let t = delay;
+    const view = this.fx.projectile('fire', 1.8, a.color); const p = pos.clone(); const down = new Vector3(0, -1, 0);
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom'); this.fx.shake(0.2, pos); o.done = true; } } });
+  }
+
+  addWall(c, a) {
+    const cols = [];
+    for (let i = 0; i < a.segments; i++) {
+      const g = c.yaw + (i - (a.segments - 1) / 2) * 0.5;
+      cols.push({ x: c.pos.x + Math.sin(g) * a.distance, z: c.pos.z + Math.cos(g) * a.distance, hx: 0.75, hz: 0.22, rot: g, h: 3, y: c.pos.y, team: c.team });
+    }
+    this.map.dynamic.push(...cols);
+    const view = this.fx.wall(cols, a.color); let t = a.duration;
+    this.spawnObject({ view, end: () => { this.map.dynamic = this.map.dynamic.filter((x) => !cols.includes(x)); }, tick: (dt, o) => { t -= dt; if (t <= 0) o.done = true; } });
+  }
+
+  summon(boss, { type, count }) {
+    for (let i = 0; i < count; i++) {
+      const g = (i / count) * Math.PI * 2 + 0.6;
+      this.bus.emit('enemy:summon', { type, pos: new Vector3(boss.pos.x + Math.cos(g) * 5, 0, boss.pos.z + Math.sin(g) * 5) });
+    }
+  }
+
+  // ---- krok simulácie ---------------------------------------------------
+  tick(dt) {
+    this.time += dt;
+    for (const c of this.chars) {
+      if (c.active && c.control === 'ai') think(c, dt, this);
+      c.tick(dt, this);
+      this.moveChar(c, dt);
+    }
+    for (const o of this.objects) o.tick(dt, o);
+    this.objects = this.objects.filter((o) => { if (o.done) { o.view?.remove(); o.end?.(); } return !o.done; });
+    this.separate();
+    for (const c of this.chars) if (c.team === 'enemy' && c.dead) c.corpseT = (c.corpseT ?? 0) + dt;
+    this.chars = this.chars.filter((c) => { if (c.corpseT > 4) { this.bus.emit('char:removed', { char: c }); return false; } return true; });
+  }
+
+  moveChar(c, dt) {
+    const p = c.pos, ox = p.x, oz = p.z;
+    if (c.active) {
+      if (c.dash) {
+        p.addScaledVector(c.dash.dir, c.dash.speed * dt); c.dash.t -= dt;
+        if (c.dash.ram) for (const e of this.foes(c)) if (!c.dash.hit.has(e) && dist2(e.pos, p) < c.dash.ram.radius + e.radius) { c.dash.hit.add(e); this.hit(c, e, c.dash.ram.damage, { knock: c.dash.ram.knock }); }
+        if (c.dash.t <= 0) c.dash = null;
+      } else if (c.stunT <= 0) {
+        const slow = c.lockT > 0 ? (c === this.hero ? 0.35 : 0) : 1;
+        p.x += c.move.x * dt * slow; p.z += c.move.z * dt * slow;
+        if (c.lockT <= 0 && c.move.lengthSq() > 0.05 && !c.ai.face) c.yaw += angDiff(c.yaw, Math.atan2(c.move.x, c.move.z)) * (1 - Math.exp(-12 * dt));
+      }
+    }
+    p.x += c.knock.x * dt; p.z += c.knock.z * dt;
+    c.knock.x = damp(c.knock.x, 0, 5, dt); c.knock.z = damp(c.knock.z, 0, 5, dt);
+    this.map.resolve(p, c.radius, c.team);
+    this.map.ground(p);
+    c.speedNow = Math.hypot(p.x - ox, p.z - oz) / dt;
+  }
+
+  separate() {
+    const cs = this.chars;
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+      const a = cs[i], b = cs[j];
+      if (!a.active || !b.active || (a.immortal !== b.immortal)) continue;
+      const r = (a.radius + b.radius) * 0.95, dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+      if (d >= r || d < 1e-4) continue;
+      const wa = a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d;
+      a.pos.x -= dx * k * wa; a.pos.z -= dz * k * wa; b.pos.x += dx * k * (1 - wa); b.pos.z += dz * k * (1 - wa);
+    }
+  }
+
+  /** Mäkké zameranie: najbližší nepriateľ v smere pohľadu. */
+  softTarget(c, yaw, range = 26, cone = 1.0) {
+    let best = null, score = Infinity;
+    for (const e of this.foes(c)) {
+      const d = dist2(c.pos, e.pos); if (d > range + e.radius) continue;
+      const off = Math.abs(angDiff(yaw, yawTo(c.pos, e.pos)));
+      if (off > cone && d > 3.5) continue;
+      const s = d * (1 + off * 2.2); if (s < score) { score = s; best = e; }
+    }
+    return best;
+  }
+}

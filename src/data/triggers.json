@@ -1,0 +1,14 @@
+[
+  { "id": "t_strafe", "on": "enemy:killed", "count": 2, "do": [{ "do": "bark", "who": "pirri", "text": "Skús aj ostatné útoky: 2 a 3. Každý berie niečo z modrého pruhu, ten sa sám dopĺňa." }] },
+  { "id": "t_low", "on": "hero:low", "cooldown": 45, "do": [{ "do": "bark", "who": "pirri", "text": "Krvácaš! Použi obranu na F a drž sa pri mne, spravím ti liečivé pradenie." }] },
+  { "id": "t_super", "on": "ability:ready", "match": { "slot": "super" }, "do": [{ "do": "bark", "who": "pirri", "text": "Super útok je nabitý. Kláves R. Šetri si ho na bossov… alebo nie, som mačka, nie účtovník." }] },
+  { "id": "t_level", "on": "level:up", "do": [{ "do": "bark", "who": "pirri", "text": "Nová úroveň! Stlač U a rozdeľ si body." }] },
+  { "id": "t_down", "on": "companion:down", "cooldown": 40, "do": [{ "do": "bark", "who": "pirri", "text": "Padol nám spojenec! O chvíľu sa postaví, zatiaľ kry jeho miesto." }] },
+  { "id": "t_kov", "on": "area:enter", "match": { "area": "kovacna" }, "do": [{ "do": "bark", "who": "pirri", "text": "Cítim uhlie a pečené kura. Hlavne to kura." }] },
+  { "id": "t_les", "on": "zone:enter", "match": { "zone": "les" }, "do": [{ "do": "bark", "who": "mussuh", "text": "Vitajte v mojom lese. Nešliapte na svietiace huby, prosím." }] },
+  { "id": "t_jazero", "on": "area:enter", "match": { "area": "jazero" }, "do": [{ "do": "bark", "who": "pirri", "text": "Voda. Toľko vody. Ja počkám tuto na suchu." }] },
+  { "id": "t_hora", "on": "area:enter", "match": { "area": "hora" }, "do": [{ "do": "bark", "who": "gadin", "text": "Tie stopy v snehu sú väčšie než môj štít. Držte sa za mnou." }] },
+  { "id": "t_siena", "on": "area:enter", "match": { "area": "siena" }, "do": [{ "do": "bark", "who": "belle", "text": "Tu ma otec učil tancovať. Pozrite, čo z toho spravil." }] },
+  { "id": "t_svat", "on": "area:enter", "match": { "area": "svatyna" }, "do": [{ "do": "bark", "who": "bistusk", "text": "Štyri malé plamienky. Zhasnem vás po jednom." }] },
+  { "id": "t_final", "on": "area:enter", "match": { "area": "srdce" }, "step": "m20", "repeat": true, "unlessFlag": "final", "do": [{ "do": "dialogue", "id": "smilenus_ponuka" }] }
+]

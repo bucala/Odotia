@@ -1,0 +1,105 @@
+{
+  "uvod": [
+    { "who": "pirri", "text": "Vstávaj, {hero}. Slnko zapadá a hrad na kopci už zase páchne po Smilenusovi." },
+    { "who": "belle", "text": "Pred rokmi zvrhol môjho otca a vzal si jeho korunu. Dnes ju beriem späť." },
+    { "who": "gadin", "text": "Môj meč patril tvojmu otcovi, princezná. Teraz patrí tebe." },
+    { "who": "mussuh", "text": "Les mi šepká, že kráľ nie je sám. Pod hradom horí oheň, ktorý nezapálil človek." },
+    { "who": "pirri", "text": "Tak dosť rečí. Najprv námestie. Pohyb máš na WASD alebo na ľavej páčke. A neboj sa o mňa, mne sa umrieť nedá. Skúšala som." }
+  ],
+  "radim": [
+    { "who": "radim", "text": "Ten diamantový meč som koval ja, ešte pre starého kráľa. Kto ho nesie, je u mňa doma." },
+    { "who": "gadin", "text": "Radim! Mysleli sme, že ťa obesili." },
+    { "who": "radim", "text": "Kto by im potom koval podkovy? Počúvajte. V lese sa zbierajú povstalci, ale hladujú. Vojaci im ukradli tri bedne zásob." },
+    { "who": "radim", "text": "Prineste ich späť a ja vám ukážem, ako sa dostať za Severnú bránu." },
+    { "who": "pirri", "text": "Kým to nájdeme: stlač U alebo ťukni na Vylepšenia. Za skúsenosti dostávaš body." }
+  ],
+  "vargo_koniec": [
+    { "who": "vargo", "text": "Dosť… Kľúč je váš. Mám v meste dcéru. Slúžil som, aby jedla." },
+    { "who": "pirri", "text": "Rozhodni ty, {hero}. Pamätaj, že ľudia sa pozerajú.",
+      "choices": [
+        { "text": "Ušetriť ho. Nech ide za dcérou.", "set": { "flag": "vargo_zije" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "vargo", "text": "Na toto nezabudnem. Mestská stráž dnes v noci zatvorí oči." }] },
+        { "text": "Žiadne zľutovanie pre kráľových katov.", "set": { "flag": "vargo_mrtvy" }, "actions": [{ "do": "hope", "n": -1 }, { "do": "xp", "n": 60 }], "next": [{ "who": "belle", "text": "Mesto stíchlo. Neviem, či od úľavy, alebo od strachu." }] }
+      ] },
+    { "who": "mussuh", "text": "Brána je voľná. Za ňou sa začína môj les." }
+  ],
+  "zora": [
+    { "who": "zora", "text": "Stáť! Modrý rytier, čarodej, mačka… a princezná Belle. Takže tie piesne neklamali." },
+    { "who": "belle", "text": "Potrebujeme sa dostať do hradu, Zora." },
+    { "who": "zora", "text": "Cestu stráži Hrungar, kráľ obrov. Bistusk ho začaroval, aby nikoho nepustil. Oceľ tú kliatbu neprereže." },
+    { "who": "mussuh", "text": "Ale Neala áno. Duch Zakliateho jazera. Vzali jej tri mesačné kamene a odvtedy blúdi." },
+    { "who": "zora", "text": "Vráťte jej ich. Keď vám pomôže, moji ľudia vystúpia na hradby na vaše znamenie." }
+  ],
+  "neala": [
+    { "who": "neala", "text": "Cítim ich svetlo. Moje kamene… Dlho som bez nich nevidela mesiac." },
+    { "who": "mussuh", "text": "Pozor na slová. Kamene poslúchnu toho, kto ich drží." },
+    { "who": "neala", "text": "Vráť mi ich a dám vám požehnanie. Alebo si ich nechaj a vezmi si silu, ktorá mi patrila.",
+      "choices": [
+        { "text": "Kamene patria tebe. Vezmi si ich.", "set": { "flag": "neala_volna" }, "actions": [{ "do": "hope", "n": 1 }, { "do": "perk", "id": "pozehnanie" }], "next": [{ "who": "neala", "text": "Jazero si ťa zapamätá. Keď bude najhoršie, príde k tebe jeho svetlo." }] },
+        { "text": "Tú silu potrebujeme viac.", "set": { "flag": "kamene_nase" }, "actions": [{ "do": "hope", "n": -1 }, { "do": "perk", "id": "ukradnuta_sila" }], "next": [{ "who": "neala", "text": "Tak vládne aj on. Nech ti tá sila neťaží ruky." }] }
+      ] },
+    { "who": "neala", "text": "Hrungarova kliatba slabne. Nájdeš ho na zasneženom vrchole, na severozápade." }
+  ],
+  "hrungar_koniec": [
+    { "who": "hrungar", "text": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč." },
+    { "who": "hrungar", "text": "Malí ľudia. Choďte. Obri už cestu nestrážia." },
+    { "who": "zora", "text": "Dokázali ste to! Cesta k hradu vedie na sever. Zapáľte tri ohne na nádvorí a my prídeme." },
+    { "who": "pirri", "text": "Hrad. Konečne. Na hradnej streche bola vždy najlepšia slnečná terasa." }
+  ],
+  "oldrich": [
+    { "who": "oldrich", "text": "Princezná Belle… Ja som tú noc otvoril bránu. Smilenus mal moju ženu. Neprežila ani tak." },
+    { "who": "belle", "text": "Celé roky som chcela vedieť, kto to bol." },
+    { "who": "oldrich", "text": "Pečať kráľovstva zlomil na tri časti. Bez nej sa trónna sieň neotvorí. Poviem vám, kde sú, nech so mnou spravíte čokoľvek.",
+      "choices": [
+        { "text": "Bol to strach, nie zlo. Pomôž nám to napraviť.", "set": { "flag": "oldrich_odpustene" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "oldrich", "text": "Ďakujem. Ešte mám kráľovské havrany. Roznesú správu, že princezná žije. Príď za mnou, ak ich chceš vypustiť." }] },
+        { "text": "Povedz, kde sú časti, a zmizni.", "set": { "flag": "oldrich_vyhnany" }, "actions": [{ "do": "hope", "n": -1 }], "next": [{ "who": "oldrich", "text": "Zaslúžim si to. Dve sú na východnej strane, jedna na západnej." }] }
+      ] }
+  ],
+  "oldrich_havrany": [
+    { "who": "oldrich", "text": "Tri klietky s havranmi sú na nádvoriach. Vypusti ich a celá Odotia sa dozvie, že sa vracia pravá kráľovná." }
+  ],
+  "oldrich_done": [
+    { "who": "oldrich", "text": "Vidím ich nad mestom. Počuješ? Zvonia zvony. Po toľkých rokoch zvonia zvony." }
+  ],
+  "smilenus_siena": [
+    { "who": "smilenus", "text": "Dievča s korunkou, plechový rytier, lesný žobrák a mačka. Toto je tá slávna vzbura?" },
+    { "who": "belle", "text": "Sedíš na stoličke môjho otca." },
+    { "who": "smilenus", "text": "A veľmi pohodlne. Poď si po ňu." }
+  ],
+  "smilenus_utek": [
+    { "who": "smilenus", "text": "Myslíte si, že trón je to, čo ma drží pri moci? Bistusk! Otvor bránu!" },
+    { "who": "bistusk", "text": "Pod hradom čaká starší kráľ, než si ty, Smilenus. Priveď mi ich." },
+    { "who": "gadin", "text": "Utiekol za trón. Tie schody vedú do podsvetia." },
+    { "who": "pirri", "text": "Kto ide dole, nemusí sa vrátiť. Okrem mňa. Vylepši sa, kým máš čas, a potom choď za ním." }
+  ],
+  "smilenus_ponuka": [
+    { "who": "smilenus2", "text": "Bistusk bol slabý. Vzal som si jeho peklo. Pozri, čo zo mňa spravilo." },
+    { "who": "smilenus2", "text": "Ponúkam ti to isté, {hero}. Pokľakni a budeš vládnuť po mojom boku. Alebo tu zhoríš s ostatnými.",
+      "choices": [
+        { "text": "Nikdy. Odotia už nebude kľačať.", "actions": [{ "do": "spawn", "group": "smilenus2" }, { "do": "flag", "id": "final" }], "next": [{ "who": "smilenus2", "text": "Tak zhor." }] },
+        { "text": "Pokľaknúť pred Smilenusom.", "actions": [{ "do": "ending", "knelt": true }], "next": [{ "who": "pirri", "text": "{hero}… nie. Povedz, že to nemyslíš vážne." }] }
+      ] }
+  ],
+  "agata": [
+    { "who": "agata", "text": "Ranených pribúda a mne došli byliny. Rastú pri hradbách, v štyroch rohoch mesta, ale vojaci ma tam nepustia. Pomôžete?" }
+  ],
+  "agata_done": [
+    { "who": "agata", "text": "Srdcovník! Z tohto uvarím lieky pre celú štvrť. Vezmi si niečo aj pre seba." }
+  ],
+  "povstalec1": [
+    { "who": "povstalec1", "text": "V noci chodia k osade vlci, čo nevrhajú tieň. Sú tieň. Majú brloh na západ odtiaľto." }
+  ],
+  "povstalec1_done": [
+    { "who": "povstalec1", "text": "Dnes sa vyspia aj deti. Ďakujeme." }
+  ],
+  "idle": {
+    "radim": "Čepeľ treba brúsiť každý deň. Odvahu tiež.",
+    "agata": "Dávajte na seba pozor. Obväzov mám málo.",
+    "mestan1": "Hovorí sa, že v lese horia ohne. Vraj tam nie sú sami zbojníci.",
+    "mestan2": "Daň z chleba, daň z komína, daň zo smiechu. Čo príde nabudúce?",
+    "zora": "Moji ľudia sú pripravení. Čakáme na tri ohne.",
+    "povstalec1": "Spím s mečom pod hlavou. Zvykneš si.",
+    "povstalec2": "Môj brat zostal v meste. Ak ho stretnete, povedzte mu, že žijem.",
+    "neala": "Voda si pamätá všetko, čo do nej spadlo.",
+    "oldrich": "Trónna sieň je hore po schodoch. Kráľ vie, že idete."
+  }
+}

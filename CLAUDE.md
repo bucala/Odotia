@@ -1,0 +1,103 @@
+# ODOTIA - Game Design & Dev Spec
+
+Tento súbor slúži ako hlavný kontext pre vývoj hry **Odotia** v prostredí Claude Code.
+
+## 1. Prehľad projektu
+* **Názov hry:** Odotia
+* **Žáner:** Stredoveká fantasy akčná RPG / príbehovka
+* **Pohľad kamery:** 3rd-person (pohľad tretej osoby)
+* **Vizuálny štýl:** Realistická 3D grafika (stredoveké kráľovstvo v horách)
+* **Core Loop:** Prieskum sveta -> Dialógy & Questy -> Dynamické boje s tímom -> Vylepšovanie / Postup príbehom.
+* **Konce hry:** 2 možné závery na základe rozhodnutí a výsledku finálneho súboja:
+  1. `GOOD_ENDING`: Výhra a oslobodenie kráľovstva.
+  2. `BAD_ENDING`: Podmanenie sa a krutá prehra.
+
+---
+
+## 2. Architektúra tímu a postáv
+Hra sa sústredí na 4-člennú partiu (**Belle, Gadin, Mussuh + Pirri**). Hráč si na začiatku vyberie **1 hrateľnú postavu**. Zvyšné 2 hlavné postavy + mačka Pirri sú ovládané AI ako spoločníci (companions).
+
+### Hrateľné postavy (Playable Characters)
+
+#### 1. Gadin (Modrý rytier)
+* **Pohlavie:** Muž
+* **Zbraň:** Diamantový meč
+* **Klasické útoky:**
+  * `bodnutie` (rýchly priamy útok)
+  * `drvivy_sek` (silný útok zhora)
+  * `hodenie_meca` (útok na diaľku s návratom meča)
+* **Bonusová abilita:** `superrychlost` (krátkodobý buff rýchlosti pohybu a útoku)
+* **Obrana:** `stit` (blokovanie poškodenia)
+* **Super útok:** `rozziarenie_meca_a_stitu` (AoE oslepenie / masívny buff poškodenia a obrany)
+
+#### 2. Mussuh (Lesný čarodej)
+* **Pohlavie:** Muž
+* **Zbraň:** Kúzla (mágia)
+* **Klasické útoky:**
+  * `ohniva_gula` (projektil s plošným poškodením)
+  * `tornado` (crowd control, odhodenie nepriateľov)
+  * `bleskove_paste` (rýchle elektrické kombo na blízko)
+* **Bonusová abilita:** `neviditelnost` (stealth, strata aggra nepriateľov)
+* **Obrana:** `carovne_steny` (vytvorenie bariéry proti projektilom a útokom)
+* **Super útok:** `premena_na_draka` (časovo obmedzená transformácia s vysokým DPS a lietaním/ohnivým dychom)
+
+#### 3. Belle (Princezná na úteku)
+* **Pohlavie:** Žena
+* **Zbraň:** Kuša
+* **Klasické útoky:**
+  * `strela` (základný rýchly projektil)
+  * `dashkick` (úskok spojený s kopnutím na vytvorenie odstupu)
+  * `vybusna_strela` (šíp s oneskorenou explóziou)
+* **Bonusová abilita:** `neznicitelna_korunka` (dočasná imunita voči poškodeniu)
+* **Obrana:** `korunka` (magický štít okolo postavy)
+* **Super útok:** `dazd_sipov` (plošné ostreľovanie vybranej zóny)
+
+---
+
+### Vedľajšie postavy (Companions & NPC)
+* **Pirri:** Nesmrteľná hovoriaca mačka. Slúži ako in-game tutorial, dáva hráčovi rady, komentuje situácie a pomáha v boji (nemôže zomrieť).
+* **Zvyšné 2 hlavné postavy:** Tie, ktoré si hráč nevybral. AI by mala podporovať hráča (agresívny tank Gadin, podpora/ranged Mussuh a Belle).
+
+---
+
+### Záporné postavy (Bossovia a frakcia)
+* **Kráľ Smilenus (Hlavný antagonista):** Krutý uzurpátor, ktorý zvrhol pôvodného kráľa (otca Belle). Disponuje vlastnou armádou (vojaci, stráže, lukostrelci).
+* **Bistusk (Spojenec / Druhý boss):** Pekelný mág ovládajúci temnú mágiu a kúzla.
+
+---
+
+## 3. Svet a rozdelenie levelov (World Structure)
+Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného času/mapy:
+
+1. **Kráľovstvo (70 % hry)**
+   * Mesto pod hradom (50 % z oblasti)
+   * Hrad nad mestom (50 % z oblasti)
+2. **Čarovný les okolo hradu (20 % hry)**
+   * Zakliate jazero (43 % z lesa)
+   * Zasnežená hora obrov (33 % z lesa)
+   * Povstalecká osada (24 % z lesa)
+3. **Podsvetie hradu (10 % hry)**
+   * Finálna/tajná oblasť, dungeony, stretnutie s Bistuskom a Smilenusom.
+
+---
+
+## 4. Požiadavky na UI / HUD
+* **Vľavo hore:** Portrét aktívnej postavy, HP bar (zdravie), Mana/Stamina bar, ikona aktívnej bonusovej ability.
+* **Vľavo dole:** Stav tímu (mená, malé portréty a HP bary pre zvyšné 2 postavy + Pirri).
+* **Vpravo hore:** Minimapa s označením aktuálnej lokácie + panel aktívneho hlavného/vedľajšieho questu.
+* **Vpravo dole:** Action bar so slotmi pre: 3 klasické útoky, 1 bonusovú abilitu, 1 obranu a 1 Super útok (s indikátormi cooldownu).
+* **Spodný stred:** Titulky pre dialógy (najmä rady od mačky Pirri počas hrania).
+
+---
+
+## 5. Príbehový kontext
+* **Backstory:** Pred rokmi krutý kráľ Smilenus zvrhol spravodlivého kráľa (otca Belle) a nastolil absolutistickú vládu.
+* **Cieľ:** Štvorica hrdinov (Belle, Gadin, Mussuh a Pirri) sa vydáva na cestu cez kráľovstvo, čarovný les a podsvetie, aby zvrhla Smilenusa a porazila pekelného mága Bistuska.
+
+---
+
+## 6. Pokyny pre vývoj (Pre Claude Code)
+Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princípov:
+1. Oddeluj dáta postáv (stats, abilities, cooldowns) do konfiguračných súborov (napr. JSON alebo dátové štruktúry), aby sa dali ľahko ladiť.
+2. Vytvor spoločné rozhranie (interface/base class) pre `Character`, kde bude implementovaný systém 3 klasických útokov, 1 bonusovej ability, 1 obrany a 1 super útoku.
+3. Implementuj systém dialógov a questov tak, aby sa dal ľahko napojiť na udalosti (triggers) v jednotlivých zónach mapy.

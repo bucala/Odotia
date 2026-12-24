@@ -1,0 +1,57 @@
+{
+  "main": [
+    { "id": "m1", "zone": "mesto", "title": "Návrat do Odotie", "objective": { "type": "reach", "area": "namestie", "text": "Prejdi hlavnou ulicou na námestie" },
+      "onStart": [{ "do": "dialogue", "id": "uvod" }] },
+    { "id": "m2", "zone": "mesto", "title": "Kráľova daň", "objective": { "type": "kill", "groups": ["trh"], "text": "Zažeň vojakov z námestia" },
+      "onStart": [{ "do": "spawn", "group": "trh" }, { "do": "bark", "who": "pirri", "text": "Vojaci berú ľuďom posledný chlieb! Útok máš na ľavom tlačidle alebo klávese 1." }],
+      "onComplete": [{ "do": "bark", "who": "pirri", "text": "Mňau, pekná práca. Nadpis v rohu hovorí, kam ďalej. A ja tiež." }] },
+    { "id": "m3", "zone": "mesto", "title": "Kováč, ktorý si pamätá", "objective": { "type": "talk", "npc": "radim", "dialogue": "radim", "text": "Porozprávaj sa s kováčom Radimom" } },
+    { "id": "m4", "zone": "mesto", "title": "Zásoby pre odboj", "objective": { "type": "collect", "tag": "zasoby", "count": 3, "text": "Získaj späť ukradnuté zásoby" },
+      "onStart": [{ "do": "spawn", "group": "zasoby_a" }, { "do": "spawn", "group": "zasoby_b" }, { "do": "spawn", "group": "zasoby_c" }],
+      "onComplete": [{ "do": "bark", "who": "gadin", "text": "To je všetko. Radim ich večer prenesie k povstalcom." }] },
+    { "id": "m5", "zone": "mesto", "title": "Sýpka pod strážou", "objective": { "type": "kill", "groups": ["sypka"], "text": "Poraz posádku pri sýpke" },
+      "onStart": [{ "do": "spawn", "group": "sypka" }, { "do": "bark", "who": "belle", "text": "Pri sýpke držia ľudí, čo nezaplatili daň. Poznám tie klietky." }] },
+    { "id": "m6", "zone": "mesto", "title": "Otvorené klietky", "objective": { "type": "interact", "tag": "vaznice", "count": 2, "text": "Osloboď väzňov" },
+      "onComplete": [{ "do": "bark", "who": "mestan1", "text": "Princezná? Tá koruna… Vy žijete!" }, { "do": "hope", "n": 1 }] },
+    { "id": "m7", "zone": "mesto", "title": "Kapitán pri bráne", "objective": { "type": "kill", "groups": ["vargo"], "text": "Poraz kapitána Varga pri Severnej bráne" },
+      "onStart": [{ "do": "spawn", "group": "vargo" }, { "do": "bark", "who": "pirri", "text": "Vargo má kľúč od brány. Keď sa pod tebou rozsvieti červený kruh, uskoč!" }],
+      "onComplete": [{ "do": "dialogue", "id": "vargo_koniec" }] },
+
+    { "id": "m8", "zone": "les", "title": "Svetlá medzi stromami", "objective": { "type": "talk", "npc": "zora", "dialogue": "zora", "text": "Nájdi vodkyňu povstalcov v osade" } },
+    { "id": "m9", "zone": "les", "title": "Mesačné kamene", "objective": { "type": "collect", "tag": "kamene", "count": 3, "text": "Nájdi mesačné kamene okolo Zakliateho jazera" },
+      "onStart": [{ "do": "spawn", "group": "kamen_a" }, { "do": "spawn", "group": "kamen_b" }, { "do": "spawn", "group": "kamen_c" }] },
+    { "id": "m10", "zone": "les", "title": "Duch jazera", "objective": { "type": "talk", "npc": "neala", "dialogue": "neala", "text": "Odnes kamene na breh jazera" } },
+    { "id": "m11", "zone": "les", "title": "Kráľ obrov", "objective": { "type": "kill", "groups": ["hrungar"], "text": "Vystúp na horu a poraz Hrungara" },
+      "onStart": [{ "do": "spawn", "group": "svah" }, { "do": "spawn", "group": "hrungar" }],
+      "onComplete": [{ "do": "dialogue", "id": "hrungar_koniec" }] },
+
+    { "id": "m12", "zone": "hrad", "title": "Pod hradbami", "objective": { "type": "reach", "area": "barbakan", "text": "Prejdi cez barbakan" },
+      "onStart": [{ "do": "bark", "who": "belle", "text": "V tomto hrade som sa narodila. Dnes sa vraciam domov." }] },
+    { "id": "m13", "zone": "hrad", "title": "Dolné nádvorie", "objective": { "type": "kill", "groups": ["nadvorie"], "text": "Prelom obranu nádvoria" },
+      "onStart": [{ "do": "spawn", "group": "nadvorie" }] },
+    { "id": "m14", "zone": "hrad", "title": "Tri ohne", "objective": { "type": "interact", "tag": "ohne", "count": 3, "text": "Zapáľ signálne ohne pre povstalcov" },
+      "onStart": [{ "do": "spawn", "group": "ohne" }, { "do": "bark", "who": "pirri", "text": "Zora čaká na znamenie. Tri ohne a jej ľudia zaútočia na hradby." }],
+      "onComplete": [{ "do": "bark", "who": "zora", "text": "Vidíme ohne! Povstalci, na hradby!" }, { "do": "hope", "n": 1 }] },
+    { "id": "m15", "zone": "hrad", "title": "Starý kancelár", "objective": { "type": "talk", "npc": "oldrich", "dialogue": "oldrich", "text": "Nájdi kancelára Oldricha na hornom nádvorí" } },
+    { "id": "m16", "zone": "hrad", "title": "Zlomená pečať", "objective": { "type": "collect", "tag": "pecate", "count": 3, "text": "Zlož kráľovskú pečať z troch častí" },
+      "onStart": [{ "do": "spawn", "group": "pecate" }],
+      "onComplete": [{ "do": "bark", "who": "mussuh", "text": "Pečať je celá. Dvere trónnej siene ju spoznajú." }] },
+    { "id": "m17", "zone": "hrad", "title": "Kráľovská garda", "objective": { "type": "kill", "groups": ["garda"], "text": "Poraz gardu v trónnej sieni" },
+      "onStart": [{ "do": "spawn", "group": "garda" }] },
+    { "id": "m18", "zone": "hrad", "title": "Uzurpátor", "objective": { "type": "kill", "groups": ["smilenus1"], "text": "Postav sa kráľovi Smilenusovi" },
+      "onStart": [{ "do": "dialogue", "id": "smilenus_siena" }, { "do": "spawn", "group": "smilenus1" }],
+      "onComplete": [{ "do": "dialogue", "id": "smilenus_utek" }] },
+
+    { "id": "m19", "zone": "podsvetie", "title": "Pekelný mág", "objective": { "type": "kill", "groups": ["bistusk"], "text": "Poraz Bistuska v jeho svätyni" },
+      "onStart": [{ "do": "spawn", "group": "most" }, { "do": "spawn", "group": "bistusk" }, { "do": "bark", "who": "pirri", "text": "Tu dole som už raz umrela. Trikrát. Drž sa svetla." }],
+      "onComplete": [{ "do": "bark", "who": "mussuh", "text": "Jeho oheň zhasol. Ale pod nami niečo ešte dýcha…" }] },
+    { "id": "m20", "zone": "podsvetie", "title": "Srdce podsvetia", "objective": { "type": "kill", "groups": ["smilenus2"], "area": "srdce", "text": "Prejdi most a ukonči Smilenusovu vládu" },
+      "onStart": [{ "do": "heal" }],
+      "onComplete": [{ "do": "ending", "won": true }] }
+  ],
+  "side": [
+    { "id": "s_byliny", "zone": "mesto", "title": "Agátine byliny", "giver": "agata", "dialogue": "agata", "doneDialogue": "agata_done", "objective": { "type": "collect", "tag": "byliny", "count": 4, "text": "Nazbieraj byliny pri hradbách" }, "reward": { "xp": 90, "points": 1 } },
+    { "id": "s_vlci", "zone": "les", "title": "Tiene pri osade", "giver": "povstalec1", "dialogue": "povstalec1", "doneDialogue": "povstalec1_done", "objective": { "type": "kill", "groups": ["vlci"], "text": "Zažeň tieňových vlkov západne od osady" }, "reward": { "xp": 120, "points": 1 } },
+    { "id": "s_havrany", "zone": "hrad", "title": "Kráľovské havrany", "giver": "oldrich", "dialogue": "oldrich_havrany", "doneDialogue": "oldrich_done", "requires": "m15", "objective": { "type": "interact", "tag": "havrany", "count": 3, "text": "Vypusti havrany s posolstvom" }, "reward": { "xp": 160, "points": 1 } }
+  ]
+}
