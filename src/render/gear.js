@@ -18,7 +18,7 @@ export function dome(r, h, { rim = 0.006, seg = 24, sx = 1, sz = 1, ridge = 0 } 
 }
 const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 /** Diel posunutý nad vrstvy, ktoré už postava má na sebe. */
-const over = (b, g, gap = 0.006) => drape(g, b.id, (b.thick ?? 0.02) + gap);
+export const over = (b, g, gap = 0.006) => drape(g, b.id, (b.thick ?? 0.02) + gap);
 export const torsoW = (x, y) => (y < 1.12 ? ['hips', 'spine', smooth(0.96, 1.12, y)] : y < 1.32 ? ['spine', 'chest', smooth(1.14, 1.3, y)] : ['chest', 'neck', smooth(1.49, 1.58, y)]);
 /** Váhy sukne: štyri kosti podľa smeru, hore boky. */
 export const skirtW = (top = 0.98, bot = 0.72) => (x, y, z) => { const k = smooth(top, bot, y), f = Math.abs(z) > Math.abs(x) * 0.9; return ['hips', f ? (z > 0 ? 'skF' : 'skB') : x > 0 ? 'skL' : 'skR', k]; };

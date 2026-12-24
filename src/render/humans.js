@@ -27,11 +27,12 @@ function weldNormals(p, idx, weld) {
 const remap = (bones, si) => { const m = H.bones.map((n) => bones[n].i), o = new Uint16Array(si.length); for (let i = 0; i < si.length; i++) o[i] = m[si[i]]; return o; };
 
 /** Pleť hlavy, krku a rúk s výrazmi tváre. */
-export function skinGeometry(id, bones, { hands = true, head = true, cut } = {}) {
+export function skinGeometry(id, bones, { hands = true, head = true, cut, makeup } = {}) {
   const S = (shared.hi ??= { uv: arr('hi.uv'), idx: arr('hi.idx'), si: arr('hi.si'), sw: arr('hi.sw'), reg: arr('hi.reg'), weld: arr('hi.weld'), morphs: ['blink', 'open', 'smile', 'angry', 'brow'].map((k) => { const a = arr('morph.' + k), f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = a[i] / 20000; return f; }) });
   const p = pos(id + '.hi'), n = weldNormals(p, S.idx, S.weld), idx = []; const ok = (v) => { const r = S.reg[v]; if (r === 6 || r === 5) return hands && (hands === true || (p[v * 3] > 0) === (hands === 'L')) && (r === 6 || p[v * 3 + 1] < 0.96); return head && !(cut && cut(p[v * 3], p[v * 3 + 1], p[v * 3 + 2])); };
   for (let i = 0; i < S.idx.length; i += 3) if (ok(S.idx[i]) && ok(S.idx[i + 1]) && ok(S.idx[i + 2])) idx.push(S.idx[i], S.idx[i + 1], S.idx[i + 2]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.BufferAttribute(S.uv, 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(remap(bones, S.si), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(S.sw, 4, true)); g.setIndex(idx);
+  if (makeup) { const [, ey] = H.chars[id].eye, m = new Float32Array(p.length / 3 * 2), G = (a, b) => Math.exp(-(a * a + b * b)); for (let i = 0; i < p.length / 3; i++) { const x = Math.abs(p[i * 3]), y = p[i * 3 + 1]; if (p[i * 3 + 2] < 0.03) continue; m[i * 2] = THREE.MathUtils.smoothstep(1.25 - Math.hypot(x / 0.027, (y - ey + 0.0755) / 0.0125), 0, 0.5); m[i * 2 + 1] = G((x - 0.043) / 0.02, (y - ey + 0.04) / 0.017); } g.setAttribute('aMk', new THREE.BufferAttribute(m, 2)); }
   if (head) { g.morphAttributes.position = S.morphs.map((m) => new THREE.BufferAttribute(m, 3)); g.morphTargetsRelative = true; } return compact(g);
 }
 function compact(g) { // vyhodí nepoužité body
@@ -67,11 +68,12 @@ export function surfaceZ(id, x, y, side = 1) { const k = '$' + id, S = shared.lo
 export function handGeometry(id, bones, t = 0.006, which = true) { const g = skinGeometry(id, bones, { head: false, hands: which }), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * t, p.getY(i) + n.getY(i) * t, p.getZ(i) + n.getZ(i) * t); const w = g.attributes.skinWeight, f = new Float32Array(w.array.length); for (let i = 0; i < f.length; i++) f[i] = w.array[i] / 255; g.setAttribute('skinWeight', new THREE.BufferAttribute(f, 4)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.count * 2), 2)); return g; }
 
 /** Vlasy, obočie, riasy, oči a fúzy v jednej sieti s jedným atlasom. */
-export function hairGeometry(id, bones, { hair = '#8a5a30', brow, eye = 0, beard, noHair, style, eyeGlow, lash = 1, tip } = {}) {
+export function hairGeometry(id, bones, { hair = '#8a5a30', back = 0, brow, eye = 0, beard, noHair, style, eyeGlow, lash = 1, tip } = {}) {
   const P = [], U = [], C = [], I = [], SI = [], SW = [], M = [], info = H.chars[id], col = new THREE.Color(), head = bones.head.i, neck = bones.neck.i, chest = bones.chest.i, bl = arr('lash.blink');
   const add = (p, uv, idx, color, { gloss = 0, bone = head, fn, blink, glow = 0 } = {}) => { const o = P.length / 3, c = new THREE.Color(color); for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); col.copy(c); if (fn) fn(col, p[i], p[i + 1], p[i + 2]); C.push(col.r, col.g, col.b); M.push(gloss, glow); const w = typeof bone === 'function' ? bone(p[i], p[i + 1], p[i + 2]) : [bone, bone, 0]; SI.push(w[0], w[1], 0, 0); SW.push(1 - w[2], w[2], 0, 0); if (blink) B.push(blink[i] / 20000, blink[i + 1] / 20000, blink[i + 2] / 20000); else B.push(0, 0, 0); } for (const v of uv) U.push(v); for (const v of idx) I.push(v + o); };
   const B = []; const norm = (a) => Float32Array.from(a, (v) => v / 65535), hs = style ?? info.hair;
-  if (!noHair && info.hair) add(pos(id + '.hair'), norm(arr(hs + '.uv')), arr(hs + '.idx'), hair, { bone: (x, y) => (y > 1.56 ? [head, neck, 0] : [head, chest, Math.min(0.85, (1.56 - y) * 5)]), fn: tip && ((c, x, y) => c.lerp(new THREE.Color(tip), THREE.MathUtils.smoothstep(1.66 - y, 0, 0.3))) });
+  const hp = !noHair && info.hair && pos(id + '.hair'); if (hp && back) for (let i = 0; i < hp.length; i += 3) { const k = THREE.MathUtils.smoothstep(1.56 - hp[i + 1], 0, 0.2); hp[i + 2] -= back * k; hp[i] *= 1 + k * 0.1; }
+  if (hp) add(hp, norm(arr(hs + '.uv')), arr(hs + '.idx'), hair, { bone: (x, y) => (y > 1.56 ? [head, neck, 0] : [head, chest, Math.min(0.85, (1.56 - y) * 5)]), fn: tip && ((c, x, y) => c.lerp(new THREE.Color(tip), THREE.MathUtils.smoothstep(1.66 - y, 0, 0.3))) });
   add(pos(id + '.brow'), norm(arr(info.brow + '.uv')), arr(info.brow + '.idx'), brow ?? hair);
   if (lash) add(pos(id + '.lash'), norm(arr('lash.uv')), arr('lash.idx'), '#120c0a', { blink: bl });
   const eu = norm(arr('eyes.uv')); for (let i = 0; i < eu.length; i += 2) { eu[i] += (eye % 2) * 0.125; eu[i + 1] += (eye >> 1) * 0.125; }
@@ -97,9 +99,10 @@ const SKIN_FRAG = `
  float h0=LH(vec2(0.)),hx=LH(dFdx(vMapUv))-h0,hy=LH(dFdy(vMapUv))-h0; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gr);`;
 const FX = '\n#include <dithering_fragment>';
 /** Pleť: mäkký prechod svetla do tieňa, póry a vrásky z textúry, matný mastný lesk. */
-export function skinMaterial(key, tint = '#ffffff', { rough = 0.52, bump = 0.012, veins = 0 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map: tex[key], color: tint, roughness: rough, metalness: 0, envMapIntensity: 0.75 }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uBump: { value: bump }, uVeins: { value: veins } };
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlash; uniform float uFade,uBump,uVeins;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{' + SKIN_FRAG + '}')
+export function skinMaterial(key, tint = '#ffffff', { rough = 0.52, bump = 0.012, veins = 0, lips = '#b8323c' } = {}) {
+  const m = new THREE.MeshStandardMaterial({ map: tex[key], color: tint, roughness: rough, metalness: 0, envMapIntensity: 0.75 }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uBump: { value: bump }, uVeins: { value: veins }, uLips: { value: new THREE.Color(lips) } };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMk; varying vec2 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk=aMk;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlash,uLips; uniform float uFade,uBump,uVeins; varying vec2 vMk;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q=diffuseColor.rgb; float red=smoothstep(.36,.62,(q.r-q.g)/max(q.r,.001)); float l=vMk.x*red; diffuseColor.rgb=mix(q,uLips*(.45+q.g*2.2),l*.8); diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.8),vMk.y*.6); }').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{' + SKIN_FRAG + '}')
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
  float ndl=dot(normal,directionalLights[0].direction); float sss=smoothstep(-.45,.12,ndl)*(1.-smoothstep(.05,.5,ndl)); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.28,.14)*directionalLights[0].color*sss*.085;
