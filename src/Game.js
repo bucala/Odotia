@@ -46,6 +46,7 @@ export class Game {
     this.quality = 'auto'; this.scale = Math.min(devicePixelRatio || 1, this.input.touch ? 1.25 : 1.5); this.frameAvg = 16; this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null;
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 14, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vY; void main(){vY=position.y/26.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float vY; void main(){ float a=pow(1.-vY,2.)*.34; gl_FragColor=vec4(vec3(1.,.78,.34)*a,a);}' })); this.beam.visible = false; this.scene.add(this.beam);
     this.reset(); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.resize(); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // telefón po uspaní zahodí grafickú pamäť; postup je uložený
   }
 
   // ---- stav hry -------------------------------------------------------------
@@ -128,7 +129,12 @@ export class Game {
   setMood(m) { this.env.set(m); const e = this.env; this.atmos.mood(e.disc, e.mood.sunColor, e.mood.rays ?? 0, e.mood.mist); }
   loadMenu() { this.zone = buildZone('menu', {}, this.scene); this.fx.heightAt = this.zone.map.heightAt; this.setMood('menu'); this.audio.setZone('menu'); this.menuFocus = null; this.menuRigs = [['mussuh', -1.55, 0.1, 0.22], ['gadin', 0, 0.55, 0], ['belle', 1.5, 0.15, -0.25], ['pirri', 0.72, 1.35, -0.2]].map(([m, x, z, y]) => { const r = makeRig(m); r.group.position.set(x, 0, z); r.group.rotation.y = y; this.scene.add(r.group); r.id = m; return r; }); this.snapCam = true; this.beam.visible = false; }
   dropMenu() { for (const r of this.menuRigs) { this.scene.remove(r.group); r.dispose(); } this.menuRigs = []; }
-  newGame(hero) { this.wipeSave(); this.begin({ hero, step: 0 }); } continueGame() { this.begin(this.savedGame()); }
+  newGame(hero) { this.immerse(); this.wipeSave(); this.begin({ hero, step: 0 }); } continueGame() { this.immerse(); this.begin(this.savedGame()); }
+  /** Na dotyku celá obrazovka na šírku a displej, ktorý nezhasne. Čo prehliadač nepodporuje, to sa preskočí. */
+  async immerse() {
+    if (!this.input.touch) return; const wake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; wake(); if (!this.wakeOn) { this.wakeOn = true; document.addEventListener('visibilitychange', wake); }
+    try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* hrá sa ďalej v okne */ }
+  }
   begin(s) {
     this.audio.start(); this.audio.play('quest'); Screens.closeScreen(); this.state = 'load';
     return this.fade(() => { this.dropMenu(); this.clearZone(); this.reset(); Object.assign(this.prog, s.prog ?? {}); this.hope = s.hope ?? 0; this.flags = s.flags ?? {}; delete this.flags.final; this.perks = s.perks ?? {}; this.usedProps = s.usedProps ?? {}; this.triggers.done = s.triggers ?? {}; this.quests.step = s.step ?? 0; this.quests.side = s.side ?? {}; this.makeParty(s.hero); const zone = s.zone ?? this.quests.current.zone; this.setZone(zone); this.state = 'play'; this.hud.show(true); this.input.setEnabled(true); this.bus.emit('zone:enter', { zone }); this.quests.enterZone(zone); }, data.zones[s.zone ?? 'mesto'].name);

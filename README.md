@@ -1,34 +1,249 @@
+<div align="center">
+
+<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%">
+
 # Odotia
 
-Stredoveká fantasy akčná RPG v 3D, ktorá beží priamo v prehliadači. Belle, Gadin, Mussuh a hovoriaca mačka Pirri idú zvrhnúť kráľa Smilenusa. Zadanie hry je v [CLAUDE.md](CLAUDE.md).
+**Stredoveká fantasy akčná RPG v 3D. Celá hra je jeden súbor, ktorý beží v prehliadači na počítači aj na mobile.**
 
-## Spustenie
+[Hrať](#hrať) · [Vyber si hrdinu](#vyber-si-hrdinu) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Dva konce](#dva-konce) · [Pre vývojárov](#pre-vývojárov)
+
+</div>
+
+Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť.
+
+> **Pirri:** Toto README sa dá rozklikávať. Začni hrdinom, ja počkám.
+
+## Hrať
+
+**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 6,5 MB a po stiahnutí nepotrebuje internet.
+
+<details name="hrat">
+<summary><b>Na počítači</b></summary>
+
+Otvor stiahnutý `index.html` dvojklikom v prehliadači s WebGL 2 (aktuálny Chrome, Edge, Firefox alebo Safari).
+
+</details>
+
+<details name="hrat">
+<summary><b>Na Androide</b></summary>
+
+1. Stiahni `index.html` a otvor ho zo Stiahnutých súborov v prehliadači Chrome.
+2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku.
+3. Ak hra seká, daj **Pauza** a zníž kvalitu grafiky.
+
+</details>
+
+<details name="hrat">
+<summary><b>Na iPhone</b></summary>
+
+Aplikácia Súbory ukáže HTML len ako náhľad, v ktorom hra nemusí bežať. Hru preto treba otvoriť v Safari z webovej adresy, napríklad cez GitHub Pages (postup je v časti [Pre vývojárov](#pre-vývojárov)). Cez **Zdieľať → Pridať na plochu** sa potom spúšťa ako aplikácia.
+
+</details>
+
+## Vyber si hrdinu
+
+Hráš za jedného, zvyšok partie bojuje po tvojom boku. Čo ti je najbližšie?
+
+<details name="hrdina">
+<summary><b>Chcem stáť vpredu a vydržať</b></summary>
+
+### Gadin
+Modrý rytier, diamantový meč. Tank partie. Drží nepriateľov pri sebe a odpúšťa chyby, preto je najlepší na prvé hranie.
+
+<img src="docs/obrazky/gadin.jpg" alt="Výber hrdinu: Gadin" width="100%">
+
+| Slot | Schopnosť |
+| --- | --- |
+| <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Bodnutie, Drvivý sek, Hodenie meča |
+| <kbd>Q</kbd> bonus | Superrýchlosť |
+| <kbd>F</kbd> obrana | Štít |
+| <kbd>R</kbd> super útok | Rozžiarenie meča a štítu |
+| Zdravie | 170 |
+
+[Vyraziť do sveta](#mapa-kráľovstva)
+
+</details>
+
+<details name="hrdina">
+<summary><b>Chcem páliť a meniť sa na draka</b></summary>
+
+### Mussuh
+Lesný čarodej, kúzla. Ničí skupiny a riadi bojisko. Znesie málo, takže záleží na odstupe.
+
+<img src="docs/obrazky/mussuh.jpg" alt="Výber hrdinu: Mussuh" width="100%">
+
+| Slot | Schopnosť |
+| --- | --- |
+| <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Ohnivá guľa, Tornádo, Bleskové päste |
+| <kbd>Q</kbd> bonus | Neviditeľnosť |
+| <kbd>F</kbd> obrana | Čarovné steny |
+| <kbd>R</kbd> super útok | Premena na draka |
+| Zdravie | 115 |
+
+[Vyraziť do sveta](#mapa-kráľovstva)
+
+</details>
+
+<details name="hrdina">
+<summary><b>Chcem byť rýchla a strieľať z diaľky</b></summary>
+
+### Belle
+Princezná na úteku, kuša. Rýchla strelkyňa. Bojuje z diaľky a z problémov sa vykopne.
+
+<img src="docs/obrazky/belle.jpg" alt="Výber hrdinu: Belle" width="100%">
+
+| Slot | Schopnosť |
+| --- | --- |
+| <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Strela, Dashkick, Výbušná strela |
+| <kbd>Q</kbd> bonus | Nezničiteľná korunka |
+| <kbd>F</kbd> obrana | Korunka |
+| <kbd>R</kbd> super útok | Dážď šípov |
+| Zdravie | 125 |
+
+[Vyraziť do sveta](#mapa-kráľovstva)
+
+</details>
+
+## Mapa kráľovstva
+
+```mermaid
+flowchart LR
+  M["Mesto pod hradom<br/>7 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>14 úloh"] --> P["Podsvetie<br/>3 úlohy"]
+  P --> D(["Dobrý koniec"])
+  P --> Z(["Zlý koniec"])
+```
+
+Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
+
+<details name="zona">
+<summary><b>Mesto pod hradom</b> (7 úloh)</summary>
+
+<img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
+
+Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa.
+
+<details>
+<summary>Odhaliť dej (prezradí príbeh)</summary>
+
+Zoženieš zásoby pre odboj, oslobodíš väzňov z klietok a pri bráne sa postavíš kapitánovi stráže.
+
+</details>
+</details>
+
+<details name="zona">
+<summary><b>Čarovný les</b> (6 úloh)</summary>
+
+<img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
+
+Povstalecká osada, Zakliate jazero a Zasnežená hora obrov.
+
+<details>
+<summary>Odhaliť dej (prezradí príbeh)</summary>
+
+Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s duchom jazera a porazíš kráľa obrov. Potom sa otvorí cesta k hradu.
+
+</details>
+</details>
+
+<details name="zona">
+<summary><b>Hrad nad mestom</b> (14 úloh)</summary>
+
+<img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
+
+Kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
+
+<details>
+<summary>Odhaliť dej (prezradí príbeh)</summary>
+
+Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
+
+</details>
+</details>
+
+<details name="zona">
+<summary><b>Podsvetie hradu</b> (3 úlohy)</summary>
+
+<img src="docs/obrazky/podsvetie.jpg" alt="Podsvetie hradu" width="100%">
+
+Zabudnuté schody, láva a duše v reťaziach.
+
+<details>
+<summary>Odhaliť dej (prezradí príbeh)</summary>
+
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska a v srdci podsvetia rozhodneš o osude kráľovstva.
+
+</details>
+</details>
+
+## Ovládanie
+
+<details name="ovladanie" open>
+<summary><b>Klávesnica a myš</b></summary>
+
+| Kláves | Akcia |
+| --- | --- |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, myš | pohyb, kamera |
+| <kbd>1</kbd> alebo ľavé tlačidlo, <kbd>2</kbd>, <kbd>3</kbd> | klasické útoky |
+| <kbd>Q</kbd> | bonusová abilita |
+| <kbd>F</kbd> alebo pravé tlačidlo | obrana |
+| <kbd>R</kbd> | super útok |
+| <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
+| <kbd>E</kbd> | rozhovor, zobrať, použiť |
+| <kbd>U</kbd>, <kbd>P</kbd> | vylepšenia, pauza |
+
+</details>
+
+<details name="ovladanie">
+<summary><b>Dotyk</b></summary>
+
+<img src="docs/obrazky/mobil.jpg" alt="Hra na telefóne na šírku s dotykovými tlačidlami" width="100%">
+
+Ľavou časťou displeja chodíš, pravou otáčaš kamerou. Schopnosti a úskok majú tlačidlá vpravo dole. S postavami sa rozprávaš ťuknutím na výzvu.
+
+</details>
+
+## Dva konce
+
+Na konci ti dajú na výber. Čo urobíš?
+
+<details name="koniec">
+<summary><b>Postavím sa na odpor</b></summary>
+
+Ak posledný súboj vyhráš, Odotia je slobodná. **Dobrý koniec.**
+
+</details>
+
+<details name="koniec">
+<summary><b>Pokľaknem</b></summary>
+
+Kráľovstvo zostane v okovách, rovnako ako keď posledný súboj prehráš. **Zlý koniec.** Pirri ťa však vie vrátiť pred finále.
+
+</details>
+
+## Pre vývojárov
+
+<details>
+<summary><b>Spustenie, testy a zostavenie</b></summary>
+
+Potrebuješ Node.js 22.
 
 ```bash
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja a príbehu
 npm run build    # celá hra v jednom súbore dist/index.html
+npm run release  # to isté do docs/index.html, odkiaľ sa hra sťahuje
 ```
 
-Potrebuješ Node.js 22 a prehliadač s WebGL 2.
+**Hrateľná webová adresa:** v nastaveniach repozitára otvor *Pages*, zvoľ *Deploy from a branch*, vetvu s hrou a priečinok `/docs`.
 
-## Ovládanie
+Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 
-| Kláves | Akcia |
-| --- | --- |
-| W A S D, myš | pohyb, kamera |
-| 1 alebo ľavé tlačidlo, 2, 3 | klasické útoky |
-| Q | bonusová abilita |
-| F alebo pravé tlačidlo | obrana |
-| R | super útok |
-| Medzerník, Shift | úskok, šprint |
-| E | rozhovor, zobrať, použiť |
-| U, P | vylepšenia, pauza |
+</details>
 
-Na mobile sa ľavou polovicou displeja chodí, pravou otáča kamera a schopnosti majú vlastné tlačidlá.
-
-## Kde čo je
+<details>
+<summary><b>Kde čo je a ako pridať obsah</b></summary>
 
 | Priečinok | Obsah |
 | --- | --- |
@@ -51,7 +266,10 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
-## Grafické podklady
+</details>
+
+<details>
+<summary><b>Grafické podklady a licencie</b></summary>
 
 Všetko, čo sa sťahuje z iných zdrojov, je pod licenciou CC0. Pripravené dáta sú v `src/assets/`, na spustenie hry netreba nič ďalšie.
 
@@ -62,3 +280,5 @@ Všetko, čo sa sťahuje z iných zdrojov, je pod licenciou CC0. Pripravené dá
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
 Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+
+</details>

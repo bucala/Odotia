@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
 import { clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 
+/** Dotykové zariadenia dostanú redší porast a stromy bez tieňa. */
+const LITE = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 const TILE = { stone: 3.2, wood: 2, plaster: 3, roof: 2.6, slate: 2.6, rock: 7, basalt: 6, cobble: 3.5, grass: 5, dirt: 4.5, snow: 7 };
 const mats = {};
@@ -150,7 +152,7 @@ export function mountains({ r0 = 190, r1 = 820, height = 190, seed = 3, snow = 0
 let branch, blade;
 const conifer = () => {
   const L = [], r = rng(21); const trunk = new THREE.CylinderGeometry(0.05, 0.26, 9, 7).translate(0, 4.5, 0);
-  for (let t = 0; t < 19; t++) { const k = t / 18, y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24), n = k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, 2, 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
+  for (let t = 0; t < 19; t++) { const k = t / 18, y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24), n = k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, LITE ? 1 : 2, LITE ? 1 : 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
   return { trunk, leaves: mergeGeometries(L) };
 };
 let coniferGeo;
@@ -162,10 +164,10 @@ export function trees(items, { snowy = '#dfe8f0' } = {}) {
   branch ??= branchTexture(); coniferGeo ??= conifer(); const g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95 }), 0.006), tm = material('wood').clone(); tm.vertexColors = false; tm.color.set('#8a7060');
   const a = new THREE.InstancedMesh(coniferGeo.leaves, lm, N), b = new THREE.InstancedMesh(coniferGeo.trunk, tm, N), c = new THREE.Color(), sn = new THREE.Color(snowy);
   items.forEach(([x, y, z, s, h = 0.5, snow = 0], i) => { M4.compose(V.set(x, y - 0.2, z), Q.setFromEuler(E.set((r() - 0.5) * 0.06, r() * 6.3, (r() - 0.5) * 0.06)), new THREE.Vector3(s * (0.85 + r() * 0.3), s, s * (0.85 + r() * 0.3))); a.setMatrixAt(i, M4); b.setMatrixAt(i, M4); c.setHSL(0.19 + h * 0.14, 0.34, 0.66 + r() * 0.24).multiplyScalar(1.3); if (snow) c.lerp(sn, snow * 0.7).multiplyScalar(1 + snow * 2.2); a.setColorAt(i, c); });
-  a.castShadow = b.castShadow = true; a.receiveShadow = true; a.frustumCulled = b.frustumCulled = false; g.add(a, b); return g;
+  a.castShadow = b.castShadow = !LITE; a.receiveShadow = true; a.frustumCulled = b.frustumCulled = false; g.add(a, b); return g;
 }
 export function grass(list) {
-  const g0 = rng(77), items = list.flatMap((it) => { const o = [it]; const a = g0() * 6.28; o.push([it[0] + Math.cos(a) * 0.34, it[1], it[2] + Math.sin(a) * 0.34, it[3] * (0.55 + g0() * 0.35), it[4]]); return o; });
+  const g0 = rng(77), items = LITE ? list.filter((_, i) => i % 5 < 3).map(([x, y, z, s, n]) => [x, y, z, s * 1.2, n]) : list.flatMap((it) => { const o = [it]; const a = g0() * 6.28; o.push([it[0] + Math.cos(a) * 0.34, it[1], it[2] + Math.sin(a) * 0.34, it[3] * (0.55 + g0() * 0.35), it[4]]); return o; });
   blade ??= grassTexture(); const q = [0, 0.8, 1.6, 2.4].map((a) => new THREE.PlaneGeometry(0.95, 0.52, 1, 2).translate(0, 0.25, 0).rotateY(a)), geo = mergeGeometries(q), n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
   const m = new THREE.InstancedMesh(geo, sway(new THREE.MeshStandardMaterial({ map: blade, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }), 0.12), items.length), c = new THREE.Color(), r = rng(31);
   items.forEach(([x, y, z, s, snow = 0], i) => { M4.compose(V.set(x, y - 0.03, z), Q.setFromEuler(E.set(0, r() * 6.3, 0)), new THREE.Vector3(s, s * (0.7 + r() * 0.6), s)); m.setMatrixAt(i, M4); c.setHSL(0.12 + noise(x * 0.13 + 50, z * 0.13 + 50) * 0.13, 0.45, 0.82 + r() * 0.3).multiplyScalar(1.5).lerp(new THREE.Color('#ffffff'), snow); m.setColorAt(i, c); }); m.receiveShadow = true; m.frustumCulled = false; return m;
