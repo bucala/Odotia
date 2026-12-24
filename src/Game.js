@@ -203,14 +203,25 @@ export class Game {
       let d = D; const p = new THREE.Vector3(), z = this.zoneMap; for (let t = 0.5; t <= D; t += 0.25) { p.copy(look).addScaledVector(f, t); const g = z.heightAt(p.x, p.z); if (p.y < g + 0.25 || z.near(p.x, p.z).some((c) => c.h > 1.5 && !(c.r < 0.6) && p.y - g < c.h && inBox(p, c))) { d = Math.max(0.7, t - 0.35); break; } } this.camDist = d < this.camDist ? d : damp(this.camDist, d, 5, dt); pos = look.clone().addScaledVector(f, this.camDist); const g = this.zoneMap.heightAt(pos.x, pos.z) + 0.25; if (pos.y < g) pos.y = g;
     }
     if (this.snapCam) { this.camPos.copy(pos); this.camLook = look.clone(); this.snapCam = false; } else { const k = this.dialogue.active ? 6 : 22; this.camPos.lerp(pos, 1 - Math.exp(-k * dt)); this.camLook.lerp(look, 1 - Math.exp(-k * dt)); } cam.position.copy(this.camPos); this.atmos.shock(this.fx.wave); const s = this.fx.shakeAmt; if (s > 0) { cam.position.x += (Math.random() - 0.5) * s * 0.35; cam.position.y += (Math.random() - 0.5) * s * 0.35; } cam.lookAt(this.camLook); const F = this.dialogue.active ? 40 : (h.dash || h.stat('speed') > 1.3 ? 64 : 58) + (cam.aspect < 0.8 ? 12 : 0) - this.fx.kick * 5; if (Math.abs(cam.fov - F) > 0.1) { cam.fov = this.dialogue.active ? F : damp(cam.fov, F, 8, dt); cam.updateProjectionMatrix(); }
+    this.cull(who);
+  }
+  /** Skryje postavy nalepené na kamere, ďaleko za ňou alebo za hranicou dohľadu. */
+  cull(who) {
+    const cam = this.camera, f = PV.set(0, 0, -1).applyQuaternion(cam.quaternion), fx = f.x, fz = f.z, talk = this.dialogue.active, near = talk ? 1.35 : 0.85;
+    const test = (c, g) => { const x = c.pos.x - cam.position.x, z = c.pos.z - cam.position.z, d = Math.hypot(x, z), s = c.scale ?? 1; g.visible = c === who || !((d < near * s && cam.position.y - c.pos.y < 2.4 * s && !c.form && (talk || c !== this.hero || d < 0.6)) || (d > 9 * s && x * fx + z * fz < -4 * s) || d > 85); };
+    for (const c of this.combat.chars) if (c.view) { test(c, c.view.group); if (c.view.kind === 'cat') { const d = c.pos.distanceTo(cam.position), top = this.input.touch || this.quality === 'low' ? 7 : 14; c.view.group.traverse((m) => { const f = m.geometry?.userData.shells; if (f) m.geometry.setDrawRange(0, Math.min(f[0], d < 2.5 ? top : d < 6 ? 8 : 5) * f[1]); }); } } for (const n of this.npcs) test(n, n.rig.group);
   }
   /** Uhol záberu na hovoriaceho, z ktorého nestojí v ceste iná postava ani stena. */
   freeAngle(who, yaw, R) {
     const others = [...this.combat.chars, ...this.npcs].filter((c) => c !== who && c.id !== 'pirri'), score = (o) => { const a = yaw + o, dx = Math.sin(a), dz = Math.cos(a); let bad = Math.abs(o) * 0.4; for (const c of others) { const x = c.pos.x - who.pos.x, z = c.pos.z - who.pos.z, t = clamp(x * dx + z * dz, 0, R + 0.7); if (Math.hypot(x - dx * t, z - dz * t) < 0.75) bad += 5; } if (this.zoneMap.solidAt({ x: who.pos.x + dx * R, y: who.pos.y + 1, z: who.pos.z + dz * R })) bad += 6; return bad; };
     return [0.5, -0.5, 0.85, -0.85, 0.15, 1.25, -1.25, 1.7, -1.7].reduce((b, o) => (score(o) < score(b) ? o : b));
   }
+  menuEmbers(dt) { // iskry a čarovný dym ako okolo loga
+    this.emberT = (this.emberT ?? 0) - dt; if (this.emberT > 0) return; this.emberT = 0.07; const r = Math.random; const s = r() < 0.5 ? -1 : 1; this.fx.particle(s * (1.5 + r() * 5), 0.1 + r() * 1.5, -1 + r() * 4, (r() - 0.5) * 0.7 - s * 0.2, 0.35 + r() * 0.7, (r() - 0.5) * 0.4, s < 0 ? '#ff9a3c' : r() < 0.6 ? '#a06aff' : '#5ab8ff', 0.035 + r() * 0.045, 3 + r() * 2.5, 0.05, 0, 0.1);
+  }
   menuCamera(dt) {
-    this.time += dt; const c = this.camera, f = this.menuRigs.find((r) => r.id === this.menuFocus), tall = c.aspect < 0.85, sw = Math.sin(this.time * 0.13) * 0.35; let pos, look; if (f) { const p = f.group.position; pos = new THREE.Vector3(p.x + 0.7 + sw * 0.3, tall ? 1.35 : 1.45, p.z + (tall ? 4.6 : 3.5)); look = new THREE.Vector3(p.x + (tall ? 0 : 0.75), tall ? 0.45 : 1.02, p.z); } else { pos = new THREE.Vector3(0.2 + sw, tall ? 1.6 : 1.25, tall ? 8.4 : 6.1); look = new THREE.Vector3(0.05, tall ? 1.9 : 1.62, 0); }
+    this.menuEmbers(dt);
+    this.time += dt; const c = this.camera, f = this.menuRigs.find((r) => r.id === this.menuFocus), tall = c.aspect < 0.85, sw = Math.sin(this.time * 0.13) * 0.35; let pos, look; if (f) { const p = f.group.position; pos = new THREE.Vector3(p.x + 0.7 + sw * 0.3, tall ? 1.35 : 1.45, p.z + (tall ? 4.6 : 3.5)); look = new THREE.Vector3(p.x + (tall ? 0 : 0.75), tall ? 0.45 : 1.02, p.z); } else { pos = new THREE.Vector3(0.2 + sw, tall ? 1.6 : 1.25, tall ? 8.4 : 6.9); look = new THREE.Vector3(0.05, tall ? 1.9 : 1.5, 0); }
     if (this.snapCam) { this.camPos.copy(pos); this.camLook = look; this.snapCam = false; } else { this.camPos.lerp(pos, 1 - Math.exp(-3 * dt)); this.camLook.lerp(look, 1 - Math.exp(-3 * dt)); } c.position.copy(this.camPos); c.lookAt(this.camLook); const F = 44; if (c.fov !== F) { c.fov = F; c.updateProjectionMatrix(); } for (const r of this.menuRigs) (r.kind === 'cat' ? animateBeast : animateHuman)(r, STILL, dt, { speed: 0, guard: r.id !== 'pirri', idle: 0 }); this.env.update(dt, CENTER); this.fx.update(dt); this.updateLights(dt, CENTER);
   }
 
