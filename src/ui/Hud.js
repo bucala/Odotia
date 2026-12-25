@@ -3,7 +3,7 @@ import { SLOTS } from '../data/index.js';
 import { clamp } from '../core/math.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const SLOT_KEYS = { a1: '1', a2: '2', a3: '3', bonus: 'Q', defense: 'F', super: 'R' };
 const SLOT_KIND = { a1: 'útok', a2: 'útok', a3: 'útok', bonus: 'bonusová abilita', defense: 'obrana', super: 'super útok' };
 const setW = (el, v) => { const s = `scaleX(${clamp(v, 0, 1).toFixed(3)})`; if (el._s !== s) el.style.transform = el._s = s; };

@@ -58,3 +58,15 @@ test('návrat z Googlu: kľúč zmizne z adresy, cudzia alebo zamietnutá odpove
   for (const [a, re] of [[{ state: 'iny' }, /overiť/], [{ error: 'access_denied' }, /zrušené/], [{ scope: 'openid' }, /povolenia/]]) { const { C } = mk(); await assert.rejects(login(C, false, a), re); assert.equal(C.on, false); assert.equal(C.who, null); }
   const { D, C } = mk(); D.env.location.hash = '#access_token=x&state=stav1&expires_in=9'; assert.match(C.receive().error, /overiť/); D.env.location.hash = '#nieco'; assert.equal(C.receive(), null);
 });
+
+test('podvrhnuté údaje z importu ani z Disku nedostanú do stránky kód', () => {
+  const zle = ['" onfocus="x()', "' onload='x()", '`x`', '&lt;b&gt;', '<img src=x>'], S = new Saves(box(), known), pack = (save) => { const T = new Saves(box(), known); T.active.save = save; return T.pack(); };
+  for (const z of zle) { for (const s of [game({ life: { a: z } }), game({ flags: { [z]: 1 } }), game({ prog: { level: 1, up: { sila: z } } })]) assert.ok(S.parse(pack(s)).error, z); S.merge({ list: [{ id: `abcd${z}`, name: 'x', at: 1, endings: {}, save: game() }, { id: 'abcdef', name: 'x', at: 1, endings: {}, save: game({ life: { a: z } }) }], gone: { [z]: 5 } }); }
+  assert.ok(S.parse(pack(game({ prog: { level: 1, up: { sila: 'text' } } }))).error); assert.equal(S.list.length, 1); assert.deepEqual(S.s.gone, {}); const b = box({ 'odotia-hraci-v1': JSON.stringify({ list: [{ id: 'a"><img>', name: 'x', endings: {} }], active: 'a"><img>' }) }); assert.match(new Saves(b, known).active.id, /^[a-z0-9]+$/);
+  S.merge({ list: [{ id: 'buduci', name: 'x', at: 9e15, endings: {}, save: game() }], gone: {} }); assert.ok(S.get('buduci').at <= Date.now());
+});
+
+test('vo vloženom okne sa hra k prihláseniu nedostane a cudzí kľúč zmizne z adresy', () => {
+  const D = drive(); D.env.sessionStorage.setItem('odotia-google', JSON.stringify({ token: 't', until: Date.now() + 1e6 })); D.env.top = {}; D.env.self = {}; assert.equal(new Cloud({ clientId: 'x' }, new Saves(box(), known), D.env).on, false);
+  const E = drive(); E.env.location.hash = '#access_token=cudzi'; const C = new Cloud({ clientId: 'x' }, new Saves(box(), known), E.env); assert.equal(E.env.location.hash, ''); assert.match(C.back.error, /overiť/); assert.equal(C.on, false);
+});
