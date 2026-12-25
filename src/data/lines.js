@@ -1,4 +1,4 @@
-import { PLAYABLE, characters, dialogues, enemies, quests, triggers, zones } from './index.js';
+import { PLAYABLE, characters, dialogues, enemies, quests, secrets, triggers, zones } from './index.js';
 
 /** Kľúč nahrávky: krátky otlačok hovoriaceho a textu. Po zmene textu sa stará nahrávka prestane používať. */
 export function voiceKey(who, text) { let h = 0x811c9dc5, g = 5381; for (const c of `${who}|${text}`) { const n = c.codePointAt(0); h = Math.imul(h ^ n, 0x01000193); g = (Math.imul(g, 33) + n) | 0; } return (h >>> 0).toString(36) + (g >>> 0).toString(36); }
@@ -7,7 +7,7 @@ export function voiceKey(who, text) { let h = 0x811c9dc5, g = 5381; for (const c
 export function allLines() {
   const out = new Map(), add = (who, text) => { if (!who || !text) return; for (const t of text.includes('{hero}') ? PLAYABLE.map((p) => text.replaceAll('{hero}', characters[p].name)) : [text]) out.set(voiceKey(who, t), { who, text: t }); };
   const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.who === 'string' && typeof o.text === 'string') add(o.who, o.text); Object.values(o).forEach(walk); } };
-  walk(dialogues); walk(triggers); walk(quests);
+  walk(dialogues); walk(triggers); walk(quests); walk(secrets);
   for (const z of Object.values(zones)) { for (const n of z.npcs) add(n.id, dialogues.idle[n.idle ?? n.id]); for (const b of z.barriers ?? []) add('pirri', b.hint); }
   for (const s of quests.side) { for (const [who, text] of Object.entries(s.objective.lines ?? {})) add(who, text); for (const t of s.objective.warn ?? []) add('pirri', t); }
   for (const [id, e] of Object.entries(enemies)) { const who = e.model === 'smilenus' ? 'smilenus' : id; for (const p of e.phases ?? []) add(who, p.bark); for (const a of Object.values(e.abilities)) add(who, a.bark); }

@@ -11,7 +11,7 @@ function cone(c, a, w, { damage = a.damage, knock = a.knock } = {}) {
   for (const e of w.foes(c)) {
     if (dist2(c.pos, e.pos) - e.radius > a.range) continue;
     if (Math.abs(angDiff(c.yaw, yawTo(c.pos, e.pos))) > (a.arc / 2) * DEG && dist2(c.pos, e.pos) > e.radius + 0.7) continue;
-    w.hit(c, e, damage, { knock, stun: a.stun, color: a.color }); n++;
+    w.hit(c, e, damage, { knock, stun: a.stun, color: a.color, mighty: a.mighty }); n++;
   }
   return n;
 }
@@ -44,14 +44,14 @@ export const ABILITY_TYPES = {
     start(c, a, w, ctx) { if (a.telegraph) w.fx.telegraph(ahead(c, a.offset), a.radius, ctx.windup, a.color); },
     fire(c, a, w) {
       const p = ahead(c, a.offset);
-      w.area(c, p, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color });
+      w.area(c, p, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color, mighty: a.mighty });
       w.fx.smash(p, a.radius, a.color); w.fx.slash(c, a); w.fx.shake(0.32, p); w.fx.sound('smash', c.pos);
     },
   },
   nova: {
     start(c, a, w, ctx) { if (a.telegraph) w.fx.telegraph(c.pos, a.radius, ctx.windup, a.color); },
     fire(c, a, w) {
-      w.area(c, c.pos, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color });
+      w.area(c, c.pos, a.radius, a.damage, { knock: a.knock, stun: a.stun, color: a.color, mighty: a.mighty });
       if (a.buff) c.addBuff(a.id, a.buff, a.duration, a.color);
       w.fx.supernova(c.pos.clone(), a.radius, a.color, c.def.boss || c.form ? 'fire' : 'light'); w.fx.sound('nova', c.pos);
     },

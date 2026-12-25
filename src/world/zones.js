@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { komnata } from './komnata.js';
 import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.js';
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
@@ -6,7 +7,7 @@ import { TAU, clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 
 const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const pathDist = (x, z, ps) => { let d = 1e9; for (const p of ps) for (let i = 0; i < p.length - 1; i++) d = Math.min(d, segDist(x, z, p[i], p[i + 1])); return d; };
-const points = (def) => [...def.props.map((p) => p.pos), ...def.npcs.map((n) => n.pos), ...def.portals.map((p) => p.pos), ...Object.values(def.groups).flat().map((g) => [g[1], g[2]]), def.spawn];
+const points = (def) => [...def.props.map((p) => p.pos), ...def.npcs.map((n) => n.pos), ...def.portals.filter((p) => !p.back).map((p) => p.pos), ...Object.values(def.groups).flat().map((g) => [g[1], g[2]]), def.spawn];
 
 /** Hradná silueta na skale, viditeľná z mesta a z lesa. */
 function farCastle(k, x, y, z, yaw, s = 1) {
@@ -151,6 +152,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); } }; return z; }
 export { material };

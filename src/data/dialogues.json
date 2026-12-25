@@ -12,6 +12,8 @@
     { "who": "gadin", "text": "Radim! Mysleli sme, že ťa obesili." },
     { "who": "radim", "text": "Kto by im potom koval podkovy? Počúvajte. V lese sa zbierajú povstalci, ale hladujú. Vojaci im ukradli tri bedne zásob." },
     { "who": "radim", "text": "Prineste ich späť a ja vám ukážem, ako sa dostať za Severnú bránu." },
+    { "who": "radim", "text": "A ešte niečo. Po celom kráľovstve sú zamknuté komory so starou výzbrojou. Kto má šperhák a trpezlivé ruky, odnesie si poklad." },
+    { "who": "radim", "text": "Dva šperháky vraj už máte. Keď sa zlomia, príďte. Za pár zlatých vám vykujem ďalšie." },
     { "who": "pirri", "text": "Kým to nájdeme: otvor si Vylepšenia. Za skúsenosti dostávaš body." }
   ],
   "vargo_koniec": [
@@ -183,7 +185,7 @@
   "fusal": [{"who": "fusal", "text": "Psst! Tu dole. Nie, nižšie. Ja som Fusal, lesný škriatok, a nie, nekradnem lyžičky."}, {"who": "pirri", "text": "To hovorí každý škriatok."}, {"who": "fusal", "text": "Smilenusovi vojaci prišli do lesa so sieťami. Vzali mi rodinu. Quv, moju ženu. Nolkina, Tuktu aj malého Ho."}, {"who": "fusal", "text": "Držia ich v temnici za západnou bránou nádvoria. Lámu tam kameň od svitania do tmy. V putách."}, {"who": "belle", "text": "Vyvedieme ich. Všetkých štyroch."}, {"who": "fusal", "text": "Ochranka ich nenechá odísť. Pôjdu po vás celou cestou, z každých dverí. Priveďte mi ich sem, pred bránu. Prosím."}],
   "fusal_done": [{"who": "ho", "text": "Ocko! Ocko, videl si, ako rýchlo bežím?"}, {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."}, {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."}, {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."}, {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}],
   "idle": {
-    "radim": "Čepeľ treba brúsiť každý deň. Odvahu tiež.",
+    "radim": "Šperháky mám čerstvo vykované. Ťahaj jemne, zámok nie je nepriateľ. Čo to bude?",
     "agata": "Dávajte na seba pozor. Obväzov mám málo.",
     "mestan1": "Hovorí sa, že v lese horia ohne. Vraj tam nie sú sami zbojníci.",
     "mestan2": "Daň z chleba, daň z komína, daň zo smiechu. Čo príde nabudúce?",

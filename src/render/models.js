@@ -4,6 +4,8 @@ import { hairGeometry, hairMaterial, skinGeometry, skinMaterial, surfaceZ } from
 import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, WOOD, belt, bow, cape, clothes, club, coif, crossbow, crown, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, staff, strap, surf, sword, tiara, dome, embroider, over } from './gear.js';
 import { field, furMaterial, furShells, sculpt } from './sculpt.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
+import { dragon } from './dragon.js';
+import { HEADS, OUTFITS, armHero, holds } from './outfits.js';
 
 const HUMAN_BONES = [
   ['root', null, 0, 0, 0], ['hips', 'root', 0, 0.95, 0], ['spine', 'hips', 0, 1.06, 0], ['chest', 'spine', 0, 1.24, 0], ['neck', 'chest', 0, 1.5, 0], ['head', 'neck', 0, 1.6, 0.01], ['eyeL', 'head', 0.0288, 1.69, 0.075], ['eyeR', 'head', -0.0288, 1.69, 0.075],
@@ -78,28 +80,9 @@ function pirri() {
   return b.build();
 }
 
-function dragon() {
-  const b = new RigBuilder([['root', null, 0, 0, 0], ['hips', 'root', 0, 3.4, 0], ['neck1', 'hips', 0, 3.65, 0.85], ['neck2', 'neck1', 0, 4.05, 1.35], ['neck3', 'neck2', 0, 4.4, 1.75], ['head', 'neck3', 0, 4.6, 2.1], ['jaw', 'head', 0, 4.52, 2.2], ['wingL1', 'hips', 0.35, 3.75, 0.45], ['wingL2', 'wingL1', 2.0, 3.95, 0.35], ['wingR1', 'hips', -0.35, 3.75, 0.45], ['wingR2', 'wingR1', -2.0, 3.95, 0.35], ['legFL', 'hips', 0.4, 3.3, 0.55], ['lowFL', 'legFL', 0.45, 2.85, 0.5], ['legFR', 'hips', -0.4, 3.3, 0.55], ['lowFR', 'legFR', -0.45, 2.85, 0.5], ['legBL', 'hips', 0.42, 3.25, -0.7], ['lowBL', 'legBL', 0.48, 2.7, -0.75], ['legBR', 'hips', -0.42, 3.25, -0.7], ['lowBR', 'legBR', -0.48, 2.7, -0.75], ['tail1', 'hips', 0, 3.4, -1.1], ['tail2', 'tail1', 0, 3.35, -1.8], ['tail3', 'tail2', 0, 3.3, -2.5], ['tail4', 'tail3', 0, 3.3, -3.2]]);
-  const scale = { rough: 0.42, metal: 0.25, vary: 0.35, surf: 'leather', colorFn: (c, x, y, z) => { const n = noise(x * 14 + 40, z * 14 + y * 9 + 40); c.multiplyScalar(0.7 + n * 0.7); } }, G = '#2f5a3a', belly = '#b09a5a';
-  b.add(tube([[0, 3.42, -1.2], [0, 3.4, -0.6], [0, 3.4, 0.1], [0, 3.5, 0.65], [0, 3.7, 1.0]], 0.5, 24, 18).scale(1, 1, 1), (x, y, z) => ['hips', 'neck1', smooth(0.6, 1.05, z)], G, scale); b.add(T(ball(0.44, 0.85, 0.8, 2.2, 18), 0, 3.24, -0.1), 'hips', belly, scale);
-  b.add(tube([[0, 3.6, 0.75], [0, 3.85, 1.15], [0, 4.15, 1.45], [0, 4.45, 1.8], [0, 4.6, 2.12]], 0.36, 26, 14, 0.5), (x, y, z) => (z < 1.35 ? ['neck1', 'neck2', smooth(1.1, 1.4, z)] : ['neck2', 'neck3', smooth(1.5, 1.85, z)]), G, scale);
-  b.add(tube([[0, 3.42, -1.0], [0, 3.38, -1.6], [0, 3.33, -2.3], [0, 3.3, -3.0], [0, 3.32, -3.8]], 0.4, 30, 12, 0.93), (x, y, z) => (z > -1.8 ? ['tail1', 'tail2', smooth(-1.4, -1.9, z)] : z > -2.6 ? ['tail2', 'tail3', smooth(-2.2, -2.7, z)] : ['tail3', 'tail4', smooth(-2.9, -3.4, z)]), G, scale); b.add(T(new THREE.ConeGeometry(0.2, 0.55, 4).scale(0.25, 1, 1), 0, 3.32, -3.95, -Math.PI / 2), 'tail4', '#8a3a20', scale);
-  const h = new THREE.SphereGeometry(1, 24, 18), p = h.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sn = smooth(0, 1, z); p.setXYZ(i, x * 0.23 * (1 - sn * 0.4), y * (y < 0 ? 0.1 : 0.19) * (1 - sn * 0.3), z * 0.3 + sn * 0.32); } h.computeVertexNormals(); b.add(T(h, 0, 4.64, 2.25), 'head', G, scale); b.add(T(ball(0.13, 1, 0.45, 2.3), 0, 4.53, 2.5), 'jaw', G, scale);
-  b.both((s) => { b.add(tube([[s * 0.13, 4.76, 2.1], [s * 0.24, 4.95, 1.85], [s * 0.28, 5.12, 1.5], [s * 0.2, 5.3, 1.25]], 0.055, 12, 8, 0.9), 'head', '#d8c89a', { rough: 0.5 }); b.add(T(ball(0.04, 1, 1, 1, 10), s * 0.15, 4.71, 2.4), 'head', '#ffb030', { glow: 3 }); for (let i = 0; i < 5; i++) b.add(T(new THREE.ConeGeometry(0.018, 0.08, 5), s * (0.12 - i * 0.012), 4.55, 2.42 + i * 0.09, Math.PI), 'head', '#f0e8d0', { rough: 0.3 }); });
-  for (let i = 0; i < 17; i++) { const z = 1.7 - i * 0.29, y = z > 0.9 ? 4.0 + (z - 0.9) * 0.72 : z > -1 ? 3.92 : 3.86 - (-1 - z) * 0.14; b.add(T(new THREE.ConeGeometry(0.075, 0.36 - Math.max(0, i - 6) * 0.02, 5).scale(0.4, 1, 1), 0, y + 0.1, z, -0.6), z > 1.35 ? 'neck2' : z > 0.9 ? 'neck1' : z > -1.2 ? 'hips' : z > -1.8 ? 'tail1' : z > -2.6 ? 'tail2' : 'tail3', '#8a3a20', scale); }
-  b.both((s, L) => {
-    const w1 = 'wing' + L + '1', w2 = 'wing' + L + '2', bw = (x) => [w1, w2, smooth(1.85, 2.15, Math.abs(x))];
-    b.add(tube([[s * 0.3, 3.75, 0.45], [s * 1.1, 3.95, 0.62], [s * 2.0, 3.95, 0.35]], 0.11, 12, 8, 0.4), w1, G, scale); b.add(tube([[s * 2.0, 3.95, 0.35], [s * 3.1, 4.0, 0.35], [s * 4.3, 3.95, -0.3]], 0.07, 14, 7, 0.7), w2, G, scale);
-    const tips = [[4.3, -0.3], [3.7, -1.35], [2.75, -1.75], [1.6, -1.6], [0.35, -0.9]], root = [[2.0, 0.35], [2.0, 0.35], [2.0, 0.35], [2.0, 0.35], [0.35, 0.4]], pos = [], ind = []; const N = 8, Mm = 6; let base = 0;
-    for (let k = 0; k < 4; k++) { for (let i = 0; i <= N; i++) for (let j = 0; j <= Mm; j++) { const u = i / N, v = j / Mm; const A = [root[k][0] + (tips[k][0] - root[k][0]) * v, root[k][1] + (tips[k][1] - root[k][1]) * v], C = [root[k + 1][0] + (tips[k + 1][0] - root[k + 1][0]) * v, root[k + 1][1] + (tips[k + 1][1] - root[k + 1][1]) * v]; const sag = Math.sin(u * Math.PI), pull = 1 - sag * 0.16 * v; const x = (A[0] + (C[0] - A[0]) * u - 2) * pull + 2, z = (A[1] + (C[1] - A[1]) * u - 0.35) * pull + 0.35; pos.push(s * x, 3.93 - sag * 0.12 * v, z); } for (let i = 0; i < N; i++) for (let j = 0; j < Mm; j++) { const a = base + i * (Mm + 1) + j, c = a + Mm + 1; ind.push(a, c, a + 1, a + 1, c, c + 1); } base += (N + 1) * (Mm + 1); if (k) b.add(tube([[s * 2, 3.95, 0.35], [s * (2 + (tips[k][0] - 2) * 0.5), 3.98, (tips[k][1] + 0.35) / 2], [s * tips[k][0], 3.93, tips[k][1]]], 0.04, 10, 6, 0.8), (x) => bw(x), G, scale); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((v, i) => (i % 3 === 0 ? [v, pos[i + 2]] : [])), 2)); g.setIndex(ind); g.computeVertexNormals(); b.add(g, (x) => bw(x), '#9a4a2a', { rough: 0.7, vary: 0.25, glow: 0.12 });
-    for (const [q, z, y0] of [['F', 0.55, 3.3], ['B', -0.7, 3.25]]) { b.add(loft([[y0 - 0.5, 0.1, 0.11, s * 0.46, z - 0.04], [y0 - 0.2, 0.16, 0.2, s * 0.43, z], [y0 + 0.15, 0.2, 0.28, s * 0.34, z]], 12), 'leg' + q + L, G, scale); b.add(loft([[y0 - 0.95, 0.06, 0.07, s * 0.48, z + 0.02], [y0 - 0.45, 0.1, 0.11, s * 0.46, z - 0.04]], 10), 'low' + q + L, G, scale); for (let i = -1; i <= 1; i++) b.add(T(new THREE.ConeGeometry(0.035, 0.2, 6), s * 0.48 + i * 0.07, y0 - 0.98, z + 0.13, 1.9), 'low' + q + L, '#e0d4b0', { rough: 0.4 }); }
-  });
-  return b.build();
-}
 
 // ---- katalóg --------------------------------------------------------------
-const crest = (b, col, k = 1) => { embroider(b, [[-0.075 * k, 1.27], [0, 1.35], [0.075 * k, 1.27]], 0.005, col); embroider(b, [[-0.075 * k, 1.235], [0, 1.315], [0.075 * k, 1.235]], 0.0035, col); embroider(b, [[0, 1.3], [0, 1.12]], 0.0045, col); for (const s of [1, -1]) embroider(b, [[0, 1.13], [s * 0.03, 1.15], [s * 0.034, 1.185], [s * 0.014, 1.19]], 0.0035, col); };
+export const crest = (b, col, k = 1) => { embroider(b, [[-0.075 * k, 1.27], [0, 1.35], [0.075 * k, 1.27]], 0.005, col); embroider(b, [[-0.075 * k, 1.235], [0, 1.315], [0.075 * k, 1.235]], 0.0035, col); embroider(b, [[0, 1.3], [0, 1.12]], 0.0045, col); for (const s of [1, -1]) embroider(b, [[0, 1.13], [s * 0.03, 1.15], [s * 0.034, 1.185], [s * 0.014, 1.19]], 0.0035, col); };
 const soldier = (b, { cloth = '#7a1e1c', steel = '#8b909a', hat = 'kettle' } = {}) => {
   clothes(b, { top: '#8f949c', topOpt: MAIL, sleeve: '#6e4a34', sleeveOpt: QUILT, pants: '#3d342c', boot: '#3a2a1e', cuff: '#463324', puff: 0.018, slack: 0.014 });
   skirt(b, '#8f949c', [[1.0, 0.155, 0.126], [0.54, 0.185, 0.155]], { opt: MAIL, folds: 7, depth: 0.03, jag: 0.02 });
@@ -131,24 +114,25 @@ const sceptre = (b, metal, cursed) => {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283, c = (r, z) => [Math.cos(a) * r, Math.sin(a) * r, z]; put(tube([c(0.02, 0.44), c(0.062, 0.48), c(0.074, 0.55), c(0.05, 0.62), c(0.066, 0.67)], 0.0085, 18, 7, 0.75), metal, rod); put(T(new THREE.OctahedronGeometry(0.011), ...c(0.069, 0.52)), '#ff2848', { rough: 0.05, glow: 0.7, vary: 0 }); }
   put(new THREE.OctahedronGeometry(0.05, 0).scale(0.86, 0.86, 1.5).translate(0, 0, 0.555), '#ff1838', { rough: 0.04, glow: cursed ? 1.9 : 1.1, vary: 0 }); put(ball(0.02).translate(0, 0, -0.31), '#ff2848', { rough: 0.05, glow: 0.6, vary: 0 });
 };
-const lame = (b, col, s, L) => { b.add(T(dome(0.08, 0.05, { sz: 1.15, rim: 0.004 }), s * 0.214, 1.442, 0, 0, 0, -s * 0.62), 'clav' + L, col, LEATHER); b.add(T(dome(0.076, 0.045, { sz: 1.15, rim: 0.004 }), s * 0.238, 1.396, 0, 0, 0, -s * 0.95), 'arm' + L, col, LEATHER); };
-const bracer = (b, col, s, L, strapC = '#3a2416') => { b.add(loft([[0.915, 0.044, 0.042, s * 0.236, 0.008], [0.925, 0.047, 0.045, s * 0.236, 0.008], [1.05, 0.056, 0.055, s * 0.231], [1.085, 0.061, 0.06, s * 0.23], [1.09, 0.058, 0.057, s * 0.23]], 20, { capTop: false, capBottom: false }), 'fore' + L, col, LEATHER); for (const y of [0.95, 1.0, 1.05]) b.add(T(new THREE.TorusGeometry(0.046 + (y - 0.95) * 0.1, 0.0045, 5, 22), s * 0.234, y, 0.004, Math.PI / 2), 'fore' + L, strapC, LEATHER); };
+export const lame = (b, col, s, L) => { b.add(T(dome(0.08, 0.05, { sz: 1.15, rim: 0.004 }), s * 0.214, 1.442, 0, 0, 0, -s * 0.62), 'clav' + L, col, LEATHER); b.add(T(dome(0.076, 0.045, { sz: 1.15, rim: 0.004 }), s * 0.238, 1.396, 0, 0, 0, -s * 0.95), 'arm' + L, col, LEATHER); };
+export const bracer = (b, col, s, L, strapC = '#3a2416') => { b.add(loft([[0.915, 0.044, 0.042, s * 0.236, 0.008], [0.925, 0.047, 0.045, s * 0.236, 0.008], [1.05, 0.056, 0.055, s * 0.231], [1.085, 0.061, 0.06, s * 0.23], [1.09, 0.058, 0.057, s * 0.23]], 20, { capTop: false, capBottom: false }), 'fore' + L, col, LEATHER); for (const y of [0.95, 1.0, 1.05]) b.add(T(new THREE.TorusGeometry(0.046 + (y - 0.95) * 0.1, 0.0045, 5, 22), s * 0.234, y, 0.004, Math.PI / 2), 'fore' + L, strapC, LEATHER); };
 
-const CATALOG = {
-  gadin: () => human('vojak', (b) => {
+/** Predvolené oblečenie troch hrdinov. Ďalšie odevy sú v outfits.js. */
+const BASE = {
+  gadin(b) {
     const c = '#b4bdca', bl = '#2f62ae'; clothes(b, { top: '#9298a2', topOpt: MAIL, pants: '#3a3632', pantsOpt: QUILT, boot: '#4a4c54', bootOpt: STEEL, bootT: 0.003, puff: 0.012 }); plate(b, c, { trim: '#c0a05c', big: 1.12 }); skirt(b, '#8f959f', [[0.98, 0.168, 0.138], [0.6, 0.19, 0.162]], { opt: MAIL, folds: 6, depth: 0.025, jag: 0.02 });
     overTorso(b, 0.058, bl, { ...CLOTH, rough: 0.8 }, { y0: 0.94, y1: 1.45, cut: 0.115, folds: 0.008 });
     embroider(b, [[0, 1.03], [0, 1.2], [0, 1.395]], 0.0042, '#d0b878'); for (const s of [1, -1]) { embroider(b, [[0, 1.4], [s * 0.012, 1.37], [s * 0.03, 1.355], [s * 0.012, 1.34], [0, 1.31]], 0.0035, '#d0b878'); embroider(b, [[0, 1.275], [s * 0.035, 1.28], [s * 0.05, 1.25], [s * 0.032, 1.235], [s * 0.022, 1.25]], 0.0035, '#d0b878'); embroider(b, [[0, 1.15], [s * 0.03, 1.18], [s * 0.054, 1.165], [s * 0.048, 1.135], [s * 0.03, 1.14]], 0.0035, '#d0b878'); embroider(b, [[0, 1.06], [s * 0.022, 1.085], [s * 0.038, 1.07], [s * 0.026, 1.052]], 0.003, '#d0b878'); }
     skirt(b, bl, [[0.99, 0.186, 0.155], [0.8, 0.208, 0.18], [0.42, 0.25, 0.225]], { folds: 7, depth: 0.05, jag: 0.2, open: 0.62 }); panel(b, bl, { y1: 0.36, z: 0.17, jag: 0.14, trim: '#c0a868', w: 0.085 }); belt(b, '#55382380'.slice(0, 7), { y: 1.0, rx: 0.194, rz: 0.17 }); belt(b, '#5e3f28', { y: 0.955, rx: 0.202, rz: 0.176, tilt: 0.28, h: 0.018, buckle: null }); pouch(b, -0.12, 0.94, 0.145, 1.05, '#6a4629', -0.55); pouch(b, -0.185, 0.93, 0.06, 0.9, '#5e3f26', -1.2); strap(b, '#5a3c26', { rx: 0.203, rz: 0.208, y: 1.2, w: 0.021 });
-    cape(b, '#2a58a2', { width: 0.29, len: 1.2, tatter: 0.2, folds: 5, trim: undefined }); scarf(b, '#34659f', { r: 0.1, n: 3, y: 1.468, thick: 0.03 }); helmGreat(b, c); sword(b, { blade: '#4fb4ff', len: 1.12, w: 0.047, glow: 0.95, guard: '#c4ccd8', opt: { metal: 0.1, rough: 0.05, vary: 0.05 }, fancy: true, gem: '#aee4ff', core: '#e8faff', grip: '#4a3020' }); shieldKite(b);
-  }, { bare: false, hands: false }),
-  mussuh: () => human('mussuh', (b) => {
+    cape(b, '#2a58a2', { width: 0.29, len: 1.2, tatter: 0.2, folds: 5, trim: undefined }); scarf(b, '#34659f', { r: 0.1, n: 3, y: 1.468, thick: 0.03 }); helmGreat(b, c); shieldKite(b);
+  },
+  mussuh(b) {
     const g = '#66743a', br = '#74553a'; clothes(b, { top: '#8c7c5c', sleeve: '#8c7c5c', pants: '#54422e', boot: '#5c4028', cuff: '#6a4a30', puff: 0.02, slack: 0.014, bootTop: 0.36 }); gown(b, '#6e5540', { r: 0.3, hem: 0.09, jag: 0.2, folds: 9 }); skirt(b, g, [[1.03, 0.168, 0.138], [0.8, 0.215, 0.185], [0.4, 0.28, 0.262]], { folds: 7, depth: 0.06, jag: 0.24, open: 0.42 }); overTorso(b, 0.026, g, CLOTH, { y0: 0.98, cut: 0.17, folds: 0.016, colorFn: (c, x, y, z) => { if (z > 0.05 && Math.abs(x) < 0.028 + (y - 1.0) * 0.09) c.set('#8c7c5c'); } });
     b.both((s, L) => { b.add(loft([[1.12, 0.105, 0.1, s * 0.234], [1.2, 0.09, 0.088, s * 0.228], [1.33, 0.082, 0.085, s * 0.216], [1.44, 0.076, 0.08, s * 0.19]], 26, { capTop: false, capBottom: false, shape: (a, y) => 1 + Math.sin(a * 6) * 0.05 * smooth(1.4, 1.1, y) }), (x, y) => ['fore' + L, 'arm' + L, smooth(1.1, 1.22, y)], g, CLOTH); b.add(loft([[0.93, 0.098, 0.1, s * 0.236, -0.02], [1.0, 0.082, 0.084, s * 0.234, -0.012], [1.12, 0.064, 0.064, s * 0.229], [1.2, 0.058, 0.06, s * 0.226]], 26, { capTop: false, capBottom: false, shape: (a, y) => 1 + Math.sin(a * 7) * 0.05 * smooth(1.1, 0.95, y) }), 'fore' + L, '#93805e', CLOTH); });
     belt(b, '#5a3a24', { rx: 0.186, rz: 0.158, h: 0.034 }); belt(b, '#4a3020', { y: 0.95, rx: 0.196, rz: 0.168, tilt: -0.22, h: 0.018, buckle: null }); strap(b, '#5e3f28', { s: -1, rx: 0.2, rz: 0.18, w: 0.018 }); pouch(b, 0.175, 0.9, 0.105, 1.75, '#74502f', 0.75); pouch(b, -0.15, 0.93, 0.13, 1, '#6a4629', -0.7); pouch(b, -0.03, 0.935, 0.172, 0.8, '#5e3f26');
-    cape(b, '#5a6836', { width: 0.27, len: 1.16, tatter: 0.22, folds: 5 }); mantle(b, br, { r: 0.262, y0: 1.25, jag: 0.4, opt: { ...LEATHER, rough: 0.8 } }); mantle(b, '#5d6a38', { r: 0.2, y0: 1.36, jag: 0.12, top: 1.57 }); hoodDown(b, '#66743a'); b.add(T(ball(0.022, 1, 1, 0.5), -0.09, 1.425, 0.15), 'chest', '#b89a50', { ...GOLD, surf: 'engraved' }); b.add(T(new THREE.OctahedronGeometry(0.018).scale(0.8, 1.4, 0.6), 0.02, 1.24, 0.198), 'chest', '#6ae0a0', { rough: 0.05, glow: 0.9, vary: 0 }); b.add(tube([[-0.07, 1.4, 0.16], [-0.02, 1.3, 0.185], [0.02, 1.265, 0.195], [0.05, 1.32, 0.18], [0.08, 1.4, 0.155]], 0.003, 16, 4), 'chest', '#a89060', GOLD); staff(b);
-  }, { skin: 'mo', tint: '#eed8c8', hair: '#aaa69e', tip: '#cfccc6', brow: '#8e8a84', eye: 1, beard: { len: 0.25, color: '#b4b0a8', tip: '#dcd9d2', density: 1.25, width: 1.1 }, skinOpt: { bump: 0.02 } }),
-  belle: () => human('belle', (b) => {
+    cape(b, '#5a6836', { width: 0.27, len: 1.16, tatter: 0.22, folds: 5 }); mantle(b, br, { r: 0.262, y0: 1.25, jag: 0.4, opt: { ...LEATHER, rough: 0.8 } }); mantle(b, '#5d6a38', { r: 0.2, y0: 1.36, jag: 0.12, top: 1.57 }); hoodDown(b, '#66743a'); b.add(T(ball(0.022, 1, 1, 0.5), -0.09, 1.425, 0.15), 'chest', '#b89a50', { ...GOLD, surf: 'engraved' }); b.add(T(new THREE.OctahedronGeometry(0.018).scale(0.8, 1.4, 0.6), 0.02, 1.24, 0.198), 'chest', '#6ae0a0', { rough: 0.05, glow: 0.9, vary: 0 }); b.add(tube([[-0.07, 1.4, 0.16], [-0.02, 1.3, 0.185], [0.02, 1.265, 0.195], [0.05, 1.32, 0.18], [0.08, 1.4, 0.155]], 0.003, 16, 4), 'chest', '#a89060', GOLD);
+  },
+  belle(b) {
     const red = '#a3182a', deep = '#7c1022', ivory = '#eadfc8', gold = '#dcb04e', gr = '#2f5a34', SATIN = { ...CLOTH, rough: 0.52 }, G = { ...GOLD, surf: 'engraved' };
     clothes(b, { top: ivory, pants: '#4a2a28', boot: '#5a2a22', cuff: '#7a3a2c', bootTop: 0.47, puff: 0.02, slack: 0.006, neckline: 1.475 });
     // spodná krémová suknica, na nej otvorená karmínová
@@ -167,8 +151,19 @@ const CATALOG = {
     // náhrdelník, plášť s karmínovou podšívkou, tulec pri boku
     b.add(tube([[-0.052, 1.475, 0.052], [-0.036, 1.44, 0.092], [0, 1.418, 0.112], [0.036, 1.44, 0.092], [0.052, 1.475, 0.052]], 0.0024, 20, 5), 'chest', gold, GOLD); b.add(T(new THREE.OctahedronGeometry(0.0125).scale(0.8, 1.35, 0.55), 0, 1.402, 0.12), 'chest', '#ff3548', { rough: 0.05, glow: 0.7, vary: 0 });
     cape(b, gr, { width: 0.225, len: 1.2, trim: gold, folds: 5, wrap: 1.3, top: 1.475 }); for (const s of [1, -1]) b.add(T(dome(0.02, 0.009, { rim: 0.003 }), s * 0.128, 1.45, 0.085, Math.PI / 2, 0, -s * 0.35), 'chest', gold, G); quiverHip(b);
-    tiara(b, '#eec25c', '#ff3a4c'); for (const s of [1, -1]) b.add(T(new THREE.OctahedronGeometry(0.006).scale(0.8, 1.7, 0.8), s * 0.0745, 1.632, 0.004), 'head', '#ff4a58', { rough: 0.05, glow: 0.5, vary: 0 }); crossbow(b);
-  }, { skin: 'f', tint: '#fff2ec', hair: '#dca25a', tip: '#ecc184', back: 0.075, brow: '#9a6a3a', eye: 0, hands: false, makeup: true, skinOpt: { bump: 0.003, rough: 0.47 } }),
+    tiara(b, '#eec25c', '#ff3a4c'); for (const s of [1, -1]) b.add(T(new THREE.OctahedronGeometry(0.006).scale(0.8, 1.7, 0.8), s * 0.0745, 1.632, 0.004), 'head', '#ff4a58', { rough: 0.05, glow: 0.5, vary: 0 });
+  },
+};
+const HEAD = { gadin: { bare: false, hands: false },
+  mussuh: { skin: 'mo', tint: '#eed8c8', hair: '#aaa69e', tip: '#cfccc6', brow: '#8e8a84', eye: 1, beard: { len: 0.25, color: '#b4b0a8', tip: '#dcd9d2', density: 1.25, width: 1.1 }, skinOpt: { bump: 0.02 } },
+  belle: { skin: 'f', tint: '#fff2ec', hair: '#dca25a', tip: '#ecc184', back: 0.075, brow: '#9a6a3a', eye: 0, hands: false, makeup: true, skinOpt: { bump: 0.003, rough: 0.47 } } };
+/** Hrdina v zvolenej výbave: look = { outfit: {style, …}, weapon: {type, …} }. */
+function hero(id, look = {}) {
+  const o = look.outfit ?? {}, dress = OUTFITS[id][o.style], heads = HEADS[id], head = dress ? { ...HEAD[id], ...(heads[o.style] ?? heads.open) } : HEAD[id];
+  return human(id === 'gadin' ? 'vojak' : id, (b) => { if (dress) dress(b, o); else BASE[id](b); armHero(b, id, look.weapon); }, id === 'gadin' && dress ? heads[o.style] ?? heads.open : head);
+}
+const CATALOG = {
+  gadin: (look) => hero('gadin', look), mussuh: (look) => hero('mussuh', look), belle: (look) => hero('belle', look),
   pirri,
   vlk: () => beast({ s: 1.12, fur: '#3a3448', snout: 1.35, ears: 1.2, tail: 2, long: 0, eyes: '#c080ff', eyeGlow: 4, spikes: '#221c30', colorFn: (c, x, y) => { c.multiplyScalar(0.6 + y * 0.7); } }),
   temny_vlk: () => beast({ s: 1, fur: '#1f172b', slim: 1.32, hd: 1.32, fangs: 1, snout: 1.3, ears: 1.35, tail: 2.6, long: 0, eyes: '#ff5ad0', eyeGlow: 6, spikes: '#7a2aa8', colorFn: (c, x, y, z) => { c.multiplyScalar(0.55 + y * 0.6); } }),
@@ -207,7 +202,7 @@ const CATALOG = {
   ynudu: () => human('kovac', (b) => { villager(b, { top: '#8a94a4', bottom: '#4c4a50', cloak: '#6a7484', vest: '#5a5248' }); pouch(b, -0.16, 0.92, 0.09, 1.3, '#c0a468', -0.8); b.add(T(lathe2([[0.175, 0], [0.17, 0.012], [0.108, 0.018], [0.1, 0.07], [0.07, 0.115], [0.001, 0.125]]).scale(0.95, 1, 1.05), 0, 1.745, -0.012, -0.1), 'head', '#8a6a3c', { ...CLOTH, vary: 0.35 }); }, { skin: 'mm', tint: '#d8a07a', hair: '#8a8884', eye: 1, beard: { len: 0.075, color: '#a09c96', density: 1.2 } }),
   oldrich: () => human('oldrich', (b) => { villager(b, { top: '#4a4a6c', bottom: '#34344c', robeC: '#44446a', trim: '#b89a58' }); mantle(b, '#3a3a58', { r: 0.25, y0: 1.28, trim: '#b89a58' }); }, { skin: 'mo', hair: '#d8d4cc', tip: '#ffffff', brow: '#c0bab0', eye: 0, beard: { len: 0.17, color: '#dad6ce', tip: '#ffffff', density: 1.3 } }),
 };
-function quiverHip(b) { b.add(T(lathe2([[0.04, -0.13], [0.046, 0.07], [0.049, 0.08]]), -0.215, 0.86, -0.035, 0.2, 0, 0.2), 'hips', '#6a2a22', LEATHER); for (const y of [-0.1, 0.05]) b.add(T(new THREE.TorusGeometry(0.046, 0.004, 5, 18), -0.215 - y * 0.2, 0.86 + y, -0.035 + y * 0.2, Math.PI / 2 + 0.2, 0.2), 'hips', '#dcb04e', GOLD); for (let i = 0; i < 6; i++) b.add(T(box(0.012, 0.08, 0.003), -0.236 + (i % 3) * 0.015, 0.985, -0.022 + i * 0.007, 0.2, i, 0.2), 'hips', i % 2 ? '#c02a3a' : '#f0e8d8', FUR); }
+export function quiverHip(b) { b.add(T(lathe2([[0.04, -0.13], [0.046, 0.07], [0.049, 0.08]]), -0.215, 0.86, -0.035, 0.2, 0, 0.2), 'hips', '#6a2a22', LEATHER); for (const y of [-0.1, 0.05]) b.add(T(new THREE.TorusGeometry(0.046, 0.004, 5, 18), -0.215 - y * 0.2, 0.86 + y, -0.035 + y * 0.2, Math.PI / 2 + 0.2, 0.2), 'hips', '#dcb04e', GOLD); for (let i = 0; i < 6; i++) b.add(T(box(0.012, 0.08, 0.003), -0.236 + (i % 3) * 0.015, 0.985, -0.022 + i * 0.007, 0.2, i, 0.2), 'hips', i % 2 ? '#c02a3a' : '#f0e8d8', FUR); }
 /** Lesný škret: telo človeka v malom, dlhé uši, nos ako hruška a oblečenie z lístia. */
 function goblin(b, o) {
   villager(b, { top: o.top, bottom: '#4a3a26', female: 0, robeC: o.gown, trim: '#8a7a4a' }); mantle(b, o.leaf, { r: 0.25, y0: 1.26, jag: 0.6 }); mantle(b, o.leaf, { r: 0.2, y0: 1.36, jag: 0.5 }); if (!o.gown) skirt(b, o.leaf, [[1.0, 0.175, 0.145], [0.72, 0.225, 0.2]], { folds: 9, jag: 0.4 });
@@ -230,5 +225,11 @@ const POLE = new Set(['mussuh', 'bistusk', 'temnik', 'vespera', 'straz', 'povsta
 const GOBLIN = new Set(['fusal', 'quv', 'nolkin', 'tukta', 'ho']);
 const protos = new Map();
 const KIND = { pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe' };
-export function makeRig(model) { if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); if (!protos.has(model)) protos.set(model, CATALOG[model]()); const r = new Rig(protos.get(model), KIND[model] ?? 'human'); r.pole = POLE.has(model); r.rod = model.startsWith('smilenus'); if (GOBLIN.has(model)) { r.b.head.scale.setScalar(1.42); r.b.handL.scale.setScalar(1.25); r.b.handR.scale.setScalar(1.25); } r.xbow = model === 'belle'; r.gown = model === 'belle'; r.blade = BLADE[model]; r.bow = model === 'lukostrelec' || model === 'povstalkyna'; return r; }
+/** look = { key, outfit, weapon }: prototypy hrdinov sa držia podľa kľúča výbavy, najviac osem naraz. */
+export function makeRig(model, look) {
+  if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); const key = look ? `${model}|${look.key}` : model;
+  if (!protos.has(key)) { if (look) { const old = [...protos.keys()].filter((k) => k.includes('|')); if (old.length > 7) protos.delete(old[0]); } protos.set(key, CATALOG[model](look)); } else if (look) { const p = protos.get(key); protos.delete(key); protos.set(key, p); }
+  const r = new Rig(protos.get(key), KIND[model] ?? 'human'); r.pole = POLE.has(model); r.rod = model.startsWith('smilenus'); if (GOBLIN.has(model)) { r.b.head.scale.setScalar(1.42); r.b.handL.scale.setScalar(1.25); r.b.handR.scale.setScalar(1.25); } r.xbow = model === 'belle'; r.gown = model === 'belle' && !['kabatec', 'bojova'].includes(look?.outfit?.style); r.blade = BLADE[model]; r.bow = model === 'lukostrelec' || model === 'povstalkyna';
+  if (look) { const h = holds(look.weapon, model); r.pole = h.pole; r.bow = h.bow; r.xbow = h.xbow; r.blade = h.blade; r.trail = look.weapon?.core ? look.weapon.blade : undefined; } return r;
+}
 export const MODELS = Object.keys(CATALOG);

@@ -116,9 +116,14 @@ export function animateBeast(r, c, dt, h) {
 }
 
 export function animateDragon(r, c, dt, h) {
-  r.zero(); r.time += dt; const t = r.time, an = c.anim, flap = an?.name === 'flap', f = t * (flap ? 13 : 5.2 + h.speed * 0.25), w = S(f), w2 = S(f - 0.9);
-  r.lift = -w * 0.22 + 0.1; const lean = clamp(h.speed * 0.05, 0, 0.35);
-  r.addPose({ hips: [0.15 - lean * 0.4], wingL1: [0, 0.1, w * 0.75 + 0.15], wingR1: [0, -0.1, -w * 0.75 - 0.15], wingL2: [0, 0, w2 * 0.6 - 0.15], wingR2: [0, 0, -w2 * 0.6 + 0.15], neck1: [-0.35 + S(t * 2) * 0.05], neck2: [0.1], neck3: [0.25 + lean], head: [0.2, S(t) * 0.1], legFL: [0.7], legFR: [0.7], legBL: [0.9], legBR: [0.9], lowFL: [-0.9], lowFR: [-0.9], lowBL: [-0.6], lowBR: [-0.6], tail1: [0.1 + w * 0.05, S(t * 1.6) * 0.15], tail2: [0.05, S(t * 1.6 - 0.8) * 0.2], tail3: [-0.05, S(t * 1.6 - 1.6) * 0.3], tail4: [-0.1, S(t * 1.6 - 2.4) * 0.35] });
-  if (an?.name === 'breath') r.addPose({ neck1: [0.35], neck2: [0.15], jaw: [0.6], head: [0.1] });
+  r.zero(); r.time += dt; const t = r.time, an = c.anim, u = an ? clamp(an.t / an.dur, 0, 1) : 0, flap = an?.name === 'flap', fire = an?.name === 'breath', D = (r.dg ??= { f: 0, lean: 0, bank: 0, yaw: r.group.rotation.y, fire: 0, glide: 0 }), k = 1 - Math.exp(-6 * dt);
+  // let: v pokoji hlboké pomalé zábery, v rýchlosti kĺzanie; zákruta nakloní celé telo
+  const yaw = r.group.rotation.y, turn = dt > 0 ? clamp(angDiff(D.yaw, yaw) / dt, -3, 3) : 0; D.yaw = yaw; D.lean += (clamp(h.speed * 0.045, 0, 0.42) - D.lean) * k; D.bank += (turn * 0.16 - D.bank) * k * 0.6; D.fire += ((fire ? 1 : 0) - D.fire) * (1 - Math.exp(-14 * dt)); D.glide += ((h.speed > 4 ? 0.5 + 0.5 * S(t * 0.7) : 0) * (flap ? 0 : 1) - D.glide) * k * 0.4;
+  D.f += dt * (flap ? 12 : 4.4 + h.speed * 0.22); const f = D.f, w = S(f) * (1 - D.glide * 0.75), w2 = S(f - 1.05) * (1 - D.glide * 0.6), down = Math.max(0, -Math.cos(f)); r.lift = -w * 0.3 + 0.1; const e = D.fire, g = D.glide * 0.12;
+  r.addPose({ hips: [0.12 - D.lean * 0.5 + w * 0.04, 0, D.bank], wingL1: [-0.1 - down * 0.12, 0.08 + D.lean * 0.5, w * 0.62 + 0.2 + g], wingR1: [-0.1 - down * 0.12, -0.08 - D.lean * 0.5, -w * 0.62 - 0.2 - g], wingL2: [down * 0.1, D.lean * 0.55 + Math.max(0, w2) * 0.3, w2 * 0.58 - 0.12], wingR2: [down * 0.1, -D.lean * 0.55 - Math.max(0, w2) * 0.3, -w2 * 0.58 + 0.12],
+    neck1: [-0.3 + S(t * 1.7) * 0.05 - w * 0.05 + e * 0.32, S(t * 0.6) * 0.08], neck2: [0.06 + e * 0.2, S(t * 0.6 - 0.5) * 0.08], neck3: [0.2 + D.lean * 0.7 - e * 0.1, S(t * 0.6 - 1) * 0.1], head: [0.28 + D.lean * 0.4 - e * 0.18, S(t * 0.6 - 1.4) * 0.12, D.bank * -0.5], jaw: [0.1 + S(t * 1.3) * 0.03 + e * (0.52 + S(t * 38) * 0.03)],
+    legFL: [0.75 + D.lean * 0.4 + w * 0.05, 0, 0.1], legFR: [0.75 + D.lean * 0.4 + w * 0.05, 0, -0.1], legBL: [0.95 + D.lean * 0.6], legBR: [0.95 + D.lean * 0.6], lowFL: [-0.85], lowFR: [-0.85], lowBL: [-0.5], lowBR: [-0.5] });
+  for (let i = 1; i <= 5; i++) r.addPose({ ['tail' + i]: [(i < 3 ? 0.09 : -0.07) + S(f - i * 0.7) * 0.05 + D.lean * 0.05, S(t * 1.5 - i * 0.75) * (0.07 + i * 0.045) - D.bank * 0.35, 0] });
+  if (flap) { const q = Math.sin(Math.min(1, u * 1.6) * Math.PI); r.addPose({ hips: [-0.35 * q], neck1: [0.2 * q], wingL1: [0, -0.4 * q], wingR1: [0, 0.4 * q] }); }
   r.commit(dt, 20);
 }

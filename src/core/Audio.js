@@ -4,20 +4,20 @@ import { voiceKey } from '../data/lines.js';
 import pack from '../assets/voice/hlasy.bin?inline';
 import index from '../assets/voice/hlasy.json';
 
-const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]] };
+const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], komnata: [[50, 57, 62], [46, 53, 62], [48, 55, 64], [45, 57, 61]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]] };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 const RATE = 24000, HEAR = 26;
 
 export class Audio {
-  constructor() { this.volume = 0.7; this.voiceOn = true; this.last = {}; this.combat = 0; this.bank = {}; this.beds = {}; this.mix = {}; this.live = 0; this.ear = null; this.yaw = 0; }
+  constructor() { this.levels = { all: 0.7, voice: 1, sfx: 1, music: 1 }; this.ducked = false; this.last = {}; this.combat = 0; this.bank = {}; this.beds = {}; this.mix = {}; this.live = 0; this.ear = null; this.yaw = 0; }
   start() {
     if (this.ctx) { if (!document.hidden) this.ctx.resume?.(); return; }
     const AC = window.AudioContext ?? window.webkitAudioContext; if (!AC) return;
-    const c = (this.ctx = new AC()), bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.out); return g; }; this.out = c.createGain(); this.out.gain.value = this.volume; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; this.out.connect(comp).connect(c.destination);
+    const c = (this.ctx = new AC()), bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.out); return g; }; this.out = c.createGain(); this.out.gain.value = this.levels.all; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; this.out.connect(comp).connect(c.destination);
     const len = c.sampleRate * 2, b = (this.noise = c.createBuffer(1, len, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 2.2, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 3; } this.rev = c.createConvolver(); this.rev.buffer = ir; this.wet = bus(0.3); this.rev.connect(this.wet);
-    this.sfx = bus(0.9); this.amb = bus(0.55); this.voice = bus(1.5); this.music = bus(0.16); this.music.connect(this.rev); this.send = c.createGain(); this.send.gain.value = 0.35; this.sfx.connect(this.send).connect(this.rev);
+    this.sfx = bus(0.9); this.amb = bus(0.55); this.voice = bus(1.5); this.music = bus(0.16); this.mixAll(0); this.music.connect(this.rev); this.send = c.createGain(); this.send.gain.value = 0.35; this.sfx.connect(this.send).connect(this.rev);
     this.next = c.currentTime + 0.1; this.bar = 0; this.timer = setInterval(() => this.schedule(), 400); document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend?.() : c.resume?.())); this.cook();
   }
   /** Vyrenderuje všetky efekty a slučky na pozadí, najčastejšie zvuky prvé. */
@@ -32,8 +32,10 @@ export class Audio {
     }
     this.ready = true; this.setBeds(this.mix);
   }
-  setVolume(v) { this.volume = v; if (this.out) this.out.gain.value = v; }
-  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; this.spotT = 4; if (this.wet) this.wet.gain.value = { podsvetie: 0.6, hrad: 0.42 }[z] ?? 0.22; if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
+  /** Posuvníky z nastavení: celkovo, dabing, zvuky (aj prostredie) a hudba, každý od 0 do 1. */
+  setLevels(l) { Object.assign(this.levels, l); if (!this.levels.voice) this.hush(); if (this.ctx) this.mixAll(0.05); }
+  mixAll(s) { const t = this.ctx.currentTime, L = this.levels, d = this.ducked, put = (b, v) => (s ? b.gain.setTargetAtTime(v, t, s) : (b.gain.value = v)); put(this.out, L.all); put(this.voice, 1.5 * L.voice); put(this.music, (d ? 0.07 : 0.16) * L.music); put(this.amb, (d ? 0.3 : 0.55) * L.sfx); put(this.sfx, (d ? 0.6 : 0.9) * L.sfx); }
+  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; this.spotT = 4; if (this.wet) this.wet.gain.value = { podsvetie: 0.6, hrad: 0.42, komnata: 0.7 }[z] ?? 0.22; if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
   /** Hlasitosť slučiek prostredia; slučka, ktorú nepočuť, sa zastaví. */
   setBeds(mix) {
     this.mix = mix; if (!this.ready) return; const t = this.ctx.currentTime;
@@ -54,14 +56,25 @@ export class Audio {
     if (v < 0.02 || this.live > 26 || (this.live > 16 && v < 0.25)) return; this.last[name] = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = l[Math.floor(Math.random() * l.length)]; s.playbackRate.value = rate * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(this.sfx); } else g.connect(this.sfx); this.live++; s.onended = () => { this.live--; }; s.start();
   }
 
+  /** Nahrávka repliky z balíka: [sľub zvuku, dĺžka v sekundách] alebo null, keď sa hrať nemá. */
+  clip(who, text) {
+    const e = index[voiceKey(who, text)], c = this.ctx, L = this.levels; if (!e || !c || c.state !== 'running' || !(L.voice > 0) || !(L.all > 0)) return null;
+    const at = (this.packAt ??= pack.indexOf(',') + 1), raw = atob(pack.slice(at + (e[0] / 3) * 4, at + ((e[0] + e[1]) / 3) * 4)), u = new Uint8Array(raw.length); for (let i = 0; i < u.length; i++) u[i] = raw.charCodeAt(i); return [c.decodeAudioData(u.buffer), e[2] / 1000];
+  }
   /** Povie repliku a vráti jej dĺžku v sekundách; 0 znamená, že ostanú iba titulky. */
   say(who, text) {
-    this.hush(); const e = index[voiceKey(who, text)], c = this.ctx; if (!e || !this.voiceOn || !c || c.state !== 'running' || !(this.volume > 0)) return 0;
-    const id = (this.sayId = (this.sayId ?? 0) + 1), at = (this.packAt ??= pack.indexOf(',') + 1), raw = atob(pack.slice(at + (e[0] / 3) * 4, at + ((e[0] + e[1]) / 3) * 4)), u = new Uint8Array(raw.length); for (let i = 0; i < u.length; i++) u[i] = raw.charCodeAt(i);
-    c.decodeAudioData(u.buffer).then((b) => { if (this.sayId !== id) return; const s = (this.talk = c.createBufferSource()); s.buffer = b; s.connect(this.voice); s.onended = () => { if (this.sayId === id) this.duck(false); }; s.start(); }, () => { this.duck(false); }); this.duck(true); return e[2] / 1000;
+    this.hush(); const q = this.clip(who, text), c = this.ctx; if (!q) return 0; const id = (this.sayId = (this.sayId ?? 0) + 1);
+    q[0].then((b) => { if (this.sayId !== id) return; const s = (this.talk = c.createBufferSource()); s.buffer = b; s.connect(this.voice); s.onended = () => { if (this.sayId === id) this.duck(false); }; s.start(); }, () => { this.duck(false); }); this.duck(true); return q[1];
   }
   hush() { this.sayId = (this.sayId ?? 0) + 1; try { this.talk?.stop(); } catch { /* už dohral */ } this.talk = null; if (this.ctx) this.duck(false); }
-  duck(on) { const t = this.ctx.currentTime; this.music.gain.setTargetAtTime(on ? 0.07 : 0.16, t, 0.15); this.amb.gain.setTargetAtTime(on ? 0.3 : 0.55, t, 0.15); this.sfx.gain.setTargetAtTime(on ? 0.6 : 0.9, t, 0.15); }
+  duck(on) { this.ducked = on; this.mixAll(0.15); }
+  /** Šepot z miesta vo svete; hlasitosť sa mení so vzdialenosťou, hudbu nestlmí. */
+  whisper(who, text) {
+    this.unwhisper(); const q = this.clip(who, text), c = this.ctx; if (!q) return 0; const id = this.whisperId;
+    q[0].then((b) => { if (this.whisperId !== id) return; const s = (this.hiss = c.createBufferSource()); this.hissGain ??= (() => { const g = c.createGain(); g.connect(this.voice); const r = c.createGain(); r.gain.value = 0.5; g.connect(r).connect(this.rev); return g; })(); s.buffer = b; s.connect(this.hissGain); s.start(); }, () => {}); return q[1];
+  }
+  whisperAt(v) { if (this.hissGain) this.hissGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+  unwhisper() { this.whisperId = (this.whisperId ?? 0) + 1; try { this.hiss?.stop(); } catch { /* už dohral */ } this.hiss = null; }
 
   /** Jedna slabika spevu: čistý tón, ktorý kĺže cez zadané frekvencie. */
   note(out, t, dur, fs, v) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(fs[0], t); fs.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + (dur * (i + 1)) / (fs.length - 1))); this.env(g, t, Math.min(0.015, dur * 0.3), v, dur * 0.75); o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05); }

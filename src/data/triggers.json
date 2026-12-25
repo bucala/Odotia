@@ -15,5 +15,14 @@
   { "id": "t_kniz", "on": "area:enter", "match": { "area": "kniznica" }, "do": [{ "do": "bark", "who": "belle", "text": "Celé leto som tu čítala pod stolom. Elina sa tvárila, že o mne nevie." }] },
   { "id": "t_veteran", "on": "elite:spawned", "do": [{ "do": "bark", "who": "pirri", "text": "Tí väčší so zlatým leskom sú veteráni. Čím sme bližšie k trónu, tým lepších ľudí má." }] },
   { "id": "t_svat", "on": "area:enter", "match": { "area": "svatyna" }, "do": [{ "do": "bark", "who": "bistusk", "text": "Štyri malé plamienky. Zhasnem vás po jednom." }] },
-  { "id": "t_final", "on": "area:enter", "match": { "area": "srdce" }, "step": "m20", "repeat": true, "unlessFlag": "final", "do": [{ "do": "dialogue", "id": "smilenus_ponuka" }] }
+  { "id": "t_final", "on": "area:enter", "match": { "area": "srdce" }, "step": "m20", "repeat": true, "unlessFlag": "final", "do": [{ "do": "dialogue", "id": "smilenus_ponuka" }] },
+  { "id": "t_truhla", "on": "chest:opened", "do": [{ "do": "bark", "who": "pirri", "text": "Nová výbava! Obleč si ju v Inventári. Pre mačku tam zase nebolo nič." }] },
+  { "id": "t_zamok", "on": "lock:near", "do": [{ "do": "bark", "who": "pirri", "text": "Zamknuté. Šperhákom otáčaj pomaly a napínaj jemne. Keď sa zachveje, povoľ, inak praskne." }] },
+  { "id": "t_praskol", "on": "pick:broken", "cooldown": 120, "do": [{ "do": "bark", "who": "pirri", "text": "Prasklo to. Radim v kovácskej ulici predáva ďalšie." }] },
+  { "id": "t_bez", "on": "pick:none", "cooldown": 60, "do": [{ "do": "bark", "who": "pirri", "text": "Bez šperháku sa dnu nedostaneme. Kováč Radim ich má plnú debnu." }] },
+  { "id": "t_studna", "on": "well:near", "do": [{ "do": "bark", "who": "pirri", "text": "Počuješ to? Tá studňa sa modlí. Všímaj si, čím sa každý verš začína." }] },
+  { "id": "t_komnata", "on": "zone:enter", "match": { "zone": "komnata" }, "do": [{ "do": "bark", "who": "pirri", "text": "Tak preto tá stena dýchala. A potom sa vraj čudne správajú mačky." }] },
+  { "id": "t_mec", "on": "sword:taken", "do": [{ "do": "bark", "who": "pirri", "text": "Tristo rokov s ním nikto ani nepohol. Prosím ťa, nemier s tým na mňa." }] },
+  { "id": "t_kura", "on": "egg:chicken", "do": [{ "do": "bark", "who": "pirri", "text": "To kura bolo moje! Budem si to pamätať deväť životov." }] },
+  { "id": "t_kabat", "on": "item:equipped", "do": [{ "do": "bark", "who": "pirri", "text": "Pristane ti to. Teda, na človeka." }] }
 ]

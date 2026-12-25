@@ -194,7 +194,7 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje 
 | <kbd>R</kbd> | super útok |
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
-| <kbd>U</kbd>, <kbd>P</kbd> | vylepšenia, pauza |
+| <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 
 </details>
 
@@ -207,18 +207,39 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje 
 
 </details>
 
-## Grafika a zvuk
+## Výbava a truhlice
 
-Nastavenia sú v ponuke **Pauza** a hra si ich pamätá.
+V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a v podsvetí. Sedem je voľne prístupných. Päť stojí v zamknutých komorách a tie skrývajú lepšiu výbavu.
 
-| Grafika | Čo robí |
+* **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
+* **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
+* **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
+
+<details>
+<summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
+
+* Studňa na námestí šepká modlitbu. Všímaj si prvé písmená veršov.
+* Verše prezradia aj to, čo máš na mieste urobiť, a to trikrát.
+* Zakliate jazero má rado mince.
+* Niečo na námestí vonia. Pirri to už ochutnáva očami.
+* V lese stojí náhrobok, ktorý sa oplatí prečítať.
+* Skús v úvodnej ponuke viackrát ťuknúť na Pirri.
+
+</details>
+
+## Nastavenia
+
+Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
+
+| Sekcia | Čo nastavíš |
 | --- | --- |
-| Automaticky | začne na vysokej a pri nízkom FPS sama ide nižšie |
-| Vysoká | tiene, žiara, hmla a plné rozlíšenie |
-| Stredná | bez tieňov a efektov obrazu, nižšie rozlíšenie |
-| Nízka | najplynulejšia: jednoduchšie povrchy, redšia tráva, menej svetiel a častíc |
+| Zvuk | celkovú hlasitosť a zvlášť dabing, zvuky a hudbu |
+| Grafika | Automaticky, Vysoká, Stredná, Nízka alebo Vlastná |
+| Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
 
-Všetky dialógy a hlášky majú slovenský dabing. Dá sa vypnúť, titulky ostanú. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
+Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
+
+Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
 
 ## Dva konce
 
@@ -282,6 +303,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect` alebo `interact`.
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
+* **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
 * **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.

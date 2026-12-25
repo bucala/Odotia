@@ -17,11 +17,13 @@ export class Combat {
   foes(c) { return this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal); }
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
-  hit(src, dst, base, { knock = 0, stun = 0, color, from } = {}) {
+  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty } = {}) {
     if (!dst.active) return 0;
     let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
     const crit = src.team === 'hero' && this.random() < 0.1;
     if (crit) dmg *= 1.6;
+    // Meč zabudnutej prísahy: slabý nepriateľ padne na jednu ranu, silný na dve, boss na tri
+    if (mighty) dmg = Math.max(dmg, dst.maxHp * (dst.def.boss ? 0.36 : dst.def.elite || dst.def.stats.hp >= 200 ? 0.55 : 1.05) / (1 - (dst.def.stats.armor ?? 0)));
     const dealt = dst.takeDamage(dmg, src, this, { stun });
     if (dealt <= 0) return 0;
     if (knock && dst.dodgeT <= 0) { tmp.copy(dst.pos).sub(from ?? src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); dst.push(tmp.normalize(), knock); }
