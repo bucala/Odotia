@@ -472,11 +472,11 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 </details>
 
 <details>
-<summary><b>Zapnúť prihlásenie cez Google</b></summary>
+<summary><b>Prihlásenie cez Google</b></summary>
 
 Každý, kto sa prihlási, má svojich hráčov na svojom Disku Google v skrytom priečinku, ktorý vidí iba hra. Na spoločnom zariadení sa účty nemiešajú: po prihlásení vidno len hráčov daného účtu a hráčov zo zariadenia hra prenesie iba po opýtaní. Raz za čas treba prihlásenie obnoviť ťuknutím, dovtedy sa postup ukladá v zariadení.
 
-Je to pripravené, ale vypnuté, lebo na to treba vlastný identifikátor od Googlu:
+Identifikátor pre stránku tejto hry je už nastavený. Ak hru spustíš na inej adrese, potrebuješ vlastný:
 
 1. V [Google Cloud Console](https://console.cloud.google.com/) založ projekt a zapni **Google Drive API**.
 2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš. Aby sa mohol prihlásiť každý, klikni na *Publish app*.
@@ -484,7 +484,7 @@ Je to pripravené, ale vypnuté, lebo na to treba vlastný identifikátor od Goo
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
 
-V hlavnom menu a v časti Hráči potom pribudne prihlásenie. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
+Prihlásenie je v hlavnom menu a v časti Hráči. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
 
 </details>
 
