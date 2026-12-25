@@ -2,7 +2,7 @@
 const TOKEN = 'odotia-google', STATE = 'odotia-google-stav', LOGIN = 'https://accounts.google.com/o/oauth2/v2/auth', SCOPE = 'https://www.googleapis.com/auth/drive.appdata', API = 'https://www.googleapis.com/drive/v3/files', ABOUT = 'https://www.googleapis.com/drive/v3/about', UP = 'https://www.googleapis.com/upload/drive/v3/files';
 
 export class Cloud {
-  constructor({ clientId, file }, saves, env = globalThis) { this.id = clientId; this.file = file; this.saves = saves; this.env = env; this.token = null; this.until = 0; this.last = 0; this.busy = null; env.document?.addEventListener?.('visibilitychange', () => { if (env.document.hidden && this.on && this.dirty && !this.busy) this.sync().catch(() => {}); }); this.back = this.receive(); if (!this.back) this.recall(); }
+  constructor({ clientId, file }, saves, env = globalThis) { this.id = clientId; this.file = file; this.saves = saves; this.env = env; this.token = null; this.until = 0; this.last = 0; this.busy = null; env.document?.addEventListener?.('visibilitychange', () => { if (env.document.hidden && this.on && this.dirty && !this.busy) this.sync().catch(() => {}); }); this.back = this.receive(); if (!this.offered) this.back = null; else if (!this.back) this.recall(); }
   /** Prihlásenie funguje iba na webovej stránke hry, nie v stiahnutom súbore ani vo vloženom okne. */
   get offered() { const e = this.env; return !!this.id && e.location?.protocol === 'https:' && e.top === e.self; }
   get on() { return !!this.token && Date.now() < this.until; }
@@ -20,7 +20,7 @@ export class Cloud {
   }
   /** Po návrate prečíta odpoveď za mriežkou a hneď ju z adresy zmaže. Cudziu odpoveď, o ktorú hra nežiadala, odmietne. */
   receive() {
-    const l = this.env.location, q = new URLSearchParams((l?.hash ?? '').slice(1)); if (!q.has('state') || !(q.has('access_token') || q.has('error'))) return null;
+    const l = this.env.location, q = new URLSearchParams((l?.hash ?? '').slice(1)); if (!q.has('access_token') && !(q.has('state') && q.has('error'))) return null;
     this.env.history.replaceState(null, '', l.pathname + (l.search ?? '')); const mine = this.kept(STATE); this.keep(STATE, null);
     if (!mine || q.get('state') !== mine) return { error: 'Prihlásenie sa nepodarilo overiť. Skús to znova.' }; if (q.has('error')) return { error: q.get('error') === 'access_denied' ? 'Prihlásenie bolo zrušené.' : `Google prihlásenie odmietol (${q.get('error').replace(/[^\w-]/g, '').slice(0, 40)}).` };
     if (!(q.get('scope') ?? '').split(' ').includes(SCOPE)) return { error: 'Bez povolenia ukladať údaje hry na Disk sa prihlásenie nedá dokončiť. Skús to znova a povolenie zaškrtni.' };
@@ -29,7 +29,7 @@ export class Cloud {
   /** Dokončí prihlásenie po návrate z Googlu: zistí účet a spojí jeho hráčov. */
   async finish() {
     const r = this.back; this.back = null; if (r.error) throw new Error(r.error); this.token = r.token; this.until = r.until;
-    try { const { user } = await (await this.call(`${ABOUT}?fields=user(permissionId,displayName,emailAddress)`)).json(); if (!user?.permissionId) throw new Error('Google neposlal údaje o účte. Skús to znova.'); this.saves.enter({ id: user.permissionId, name: user.displayName || 'Google účet', mail: user.emailAddress || '' }); } catch (e) { this.token = null; throw e; }
+    try { const { user } = await (await this.call(`${ABOUT}?fields=user(permissionId,displayName,emailAddress)`)).json(); if (!/^\w{1,64}$/.test(user?.permissionId ?? '')) throw new Error('Google neposlal údaje o účte. Skús to znova.'); this.saves.enter({ id: user.permissionId, name: user.displayName || 'Google účet', mail: user.emailAddress || '' }); } catch (e) { this.token = null; throw e; }
     this.keep(TOKEN, { token: this.token, until: this.until, who: this.who.id }); return this.sync();
   }
   /** Pred odhlásením pošle posledný postup. Povolenie účtu ostáva, takže nabudúce stačí jedno ťuknutie. */

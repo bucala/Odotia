@@ -10,7 +10,9 @@ import './ui/style.css';
 import { Game } from './Game.js';
 import { loadHumans } from './render/humans.js';
 
-try {
+/** Na webe sa hra nesmie dať vložiť do cudzej stránky, ktorá by cez ňu kradla ťuknutia. Vlastné ukážky mimo webu to neobmedzuje. */
+const framed = location.protocol === 'https:' && location.hostname.endsWith('.github.io') && top !== self;
+if (framed) { const a = document.createElement('a'); a.href = location.origin + location.pathname; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Otvoriť Odotiu na jej vlastnej stránke'; document.getElementById('load').replaceChildren(a); } else try {
   await loadHumans();
   const game = new Game(document.getElementById('view'));
   window.odotia = game; // ladenie z konzoly a testy v prehliadači
