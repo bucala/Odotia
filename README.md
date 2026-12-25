@@ -16,7 +16,7 @@ Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a 
 
 ## Hrať
 
-**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 6,5 MB a po stiahnutí nepotrebuje internet.
+**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 12 MB a po stiahnutí nepotrebuje internet.
 
 <details name="hrat">
 <summary><b>Na počítači</b></summary>
@@ -29,8 +29,8 @@ Otvor stiahnutý `index.html` dvojklikom v prehliadači s WebGL 2 (aktuálny Chr
 <summary><b>Na Androide</b></summary>
 
 1. Stiahni `index.html` a otvor ho zo Stiahnutých súborov v prehliadači Chrome.
-2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku.
-3. Ak hra seká, daj **Pauza** a zníž kvalitu grafiky.
+2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku. Prepínač celej obrazovky je aj v ponuke a v pauze. V nastaveniach grafiky sa dá zvoliť 60, 90 alebo 120 snímok za sekundu; automaticky hra ide podľa displeja. Keď telefón nestíha, hra najprv jemne zníži rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
+3. Ak hra seká, daj **Pauza** a prepni grafiku na *Strednú* alebo *Nízku*.
 
 </details>
 
@@ -97,7 +97,7 @@ Princezná na úteku, kuša. Rýchla strelkyňa. Bojuje z diaľky a z problémov
 | --- | --- |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Strela, Dashkick, Výbušná strela |
 | <kbd>Q</kbd> bonus | Nezničiteľná korunka |
-| <kbd>F</kbd> obrana | Korunka |
+| <kbd>F</kbd> obrana | Korunka: magický štít a okamžité vyliečenie |
 | <kbd>R</kbd> super útok | Dážď šípov |
 | Zdravie | 125 |
 
@@ -121,7 +121,7 @@ Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útok
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
-Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa.
+Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, učiteľ Icbon aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -136,7 +136,7 @@ Zoženieš zásoby pre odboj, oslobodíš väzňov z klietok a pri bráne sa pos
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
-Povstalecká osada, Zakliate jazero a Zasnežená hora obrov.
+Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spievajú a poletujú farebné vtáky.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -151,12 +151,16 @@ Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s d
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
-Kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
+Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
 Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
+
+Vedľajší quest: lesný škriatok Fusal prosí o svoju rodinu. Quv, Nolkin, Tukta a Ho lámu kameň v temnici. Treba ich oslobodiť a vyviesť pred bránu, kým na vás v celom hrade útočí ochranka.
+
+Vespera sa vie premeniť na temného vlka. Smilenus má okrem meča Rubínové žezlo boja: spôsobí ním zemetrasenie a povolá padlých vojakov.
 
 </details>
 </details>
@@ -166,12 +170,12 @@ Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinh
 
 <img src="docs/obrazky/podsvetie.jpg" alt="Podsvetie hradu" width="100%">
 
-Zabudnuté schody, láva a duše v reťaziach.
+Zabudnuté schody, láva a duše v reťaziach. Zo svätyne odbočuje most z kostí k bráne, pred ktorou stojí pekelný strážca. Počúvaj ho.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Oslobodíš spútané duše, porazíš pekelného mága Bistuska a v srdci podsvetia rozhodneš o osude kráľovstva.
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia rozhodneš o osude kráľovstva.
 
 </details>
 </details>
@@ -190,7 +194,7 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska a v srdci podsv
 | <kbd>R</kbd> | super útok |
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
-| <kbd>U</kbd>, <kbd>P</kbd> | vylepšenia, pauza |
+| <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 
 </details>
 
@@ -202,6 +206,42 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska a v srdci podsv
 Ľavou časťou displeja chodíš, pravou otáčaš kamerou. Schopnosti a úskok majú tlačidlá vpravo dole. S postavami sa rozprávaš ťuknutím na výzvu.
 
 </details>
+
+## Výbava a truhlice
+
+V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a v podsvetí. Sedem je voľne prístupných. Päť stojí v zamknutých komorách a tie skrývajú lepšiu výbavu.
+
+* **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
+* **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
+* **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
+* **Domy:** do kováčovej dielne, krčmy, pekárne, Agátinej izby, opusteného domu, sýpky a do strážnice na hrade sa dá vojsť. Dvere sa otvoria samy a v každom dome sa dá niečo spraviť alebo nájsť.
+
+<details>
+<summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
+
+* Studňa na námestí šepká modlitbu. Všímaj si prvé písmená veršov.
+* Verše prezradia aj to, čo máš na mieste urobiť, a to trikrát.
+* Zakliate jazero má rado mince.
+* Niečo na námestí vonia. Pirri to už ochutnáva očami.
+* V lese stojí náhrobok, ktorý sa oplatí prečítať.
+* Skús v úvodnej ponuke viackrát ťuknúť na Pirri.
+* Za bránou z kostí čaká Ohnivý Ballrok. Súboj s ním sa nedá vyhrať a zhorí pri ňom celá výbava, mince aj šperháky. Príbeh, úroveň a vylepšenia ostanú.
+
+</details>
+
+## Nastavenia
+
+Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
+
+| Sekcia | Čo nastavíš |
+| --- | --- |
+| Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
+| Grafika | Automaticky, Vysoká, Stredná, Nízka alebo Vlastná |
+| Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
+
+Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
+
+Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
 
 ## Dva konce
 
@@ -250,6 +290,7 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
+| `src/core/` | ovládanie, zvuk, dabing, udalosti |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
 | `src/render/` | modely postáv, animácie, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
@@ -264,21 +305,27 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect` alebo `interact`.
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
+* **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
+* **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
+* **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
 </details>
 
 <details>
-<summary><b>Grafické podklady a licencie</b></summary>
+<summary><b>Podklady a licencie</b></summary>
 
-Všetko, čo sa sťahuje z iných zdrojov, je pod licenciou CC0. Pripravené dáta sú v `src/assets/`, na spustenie hry netreba nič ďalšie.
+Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v `src/assets/`, na spustenie hry netreba nič ďalšie.
 
 | Dáta | Pôvod | Ako vznikli |
 | --- | --- | --- |
 | telá, tváre, pokožka, vlasy (`src/assets/humans/`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier; vlasy Elvaerwyn, culturalibre a ďalší), z balíka `ara3d-data` | `python3 -I tools/bake_humans.py <priečinok assets> src/assets/humans` |
 | pohyby (`clips.json`) | Quaternius, z balíka `@netforge/asset-library-files` | `node tools/bake_clips.mjs <priečinok lowpoly>` |
+| dabing (`src/assets/voice/`) | syntéza [Supertonic 3](https://github.com/supertone-inc/supertonic) (kód MIT, model OpenRAIL-M) cez `sherpa-onnx`; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Hudba, zvuky boja a prostredia vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

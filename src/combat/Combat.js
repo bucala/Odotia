@@ -17,18 +17,20 @@ export class Combat {
   foes(c) { return this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal); }
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
-  hit(src, dst, base, { knock = 0, stun = 0, color, from } = {}) {
+  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty } = {}) {
     if (!dst.active) return 0;
     let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
     const crit = src.team === 'hero' && this.random() < 0.1;
     if (crit) dmg *= 1.6;
+    // Meč zabudnutej prísahy: slabý nepriateľ padne na jednu ranu, silný na dve, boss na tri
+    if (mighty) dmg = Math.max(dmg, dst.maxHp * (dst.def.boss ? 0.36 : dst.def.elite || dst.def.stats.hp >= 200 ? 0.55 : 1.05) / (1 - (dst.def.stats.armor ?? 0)));
     const dealt = dst.takeDamage(dmg, src, this, { stun });
     if (dealt <= 0) return 0;
     if (knock && dst.dodgeT <= 0) { tmp.copy(dst.pos).sub(from ?? src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); dst.push(tmp.normalize(), knock); }
     const p = dst.pos.clone(); p.y += dst.height * 0.65;
     const d = p.clone().sub(from ?? src.pos).setY(0); this.fx.impact(p, d.lengthSq() > 1e-4 ? d.normalize() : d.set(0, 0, 1), color ?? '#ffd0a0', Math.min(1.6, dealt / 45) + (crit ? 0.5 : 0), src === this.hero);
     if (src === this.hero || dst === this.hero) this.fx.text(dst, Math.round(dealt), dst === this.hero ? 'hurt' : crit ? 'crit' : 'dmg');
-    if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt'); }
+    if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt', dst.pos); }
     const ai = dst.ai; if (dst.team === 'enemy') { ai.threat ??= new Map(); ai.threat.set(src, (ai.threat.get(src) ?? 0) + dealt * (src.def.ai?.taunt ?? 1)); ai.awake = true; }
     return dealt;
   }
@@ -46,7 +48,7 @@ export class Combat {
     const view = this.fx.projectile(a.look, a.size ?? 1, a.color);
     let left = a.range;
     const boom = (o, p, target) => {
-      if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom'); }
+      if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom', p); }
       else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color });
       o.done = true;
     };
@@ -62,10 +64,10 @@ export class Combat {
         const step = a.speed * dt; const n = Math.max(1, Math.ceil(step / 0.5));
         for (let i = 0; i < n && !o.done && !o.stuck; i++) {
           pos.addScaledVector(dir, step / n); left -= step / n;
-          const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && pos.y > f.pos.y - 0.3 && pos.y < f.pos.y + f.height * 1.35 + (f.form ? 4 : 0.3));
+          const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && pos.y > f.pos.y - 0.3 && pos.y < f.pos.y + f.height * 1.35 + (f.hover ? 4 : 0.3));
           const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
           if (e || wall || left <= 0) {
-            if (a.fuse) { o.stuck = e ?? { active: false }; o.fuse = a.fuse; this.fx.sound('hit'); }
+            if (a.fuse) { o.stuck = e ?? { active: false }; o.fuse = a.fuse; this.fx.sound('hit', pos); }
             else { boom(o, pos, e); if (!e && !a.splash) this.fx.burst(pos, a.color, 5, { speed: 2 }); }
           }
         }
@@ -81,7 +83,7 @@ export class Combat {
       view, end: () => { c.swordOut = false; }, tick: (dt, o) => {
         if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
         else { tmp.copy(c.pos).setY(c.pos.y + 1.2).sub(pos); const d = tmp.length(); if (d < a.speed * dt + 0.6) { o.done = true; } pos.addScaledVector(tmp.normalize(), a.speed * 1.15 * dt); }
-        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color }); this.fx.sound('hit'); }
+        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color }); this.fx.sound('hit', pos); }
         view.set(pos, dir);
       },
     });
@@ -101,13 +103,61 @@ export class Combat {
 
   addRain(c, a, pos) {
     const view = this.fx.rain(pos, a.radius, a.color, a.duration); let t = a.duration, k = 0.25;
-    this.spawnObject({ view, tick: (dt, o) => { t -= dt; k -= dt; if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.15, color: a.color }); this.fx.sound('hit'); } if (t <= 0) o.done = true; } });
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; k -= dt; if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.15, color: a.color }); this.fx.sound('hit', pos); } if (t <= 0) o.done = true; } });
   }
 
   addMeteor(c, a, pos, delay) {
     this.fx.telegraph(pos, a.radius, delay, a.color); let t = delay;
     const view = this.fx.projectile('fire', 1.8, a.color); const p = pos.clone(); const down = new Vector3(0, -1, 0);
-    this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom'); this.fx.shake(0.2, pos); o.done = true; } } });
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom', pos); this.fx.shake(0.2, pos); o.done = true; } } });
+  }
+
+  /** Ruky z tieňa. Jedno zoslanie chytí každého najviac raz. */
+  addHands(c, a, spots) {
+    const caught = new Set();
+    for (const [i, p] of spots.entries()) {
+      let t = a.delay + i * 0.14; this.fx.telegraph(p, a.radius, t, a.color);
+      this.spawnObject({ tick: (dt, o) => {
+        t -= dt; if (t > 0) return; o.done = true; this.fx.hand(p, a.radius * 0.85, a.color, 1.7); this.fx.sound('smash', p); this.fx.shake(0.14, p);
+        for (const e of this.foes(c)) if (!caught.has(e) && dist2(p, e.pos) - e.radius < a.radius) { caught.add(e); this.hit(c, e, a.damage, { stun: a.stun, color: a.color, from: p }); }
+      } });
+    }
+  }
+
+  /** Portály okolo cieľa: mág do jedného vstúpi a z ostatných lietajú strely. */
+  addPortals(c, a, target) {
+    const spots = []; for (let i = 0; i < 30 && spots.length < a.count; i++) {
+      const g = this.random() * Math.PI * 2, p = new Vector3(target.pos.x + Math.sin(g) * a.radius, 0, target.pos.z + Math.cos(g) * a.radius); this.map.resolve(p, 1); this.map.ground(p);
+      if (dist2(p, target.pos) > 4 && !this.map.rayBlocked(target.pos, p) && spots.every((q) => dist2(p, q) > 4)) spots.push(p);
+    }
+    if (!spots.length) return; const D = a.duration;
+    for (const p of [c.pos.clone(), ...spots]) this.fx.portal(p, yawTo(p, target.pos), a.color, D);
+    let t = 0, k = 0.9, n = 0, moved = false;
+    this.spawnObject({ tick: (dt, o) => {
+      t += dt; k -= dt; if (t > D - 0.4 || !c.active) { o.done = true; return; }
+      if (!moved && t > 0.45) { moved = true; this.fx.vanish(c.pos.clone(), a.color); c.pos.copy(spots[0]); c.dash = null; c.yaw = yawTo(c.pos, target.pos); this.fx.vanish(c.pos.clone(), a.color); }
+      if (k <= 0 && target.active) { k = a.every; const p = spots[n++ % spots.length].clone(); p.y += 1.6; const d = target.pos.clone().setY(target.pos.y + target.height * 0.6).sub(p).normalize(); this.addProjectile(c, { ...a.shot, color: a.color }, p.addScaledVector(d, 0.6), d); this.fx.sound('magic', p); }
+    } });
+  }
+
+  addQuake(c, a, pos, wait) {
+    let t = -wait; const hit = new Set(), D = a.radius / a.speed;
+    this.spawnObject({ tick: (dt, o) => {
+      const before = t; t += dt; if (t < 0) return; if (before <= 0) { this.fx.quake(pos, a.radius, D, a.color); this.fx.sound('quake', pos); this.fx.shake(0.6, pos); }
+      const R = t * a.speed; for (const e of this.foes(c)) if (!hit.has(e) && dist2(pos, e.pos) - e.radius < R) { hit.add(e); if (R - dist2(pos, e.pos) < 2.4) this.hit(c, e, a.damage, { knock: a.knock, stun: a.stun, color: a.color, from: pos }); }
+      if (t >= D) o.done = true;
+    } });
+  }
+
+  risen(c) { return this.chars.filter((o) => o.master === c && o.active).length; }
+  /** Vyvolá padlých vojakov zo zeme; bez svojho pána sa rozpadnú. */
+  raise(c, a) {
+    const list = [], n = Math.min(a.count, (a.max ?? 99) - this.risen(c));
+    for (let i = 0; i < n; i++) {
+      const g = c.yaw + (i - (n - 1) / 2) * (a.count > 3 ? 0.9 : 1.2), ev = { type: a.unit, pos: new Vector3(c.pos.x + Math.sin(g) * a.radius, 0, c.pos.z + Math.cos(g) * a.radius) };
+      this.bus.emit('enemy:summon', ev); const e = ev.char; if (!e) continue; e.master = c; e.riseT = 1.1; e.lockT = 1.1; this.fx.smash(e.pos.clone(), 1.5, a.color); list.push(e);
+    }
+    if (list.length) this.spawnObject({ tick: (dt, o) => { if (c.active) { if (list.every((e) => !e.active)) o.done = true; return; } o.done = true; for (const e of list) if (e.active) { e.hp = 0; e.die(c, this); } } });
   }
 
   addWall(c, a) {
@@ -138,7 +188,7 @@ export class Combat {
     }
     for (const o of this.objects) o.tick(dt, o);
     this.objects = this.objects.filter((o) => { if (o.done) { o.view?.remove(); o.end?.(); } return !o.done; });
-    this.separate();
+    this.separate(dt);
     for (const c of this.chars) if (c.team === 'enemy' && c.dead) c.corpseT = (c.corpseT ?? 0) + dt;
     this.chars = this.chars.filter((c) => { if (c.corpseT > 4) { this.bus.emit('char:removed', { char: c }); return false; } return true; });
   }
@@ -163,14 +213,15 @@ export class Combat {
     c.speedNow = Math.hypot(p.x - ox, p.z - oz) / dt;
   }
 
-  separate() {
-    const cs = this.chars;
+  /** Spoločníci hrdinovi ustúpia a medzi sebou sa rozostúpia pozvoľna, aby nikto neposkakoval do strán. */
+  separate(dt = 1 / 60) {
+    const cs = this.chars, soft = 1 - Math.exp(-12 * dt);
     for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
       const a = cs[i], b = cs[j];
       if (!a.active || !b.active || (a.immortal !== b.immortal)) continue;
       const r = (a.radius + b.radius) * 0.95, dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
       if (d >= r || d < 1e-4) continue;
-      const wa = a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d;
+      const ally = a.team === b.team && a.team === 'hero', wa = ally && a === this.hero ? 0 : ally && b === this.hero ? 1 : a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d * (ally ? soft : 1);
       a.pos.x -= dx * k * wa; a.pos.z -= dz * k * wa; b.pos.x += dx * k * (1 - wa); b.pos.z += dz * k * (1 - wa);
     }
   }

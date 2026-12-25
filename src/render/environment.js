@@ -6,6 +6,8 @@ export const MOODS = {
   dusk: { sun: [-0.72, 0.34, -0.45], sunColor: '#ffbe85', sunI: 4.4, hemi: ['#a9b2e0', '#6a5648', 2.1], fog: ['#b7968f', 0.0036], sky: ['#35457a', '#c48a7c', '#ffc67c'], cloud: ['#5a4c66', '#ffb880'], exposure: 1.05, env: 0.75, cover: 0.52, rays: 0.5, mist: { color: '#c89a8c', density: 0.02, y: 0.2, fall: 0.9, max: 0.42 } },
   forest: { sun: [0.55, 0.42, 0.5], sunColor: '#ffd2a0', sunI: 4.2, hemi: ['#b4c8dc', '#5c6a48', 2.3], fog: ['#94a0ac', 0.0085], sky: ['#34466a', '#8f8898', '#f5c48c'], cloud: ['#565a70', '#f0b48a'], exposure: 1.05, env: 0.7, cover: 0.5, rays: 0.6, mist: { color: '#a8b4b8', density: 0.05, y: 0.4, fall: 0.75, max: 0.55 } },
   castle: { sun: [0.66, 0.24, -0.6], sunColor: '#ffa878', sunI: 4, hemi: ['#9ea2d6', '#6e5550', 2.3], fog: ['#7f6470', 0.005], sky: ['#171c36', '#8a3f46', '#ff9450'], cloud: ['#241f33', '#e8683e'], exposure: 1.08, env: 0.75, cover: 0.6, rays: 0.6, mist: { color: '#8c5a62', density: 0.028, y: 0.3, fall: 0.8, max: 0.45 } },
+  tomb: { sun: [0.15, 0.9, 0.5], sunColor: '#c8d8ff', sunI: 2.2, hemi: ['#b4c4ec', '#8a705c', 3.8], fog: ['#1c2036', 0.012], sky: ['#05060c', '#0c1020', '#141828'], cloud: ['#0a0c16', '#141a2c'], exposure: 1.12, env: 0.7, cover: 0.9, noSun: 1, rays: 0, mist: { color: '#5a6a98', density: 0.03, y: 0.1, fall: 1.2, max: 0.35 } },
+  abyss: { sun: [0.1, 1, 0.45], sunColor: '#ffb080', sunI: 2.9, hemi: ['#c87860', '#ff6a28', 3.4], fog: ['#4a1408', 0.0085], sky: ['#0a0304', '#260806', '#6a1c08'], cloud: ['#0e0404', '#7a2408'], exposure: 1.14, env: 0.45, cover: 0.7, noSun: 1, rays: 0, mist: { color: '#b03a14', density: 0.05, y: -1, fall: 0.45, max: 0.5 } },
   underworld: { sun: [0.2, 1, 0.3], sunColor: '#c0a0ff', sunI: 2.6, hemi: ['#a890d8', '#d87040', 4.2], fog: ['#34162a', 0.0105], sky: ['#0a0410', '#1c0a16', '#3a1210'], cloud: ['#0c0510', '#4a1410'], exposure: 1.2, env: 0.5, cover: 0.7, noSun: 1, rays: 0, mist: { color: '#7a2c30', density: 0.045, y: -1, fall: 0.5, max: 0.5 } },
 };
 
@@ -25,12 +27,13 @@ void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,norm
  #include <colorspace_fragment>
 }`;
 
+const SX = new THREE.Vector3(), SY = new THREE.Vector3();
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
     const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 } });
-    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY_FRAG }));
-    this.sky.frustumCulled = false; this.sky.renderOrder = -10; scene.add(this.sky);
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
+    this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
     this.sun = new THREE.DirectionalLight(); this.sun.castShadow = shadow > 0; this.sun.shadow.mapSize.set(shadow || 512, shadow || 512); const c = this.sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 170; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05; this.sun.shadow.radius = 4;
     this.hemi = new THREE.HemisphereLight(); scene.add(this.sun, this.sun.target, this.hemi); this.pmrem = new THREE.PMREMGenerator(renderer); this.dir = new THREE.Vector3();
   }
@@ -45,8 +48,8 @@ export class Environment {
   }
   update(dt, focus) {
     this.u.uTime.value += dt; this.sky.position.copy(focus);
-    // posun po texeloch, aby tiene pri chôdzi neblikali
-    const q = 68 / this.sun.shadow.mapSize.x * 4, x = Math.round(focus.x / q) * q, z = Math.round(focus.z / q) * q;
-    this.sun.target.position.set(x, focus.y, z); this.sun.position.set(x, focus.y, z).addScaledVector(this.dir, 85);
+    // posun po celých texeloch v rovine svetla, aby sa hrany tieňov pri chôdzi nechveli
+    const q = 68 / this.sun.shadow.mapSize.x, R = SX.set(this.dir.z, 0, -this.dir.x).normalize(), U = SY.crossVectors(this.dir, R), a = focus.dot(R), b = focus.dot(U);
+    const at = this.sun.target.position.copy(focus).addScaledVector(R, Math.round(a / q) * q - a).addScaledVector(U, Math.round(b / q) * q - b); this.sun.position.copy(at).addScaledVector(this.dir, 85);
   }
 }

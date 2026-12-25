@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 </head>
 <body>
 <canvas id="view" aria-label="Herný svet"></canvas>
@@ -33,10 +33,11 @@
   <section class="actions" id="actions" aria-label="Schopnosti"></section>
   <button class="round dodge" id="t-dodge" aria-label="Úskok"></button>
   <div class="prompt" id="prompt" hidden></div>
-  <div class="tools"><button id="b-up">Vylepšenia<b id="b-pts" hidden></b></button><button id="b-pause" aria-label="Pauza"></button></div>
+  <div class="tools"><button id="b-up">Vylepšenia<b id="b-pts" hidden></b></button><button id="b-bag">Výbava<b id="b-coin" class="gold"></b></button><button id="b-pause" aria-label="Pauza"></button></div>
   <div class="mark" id="mark"><i></i><span></span></div>
   <div class="stick" id="stick" hidden><i></i></div>
 </div>
+<p id="whisper" hidden></p>
 <div id="sub" hidden><img id="s-face" alt=""><div><strong id="s-who"></strong><p id="s-text" aria-live="polite"></p><div id="s-choices"></div><small id="s-next"></small></div></div>
 <div id="toast" aria-live="polite"></div>
 <div id="hurt"></div>

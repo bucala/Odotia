@@ -5,8 +5,10 @@ import { scaling, tuned } from '../src/combat/difficulty.js';
 import { nextDoor, roomAt, waypoint } from '../src/world/route.js';
 import { ABILITY_TYPES } from '../src/combat/abilities.js';
 import { ICONS } from '../src/ui/icons.js';
+import { QuestSystem } from '../src/quests/Quests.js';
+import { EventBus } from '../src/core/EventBus.js';
 
-const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending']);
+const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending', 'travel']);
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 test('hrateľné postavy majú 3 útoky, bonus, obranu a super podľa špecifikácie', () => {
@@ -64,4 +66,22 @@ test('každý cieľ v hrade je dosiahnuteľný cez dvere, ktoré sú v tej chví
     for (const g of goals) { let room = roomAt(z.rooms, at(z.spawn)); for (let i = 0; i < 12 && room !== roomAt(z.rooms, at(g)); i++) { const [x0, z0, x1, z1] = z.rooms[room], d = nextDoor(z, { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, at(g)), b = z.barriers.find((v) => v.pos.join() === d.pos.join()); assert.ok(!b || reached(step, b.after), `${q.id}: dvere ${d.pos} sú zatvorené`); room = d.rooms.find((r) => r !== room); } assert.equal(room, roomAt(z.rooms, at(g)), q.id); }
   }
   const w = waypoint(z, { x: 0, z: 30 }, { x: 83, z: 24 }); assert.deepEqual([w.x, w.z], [44, 20]);
+});
+
+test('schopnosti premien sú známe a vyvolávané jednotky existujú', () => {
+  for (const [id, c] of [...Object.entries(characters), ...Object.entries(enemies)]) { for (const f of Object.values(c.forms ?? {})) for (const a of Object.values(f.abilities)) assert.ok(ABILITY_TYPES[a.type], `${id}: ${a.type}`); for (const a of Object.values(c.abilities)) { if (a.unit) assert.ok(enemies[a.unit], a.unit); if (a.type === 'transform') assert.ok(c.forms[a.form], a.form); } }
+});
+
+test('každý, kto prehovorí, je postava alebo NPC a každé NPC má čo povedať', () => {
+  const npcs = Object.values(zones).flatMap((z) => z.npcs), known = new Set([...Object.keys(characters), ...Object.keys(enemies), 'smilenus', ...npcs.map((n) => n.id)]);
+  for (const [id, d] of Object.entries(dialogues)) if (id !== 'idle') for (const l of d) if (l.who) assert.ok(known.has(l.who), `${id}: ${l.who}`);
+  for (const n of npcs) assert.ok(dialogues.idle[n.idle ?? n.id], n.id);
+});
+
+test('Fusalova rodina: traja aj štvrtý škriatok musia von, inak sa quest neuzavrie', () => {
+  const q = quests.side.find((x) => x.id === 's_fusal'), z = zones.hrad, o = q.objective, who = z.props.filter((p) => p.tag === o.tag).map((p) => p.who);
+  assert.deepEqual([...who].sort(), ['ho', 'nolkin', 'quv', 'tukta']); for (const w of who) assert.ok(o.lines[w] && z.npcs.some((n) => n.id === w && n.out === q.id)); assert.ok(z.areas[o.area]); for (const u of o.guards.units) assert.ok(enemies[u]);
+  for (const [x, y] of o.guards.points) assert.ok(['temnica', 'dolne'].includes(roomAt(z.rooms, { x, z: y }))); assert.equal(nextDoor(z, { x: -66, z: 30 }, { x: 0, z: 74 }).pos[0], -44);
+  const bus = new EventBus(), s = new QuestSystem({ data: quests, zones, bus, run: (_, d) => d?.() }); s.zone = 'hrad'; s.step = stepOf('m13'); assert.notEqual(s.sideFor('fusal')?.id, q.id); s.step++; assert.equal(s.sideFor('fusal').id, q.id); s.startSide(q);
+  for (let i = 0; i < 4; i++) { assert.equal(s.side.s_fusal.state, 'active'); bus.emit('escort:out', { quest: q }); } assert.equal(s.side.s_fusal.state, 'return');
 });

@@ -26,7 +26,7 @@ export class Character {
     this.maxMana = def.stats.mana ?? 100;
     this.mana = this.maxMana;
     this.abilities = def.abilities;
-    this.cooldowns = {};
+    this.cooldowns = {}; for (const [k, a] of Object.entries(def.abilities)) if (a.first) this.cooldowns[k] = { t: a.first, max: a.first };
     this.buffs = [];
     this.shield = 0;
     this.shieldT = 0;
@@ -48,11 +48,14 @@ export class Character {
     this.ai = {};
   }
 
+  get voice() { return this.def.model === 'smilenus' ? 'smilenus' : this.id; }
   get immortal() { return !!this.def.immortal; }
   get active() { return !this.dead && this.downT <= 0; }
   get busy() { return this.lockT > 0 || this.stunT > 0 || !!this.dash; }
   get invisible() { return this.stat('invisible', 0) > 0; }
-  get height() { return (this.def.model === 'pirri' || this.def.model === 'vlk' ? 0.6 : 1.5) * this.scale; }
+  /** Premena, ktorá lieta (drak); vlk behá po zemi. */
+  get hover() { return this.form?.hover ?? 0; }
+  get height() { return this.form && !this.hover ? 1.05 * this.scale : (this.def.model === 'pirri' || this.def.model === 'vlk' ? 0.6 : 1.5) * this.scale; }
 
   /** Súčin číselných buffov (speed, damage, …) alebo príznak s východiskom 0. */
   stat(key, base = 1) {
@@ -90,6 +93,7 @@ export class Character {
     if (aim.yaw !== undefined) this.yaw = aim.yaw;
     const windup = (a.windup ?? 0) / speed;
     this.lockT = (a.lock ?? 0) / speed;
+    if (a.bark && !this.ai[a.id]) { this.ai[a.id] = true; world.bus.emit('bark', { who: this.voice, text: a.bark }); }
     this.playAnim(a.anim, Math.max(this.lockT, 0.35), windup);
     if (a.type !== 'buff' || !a.buff.invisible) this.breakStealth();
     const type = ABILITY_TYPES[a.type];
@@ -113,7 +117,7 @@ export class Character {
     if (this.stat('invulnerable', 0) > 0 || this.dodgeT > 0) { world.fx.text(this, this.dodgeT > 0 ? 'Úskok' : 'Imunita', 'info'); return 0; }
     let dmg = amount * (1 - (this.def.stats.armor ?? 0)) * (1 - this.stat('block', 0));
     if (this.shield > 0) { const s = Math.min(this.shield, dmg); this.shield -= s; dmg -= s; if (this.shield <= 0) { this.shieldT = 0; this.buffs = this.buffs.filter((b) => b.id !== 'shield'); } }
-    dmg = Math.min(this.hp, dmg);
+    dmg = Math.min(this.def.unbeatable ? this.hp - 1 : this.hp, dmg);
     this.hp -= dmg;
     this.hitT = 0.18;
     world.bus.emit('char:damaged', { char: this, source, amount: dmg });
@@ -128,7 +132,7 @@ export class Character {
     this.queue = []; this.dash = null; this.buffs = []; this.shield = 0; this.stunT = 0;
     if (this.form) this.endForm(world);
     if (this.team === 'hero' && this.control === 'ai') {
-      this.downT = 12; this.playAnim('dead', 99);
+      this.downT = this.def.downT ?? 12; this.playAnim('dead', 99);
       world.bus.emit('companion:down', { char: this });
     } else {
       this.dead = true; this.playAnim('dead', 99);
@@ -143,6 +147,7 @@ export class Character {
 
   startForm(form, duration, world) {
     this.form = form; this.formT = duration; this.formMax = duration;
+    this.cooldowns = Object.fromEntries(Object.entries(this.cooldowns).filter(([k]) => !k.startsWith('form:')));
     world.bus.emit('form:start', { char: this, form });
   }
   endForm(world) { this.form = null; this.formT = 0; world.bus.emit('form:end', { char: this }); }
