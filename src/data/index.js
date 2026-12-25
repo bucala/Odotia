@@ -11,11 +11,13 @@ import secrets from './secrets.json' with { type: 'json' };
 import items from './items.json' with { type: 'json' };
 import romance from './romance.json' with { type: 'json' };
 import life from './life.json' with { type: 'json' };
+import cloud from './cloud.json' with { type: 'json' };
+import shadow from './shadow.json' with { type: 'json' };
 import difficulty from './difficulty.json' with { type: 'json' };
 
 export const PLAYABLE = ['gadin', 'mussuh', 'belle'];
 export const SLOTS = ['a1', 'a2', 'a3', 'bonus', 'defense', 'super'];
-export { characters, enemies, upgrades, zones, quests, dialogues, triggers, endings, difficulty, allies, items, secrets, romance, life };
+export { characters, enemies, upgrades, zones, quests, dialogues, triggers, endings, difficulty, allies, items, secrets, romance, life, shadow, cloud };
 /** Poradie hlavnej úlohy podľa id. `after` v zónach znamená „po jej splnení“. */
 export const stepOf = (id) => { const i = quests.main.findIndex((q) => q.id === id); if (i < 0) throw new Error(`Neznáma úloha: ${id}`); return i; };
 export const reached = (step, after) => !after || step > stepOf(after);

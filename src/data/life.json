@@ -264,6 +264,14 @@
   "vendelin": {
    "who": "vendelin",
    "text": "O-o-ohnisko. Kdekoľvek. Ch-ch-chvejem sa aj pri rozprávaní."
+  },
+  "lubor": {
+   "who": "lubor",
+   "text": "Tak čo stojíš? Pasce sa samy neobídu. Pozeraj pod nohy a drž sa ďalej od húb."
+  },
+  "fatamorgana": {
+   "who": "fatamorgana",
+   "text": "Khe, khe! Medvedí cesnak rastie okolo čistinky. Riaď sa nosom."
   }
  },
  "gifts": {
@@ -274,6 +282,11 @@
   "hlbo": {
    "do": "mud",
    "text": "Bahenný obklad ťa tri minúty chráni"
+  },
+  "fatamorgana": {
+   "do": "heal",
+   "title": "Zelený elixír",
+   "text": "Celá partia je zdravá a plná síl"
   }
  },
  "tavern": {
@@ -286,5 +299,566 @@
    "Druhé chutí lepšie než prvé.",
    "Tretie, a doska je plná. Najprv splátka, potom pena."
   ]
+ },
+ "chat": {
+  "radim": [
+   {
+    "lines": [
+     {
+      "who": "radim",
+      "text": "Šperháky mám čerstvo vykované. Ťahaj jemne, zámok nie je nepriateľ. Čo to bude?"
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "radim",
+      "text": "Moja Lenka upratuje na hrade. Každý večer mi ukáže, koľko prachu zniesla, a ja jej, koľko som ho narobil."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "radim",
+      "text": "Ak stretneš na hrade moju ženu Lenku, povedz jej, že polievka je na peci. Pripálená, ale s láskou."
+     }
+    ]
+   }
+  ],
+  "lenka": [
+   {
+    "lines": [
+     {
+      "who": "lenka",
+      "text": "Zametám po stráži. Zametám po stráži znova. A doma zametám po Radimovi, ten nosí domov pol vyhne."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "lenka",
+      "text": "Môj muž je kováč Radim z mesta. Na svadbu mi vykoval metlu. Doteraz sa nezlomila, na rozdiel od troch strážnikov."
+     }
+    ]
+   }
+  ],
+  "ehtna": [
+   {
+    "lines": [
+     {
+      "who": "ehtna",
+      "text": "Dýchajte zhlboka. Áno, takto. Predpisujem vám menej mečov a viac polievky. Moja Elina by povedala, že aj rovný chrbát."
+     }
+    ]
+   },
+   {
+    "till": "h_kobky",
+    "lines": [
+     {
+      "who": "ehtna",
+      "text": "Moja žena Elina ostala na hrade, keď sa zavreli brány. Každý večer jej svietim lampášom do okna. Raz mi odpovedala sviečkou."
+     }
+    ]
+   },
+   {
+    "after": "h_kobky",
+    "lines": [
+     {
+      "who": "ehtna",
+      "text": "Elina je voľná! Prvé, čo mi odkázala, bolo, že mám krivo zapnutý kabát. Plakal som od šťastia."
+     }
+    ]
+   }
+  ],
+  "elina": [
+   {
+    "lines": [
+     {
+      "who": "elina",
+      "text": "Narovnaj sa, {hero}. Hrad ťa sleduje. Môj Ehtna sa hrbí nad receptami už dvadsať rokov a pozri, ako dopadol."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "elina",
+      "text": "Môj manžel, doktor Ehtna, je najlepší lekár v kráľovstve. A jediný, kto si zabudne vlastné okuliare na vlastnom nose."
+     }
+    ]
+   }
+  ],
+  "lubor": [
+   {
+    "lines": [
+     {
+      "who": "lubor",
+      "text": "Nikoho nevidím, nikoho nepočujem. A tie zajace na opasku sa mi zamotali do šnúrky samy."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "lubor",
+      "text": "Od Xaviera som kúpil mapu, na ktorej je les hore nohami. Odvtedy chodím domov po stromoch."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "lubor",
+      "text": "Fatamorgana kašle tak nahlas, že mi plaší srnky. Ale nepoviem jej to. Má metlu."
+     }
+    ]
+   }
+  ],
+  "fatamorgana": [
+   {
+    "lines": [
+     {
+      "who": "fatamorgana",
+      "text": "Khe, khe! Poď ďalej, pasce už spia. Len na prah pozor, ten hryzie iba utorky."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "fatamorgana",
+      "text": "Kompas šetri. Najcennejšie truhlice stoja za zamknutými dverami. Khe! Ale to som ti nepovedala."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "fatamorgana",
+      "text": "Minulý mesiac prišli dvanásti vojaci. Odišli štyria ľudia a osem žiab. Khe, khe, khe!"
+     }
+    ]
+   }
+  ],
+  "wilburga": [
+   {
+    "lines": [
+     {
+      "who": "wilburga",
+      "text": "Z tejto veže som videla všetko. Tri kráľovské svadby, dve povodne a jedného Štefana. Ehm. Zvonára, chcem povedať."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "wilburga",
+      "text": "Pozri na tú krásu! Mosadz, tri šošovky a kožené púzdro. Ďalekohľad od starého kráľa. Vidím ním až na Horu obrov. Aj to, či si Hrungar umyl uši!"
+     },
+     {
+      "who": "pirri",
+      "text": "A umyl?"
+     },
+     {
+      "who": "wilburga",
+      "text": "Nikdy, dieťa moje. Nikdy."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "wilburga",
+      "text": "Včera v noci som ním videla prstence okolo hviezdy! Skutočné prstence! A potom som ho trošičku pootočila, k zvonici. Iba skúšam zaostrenie."
+     },
+     {
+      "who": "pirri",
+      "text": "Každý večer skúša zaostrenie. Na toho istého zvonára."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "wilburga",
+      "text": "Sľúb, že to nikomu nepovieš. Keď Štefan zvoní, moja palica si sama podupkáva. On o mne ani nevie. A tak je to dobre. Asi."
+     }
+    ]
+   }
+  ],
+  "stefan": [
+   {
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Zvoním ráno, na obed a večer. A raz navyše. Len tak. Aby sa niekto na veži usmial."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Vidíš tú vežu na východe? Tam má službu Wilburga. Má oči ako dva zvončeky. Nie že by som sa pozeral."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Napísal som jej báseň. Rýmuje sa Wilburga a… nič. Už jedenásť rokov hľadám rým. Nehovor jej to, ona ma sotva pozná."
+     },
+     {
+      "who": "pirri",
+      "text": "Ja sa z týchto dvoch zbláznim. Mám im to povedať? Nie. Nie, vydržím to."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Niekedy sa mi zdá, že sa na vežičke niečo zablyslo. Asi sklo. Zamávam a potom sa hanbím celý týždeň."
+     }
+    ]
+   }
+  ],
+  "chrabros": [
+   {
+    "lines": [
+     {
+      "who": "chrabros",
+      "text": "Štyridsať bitiek, jedno koleno. To druhé mi ostalo pri Čiernom brode."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "chrabros",
+      "text": "Za mojich čias sme draka neporážali. Pekne sme sa mu predstavili a potom utekali. Volalo sa to taktika."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "chrabros",
+      "text": "Slúžil som Alwinovi, keď mal ešte hnedé vlasy. Ak sa vráti na trón, vyleštím aj tú prilbu, čo mi slúži ako kvetináč."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "chrabros",
+      "text": "Rada od starého rytiera. Štít drž vyššie, bradu nižšie a pred bojom si odskoč."
+     }
+    ]
+   }
+  ]
+ },
+ "traders": {
+  "xavier": {
+   "name": "Xavier, obchodník s mapami",
+   "model": "xavier",
+   "animals": [
+    [
+     "somar",
+     "Pohladkať somára Matúša"
+    ]
+   ],
+   "offer": {
+    "text": "Kúpiť mapu tohto kraja (12 mincí)",
+    "price": 12,
+    "do": "mapa"
+   },
+   "spots": [
+    [
+     "mesto",
+     -27.5,
+     -37.5,
+     120
+    ],
+    [
+     "les",
+     -35,
+     38,
+     60,
+     "m8"
+    ],
+    [
+     "hrad",
+     22.5,
+     71,
+     200,
+     "m12"
+    ],
+    [
+     "mesto",
+     24,
+     27,
+     270
+    ],
+    [
+     "les",
+     2.5,
+     -20,
+     300,
+     "m8"
+    ],
+    [
+     "mesto",
+     0,
+     -55,
+     60
+    ]
+   ],
+   "say": [
+    [
+     {
+      "who": "xavier",
+      "text": "Mapy! Čerstvé mapy! Na každej je aspoň jedna cesta správne. A u Džafara? Ten vám predá piesok a povie, že je to šafran!"
+     }
+    ],
+    [
+     {
+      "who": "xavier",
+      "text": "Zase vy! Počul som, že Džafarove kozy zjedli jeho vlastný cenník. Konečne niekto, komu jeho tovar chutí."
+     }
+    ],
+    [
+     {
+      "who": "xavier",
+      "text": "Džafar tvrdí, že precestoval sedem morí. Prosím vás! Raz sa mi stratil na námestí. Pri studni!"
+     }
+    ],
+    [
+     {
+      "who": "xavier",
+      "text": "Môj somár Matúš ťahá voz sám a hrdo. Džafar potrebuje kozu aj capa a aj tak chodí dokola."
+     }
+    ],
+    [
+     {
+      "who": "xavier",
+      "text": "Tajný odkaz: ak vám Džafar ponúkne dračie korenie, je to tehla. Strúhaná tehla. Drak v živote nevidel ani zďaleka."
+     }
+    ],
+    [
+     {
+      "who": "xavier",
+      "text": "Keby bol Džafar mapa, visel by hore nohami. No čo pozeráte, to bol kompliment. Pre mapy."
+     }
+    ]
+   ],
+   "bye": [
+    {
+     "who": "xavier",
+     "text": "Balím voz! Nabudúce ma hľadajte inde. A Džafarovi nehovorte kde."
+    }
+   ],
+   "none": [
+    {
+     "who": "xavier",
+     "text": "Bez mincí bez mapy. Ale pozerať sa môžete zadarmo. Chvíľku."
+    }
+   ],
+   "sold": [
+    {
+     "who": "xavier",
+     "text": "Výborná voľba! Bodky sú truhlice. Tie zamknuté som nekreslil, z tých ma bolí hlava."
+    }
+   ]
+  },
+  "dzafar": {
+   "name": "Džafar, kupec s korením",
+   "model": "dzafar",
+   "animals": [
+    [
+     "koza",
+     "Pohladkať kozu Šeherezádu"
+    ],
+    [
+     "cap",
+     "Pohladkať capa Sultána"
+    ]
+   ],
+   "offer": {
+    "text": "Kúpiť dračie korenie (10 mincí)",
+    "price": 10,
+    "do": "korenie"
+   },
+   "spots": [
+    [
+     "mesto",
+     24,
+     -36.5,
+     230
+    ],
+    [
+     "hrad",
+     22.5,
+     20,
+     250,
+     "m12"
+    ],
+    [
+     "les",
+     44,
+     33,
+     250,
+     "m8"
+    ],
+    [
+     "mesto",
+     -25,
+     55,
+     150
+    ],
+    [
+     "hrad",
+     -20,
+     71.5,
+     150,
+     "m12"
+    ],
+    [
+     "les",
+     10,
+     -76,
+     280,
+     "m8"
+    ]
+   ],
+   "say": [
+    [
+     {
+      "who": "dzafar",
+      "text": "Vitaj, drahokam môjho dňa! Škorica, šafran, čierne korenie! Všetko voňavejšie než Xavierove mapy. Tie voňajú po somárovi."
+     }
+    ],
+    [
+     {
+      "who": "dzafar",
+      "text": "Xavier ti predal mapu? Och, ty úbohá duša. Podľa jeho mapy som raz hľadal mesto a našiel som rybník. Zvnútra."
+     }
+    ],
+    [
+     {
+      "who": "dzafar",
+      "text": "Vraj sa stratím na námestí? Ja sa nestrácam! Ja si vychutnávam cestu. Xavier by nenašiel ani vlastné topánky, keby v nich nestál."
+     }
+    ],
+    [
+     {
+      "who": "dzafar",
+      "text": "Moja koza Šeherezáda rozpráva tisíc a jeden príbeh. Všetky sú o tom, ako Xavier zapadol do blata."
+     }
+    ],
+    [
+     {
+      "who": "dzafar",
+      "text": "Cap Sultán je veľmi vznešený. Raz pozrel na Xaviera a odvtedy odmieta jesť papier. Aj cap má svoju hrdosť."
+     }
+    ],
+    [
+     {
+      "who": "dzafar",
+      "text": "Xavier hovorí, že predávam strúhanú tehlu? Klamár! Bola to strúhaná škridla a bolo to iba raz."
+     }
+    ]
+   ],
+   "bye": [
+    {
+     "who": "dzafar",
+     "text": "Vietor sa obracia, môj voz tiež. Nájdeš ma inde, kde Xavier práve nie je. Hviezdy s tebou!"
+    }
+   ],
+   "none": [
+    {
+     "who": "dzafar",
+     "text": "Prázdny mešec? Privoňaj zadarmo, priateľstvo sa neváži na mince. Iba všetko ostatné."
+    }
+   ],
+   "sold": [
+    {
+     "who": "dzafar",
+     "text": "Štipka na jazyk a horíš ako drak! Tri minúty. Potom odporúčam mlieko."
+    }
+   ]
+  },
+  "pet": [
+   {
+    "who": "pirri",
+    "text": "Hladkáš somára. Predo mnou. Zapamätám si to."
+   },
+   {
+    "who": "pirri",
+    "text": "Koza má na hlave nože a dostane škrabkanie. Ja mám iba zuby a nič."
+   },
+   {
+    "who": "pirri",
+    "text": "Ten cap smrdí. Ale priznávam, bradu má krajšiu než Mussuh."
+   }
+  ]
+ },
+ "witch": {
+  "clones": [
+   {
+    "who": "klon",
+    "text": "Stáť, Smilenusovi vojaci! Živú ma nedostanete!"
+   },
+   {
+    "who": "pirri",
+    "text": "Štyri bosorky na štyroch metlách. Počítala som to dvakrát. Bez podlahy pod nohami sú stále štyri."
+   }
+  ],
+  "left": {
+   "who": "pirri",
+   "text": "Už iba jedna metla! Nedaj jej čarovať."
+  },
+  "calm": {
+   "who": "pirri",
+   "text": "Boli to iba klony z dymu. Pozor, dvere sa hýbu."
+  },
+  "traps": {
+   "celuste": {
+    "who": "pirri",
+    "text": "Čeľuste v tráve! Ak niečo leskne zuby a nie som to ja, obíď to."
+   },
+   "sliz": {
+    "who": "pirri",
+    "text": "Bublajúci sliz. Drží ako moja srsť na tvojom kabáte."
+   },
+   "huby": {
+    "who": "pirri",
+    "text": "Tie huby sa nafukujú. Bež, kým neprasknú!"
+   },
+   "klada": {
+    "who": "pirri",
+    "text": "Klada na reťazi! Počkaj, kým preletí, a potom utekaj."
+   },
+   "runa": {
+    "who": "pirri",
+    "text": "Čarovný kruh. Hodil ťa späť na začiatok. Trochu som sa smiala."
+   }
+  },
+  "near": {
+   "who": "pirri",
+   "text": "Tu niekde to začína. Okolo domu sú pasce, pozeraj pod nohy."
+  },
+  "used": {
+   "who": "pirri",
+   "text": "Ručička sa točí… a stojí! Poďme za ňou, druhý raz to neurobí."
+  },
+  "dust": {
+   "who": "pirri",
+   "text": "A kompas je prach. Dúfam, že to za to stálo."
+  }
  }
 }

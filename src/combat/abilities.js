@@ -3,7 +3,7 @@ import { DEG, angDiff, dist2, yawTo } from '../core/math.js';
 
 const dirOf = (yaw) => new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
 const ahead = (c, d) => c.pos.clone().addScaledVector(dirOf(c.yaw), d);
-const hand = (c) => { const p = ahead(c, 0.6 * c.scale); p.y += (c.form ? (c.hover ? 3.4 : 0.9) : 1.25) * c.scale; return p; };
+const hand = (c) => { const p = ahead(c, 0.6 * c.scale); p.y += (c.form ? (c.hover ? 3.4 : 0.9) : 1.25) * c.scale + (c.def.lift ?? 0); return p; };
 
 /** Zasiahne nepriateľov v kuželi pred postavou. */
 function cone(c, a, w, { damage = a.damage, knock = a.knock } = {}) {
@@ -126,6 +126,21 @@ export const ABILITY_TYPES = {
   hands: {
     start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 2.6, a.color, ctx.windup + a.delay, { spin: 2 }); },
     fire(c, a, w, ctx) { const t = ctx.aim.target ?? c; w.addHands(c, a, spread(t.pos, a, w)); w.fx.sound('hands', c.pos); },
+  },
+  /** Fľaša s elixírom: letí oblúkom na miesto, kde cieľ stál, a nechá po sebe klzkú mláku. */
+  flask: { fire(c, a, w, ctx) { const t = ctx.aim.target, p = t ? t.pos.clone().addScaledVector(t.move ?? t.pos, t.move ? 0.35 : 0) : ahead(c, 8); w.addFlask(c, a, hand(c), w.map.ground(p)); w.fx.sound('throw', c.pos); } },
+  /** Mäsožravé kvety vyrazia zo zeme pod cieľom a okolo neho. */
+  flowers: {
+    start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 2, a.color, ctx.windup + a.delay, { spin: 2 }); },
+    fire(c, a, w, ctx) { w.addHands(c, { ...a, look: 'kvet' }, spread((ctx.aim.target ?? c).pos, a, w)); w.fx.sound('hands', c.pos); },
+  },
+  /** Čáry-máry, fuk: koho kruh zachytí, ten sa na chvíľu scvrkne, a bosorka sa zatiaľ zjaví inde. */
+  fuk: {
+    start(c, a, w, ctx) { const p = (c.fukAt = (ctx.aim.target ?? c).pos.clone()); w.fx.telegraph(p, a.radius, ctx.windup, a.color); w.fx.rune(p.clone(), a.radius, a.color, ctx.windup + 0.3, { spin: 4 }); w.fx.sound('magic', c.pos); },
+    fire(c, a, w) {
+      const p = c.fukAt ?? c.pos.clone(); w.area(c, p, a.radius, a.damage, { color: a.color }); for (const e of w.foes(c)) if (dist2(p, e.pos) - e.radius < a.radius && e.dodgeT <= 0 && !(e.stat('invulnerable', 0) > 0) && !(e.shield > 0) && !e.form && !e.immortal) { e.addBuff('zmensenie', { damage: 0.6, speed: 0.8, tiny: 1 }, a.duration, a.color); w.fx.text(e, 'Fuk!', 'info'); }
+      w.fx.vanish(p.clone(), a.color); w.fx.ring(p, a.radius, a.color, 0.5); w.fx.vanish(c.pos.clone().setY(c.pos.y + 1), a.color); const g = w.random() * Math.PI * 2, home = c.ai?.home ?? c.pos; c.pos.set(home.x + Math.sin(g) * 5, 0, home.z + Math.cos(g) * 5); w.map.resolve(c.pos, c.radius, c.team); w.map.ground(c.pos); w.fx.vanish(c.pos.clone().setY(c.pos.y + 1), a.color); w.fx.sound('vanish', c.pos);
+    },
   },
   portals: { fire(c, a, w, ctx) { w.addPortals(c, a, ctx.aim.target ?? c); w.fx.sound('portal', c.pos); } },
   /** Zemetrasenie: vlna beží po zemi od úderu von. Dá sa ňou prekotúľať. */

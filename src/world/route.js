@@ -1,3 +1,4 @@
+import { reached } from '../data/index.js';
 import { dist2 } from '../core/math.js';
 
 /** Miestnosť, v ktorej bod leží; mimo všetkých vráti najbližšiu. */
@@ -10,6 +11,13 @@ export function nextDoor({ rooms, doors }, from, to) {
   return null;
 }
 
+/** Prvý prechod na najkratšej otvorenej ceste do inej zóny (hľadanie do šírky), alebo null. */
+export function nextPortal(zones, from, to, open = () => true) {
+  const seen = new Set([from]), queue = [[from, null]];
+  while (queue.length) { const [z, first] = queue.shift(); if (z === to) return first; for (const p of zones[z].portals) if (!seen.has(p.to) && !p.guard && open(p)) { seen.add(p.to); queue.push([p.to, first ?? p]); } }
+  return null;
+}
+
 /** Bod, ku ktorému má viesť ukazovateľ: najprv dvere, potom cieľ. */
 export function waypoint(def, h, t) {
   if (def.rooms) {
@@ -18,3 +26,5 @@ export function waypoint(def, h, t) {
   }
   let best = null; for (const g of def.barriers ?? []) { const [x, z] = g.pos; if ((h.z - z) * (t.z - z) < 0 && (!best || Math.abs(h.z - z) < Math.abs(h.z - best.z))) best = { x, z: Math.hypot(h.x - x, h.z - z) < 4 ? z - Math.sign(h.z - z) * 2.5 : z, h: 3, beam: 1 }; } return best ?? t;
 }
+/** Miesto vozíka: ďalšie dostupné v poradí, ktoré nie je tam, kde práve stál. */
+export function nextSpot(spots, i, step) { for (let k = 1; k <= spots.length; k++) { const j = (i + k) % spots.length; if (reached(step, spots[j][4])) return j; } return i; }

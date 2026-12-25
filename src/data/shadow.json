@@ -1,0 +1,27 @@
+{
+  "_": "Tmar sa ukáže v diaľke (sightings) a zmizne, keď sa k nemu hrdina priblíži. V boji s ním pomôžu tí, ktorých hráč ušetril (voices); koho odmietol, toho si Tmar vezme (lost).",
+  "sightings": [
+    {"id": "mesto", "zone": "mesto", "from": "m2", "to": "m6", "pos": [-24, -30], "yaw": 40, "text": "Ďalší hrdina. Aj tí minulí mali také jasné oči."},
+    {"id": "les", "zone": "les", "from": "m8", "to": "m11", "pos": [2, 34], "yaw": 180, "text": "Myslíš, že ti šepká les? To som bol celý čas ja."},
+    {"id": "hrad", "zone": "hrad", "from": "m12", "to": "h_kobky", "pos": [-20, 8], "yaw": 30, "text": "Vitaj doma, princezná. Izbu som ti nechal presne tak, ako si ju opustila."},
+    {"id": "zahrady", "zone": "hrad", "from": "h_hrobka", "to": "h_vespera", "pos": [-54, -24], "yaw": 270, "text": "Mŕtvi nepoznajú pravdu. Poznajú iba svoju verziu."},
+    {"id": "noc", "zone": "mesto", "from": "t_zvony", "to": "t_radim", "pos": [0, 30], "yaw": 180, "text": "Zvony. Tie som nikdy nemal rád."},
+    {"id": "peklo", "zone": "podsvetie", "from": "m19", "to": "m20", "pos": [0, -22], "yaw": 0, "text": "Už ste skoro tu. Ani neviete, ako dlho na vás čakám."}
+  ],
+  "voices": [
+    {"who": "radim", "do": "hit", "text": "Pozdrav z kováčne, Tmar! Kladivom!"},
+    {"flag": "vargo_zije", "who": "vargo", "do": "hit", "text": "Moja dcéra nikdy nehladovala, Tmar! Klamal si mi!"},
+    {"flag": "neala_volna", "who": "neala", "do": "heal", "text": "Voda si pamätá všetko. Dnes ti to vracia."},
+    {"flag": "morvan_zije", "who": "morvan", "do": "hit", "text": "Kráľ neprežil. Už to viem. A stojím tu aj tak!"},
+    {"flag": "oldrich_odpustene", "who": "oldrich", "do": "heal", "text": "Bol to strach. Ale nie môj. Bol to tvoj strach!"},
+    {"flag": "bazo_mier", "who": "bazo_pan", "do": "hit", "text": "Kvrrrák! Nie som cisár! Som Bažo a to mi stačí!"},
+    {"who": "hrungar", "do": "hit", "text": "Hrungar počuje svoju horu. Teba už nie!"},
+    {"who": "smilenus", "do": "hit", "text": "Nesmial sa mi, Tmar. Nikto sa mi nikdy nesmial!"}
+  ],
+  "lost": [
+    {"flag": "vargo_mrtvy", "text": "Kapitána si neušetril, {hero}. Teraz slúži mne."},
+    {"flag": "morvan_vyhnany", "text": "Tvoj zradný rytier odišiel do noci. Do mojej noci."},
+    {"flag": "oldrich_vyhnany", "text": "Starý kancelár zmizol, ako si si prial. Našiel som ho ja."},
+    {"flag": "kamene_nase", "text": "Zobrať duchu svetlo. To by nenapadlo ani mne."}
+  ]
+}

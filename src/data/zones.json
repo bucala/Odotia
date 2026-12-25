@@ -2,7 +2,7 @@
   "mesto": {
     "name": "Mesto pod hradom",
     "group": "kralovstvo",
-    "share": 0.2333333333,
+    "share": 0.3,
     "bounds": {
       "x": 62,
       "z": 66
@@ -93,7 +93,8 @@
       {"id": "stamgast3", "name": "Drevorubač Ďuro", "model": "povstalec", "pos": [-16.93, 14.0, 180], "home": "krcma", "pose": "toast"},
       {"id": "stamgast4", "name": "Kupec Ambróz", "model": "ynudu", "pos": [-17.75, 9.95, 0], "home": "krcma", "pose": "toast"},
       {"id": "stamgast5", "name": "Pltníčka Magda", "model": "povstalkyna", "pos": [-22.54, 12.15, 40], "home": "krcma", "pose": "drink"},
-      {"id": "stamgast6", "name": "Starý Imrich", "model": "oldrich", "pos": [-21.23, 14.62, 0], "home": "krcma", "pose": "drink"}
+      {"id": "stamgast6", "name": "Starý Imrich", "model": "oldrich", "pos": [-21.23, 14.62, 0], "home": "krcma", "pose": "drink"},
+      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [-10.2, 44.6, 60], "home": "d_5", "pose": "knit"}
     ],
     "props": [
       {"kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-22, 31]},
@@ -108,10 +109,17 @@
       {"kind": "keg", "tag": "sudy", "label": "Vziať sud", "pos": [-6, 18.5]},
       {"kind": "keg", "tag": "sudy", "label": "Vziať sud", "pos": [44, 12]},
       {"kind": "keg", "tag": "sudy", "label": "Vziať sud", "pos": [-44, -10]},
-      {"kind": "keg", "tag": "sudy", "label": "Vziať sud", "pos": [20, -40]}
+      {"kind": "keg", "tag": "sudy", "label": "Vziať sud", "pos": [20, -40]},
+      {"kind": "whisper", "tag": "sepoty", "pos": [-27, 9], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Sused má plnú pivnicu a tvoje deti sú hladné. Stačí jedno slovo stráži."}]},
+      {"kind": "whisper", "tag": "sepoty", "pos": [15, -12], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Ochráni ťa iba kráľ. Pokľakni a budeš v bezpečí."}]},
+      {"kind": "whisper", "tag": "sepoty", "pos": [17, 38], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Princezná vás opustila. Prečo by ste na ňu mali čakať?"}]},
+      {"kind": "bell", "tag": "zvony", "pos": [-8, 2], "label": "Rozozvučať zvon"},
+      {"kind": "bell", "tag": "zvony", "pos": [44, -14], "label": "Rozozvučať zvon"},
+      {"kind": "bell", "tag": "zvony", "pos": [-42, -14], "label": "Rozozvučať zvon"}
     ],
     "portals": [
-      {"id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "m7"}
+      {"id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "t_odveta"},
+      {"id": "chodba_hrad", "to": "hrad", "pos": [-45, -30], "label": "Vojsť do tajnej chodby na hrad", "after": "h_listy", "back": true, "arrive": [-39, -60, 90]}
     ],
     "groups": {
       "trh": [["vojak", -4, -5], ["vojak", 5, -6], ["vojak", 8, 2]],
@@ -120,14 +128,18 @@
       "zasoby_c": [["vojak", -23, -21], ["lukostrelec", -28, -24]],
       "sypka": [["vojak", 34, 2], ["vojak", 36, 8], ["lukostrelec", 42, -3], ["lukostrelec", 43, 11], ["straz", 41, 4]],
       "vargo": [["vargo", 0, -48], ["vojak", -6, -44], ["vojak", 6, -44]],
-      "dane": [["vojak", 45, -43], ["vojak", 49, -46], ["lukostrelec", 43, -48]]
+      "dane": [["vojak", 45, -43], ["vojak", 49, -46], ["lukostrelec", 43, -48]],
+      "sepot": [["temnik", -24, 6], ["vojak", -30, 12], ["temnik", 15, -16], ["vojak", 18, -9], ["temnik", 14, 40], ["lukostrelec", 20, 41]],
+      "odveta": [["straz", -5, -6], ["straz", 6, -7], ["vojak", 0, -10], ["vojak", 10, 3], ["vojak", -9, 8], ["lukostrelec", -11, -3], ["lukostrelec", 12, 9]],
+      "noc": [["tien", -6, 8], ["tien", 7, 8], ["tien", 0, -6], ["tien", 10, -2], ["tien", -11, 0], ["temnik", 0, 14], ["temnik", -4, -14]],
+      "zvony": [["tien", -10, 6], ["tien", 41, -11], ["tien", 46, -10], ["temnik", 44, -18], ["tien", -39, -11], ["tien", -45, -11], ["temnik", -42, -18]]
     },
     "ambient": []
   },
   "les": {
     "name": "Čarovný les",
     "group": "les",
-    "share": 0.2,
+    "share": 0.12,
     "bounds": {
       "r": 100
     },
@@ -147,6 +159,7 @@
       [94.5, 20.5, 270],
       [-95, 18, 90]
     ],
+    "witch": {"start": [-7, 80.5], "house": [30, 70, 299], "arena": [20.5, 75.5, 8.5], "traps": [["huby", -1, 82.2], ["celuste", 2.6, 84.4], ["klada", 6, 84, 95], ["celuste", 9.4, 82], ["sliz", 12.2, 80.6], ["runa", 15.2, 78.2], ["celuste", 11.4, 85.6], ["huby", 14.2, 83.8], ["celuste", 16.5, 88], ["sliz", 21, 88.5], ["huby", 26, 88], ["celuste", 31, 86.5], ["runa", 35.5, 83.5], ["celuste", 38.5, 78.5], ["klada", 40, 73, 0], ["sliz", 40.5, 67.5], ["celuste", 38, 62], ["huby", 34, 58.5], ["runa", 29, 57.5], ["celuste", 24, 59], ["sliz", 19.5, 61.2], ["klada", 14.5, 64, 315], ["celuste", 11.5, 67.5], ["huby", 9.5, 72], ["celuste", 8.6, 76.4]]},
     "sectors": [
       {"id": "jazero", "name": "Zakliate jazero", "from": -77.4, "to": 77.4, "share": 0.43},
       {"id": "osada", "name": "Povstalecká osada", "from": 77.4, "to": 163.8, "share": 0.24},
@@ -156,18 +169,26 @@
       "osada": {"name": "Povstalecká osada", "pos": [-22, 56], "r": 16},
       "breh": {"name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10},
       "vrchol": {"name": "Sieň obrov", "pos": [-46, -42], "r": 20},
-      "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10}
+      "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10}
     },
     "npcs": [
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20]},
       {"id": "povstalec1", "name": "Povstalec", "model": "povstalec", "pos": [-32, 57, 90]},
       {"id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250]},
-      {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270]}
+      {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270]},
+      {"id": "lubor", "name": "Pytliak Ľubor", "model": "lubor", "pos": [3.5, 87.5, 225]},
+      {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pos": [23.4, 73.6, 299], "when": "klony_porazene", "pose": "lean"}
     ],
     "props": [
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [40, 44]},
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [84, -18]},
-      {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [38, -36]}
+      {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [38, -36]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [-13, 72]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [-6, 37]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [17, 17]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [11, 68]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [33, 57]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [41, 80]}
     ],
     "portals": [
       {"id": "do_hradu", "to": "hrad", "pos": [12, -92], "label": "Vystúpiť k hradu", "after": "l_cesta"},
@@ -182,6 +203,7 @@
       "hrungar": [["hrungar", -48, -44]],
       "svah": [["obor", -24, -22], ["vlk", -18, -26], ["vlk", -28, -16]],
       "prepad": [["vojak", -10, 50], ["vojak", -8, 57], ["vojak", -30, 68], ["lukostrelec", -6, 62], ["straz", -14, 68]],
+      "klony": [["klon", 27, 78], ["klon", 25, 66], ["klon", 17, 81], ["klon", 16, 68]],
       "vlci": [["vlk", -62, 22], ["vlk", -66, 27], ["vlk", -58, 28], ["vlk", -64, 18]]
     },
     "ambient": [
@@ -192,7 +214,7 @@
   "hrad": {
     "name": "Hrad nad mestom",
     "group": "kralovstvo",
-    "share": 0.4666666667,
+    "share": 0.36,
     "bounds": {
       "x": 88,
       "z": 84
@@ -299,7 +321,10 @@
       {"id": "dorka", "name": "Slúžka Dorka", "model": "sluzka", "pos": [-30, -60, 180], "path": [[-30, -58], [-37, -61], [-30, -65], [-23, -61]], "speed": 0.9},
       {"id": "ondrej", "name": "Hradný kuchár Ondrej", "model": "kuchar", "pos": [40.4, -41, 90], "pose": "stir"},
       {"id": "kubo", "name": "Páža Kubo", "model": "chlapec", "pos": [30, -37, 180], "path": [[30, -26], [30, -38], [36, -40], [30, -38]], "speed": 1.7, "scale": 0.7},
-      {"id": "cyril", "name": "Zbrojník Cyril", "model": "mestan", "pos": [23.5, -57, 90], "pose": "stir"}
+      {"id": "cyril", "name": "Zbrojník Cyril", "model": "mestan", "pos": [23.5, -57, 90], "pose": "stir"},
+      {"id": "wilburga", "name": "Wilburga, strážkyňa veže", "model": "wilburga", "pos": [36, 24, 270], "pose": "spy"},
+      {"id": "stefan", "name": "Zvonár Štefan", "model": "stefan", "pos": [-28, 47.5, 100], "pose": "lean"},
+      {"id": "chrabros", "name": "Vyslúžilý rytier Chrabroš", "model": "chrabros", "pos": [12.5, 41, 215]}
     ],
     "props": [
       {"kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 40]},
@@ -324,12 +349,16 @@
       {"kind": "slave", "tag": "rodina", "who": "quv", "label": "Rozbiť putá: Quv", "pos": [-74, 15], "yaw": 0.3, "scale": 0.6},
       {"kind": "slave", "tag": "rodina", "who": "nolkin", "label": "Rozbiť putá: Nolkin", "pos": [-77, 46], "yaw": 0.2, "scale": 0.62},
       {"kind": "slave", "tag": "rodina", "who": "tukta", "label": "Rozbiť putá: Tukta", "pos": [-56, 47], "yaw": -0.2, "scale": 0.55},
-      {"kind": "slave", "tag": "rodina", "who": "ho", "label": "Rozbiť putá: Ho", "pos": [-65, 29], "yaw": 2.6, "scale": 0.44}
+      {"kind": "slave", "tag": "rodina", "who": "ho", "label": "Rozbiť putá: Ho", "pos": [-65, 29], "yaw": 2.6, "scale": 0.44},
+      {"kind": "letter", "tag": "listy", "pos": [-40, -40], "label": "Prečítať list", "say": [{"who": "adela", "text": "Alwin, ten hvezdár ťa učí pozerať hore, aby si nevidel, čo robí tu dole."}]},
+      {"kind": "letter", "tag": "listy", "pos": [39, -79], "label": "Prečítať list", "say": [{"who": "adela", "text": "Smilenus dnes plakal. Tmar mu povedal, že ste sa mu smiali. Nikto sa nesmial, láska moja."}]},
+      {"kind": "letter", "tag": "listy", "pos": [-24, -66], "label": "Prečítať list", "say": [{"who": "adela", "text": "Ak toto čítaš, Belle, za mojou skriňou je chodba do mesta. Vždy sa vráť k ľuďom."}]}
     ],
     "portals": [
       {"id": "do_podsvetia", "to": "podsvetie", "pos": [0, -76], "label": "Zostúpiť do podsvetia", "after": "m18"},
       {"id": "spat_les", "to": "les", "pos": [0, 81.5], "label": "Vrátiť sa do Čarovného lesa", "back": true, "arrive": [11, -84, 0]},
-      {"id": "do_komnaty", "to": "komnata", "pos": [-66, -78.6], "label": "Vstúpiť do tajnej komnaty", "back": true, "flag": "komnata"}
+      {"id": "do_komnaty", "to": "komnata", "pos": [-66, -78.6], "label": "Vstúpiť do tajnej komnaty", "back": true, "flag": "komnata"},
+      {"id": "chodba_mesto", "to": "mesto", "pos": [-42.2, -60], "yaw": 90, "label": "Zísť tajnou chodbou do mesta", "after": "h_listy", "back": true, "arrive": [-42, -28, 45]}
     ],
     "barriers": [
       {"pos": [44, 20], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Kasárne sú zamknuté. Najprv nádvorie."},
@@ -353,14 +382,17 @@
       "pecate": [["straz", 25, -9], ["lukostrelec", 31, -10], ["straz", 77, -36], ["temnik", 80, -33], ["straz", -78, -36], ["temnik", -80, -33]],
       "garda": [["straz", -8, -44], ["straz", 8, -44], ["straz", 0, -48], ["lukostrelec", -8, -58], ["lukostrelec", 8, -58], ["temnik", 0, -60]],
       "smilenus1": [["smilenus1", 0, -62]],
-      "temnica": [["straz", -60, 14], ["vojak", -68, 19], ["lukostrelec", -74, 38], ["vojak", -62, 37], ["straz", -70, 42]]
+      "temnica": [["straz", -60, 14], ["vojak", -68, 19], ["lukostrelec", -74, 38], ["vojak", -62, 37], ["straz", -70, 42]],
+      "kridlo": [["straz", -34, -36], ["straz", -26, -38], ["temnik", -38, -45], ["straz", -34, -60], ["lukostrelec", -25, -61], ["vojak", 26, -37], ["straz", 34, -42]],
+      "listy": [["tien", -37, -37], ["tien", 36, -76], ["tien", -27, -63]],
+      "navrat": [["tien", -8, -8], ["tien", 8, -8], ["tien", 0, -20], ["tien", -16, -16], ["temnik", 14, -22], ["temnik", -10, -24], ["tien", 4, -14]]
     },
     "ambient": []
   },
   "podsvetie": {
     "name": "Podsvetie hradu",
     "group": "podsvetie",
-    "share": 0.1,
+    "share": 0.06,
     "bounds": {
       "walk": [{"c": [0, 62], "r": 10}, {"rect": [-4.5, 24, 4.5, 62]}, {"c": [0, 8], "r": 22}, {"rect": [-4, -34, 4, 0]}, {"c": [0, -52], "r": 24}, {"rect": [-34, 4.6, -18, 11.4], "side": true}, {"c": [-39, 8], "r": 7.6}]
     },
@@ -394,7 +426,8 @@
     ],
     "portals": [
       {"id": "spat_hrad", "to": "hrad", "pos": [0, 70.6], "label": "Vystúpiť späť do trónnej siene", "back": true, "arrive": [0, -68, 0]},
-      {"id": "do_priepasti", "to": "priepast", "pos": [-45.4, 8], "yaw": 90, "label": "Vojsť do priepasti: istá smrť", "guard": true, "hell": true}
+      {"id": "do_priepasti", "to": "priepast", "pos": [-45.4, 8], "yaw": 90, "label": "Vojsť do priepasti: istá smrť", "guard": true, "hell": true},
+      {"id": "do_ticha", "to": "ticho", "pos": [0, -70], "label": "Zostúpiť do Siene šepotu", "after": "m20"}
     ],
     "barriers": [
       {"pos": [0, -15.5], "hx": 4.5, "after": "m19", "kind": "magic", "hint": "Kým Bistusk žije, cez túto bariéru neprejdeš."}
@@ -409,7 +442,7 @@
   "komnata": {
     "name": "Komnata zabudnutej prísahy",
     "group": "tajomstvo",
-    "share": 0,
+    "share": 0.0,
     "bounds": {
       "x": 8.2,
       "z": 15.5
@@ -430,7 +463,7 @@
   "priepast": {
     "name": "Ohnivá priepasť",
     "group": "tajomstvo",
-    "share": 0,
+    "share": 0.0,
     "bounds": {
       "walk": [{"c": [0, 0], "r": 27}, {"rect": [-3.2, 24, 3.2, 46]}]
     },
@@ -449,8 +482,8 @@
   },
   "baziny": {
     "name": "Bažiny",
-    "group": "tajomstvo",
-    "share": 0,
+    "group": "les",
+    "share": 0.04,
     "bounds": {
       "r": 82
     },
@@ -479,13 +512,17 @@
       {"kind": "pot", "tag": "hrnceky", "label": "Zdvihnúť hrnček", "pos": [-62, 12]},
       {"kind": "lantern", "tag": "svetielka", "label": "Rozsvietiť lampáš", "pos": [58, 8]},
       {"kind": "lantern", "tag": "svetielka", "label": "Rozsvietiť lampáš", "pos": [62, -20]},
-      {"kind": "lantern", "tag": "svetielka", "label": "Rozsvietiť lampáš", "pos": [36, -24]}
+      {"kind": "lantern", "tag": "svetielka", "label": "Rozsvietiť lampáš", "pos": [36, -24]},
+      {"kind": "whisper", "tag": "pramene", "pos": [-26, 24], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Bažo je cisár. Kto sa mu nepokloní, ten mu závidí."}]},
+      {"kind": "whisper", "tag": "pramene", "pos": [28, 30], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Les na teba zabudol, strážca. Oheň si ťa pamätá."}]},
+      {"kind": "whisper", "tag": "pramene", "pos": [38, -10], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Pi. V každom dúšku je niekto, kto ťa má rád."}]}
     ],
     "portals": [
       {"id": "spat_les_b", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [56, 57, 220]}
     ],
     "groups": {
-      "bazo": [["bazo", 0, -45], ["ropusiak", -7, -38], ["ropusiak", 7, -38], ["bahniak", 0, -32]]
+      "bazo": [["bazo", 0, -45], ["ropusiak", -7, -38], ["ropusiak", 7, -38], ["bahniak", 0, -32]],
+      "pramene": [["tien", -24, 20], ["tien", 30, 26], ["bahniak", 27, 34], ["tien", 35, -12], ["ropusiak", 41, -6]]
     },
     "ambient": [
       ["ropusiak", -3, 30],
@@ -501,8 +538,8 @@
   },
   "mraz": {
     "name": "Mrazivý kraj",
-    "group": "tajomstvo",
-    "share": 0,
+    "group": "les",
+    "share": 0.04,
     "bounds": {
       "r": 82
     },
@@ -523,12 +560,17 @@
       {"kind": "iceflower", "tag": "ladove", "label": "Odtrhnúť ľadový kvet", "pos": [-26, -38]},
       {"kind": "iceflower", "tag": "ladove", "label": "Odtrhnúť ľadový kvet", "pos": [52, -34]},
       {"kind": "brazier", "tag": "ohniska", "label": "Zapáliť ohnisko", "pos": [44, 47]},
-      {"kind": "brazier", "tag": "ohniska", "label": "Zapáliť ohnisko", "pos": [53, 42]}
+      {"kind": "brazier", "tag": "ohniska", "label": "Zapáliť ohnisko", "pos": [53, 42]},
+      {"kind": "echo", "tag": "ozveny", "pos": [-40, 24], "label": "Zohriať ozvenu v dlani", "say": [{"who": "smilenus", "text": "Alwin sa mi smial? Pred celým dvorom?"}]},
+      {"kind": "echo", "tag": "ozveny", "pos": [38, 24], "label": "Zohriať ozvenu v dlani", "say": [{"who": "hrungar", "text": "Vezmú mi horu. Povedal to hlas."}]},
+      {"kind": "echo", "tag": "ozveny", "pos": [50, -12], "label": "Zohriať ozvenu v dlani", "say": [{"who": "sepot", "text": "Nie som nikto, chlapče. Volaj ma Tmar."}]}
     ],
     "portals": [
       {"id": "spat_les_m", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [-79, 2, 90]}
     ],
-    "groups": {},
+    "groups": {
+      "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]]
+    },
     "ambient": [
       ["vlk", 30, 28],
       ["vlk", 34, 24],
@@ -536,5 +578,80 @@
       ["vlk", 46, -30]
     ],
     "lair": [-12, -46, 20]
+  },
+  "ticho": {
+    "name": "Sieň šepotu",
+    "group": "podsvetie",
+    "share": 0.04,
+    "bounds": {
+      "walk": [{"c": [0, 0], "r": 25}, {"rect": [-3, 22, 3, 42]}]
+    },
+    "spawn": [0, 36, 180],
+    "environment": "silence",
+    "areas": {
+      "stred": {"name": "Kruh ticha", "pos": [0, -4], "r": 8},
+      "most_ticha": {"name": "Lávka nad ničím", "pos": [0, 32], "r": 7}
+    },
+    "npcs": [
+      {"id": "tmar_pan", "name": "Tmar, Čierny hlas", "model": "tmar", "pos": [0, -9, 0], "scale": 1.35, "gone": "final"}
+    ],
+    "props": [
+      {"kind": "whisper", "tag": "hlasy", "pos": [-15, 9], "label": "Rozbiť kryštál strachu", "say": [{"who": "sepot", "text": "Gadin, nestál si pri svojom kráľovi. Nikto ti to neodpustil. Iba ti to nepovedali."}, {"who": "gadin", "text": "Odpustil mi on sám. V hrobke. Počul som ho."}]},
+      {"kind": "whisper", "tag": "hlasy", "pos": [15, 9], "label": "Rozbiť kryštál strachu", "say": [{"who": "sepot", "text": "Mussuh, vyhodili ťa, lebo sa ťa báli. Mali by sa báť viac."}, {"who": "mussuh", "text": "Aj stoly boli lepšia spoločnosť než ty."}]},
+      {"kind": "whisper", "tag": "hlasy", "pos": [-15, -11], "label": "Rozbiť kryštál strachu", "say": [{"who": "sepot", "text": "Belle, celé mesto si šepká, že tvoj otec bol lepší."}, {"who": "belle", "text": "Bol. A preto viem, kam mám ísť."}]},
+      {"kind": "whisper", "tag": "hlasy", "pos": [15, -11], "label": "Rozbiť kryštál strachu", "say": [{"who": "sepot", "text": "Mačka, všetci, ktorých máš rada, raz umrú. Iba ty nie."}, {"who": "pirri", "text": "Viem. Preto ich mám rada teraz."}]}
+    ],
+    "portals": [
+      {"id": "spat_podsvetie", "to": "podsvetie", "pos": [0, 40.6], "label": "Vrátiť sa k Srdcu podsvetia", "back": true, "arrive": [0, -64, 0]},
+      {"id": "na_svadbu", "to": "svadba", "pos": [0, -20], "label": "Vyjsť na denné svetlo", "after": "f_tmar", "flag": "svadba"}
+    ],
+    "groups": {
+      "ticho": [["tien", -12, 6], ["tien", 12, 6], ["tien", -12, -12], ["tien", 12, -12]],
+      "tmar": [["tmar", 0, -9]]
+    },
+    "ambient": []
+  },
+  "svadba": {
+    "name": "Kráľovská svadba",
+    "group": "kralovstvo",
+    "share": 0.04,
+    "bounds": {
+      "x": 17,
+      "z": 25
+    },
+    "spawn": [0, 20, 180],
+    "environment": "wedding",
+    "areas": {
+      "oltar": {"name": "Ružový oltár", "pos": [0, -12], "r": 4},
+      "ulicka": {"name": "Svadobná ulička", "pos": [0, 4], "r": 10}
+    },
+    "npcs": [
+      {"id": "elina", "name": "Elina, kráľovská vychovávateľka", "model": "elina", "pos": [0, -15.2, 0], "idle": "elina_svadba"},
+      {"id": "ehtna", "name": "Lekár Dr. Ehtna", "model": "ehtna", "pos": [1.7, -15.4, 350], "idle": "ehtna_svadba", "pose": "clap"},
+      {"id": "lenka", "name": "Chyžná Lenka", "model": "sluzka", "pos": [-4.2, 8.1, 90], "idle": "lenka_svadba", "pose": "dance"},
+      {"id": "radim", "name": "Kováč Radim", "model": "kovac", "pos": [-4.2, 6.5, 90], "idle": "radim_svadba", "pose": "clap"},
+      {"id": "agata", "name": "Bylinkárka Agáta", "model": "agata", "pos": [4.2, 6.5, 270], "idle": "agata_svadba", "pose": "clap"},
+      {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-4.2, 2.5, 90], "idle": "zora_svadba", "pose": "clap"},
+      {"id": "bohus", "name": "Krčmár Bohuš", "model": "barman", "pos": [4.2, 2.5, 270], "idle": "bohus_svadba", "pose": "toast"},
+      {"id": "bernard", "name": "Komorník Bernard", "model": "komornik", "pos": [-4.2, -1.5, 90], "idle": "bernard_svadba"},
+      {"id": "misko", "name": "Miško", "model": "chlapec", "pos": [-5.6, 0.5, 90], "idle": "misko_svadba", "pose": "clap", "scale": 0.62},
+      {"id": "anicka", "name": "Anička", "model": "dievca", "pos": [5.6, 0.5, 270], "idle": "anicka_svadba", "pose": "dance", "scale": 0.58},
+      {"id": "kvak", "name": "Kvak, žabí prievozník", "model": "kvak", "pos": [5.9, 4.6, 270], "idle": "kvak_svadba", "pose": "clap", "scale": 0.78},
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "pos": [-5.9, 4.6, 90], "idle": "fusal_svadba", "pose": "dance", "scale": 0.62},
+      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [4.2, -1.5, 270], "idle": "lujza_svadba", "pose": "clap"},
+      {"id": "vargo", "name": "Kapitán Vargo", "model": "vargo", "pos": [5.9, -3.2, 270], "idle": "vargo_svadba", "when": "vargo_zije"},
+      {"id": "morvan", "name": "Rytier Morvan", "model": "morvan", "pos": [-5.9, -3.2, 90], "idle": "morvan_svadba", "when": "morvan_zije"},
+      {"id": "oldrich", "name": "Kancelár Oldrich", "model": "oldrich", "pos": [-5.9, 8.4, 90], "idle": "oldrich_svadba", "when": "oldrich_odpustene"},
+      {"id": "bazo_pan", "name": "Bažo, vládca bažín", "model": "bazo", "pos": [9.5, 9, 250], "idle": "bazo_pan_svadba", "pose": "dance", "scale": 1.4, "when": "bazo_mier"},
+      {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [-8.5, -8, 60], "idle": "neala_svadba", "when": "neala_volna"},
+      {"id": "alwin", "name": "Kráľ Alwin", "model": "alwin", "pos": [3.4, -12.6, 320], "idle": "alwin_svadba", "when": "neala_volna"},
+      {"id": "adela", "name": "Kráľovná Adela", "model": "adela", "pos": [5, -11.6, 310], "idle": "adela_svadba", "when": "neala_volna"},
+      {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [8.4, -7, 290], "idle": "ema_svadba"},
+      {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-10.5, 12, 120], "idle": "smilenus_svadba"}
+    ],
+    "props": [],
+    "portals": [],
+    "groups": {},
+    "ambient": []
   }
 }

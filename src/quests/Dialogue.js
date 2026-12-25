@@ -24,7 +24,7 @@ export class DialogueSystem {
   choose(n) {
     const c = this.current?.choices?.[n]; if (!c) return;
     this.lines[this.i] = { ...this.current, choices: null };
-    this.lines.splice(this.i + 1, 0, ...(c.next ?? []));
+    this.lines.splice(this.i + 1, 0, ...(c.next ?? []).filter((l) => !l.if || this.flag(l.if)));
     if (c.set) this.run([{ do: 'flag', id: c.set.flag }]);
     // Koniec hry aj odchod do inej oblasti musia počkať, kým dobehnú posledné repliky.
     const wait = (a) => a.do === 'ending' || a.do === 'travel', late = (c.actions ?? []).filter(wait);

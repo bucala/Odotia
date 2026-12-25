@@ -4,7 +4,7 @@ import { voiceKey } from '../data/lines.js';
 import pack from '../assets/voice/hlasy.bin?inline';
 import index from '../assets/voice/hlasy.json';
 
-const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], komnata: [[50, 57, 62], [46, 53, 62], [48, 55, 64], [45, 57, 61]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]], priepast: [[33, 40, 46], [34, 41, 45], [31, 38, 46], [32, 39, 44]] };
+const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], komnata: [[50, 57, 62], [46, 53, 62], [48, 55, 64], [45, 57, 61]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]], ticho: [[34, 41, 49], [33, 40, 48], [36, 43, 48], [32, 39, 47]], svadba: [[55, 59, 62], [48, 55, 64], [52, 59, 67], [50, 57, 66]], priepast: [[33, 40, 46], [34, 41, 45], [31, 38, 46], [32, 39, 44]] };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 const RATE = 24000, HEAR = 26;
@@ -35,7 +35,7 @@ export class Audio {
   /** Posuvníky z nastavení: celkovo, dabing, hudba a päť skupín zvukov, každý od 0 do 1. */
   setLevels(l) { Object.assign(this.levels, l); if (!this.levels.voice) this.hush(); if (this.ctx) this.mixAll(0.05); }
   mixAll(s) { const t = this.ctx.currentTime, L = this.levels, d = this.ducked, put = (b, v) => (s ? b.gain.setTargetAtTime(v, t, s) : (b.gain.value = v)); put(this.out, L.all); put(this.voice, 1.5 * L.voice); put(this.music, (d ? 0.07 : 0.16) * L.music); put(this.amb, (d ? 0.3 : 0.55) * L.amb); put(this.sfx, d ? 0.6 : 0.9); for (const k of GROUPS) put(this.group[k], L[k]); }
-  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; this.spotT = 4; if (this.wet) this.wet.gain.value = { podsvetie: 0.6, priepast: 0.7, hrad: 0.42, komnata: 0.7 }[z] ?? 0.22; if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
+  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; this.spotT = 4; if (this.wet) this.wet.gain.value = { podsvetie: 0.6, priepast: 0.7, hrad: 0.42, komnata: 0.7, ticho: 0.75 }[z] ?? 0.22; if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
   /** Hlasitosť slučiek prostredia; slučka, ktorú nepočuť, sa zastaví. */
   setBeds(mix) {
     this.mix = mix; if (!this.ready) return; const t = this.ctx.currentTime;

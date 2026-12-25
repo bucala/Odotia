@@ -2,7 +2,7 @@
  * Recepty zvukových efektov. Každý sa pri štarte vopred vyrenderuje do krátkej nahrávky v niekoľkých obmenách,
  * takže v boji telefón iba prehráva hotové vzorky. `s.n` je šum, `s.t` tón, `s.v` hlas (hrdlo + samohláska).
  */
-const VOWEL = { a: [750, 1200, 2500], o: [480, 850, 2400], u: [330, 700, 2300], e: [520, 1750, 2500], r: [420, 1050, 1900] };
+const VOWEL = { a: [750, 1200, 2500], o: [480, 850, 2400], u: [330, 700, 2300], e: [520, 1750, 2500], r: [420, 1050, 1900], i: [310, 2200, 2950] };
 
 export class Synth {
   constructor(ctx, out, noise) { this.c = ctx; this.o = out; this.noise = noise; this.k = 0.92 + Math.random() * 0.16; }
@@ -83,6 +83,11 @@ export const SFX = {
   rolnicky: [0.9, 0.4, (s) => s.seq(6, 0.08, (t) => s.metal(t + R() * 0.03, 2300 + R() * 1700, 0.24, 0.24, [1, 1.51, 2.6])), 3],
   strom: [1.9, 0.8, (s) => { s.seq(7, 0.09, (t) => s.n(t + R() * 0.05, 0.05, 2600, 700, 0.6, 'bandpass', 2)); s.n(0.5, 0.7, 900, 300, 0.4, 'bandpass', 0.8, 0.3); s.t(1.15, 0.5, 90, 34, 1); s.n(1.15, 0.5, 700, 120, 0.9); }, 2],
   napoj: [1.1, 0.4, (s) => { s.n(0, 0.75, 700, 1900, 0.4, 'bandpass', 3, 0.1); s.seq(6, 0.11, (t) => s.t(t + R() * 0.04, 0.07, 260 + R() * 120, 480 + R() * 200, 0.35)); s.metal(0.85, 1700, 0.3, 0.22, [1, 1.5, 2.3]); }, 2],
+  somar: [2.3, 0.6, (s) => s.seq(4, 0.52, (t, i) => { s.v(t, 0.2, 500 + i * 12, 430, 'i', 0.55, 1.2); s.v(t + 0.22, 0.27, 210, 175 - i * 8, 'a', 0.85, 1.1); }), 2],
+  koza: [1.0, 0.6, (s) => s.seq(11, 0.068, (t, i) => s.v(t, 0.075, 330 - i * 5 + (i % 2) * 26, 312 - i * 5, 'e', 0.75 * (1 - i * 0.05), 0.7)), 3],
+  kasel: [1.1, 0.6, (s) => { for (const [t, k] of [[0, 1], [0.34, 0.8], [0.6, 0.95]]) { s.n(t, 0.09, 1500, 700, 0.8 * k, 'bandpass', 1.1, 0.008); s.v(t + 0.03, 0.17, 250 * k + 30, 185, 'a', 0.6 * k, 2.4); s.n(t + 0.1, 0.13, 900, 420, 0.35 * k, 'bandpass', 0.8, 0.02); } }, 3],
+  smiech: [1.9, 0.6, (s) => s.seq(9, 0.17, (t, i) => s.v(t, 0.12, 430 + Math.sin(i * 0.8) * 90 - i * 9, 330 - i * 6, i % 2 ? 'a' : 'e', 0.7, 0.9)), 2],
+  flasa: [0.8, 0.6, (s) => { s.n(0, 0.06, 5200, 2600, 0.8, 'highpass', 1, 0.002); s.seq(7, 0.035, (t) => s.metal(t + 0.02, 1900 + R() * 2600, 0.22, 0.14, [1, 2.7])); s.n(0.08, 0.5, 900, 260, 0.35, 'lowpass', 2, 0.04); }, 3],
   owl: [1.9, 0.4, (s) => { s.t(0, 0.35, 390, 360, 0.6, 'sine', 0.08); s.t(0.62, 0.14, 380, 370, 0.5, 'sine', 0.04); s.t(0.84, 0.65, 390, 340, 0.6, 'sine', 0.1); }, 2],
   pecker: [0.8, 0.4, (s) => s.seq(13, 0.045, (t, i) => { s.t(t, 0.025, 620, 420, 0.6 - i * 0.03, 'triangle'); s.n(t, 0.012, 2200, 1500, 0.4); }), 2],
   creak: [1.7, 0.4, (s) => s.seq(26, 0.05, (t, i) => s.t(t + R() * 0.012, 0.03, 190 + i * 6 + R() * 30, 150 + i * 5, 0.5, 'sawtooth')), 2],
@@ -121,8 +126,8 @@ export const BEDS = {
 const KINDS = {
   steps: ['step_kamen', 'step_trava', 'step_sneh', 'paw', 'stomp', 'clank'],
   amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell'],
-  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter'],
-  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'grunt', 'gruntf', 'die', 'roar', 'dodge'],
+  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza'],
+  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge'],
 };
 const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((n) => [n, k])));
 export const groupOf = (name) => KIND[name] ?? 'other';

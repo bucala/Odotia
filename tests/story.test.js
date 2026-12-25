@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zones, quests, endings, dialogues } from '../src/data/index.js';
+import { zones, quests, endings, dialogues, shadow, stepOf, triggers } from '../src/data/index.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { QuestSystem, resolveEnding } from '../src/quests/Quests.js';
 import { DialogueSystem } from '../src/quests/Dialogue.js';
+import { Triggers } from '../src/quests/Triggers.js';
+import { nextPortal } from '../src/world/route.js';
 
 test('hlavná línia sa dá dohrať iba udalosťami zo sveta', () => {
   const bus = new EventBus(), q = new QuestSystem({ data: quests, zones, bus, run: (_, done) => done?.() }); let guard = 0;
@@ -20,10 +22,26 @@ test('hlavná línia sa dá dohrať iba udalosťami zo sveta', () => {
   assert.equal(q.step, quests.main.length);
 });
 
-test('dva konce podľa rozhodnutia a výsledku súboja', () => {
-  assert.equal(resolveEnding({ won: true }, endings).id, 'GOOD_ENDING');
-  assert.equal(resolveEnding({ won: false }, endings).id, 'BAD_ENDING');
-  assert.equal(resolveEnding({ won: true, knelt: true }, endings).id, 'BAD_ENDING');
+test('šesť koncov podľa rozhodnutí a výsledku súbojov', () => {
+  const E = (o) => resolveEnding({ hero: 'Gadin', ...o }, endings), got = [E({ won: true, path: 'spolu' }), E({ won: true, path: 'svadba', partner: 'Gadin' }), E({ won: true, path: 'domov' }), E({ won: true, path: 'straz' }), E({ won: true, path: 'hlas' }), E({ won: false })];
+  assert.deepEqual(got.map((e) => e.id), ['GOOD_ENDING', 'WEDDING_ENDING', 'SHADOW_ENDING', 'SACRIFICE_ENDING', 'DARK_ENDING', 'BAD_ENDING']); assert.equal(Object.keys(endings).length, 6);
+  for (const e of got) { assert.ok(e.kind && e.title && e.text.length); assert.ok(!e.text.join().match(/[{}]|undefined/), e.id); }
+  assert.equal(E({ won: true, knelt: true }).id, 'BAD_ENDING'); assert.notEqual(E({ won: false, last: true }).text[0], E({ won: false }).text[0]);
+});
+
+test('posledná voľba ponúka svadbu iba zaľúbeným a každá cesta vedie k záveru', () => {
+  const walk = (flag, picks) => { const ran = [], d = new DialogueSystem({ data: dialogues, bus: new EventBus(), flag, run: (a) => ran.push(...a) }); d.play('tmar_koniec'); for (let i = 0; i < 60 && d.active; i++) { if (d.current.choices) d.choose(picks.shift() ?? 0); else d.advance(); } return ran.filter((a) => a.do === 'ending' || a.do === 'travel').map((a) => a.path ?? a.to); };
+  const F = (love) => (f) => (f[0] === '!' ? f.slice(1) !== 'laska' || !love : f === 'laska' && love);
+  assert.deepEqual(walk(F(true), [0, 0]), ['svadba']); assert.deepEqual(walk(F(true), [0, 1]), ['spolu']); assert.deepEqual(walk(F(false), [0, 0]), ['spolu']); assert.deepEqual(walk(F(false), [1]), ['straz']); assert.deepEqual(walk(F(false), [2]), ['hlas']);
+});
+
+test('Tmar je v príbehu od začiatku a v boji odpovedajú tí, ktorých hráč stretol', () => {
+  assert.ok(shadow.sightings.length >= 6); assert.ok(new Set(shadow.sightings.map((s) => s.zone)).size >= 4); for (const s of shadow.sightings) { assert.ok(zones[s.zone] && stepOf(s.from) <= stepOf(s.to), s.id); assert.ok(quests.main.slice(stepOf(s.from), stepOf(s.to) + 1).some((q) => q.zone === s.zone), `${s.id}: hrdina tam vtedy nie je`); }
+  const set = new Set(JSON.stringify([dialogues, quests, zones]).match(/"flag":\s*"[a-z_]+"|"id":\s*"[a-z_]+"/g).map((x) => x.split('"')[3])); for (const v of [...shadow.voices, ...shadow.lost]) if (v.flag) assert.ok(set.has(v.flag), `príznak ${v.flag} nikto nenastaví`); assert.ok(shadow.voices.filter((v) => !v.flag).length >= 3);
+});
+
+test('šípka nájde cestu do každej zóny hlavnej línie', () => {
+  let at = 'mesto'; quests.main.forEach((q, i) => { const open = (p) => (!p.after || i > stepOf(p.after)) && (!p.flag || p.flag === 'svadba'); if (q.zone !== at) { let z = at, n = 0; while (z !== q.zone && n++ < 8) { const p = nextPortal(zones, z, q.zone, open); assert.ok(p, `${q.id}: z ${z} niet cesty do ${q.zone}`); z = p.to; } assert.equal(z, q.zone); at = q.zone; } });
 });
 
 test('každý dialóg sa dá prejsť do konca každou voľbou', () => {
@@ -37,4 +55,11 @@ test('každý dialóg sa dá prejsť do konca každou voľbou', () => {
 test('podmienená replika zaznie iba s príznakom', () => {
   const lines = (f) => { const d = new DialogueSystem({ data: dialogues, bus: new EventBus(), flag: (x) => x === f }); d.play('prisaha'); return d.lines.length; };
   assert.equal(lines('vargo_zije'), lines('nic') + 1);
+});
+
+test('po porážke Smilenusa sa Tmar naozaj postaví hráčovi', () => {
+  const bus = new EventBus(), flags = {}, played = []; let step = 'm20'; const run = (l) => { for (const a of l) if (a.do === 'flag') { if (a.off) delete flags[a.id]; else flags[a.id] = true; } else if (a.do === 'dialogue') played.push(a.id); };
+  new Triggers({ data: triggers, bus, game: { flags, run, quests: { get current() { return { id: step }; } } } }); const pick = (id) => run(dialogues[id].flatMap((l) => l.choices ?? []).find((c) => c.actions.some((a) => a.do === 'spawn')).actions);
+  bus.emit('area:enter', { area: 'srdce' }); assert.equal(played.at(-1), 'smilenus_ponuka'); pick('smilenus_ponuka'); assert.ok(flags.final); run(quests.main.find((q) => q.id === 'm20').onComplete); assert.ok(!flags.final);
+  step = 'f_tmar'; bus.emit('area:enter', { area: 'stred' }); assert.equal(played.at(-1), 'tmar_ponuka'); pick('tmar_ponuka'); const n = played.length; bus.emit('area:enter', { area: 'stred' }); assert.equal(played.length, n);
 });
