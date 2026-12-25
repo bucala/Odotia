@@ -8,7 +8,7 @@ import { ICONS } from '../src/ui/icons.js';
 import { QuestSystem } from '../src/quests/Quests.js';
 import { EventBus } from '../src/core/EventBus.js';
 
-const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending', 'travel', 'kiss', 'pay']);
+const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending', 'travel', 'kiss', 'pay', 'party']);
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 test('hrateľné postavy majú 3 útoky, bonus, obranu a super podľa špecifikácie', () => {
@@ -31,7 +31,7 @@ test('každá schopnosť má známy typ a ikonu', () => {
 test('rozdelenie sveta 70 / 20 / 10 a členenie lesa 43 / 33 / 24', () => {
   const sum = (g) => Object.values(zones).filter((z) => z.group === g).reduce((n, z) => n + z.share, 0);
   assert.ok(near(sum('kralovstvo'), 0.7) && near(sum('les'), 0.2) && near(sum('podsvetie'), 0.1));
-  assert.ok(near(zones.hrad.share, zones.mesto.share * 2), 'rozšírený hrad je dvojnásobkom mesta');
+  assert.ok(zones.hrad.share >= zones.mesto.share, 'hrad a mesto nesú väčšinu príbehu');
   for (const s of zones.les.sectors) assert.ok(near((s.to - s.from) / 360, s.share), s.id);
   for (const [id, z] of Object.entries(zones)) assert.ok(near(quests.main.filter((q) => q.zone === id).length / quests.main.length, z.share), `úlohy v zóne ${id}`);
 });

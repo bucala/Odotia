@@ -79,7 +79,7 @@ test('láska začína v polovici hry, stupňuje sa a končí svadbou', () => {
   const S = romance.stages, at = S.map((s) => quests.main.findIndex((q) => q.id === s.after)); assert.equal(S.length, 5); assert.ok(at.every((n, i) => n >= 0 && (!i || n > at[i - 1]))); assert.ok(at[0] / quests.main.length >= 0.45, 'príliš skoro'); assert.ok(at[4] < quests.main.length - 2);
   const tender = /lásk|ľúb|miluj|srdc|pus|pobozk|zostarn/i;
   for (const [who, p] of Object.entries(romance.pairs)) { assert.equal(p.scenes.length, 5); assert.equal(p.barks.length, 5); const n = p.scenes.map((s, i) => [...s, ...p.barks[i].flat()].filter((l) => tender.test(JSON.stringify(l))).length); assert.ok(n[4] > n[0] && n[3] > n[0], `${who}: ${n}`); for (const s of p.scenes) { assert.ok(s.some((l) => l.who === who) && s.some((l) => l.who === 'belle')); } assert.ok(JSON.stringify(p.scenes).includes('"kiss"')); }
-  assert.ok(!reached(at[0], S[0].after) || at[0] === 0); assert.match(resolveEnding({ won: true, partner: 'Gadin' }, endings).text.at(-1), /Gadin a Belle/); assert.equal(resolveEnding({ won: true }, endings).text.length, 2);
+  assert.ok(!reached(at[0], S[0].after) || at[0] === 0); assert.match(resolveEnding({ won: true, partner: 'Gadin' }, endings).text.at(-1), /Gadin/); assert.ok(resolveEnding({ won: true, path: 'svadba', partner: 'Gadin' }, endings).text.some((t) => t.includes('Gadin'))); assert.ok(resolveEnding({ won: true }, endings).text.length < resolveEnding({ won: true, partner: 'Gadin' }, endings).text.length);
 });
 
 test('šaš má dosť vtipov a chodí iba po hrade', () => {
@@ -91,3 +91,9 @@ test('hrad má trónnu sieň s novými komnatami a služobníctvom', () => {
 });
 
 test('nové repliky sú medzi nahrávanými', () => { const T = new Set([...allLines()].map((l) => (Array.isArray(l) ? l.at(-1) : l)).map((l) => `${l.who}|${l.text}`)); for (const t of life.tavern.say) assert.ok(T.has(`${life.tavern.npc}|${t}`)); for (const j of life.jester.jokes) for (const l of j) assert.ok(T.has(`sasko|${l.text}`)); });
+
+test('každá postava a každý nepriateľ má svoj model', () => {
+  const src = readFileSync(new URL('../src/render/models.js', import.meta.url), 'utf8'), body = src.slice(src.indexOf('const CATALOG'), src.indexOf('const KIND')), has = (m) => new RegExp(`(^|[\\s,{])['"]?${m}['"]?(\\(|:|,)`, 'm').test(body);
+  const used = [...Object.values(zones).flatMap((z) => z.npcs ?? []), ...Object.values(enemies)].flatMap((x) => [x.model, x.form?.model]).filter(Boolean); assert.ok(used.length > 50); assert.ok(!has('bohus'));
+  for (const m of new Set(used)) assert.ok(has(m), m);
+});

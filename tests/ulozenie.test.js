@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PLAYABLE, quests, zones } from '../src/data/index.js';
+import { MAX_PLAYERS, Saves } from '../src/core/saves.js';
+import { Cloud } from '../src/core/cloud.js';
+
+const known = { heroes: PLAYABLE, zones: Object.keys(zones), quests: quests.main.map((q) => q.id) };
+const box = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+const game = (o = {}) => ({ hero: 'belle', zone: 'hrad', step: 12, quest: 'm12', side: {}, prog: { level: 7, xp: 10, need: 300, points: 1, up: {} }, hope: 2, flags: { vargo_zije: true }, perks: {}, usedProps: {}, life: {}, triggers: {}, bag: { seed: 5, coins: 40, picks: 2 }, level: 7, ...o });
+
+test('stará rozohraná hra sa presťahuje prvému hráčovi', () => { const S = new Saves(box({ 'odotia-save-v1': JSON.stringify(game()) }), known); assert.equal(S.list.length, 1); assert.equal(S.read().hero, 'belle'); });
+
+test('každý hráč má vlastný postup aj konce', () => {
+  const b = box(), S = new Saves(b, known); S.write(game()); S.unlock('GOOD_ENDING'); const a = S.active.id; S.create('Ema'); assert.equal(S.read(), null); S.write(game({ hero: 'gadin' })); const T = new Saves(b, known); assert.equal(T.active.name, 'Ema'); assert.equal(T.read().hero, 'gadin'); T.select(a); assert.equal(T.read().hero, 'belle'); assert.deepEqual(Object.keys(T.active.endings), ['GOOD_ENDING']);
+  assert.equal(T.create('Ema').name, 'Ema 2'); while (T.create('x')); assert.equal(T.list.length, MAX_PLAYERS); for (const p of [...T.list]) T.remove(p.id); assert.equal(T.list.length, 1); assert.equal(T.read(), null);
+});
+
+test('meno hráča nemôže obsahovať značky', () => { const S = new Saves(box(), known); assert.ok(!/[<>"&]/.test(S.create('<img src=x onerror="a">').name)); });
+
+test('export a import prenesie hru súborom aj kódom', () => {
+  const A = new Saves(box(), known); A.rename(A.active.id, 'Žofia Ďuriš'); A.write(game()); A.unlock('DARK_ENDING');
+  for (const text of [A.pack(), A.code(), `  ${A.code().replace(/(.{60})/g, '$1\n')}  `]) { const B = new Saves(box(), known), r = B.parse(text); assert.equal(r.error, undefined); const p = B.accept(r.player); assert.equal(p.name, 'Žofia Ďuriš'); assert.deepEqual(p.save, game()); assert.ok(p.endings.DARK_ENDING); assert.equal(B.active, p); }
+  const r = A.parse(A.code()).player; A.write(game({ hero: 'gadin' })); A.accept(r, 'add'); assert.equal(A.list.length, 2); A.accept(r, 'replace'); assert.equal(A.list.length, 2); assert.equal(A.read().hero, 'belle');
+});
+
+test('poškodený, cudzí alebo nebezpečný import sa odmietne', () => {
+  const S = new Saves(box(), known), pack = (save) => { const T = new Saves(box(), known); T.active.save = save; return T.pack(); }; S.write(game());
+  for (const t of ['', 'ahoj', '{}', '[]', S.code().slice(0, -30), S.pack().replace('"coins": 40', '"coins": 9999'), pack(game({ hero: 'pirat' })), pack(game({ quest: 'x' })), pack(game({ zone: 'nikde' })), pack(game({ level: '<b>' })), pack(game({ life: { a: '<img>' } })), pack(game({ bag: { coins: 'veľa' } }))]) assert.ok(S.parse(t).error, String(t).slice(0, 40)); assert.equal(S.list.length, 1);
+});
+
+test('plné alebo zakázané úložisko hru nezhodí', () => { const no = () => { throw new Error('zakázané'); }, S = new Saves({ getItem: no, setItem: no }, known); assert.equal(S.write(game()), false); assert.equal(S.read().hero, 'belle'); assert.equal(new Saves(null, known).read(), null); });
+
+const drive = () => { const d = { file: null, calls: [] }; d.env = { location: { protocol: 'https:' }, document: { createElement: () => ({}), head: { append: (s) => s.onload() } }, google: { accounts: { oauth2: { hasGrantedAllScopes: () => true, revoke() {}, initTokenClient: (o) => ({ requestAccessToken: () => o.callback({ access_token: 't', expires_in: 3600 }) }) } } }, fetch: async (url, o = {}) => { d.calls.push([o.method ?? 'GET', url]); assert.equal(o.headers.Authorization, 'Bearer t'); const R = (x) => ({ ok: true, status: 200, json: async () => x }); if (o.method === 'POST') { d.file = JSON.parse(o.body.split('\r\n\r\n')[2].split('\r\n--')[0]); return R({}); } if (o.method === 'PATCH') { d.file = JSON.parse(o.body); return R({}); } return R(url.includes('alt=media') ? d.file : { files: d.file ? [{ id: 'f1' }] : [] }); } }; d.env.self = d.env.top = d.env; return d; };
+
+test('záloha v Google účte spojí dve zariadenia', async () => {
+  const D = drive(), cfg = { clientId: 'x', file: 'o.json' }, A = new Saves(box(), known), B = new Saves(box(), known), ca = new Cloud(cfg, A, D.env), cb = new Cloud(cfg, B, D.env); assert.ok(ca.offered); assert.ok(!new Cloud({ clientId: '' }, A, D.env).offered);
+  A.rename(A.active.id, 'Ema'); A.write(game()); await ca.signIn(); await cb.signIn(); assert.deepEqual(B.list.map((p) => p.name), ['Ema']); assert.equal(B.read().hero, 'belle');
+  B.write(game({ step: 14, quest: 'm14' })); B.active.at += 1000; B.unlock('GOOD_ENDING'); B.active.at += 1000; A.unlock('BAD_ENDING'); A.active.at -= 5000; await cb.sync(); await ca.sync(); assert.equal(A.read().quest, 'm14'); assert.deepEqual(Object.keys(A.active.endings).sort(), ['BAD_ENDING', 'GOOD_ENDING']);
+  const id = A.active.id; A.s.gone[id] = Date.now() + 9e5; A.remove(id); A.s.gone[id] = Date.now() + 9e5; await ca.sync(); B.lock = true; await cb.sync(); assert.equal(B.active.id, id, 'rozohraný hráč nesmie zmiznúť uprostred hry'); B.lock = false; B.active.at = Date.now(); D.file.gone[id] = Date.now() + 9e5; D.file.list = []; await cb.sync(); assert.ok(!B.get(id), 'zmazaný hráč ostane zmazaný');
+});

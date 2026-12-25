@@ -38,5 +38,8 @@
   {"id": "t_krcma", "on": "home:enter", "match": {"home": "krcma"}, "do": [{"do": "bark", "who": "pirri", "text": "Plná krčma a ani jeden vankúš. Krčmár vraj dáva pivo aj na splátky."}]},
   {"id": "t_hodovna", "on": "area:enter", "match": {"area": "hodovna"}, "do": [{"do": "bark", "who": "belle", "text": "Hodovná sieň. Pod týmto stolom som raz zjedla celú tortu."}]},
   {"id": "t_tron", "on": "area:enter", "match": {"area": "tron"}, "do": [{"do": "bark", "who": "gadin", "text": "Trón z mečov porazených. Každý z nich mal meno. Dva z nich som poznal."}]},
-  {"id": "t_dlh", "on": "tab:full", "cooldown": 60, "do": [{"do": "bark", "who": "bohus", "text": "Doska je plná, priateľu. Najprv splátka, potom pena."}]}
+  {"id": "t_dlh", "on": "tab:full", "cooldown": 60, "do": [{"do": "bark", "who": "bohus", "text": "Doska je plná, priateľu. Najprv splátka, potom pena."}]},
+  {"id": "t_tmar", "on": "area:enter", "match": {"area": "stred"}, "step": "f_tmar", "repeat": true, "unlessFlag": "final", "do": [{"do": "dialogue", "id": "tmar_ponuka"}]},
+  {"id": "t_ticho", "on": "zone:enter", "match": {"zone": "ticho"}, "do": [{"do": "bark", "who": "pirri", "text": "Je tu také ticho, že počujem vlastné fúzy."}]},
+  {"id": "t_chodba", "on": "zone:enter", "match": {"zone": "mesto"}, "step": "t_noc", "do": [{"do": "bark", "who": "pirri", "text": "Tajná chodba kráľovnej. Pavučín plno, ale vedie domov."}]}
 ]

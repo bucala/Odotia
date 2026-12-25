@@ -10,6 +10,13 @@ export function nextDoor({ rooms, doors }, from, to) {
   return null;
 }
 
+/** Prvý prechod na najkratšej otvorenej ceste do inej zóny (hľadanie do šírky), alebo null. */
+export function nextPortal(zones, from, to, open = () => true) {
+  const seen = new Set([from]), queue = [[from, null]];
+  while (queue.length) { const [z, first] = queue.shift(); if (z === to) return first; for (const p of zones[z].portals) if (!seen.has(p.to) && !p.guard && open(p)) { seen.add(p.to); queue.push([p.to, first ?? p]); } }
+  return null;
+}
+
 /** Bod, ku ktorému má viesť ukazovateľ: najprv dvere, potom cieľ. */
 export function waypoint(def, h, t) {
   if (def.rooms) {

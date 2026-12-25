@@ -424,5 +424,56 @@
       {"at": 0.66, "bark": "Kvrrk! Kto mi pošliapal koberec z rias?", "summon": {"type": "ropusiak", "count": 2}},
       {"at": 0.33, "bark": "Bahno! Vstaň a bráň svojho pána!", "summon": {"type": "bahniak", "count": 1}, "buff": {"speed": 1.25, "attackSpeed": 1.2}}
     ]
+  },
+  "tien": {
+    "name": "Našepkaný tieň",
+    "model": "tien",
+    "faction": "tmar",
+    "xp": 22,
+    "brain": "melee",
+    "aggro": 26,
+    "stats": {
+      "hp": 66,
+      "speed": 4.3,
+      "armor": 0,
+      "radius": 0.42
+    },
+    "abilities": {
+      "a1": {"id": "studeny_dotyk", "type": "melee", "anim": "slash", "cooldown": 1.7, "windup": 0.45, "lock": 0.85, "damage": 10, "range": 2.5, "arc": 90, "knock": 1.5, "lunge": 5, "color": "#8a60ff"},
+      "a2": {"id": "vykrik", "from": "h_vespera", "type": "projectile", "anim": "cast", "cooldown": 6, "windup": 0.55, "lock": 0.9, "damage": 12, "speed": 15, "range": 20, "splash": 1.4, "look": "dark", "color": "#8a60ff"}
+    }
+  },
+  "tmar": {
+    "name": "Tmar",
+    "title": "Čierny hlas",
+    "model": "tmar",
+    "boss": true,
+    "faction": "tmar",
+    "xp": 700,
+    "brain": "caster",
+    "aggro": 80,
+    "keepDistance": 9,
+    "scale": 1.35,
+    "stats": {
+      "hp": 3700,
+      "speed": 4.4,
+      "armor": 0.12,
+      "radius": 0.6
+    },
+    "forms": {
+      "cierny_drak": {"name": "Tieň draka", "model": "temny_drak", "scale": 0.9, "color": "#8a50ff", "hover": 2.6, "buff": {"speed": 1.35, "block": 0.2}, "abilities": {"a1": {"id": "dych_ticha", "type": "breath", "anim": "breath", "cooldown": 2.2, "windup": 0.6, "lock": 1.1, "damage": 7, "hits": 5, "interval": 0.12, "range": 11, "arc": 50, "color": "#a060ff"}, "a2": {"id": "cierne_kridla", "type": "nova", "anim": "flap", "cooldown": 7, "windup": 1.0, "lock": 1.5, "damage": 26, "radius": 7.5, "knock": 10, "telegraph": true, "color": "#8a50ff"}, "a3": {"id": "padajuca_noc", "type": "projectile", "anim": "breath", "cooldown": 4, "windup": 0.5, "lock": 0.9, "damage": 26, "speed": 20, "range": 34, "splash": 3.4, "size": 1.7, "look": "dark", "color": "#a060ff"}}}
+    },
+    "abilities": {
+      "a1": {"id": "ostre_slova", "type": "volley", "anim": "cast", "cooldown": 1.8, "windup": 0.45, "lock": 0.85, "damage": 16, "speed": 18, "range": 34, "splash": 1.6, "count": 5, "spread": 13, "look": "dark", "color": "#a070ff"},
+      "a2": {"id": "zhasnute_hviezdy", "type": "meteors", "anim": "raise", "cooldown": 7, "windup": 0.5, "lock": 1.2, "damage": 28, "radius": 3.1, "count": 7, "spread": 9, "delay": 1.35, "color": "#b8a0ff"},
+      "a3": {"id": "za_tvojim_chrbtom", "type": "teleport", "anim": "power", "cooldown": 7, "windup": 0.4, "lock": 0.8, "damage": 24, "radius": 4.2, "range": 16, "knock": 8, "color": "#8a50ff"},
+      "bonus": {"id": "cudzie_ruky", "type": "hands", "anim": "raise", "first": 6, "cooldown": 12, "windup": 0.5, "lock": 1.2, "range": 30, "count": 7, "spread": 6, "delay": 1.05, "radius": 1.9, "damage": 21, "stun": 0.8, "color": "#8a50ff", "bark": "Toľko rúk ťa chcelo stiahnuť dole. Tu sú."},
+      "super": {"id": "premena_na_cierneho_draka", "type": "transform", "form": "cierny_drak", "anim": "power", "first": 16, "cooldown": 34, "duration": 13, "windup": 1.0, "lock": 1.5, "damage": 18, "radius": 5, "color": "#8a50ff", "bark": "Chceš vidieť, čo z vás vidím ja?"}
+    },
+    "phases": [
+      {"at": 0.72, "bark": "Všetci ku mne. Aj tí, čo si myslia, že ma prestali počúvať.", "summon": {"type": "tien", "count": 3}, "buff": {"attackSpeed": 1.12}},
+      {"at": 0.42, "bark": "Kto vás bude milovať, keď stíchnem?", "summon": {"type": "tien", "count": 4}, "buff": {"attackSpeed": 1.25}},
+      {"at": 0.18, "bark": "Nie. Nie! Toto nie je môj hlas!", "buff": {"attackSpeed": 1.45}}
+    ]
   }
 }

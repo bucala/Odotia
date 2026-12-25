@@ -8,11 +8,13 @@
 
 <a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
 
-[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Pirrina skúška](#pirrina-skúška) · [Dva konce](#dva-konce) · [Pre vývojárov](#pre-vývojárov)
+[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
 
 </div>
 
-Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť.
+Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
+
+Hlavný príbeh má 50 úloh, vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
 
 ## Prvé rozhodnutie
 
@@ -86,7 +88,7 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 <summary><b>Hrať na telefóne</b></summary>
 
 1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
-2. Hra má okolo 18 MB, prvé načítanie preto chvíľu trvá.
+2. Hra má okolo 24 MB, prvé načítanie preto chvíľu trvá.
 3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
 4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
 
@@ -103,17 +105,22 @@ Otvor [docs/index.html](docs/index.html) a ťukni na ikonu sťahovania (*Downloa
 
 ```mermaid
 flowchart LR
-  M["Mesto pod hradom<br/>7 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>14 úloh"] --> P["Podsvetie<br/>3 úlohy"]
-  L -.-> B["Bažiny<br/>3 vedľajšie úlohy"]
-  L -.-> Y["Mrazivý kraj<br/>2 vedľajšie úlohy"]
-  P --> D(["Dobrý koniec"])
-  P --> Z(["Zlý koniec"])
+  M["Mesto pod hradom<br/>15 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>18 úloh"] --> P["Podsvetie<br/>3 úlohy"] --> T["Sieň šepotu<br/>2 úlohy"]
+  L <--> B["Bažiny<br/>2 úlohy"]
+  L <--> Y["Mrazivý kraj<br/>2 úlohy"]
+  H <--> M
+  P --> K1(["Zlý koniec"])
+  P --> K2(["Otvorený koniec"])
+  T --> K3(["Dobrý koniec"])
+  T --> K4(["Hrdinský koniec"])
+  T --> K5(["Temný koniec"])
+  T --> S["Kráľovská svadba<br/>2 úlohy"] --> K6(["Šťastný koniec"])
 ```
 
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (7 úloh)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
@@ -124,7 +131,9 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Zoženieš zásoby pre odboj, oslobodíš väzňov z klietok a pri bráne sa postavíš kapitánovi stráže.
+Zoženieš zásoby pre odboj, oslobodíš väzňov z klietok a pri bráne sa postavíš kapitánovi stráže. Cestou zistíš, že susedov niekto obracia proti sebe: v uliciach šepkajú kryštály a v krčme sedí hosť, ktorý si platí vopred a nepije. Aj kapitán Vargo mal dôvod poslúchať.
+
+Keď sa dostaneš hlboko do hradu, mesto ťa zavolá späť. Prídu tiene, treba rozozvoniť tri zvony a Radim ukuje striebro, ktoré na ne platí.
 
 </details>
 </details>
@@ -145,7 +154,7 @@ Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s d
 </details>
 
 <details name="zona">
-<summary><b>Bažiny</b> (odbočka z lesa)</summary>
+<summary><b>Bažiny</b> (2 úlohy a 3 vedľajšie)</summary>
 
 <img src="docs/obrazky/baziny.jpg" alt="Bažova bahnová pevnosť v bažinách" width="100%">
 
@@ -154,17 +163,17 @@ Lávky cez mokrade, obrie huby a bahnová pevnosť, kde vládne ropuší pán Ba
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-S Bažom sa dá bojovať, alebo si mier kúpiť za štyridsať mincí. Po dohode aj po prehre jeho ropušiaci z bažín zmiznú.
+Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí hlas. S ním sa dá bojovať, alebo si mier kúpiť za štyridsať mincí. Po dohode aj po prehre jeho ropušiaci z bažín zmiznú.
 
 </details>
 </details>
 
 <details name="zona">
-<summary><b>Mrazivý kraj</b> (odbočka z lesa)</summary>
+<summary><b>Mrazivý kraj</b> (2 úlohy a 2 vedľajšie)</summary>
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
-Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
+Zamrznuté ozveny si pamätajú, čo sa v kráľovstve stalo pred rokmi. Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
 
 <details>
 <summary>Čo sa stane, keď ho nahneváš</summary>
@@ -175,7 +184,7 @@ Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry pr
 </details>
 
 <details name="zona">
-<summary><b>Hrad nad mestom</b> (14 úloh)</summary>
+<summary><b>Hrad nad mestom</b> (18 úloh)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
@@ -184,7 +193,7 @@ Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hro
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
+Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Listy kráľovnej Adely ukážu, kto stál za kráľovým pádom naozaj. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
 
 Vedľajší quest: lesný škriatok Fusal prosí o svoju rodinu. Quv, Nolkin, Tukta a Ho lámu kameň v temnici. Treba ich oslobodiť a vyviesť pred bránu, kým na vás v celom hrade útočí ochranka.
 
@@ -203,14 +212,32 @@ Zabudnuté schody, láva a duše v reťaziach. Zo svätyne odbočuje most z kost
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia rozhodneš o osude kráľovstva.
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia sa druhý raz postavíš Smilenusovi. Potom môžeš ísť domov, alebo nasledovať hlas ešte hlbšie.
 
 </details>
+</details>
+
+<details name="zona">
+<summary><b>Sieň šepotu</b> (2 úlohy, prezrádza koniec)</summary>
+
+<img src="docs/obrazky/ticho.jpg" alt="Sieň šepotu s kamennými tvárami a Srdcom hlasov" width="100%">
+
+Pod podsvetím visí v prázdnote sieň kamenných tvárí. Vládne jej Tmar, Čierny hlas. Vargovi, Morvanovi, Oldrichovi, Vespere, Bažovi, obrovi Hrungarovi, Bistuskovi aj Smilenusovi roky hovoril, čo chceli alebo sa báli počuť. Komu si cestou odpustil alebo pomohol, ten sa v poslednom boji ozve a pomôže ti.
+
+</details>
+
+<details name="zona">
+<summary><b>Kráľovská svadba</b> (2 úlohy, prezrádza koniec)</summary>
+
+<img src="docs/obrazky/svadba.jpg" alt="Svadba pred hradom" width="100%">
+
+Ružový oltár, sedemposchodová torta a hostia, ktorých si cestou zachránil.
+
 </details>
 
 ## Láska
 
-V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak hráš za Belle, jej srdce patrí Gadinovi. Láska sa ozve aj v dobrom konci.
+V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak hráš za Belle, jej srdce patrí Gadinovi. Ak láska vydrží až do konca, čaká vás svadba.
 
 ## Ovládanie
 
@@ -305,31 +332,74 @@ Aj tak sa dá. Voľných je sedem, lepšia výbava však čaká za zámkom.
 
 </details>
 
-**3. Stojíš v srdci podsvetia a ponúkajú ti, aby si pokľakol. Čo teraz?**
+**3. Neznámy hosť v krčme platí vopred a nepije. Čo s ním?**
 
-<details name="q3"><summary>To si musím rozmyslieť</summary>
+<details name="q3"><summary>Pripijem mu na zdravie</summary>
 
-Rozumné. Pokračuj časťou [Dva konce](#dva-konce).
+Usmeje sa a povie ti presne to, čo chceš počuť. **Pirri:** A práve to je na ňom zlé.
+
+</details>
+<details name="q3"><summary>Všimnem si, či má tieň</summary>
+
+Správne. Odteraz si všímaj každého, kto šepká.
 
 </details>
 
-## Dva konce
+## Šesť koncov
 
-Na konci ti dajú na výber. Čo urobíš?
+O konci rozhoduje, ako dopadne posledný boj, čo v ňom povieš a ako si sa cestou správal k ľuďom. Po každom konci sa môžeš vrátiť pred finále a skúsiť inú cestu. Objavené konce si hra pamätá pre každého hráča.
 
 <details name="koniec">
-<summary><b>Postavím sa na odpor</b></summary>
+<summary><b>Šťastný koniec: Veľkolepá svadba</b></summary>
 
-Ak posledný súboj vyhráš, Odotia je slobodná. **Dobrý koniec.**
+Rozbiť Srdce hlasov a mať pri sebe človeka, s ktorým sa máte radi. Belle si vezme Gadina alebo Mussuha, podľa toho, za koho hráš. Svadbu si aj prejdeš.
 
 </details>
 
 <details name="koniec">
-<summary><b>Pokľaknem</b></summary>
+<summary><b>Dobrý koniec: Oslobodená Odotia</b></summary>
 
-Kráľovstvo zostane v okovách, rovnako ako keď posledný súboj prehráš. **Zlý koniec.** Pirri ťa však vie vrátiť pred finále.
+Rozbiť Srdce hlasov spolu a vrátiť sa domov.
 
 </details>
+
+<details name="koniec">
+<summary><b>Hrdinský koniec: Strážca Srdca</b></summary>
+
+Zostať dole a Srdce strážiť, aby si ho už nikto nevzal.
+
+</details>
+
+<details name="koniec">
+<summary><b>Otvorený koniec: Šepot neutíchol</b></summary>
+
+Po páde Smilenusa ísť domov a hlas pod podsvetím nechať tak.
+
+</details>
+
+<details name="koniec">
+<summary><b>Temný koniec: Nový hlas</b></summary>
+
+Prijať Tmarovu ponuku.
+
+</details>
+
+<details name="koniec">
+<summary><b>Zlý koniec: Kráľovstvo v okovách</b></summary>
+
+Pokľaknúť pred Smilenusom, alebo prehrať posledný boj.
+
+</details>
+
+## Hráči a uloženie
+
+Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup a vlastnú zbierku koncov. Hra sa ukladá sama.
+
+* **Pridať alebo vybrať hráča:** v úvodnej ponuke ťukni na **Hráč**.
+* **Exportovať:** stiahne súbor alebo skopíruje kód. Nájdeš to pri hráčovi aj v pauze.
+* **Importovať:** na druhom zariadení vyber súbor alebo vlož kód. Ak tam ten hráč už je, hra sa opýta, či ho má prepísať.
+
+Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export. Webová stránka a stiahnutý súbor majú uloženia oddelené.
 
 <div align="center">
 
@@ -347,7 +417,7 @@ Potrebuješ Node.js 22.
 ```bash
 npm install
 npm run dev      # vývoj na http://localhost:5173
-npm test         # testy dát, boja a príbehu
+npm test         # testy dát, boja, príbehu a ukladania
 npm run build    # celá hra v jednom súbore dist/index.html
 npm run release  # to isté do docs/index.html, odkiaľ beží na webe a sťahuje sa
 ```
@@ -366,7 +436,7 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
-| `src/core/` | ovládanie, zvuk, dabing, udalosti |
+| `src/core/` | ovládanie, zvuk, dabing, udalosti, hráči a uloženie |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
 | `src/render/` | modely postáv, animácie, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
@@ -386,9 +456,26 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
 * **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
+* **Koniec príbehu:** texty sú v `endings.json`, o výbere rozhoduje `resolveEnding` v `src/quests/Quests.js`.
+* **Čierny hlas:** kde sa Tmar zjaví, čo komu šepká a kto pomôže v poslednom boji, je v `shadow.json`.
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
+
+</details>
+
+<details>
+<summary><b>Zapnúť prihlásenie cez Google</b></summary>
+
+Hra vie zálohovať hráčov na Disk Google do skrytého priečinka, ktorý vidí iba ona. Je to pripravené, ale vypnuté, lebo na to treba vlastný identifikátor od Googlu:
+
+1. V [Google Cloud Console](https://console.cloud.google.com/) založ projekt a zapni **Google Drive API**.
+2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš.
+3. Vytvor **OAuth Client ID** typu **Web application** a medzi povolené pôvody (*Authorized JavaScript origins*) pridaj `https://bucala.github.io`.
+4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
+5. Spusti `npm run release` a odošli zmenu.
+
+V časti Hráči potom pribudne prihlásenie. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
 
 </details>
 

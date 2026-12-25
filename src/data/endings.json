@@ -1,14 +1,53 @@
 {
+  "WEDDING_ENDING": {
+    "kind": "Šťastný koniec",
+    "title": "Veľkolepá svadba",
+    "text": "Srdce sa rozpadlo na tisíc iskier a každá z nich dopadla niekomu na dlaň. {partner} a Belle si povedali áno pred celým kráľovstvom.",
+    "high": "Tancovalo sa tri dni a tri noci. Torta mala sedem poschodí, Pirri zjedla ryby zo všetkých a zvony zvonili tak dlho, že sa k nim pridali aj žaby z bažín.",
+    "low": "Tancovalo sa do rána. Niektoré stoličky ostali prázdne, ale nikto o nich nešepkal. Ľudia o nich hovorili nahlas.",
+    "end": "A žili šťastne. Hádali sa o prikrývku, smiali sa pri raňajkách a už nikdy sa nebáli ticha.",
+    "hint": "Láska musí prežiť aj Sieň šepotu."
+  },
   "GOOD_ENDING": {
+    "kind": "Dobrý koniec",
     "title": "Oslobodená Odotia",
-    "text": "Smilenusova koruna sa roztavila v jeho vlastnom ohni. Keď štvorica vyšla z podsvetia, nad mestom svitalo a po rokoch prvý raz zvonili zvony.",
-    "high": "Belle otvorila hradné brány všetkým, ktorým ste cestou podali ruku. V hrobke kráľov konečne zhaslo svetlo. Pri tróne stál Gadin, z lesa mával Mussuh a na slnečnej streche spala Pirri.",
+    "text": "Štyri údery a Srdce stíchlo. S ním aj hlas, ktorý roky rozprával namiesto iných. Keď štvorica vyšla z podsvetia, svitalo a zvonili všetky zvony.",
+    "high": "Belle otvorila hradné brány všetkým, ktorým ste cestou podali ruku. Vargo vyrezával koníky, Morvan strážil bránu a na slnečnej streche spala Pirri.",
     "low": "Belle zasadla na trón v tichej sieni. Kráľovstvo je voľné, no niektorí si ešte dlho budú pamätať, akou cestou ste sem prišli.",
-    "love": "V deň prvého snehu bola na hradnej streche svadba. {partner} a Belle si povedali áno, pusinkám nebolo konca a Pirri tvrdila, že jej iba niečo spadlo do oka."
+    "love": "A keď sa opravila posledná strecha, {partner} pokľakol. Tentoraz nie pred kráľom.",
+    "hint": "Srdce zničte spolu a potom poďte domov."
+  },
+  "SHADOW_ENDING": {
+    "kind": "Otvorený koniec",
+    "title": "Šepot neutíchol",
+    "text": "Smilenus padol a Odotia oslavovala. Na trón zasadla Belle a chlieb bol opäť pre všetkých. O hlase pod Srdcom ste povedali iba Pirri.",
+    "high": "Boli to dobré roky. Potom v jednu zimu prišiel do krčmy hosť, ktorý si zaplatil vopred a za celý večer nevypil ani kvapku.",
+    "low": "O rok neskôr sa susedia prestali zdraviť. Vraj každý z nich počul, čo o ňom ten druhý hovorí. Nikto to nikdy nepovedal.",
+    "hint": "Po páde kráľa sa dá odísť aj bez poslednej odpovede."
+  },
+  "SACRIFICE_ENDING": {
+    "kind": "Hrdinský koniec",
+    "title": "Strážca Srdca",
+    "text": "{hero} ostáva dole. Srdce bije pomaly a pokojne, lebo ho prvý raz drží niekto, kto od neho nič nechce.",
+    "high": "Hore každý rok v ten istý deň stíchnu zvony na jednu minútu. A vždy v nej niekto začuje mačku, ktorá sa smeje.",
+    "low": "Hore o tom vie len pár ľudí. Ale tí chodia ku schodom každý týždeň a rozprávajú do tmy novinky z mesta.",
+    "love": "Belle nechala dvere za trónom otvorené. Každý večer si sadne na tretí schod a rozprávajú sa, kým nedohorí svieca.",
+    "hint": "Niekto môže zostať dole a strážiť."
+  },
+  "DARK_ENDING": {
+    "kind": "Temný koniec",
+    "title": "Nový hlas",
+    "text": "Prvé slovo bolo láskavé. Druhé múdre. Pri treťom už nikto v Odotii nevedel, či ho nepovedal sám.",
+    "high": "Kráľovstvo ťa miluje. Všetci sa usmievajú, všetci súhlasia. Iba Pirri sedí na streche a labkami si zakrýva uši.",
+    "low": "Kráľovstvo ťa miluje. Nemá na výber. V krčme si niekto platí vopred a nepije, a ten niekto si ty.",
+    "hint": "Stačí jediné slovo."
   },
   "BAD_ENDING": {
-    "title": "Kráľovstvo v okovách",
+    "title": "Kráľovstvo v\u00a0okovách",
     "knelt": "Koleno sa dotklo kameňa a oheň si vzal, čo mu bolo ponúknuté. Smilenus dodržal slovo: vládneš po jeho boku. V okovách, ktoré nikto okrem Pirri nevidí.",
-    "lost": "Posledné svetlo v srdci podsvetia zhaslo. Smilenus vyšiel z hlbín silnejší než predtým a Odotia pokľakla. Len jedna mačka si ešte pamätá mená tých, čo sa mu postavili."
+    "lost": "Posledné svetlo v srdci podsvetia zhaslo. Smilenus vyšiel z hlbín silnejší než predtým a Odotia pokľakla. Len jedna mačka si ešte pamätá mená tých, čo sa mu postavili.",
+    "kind": "Zlý koniec",
+    "tmar": "V Sieni šepotu stíchli štyri hlasy a ostal jediný. Ráno sa mesto zobudilo a každý si bol istý, že odboj nikdy nebol. Len jedna mačka si pamätá, že klamú.",
+    "hint": "Kľakni si, alebo prehraj posledný boj."
   }
 }
