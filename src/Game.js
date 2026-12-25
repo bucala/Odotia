@@ -386,7 +386,7 @@ export class Game {
   }
   /** Frekvencia displeja sa meria pred načítaním, kým je grafická karta voľná. */
   measure() { return new Promise((ok) => { const l = []; let a; const f = (t) => { if (a !== undefined) l.push(t - a); a = t; if (l.length < PROBE) requestAnimationFrame(f); else ok(this.tempo.probed(l)); }; requestAnimationFrame(f); setTimeout(ok, 600); }); }
-  async start() { await Promise.all([document.fonts?.ready, this.measure()]); this.loadMenu(); this.warm(); this.state = 'menu'; Screens.title(this); requestAnimationFrame((t) => this.loop(t)); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
+  async start() { await Promise.all([document.fonts?.ready, this.measure()]); this.loadMenu(); this.warm(); this.state = 'menu'; Screens.first(this); requestAnimationFrame((t) => this.loop(t)); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
 }
 /** Zvuk pri začatí schopnosti; samotný zásah si pridá svoj. */
 const CAST = { bodnutie: 'thrust', drvivy_sek: 'heavy', hodenie_meca: 'throw', superrychlost: 'haste', stit: 'shieldup', rozziarenie_meca_a_stitu: 'crown', neviditelnost: 'vanish', carovne_steny: 'crystal', dashkick: 'kick', vybusna_strela: 'fuse', neznicitelna_korunka: 'crown', korunka: 'crown', dazd_sipov: 'volley', premena_na_draka: 'magic', premena_na_temneho_vlka: 'howl', zemetrasenie: 'heavy' };

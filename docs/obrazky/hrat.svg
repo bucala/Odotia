@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 76" role="img" aria-label="Hrať v prehliadači">
+<style>.g{animation:p 2.4s ease-in-out infinite}.l{animation:s 4s linear infinite}@keyframes p{50%{opacity:.25}}@keyframes s{0%{transform:translateX(-90px)}60%,100%{transform:translateX(360px)}}@media(prefers-reduced-motion:reduce){.g,.l{animation:none}.l{opacity:0}}</style>
+<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#2c3a52"/><stop offset="1" stop-color="#10131b"/></linearGradient><linearGradient id="o" x2="0" y2="1"><stop stop-color="#f3d08a"/><stop offset="1" stop-color="#8f6226"/></linearGradient><clipPath id="c"><path d="M22 10h276l14 28-14 28H22L8 38z"/></clipPath></defs>
+<path class="g" d="M20 6h280l16 32-16 32H20L4 38z" fill="none" stroke="#4aa8ff" stroke-width="4" opacity=".8"/>
+<path d="M22 10h276l14 28-14 28H22L8 38z" fill="url(#b)" stroke="url(#o)" stroke-width="3"/>
+<g clip-path="url(#c)"><path class="l" d="M0 0h34L14 76h-34z" fill="#fff" opacity=".12"/></g>
+<path d="M50 24l24 14-24 14z" fill="#f3d08a"/>
+<text x="182" y="46" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="23" fill="#f7e3b4">Hrať v prehliadači</text>
+</svg>
