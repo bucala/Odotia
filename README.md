@@ -29,7 +29,7 @@ Otvor stiahnutý `index.html` dvojklikom v prehliadači s WebGL 2 (aktuálny Chr
 <summary><b>Na Androide</b></summary>
 
 1. Stiahni `index.html` a otvor ho zo Stiahnutých súborov v prehliadači Chrome.
-2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku. Prepínač celej obrazovky je aj v ponuke a v pauze. V nastaveniach grafiky sa dá zvoliť 60, 90 alebo 120 snímok za sekundu; automaticky hra ide podľa displeja.
+2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku. Prepínač celej obrazovky je aj v ponuke a v pauze. V nastaveniach grafiky sa dá zvoliť 60, 90 alebo 120 snímok za sekundu; automaticky hra ide podľa displeja. Keď telefón nestíha, hra najprv jemne zníži rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
 3. Ak hra seká, daj **Pauza** a prepni grafiku na *Strednú* alebo *Nízku*.
 
 </details>

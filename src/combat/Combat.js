@@ -188,7 +188,7 @@ export class Combat {
     }
     for (const o of this.objects) o.tick(dt, o);
     this.objects = this.objects.filter((o) => { if (o.done) { o.view?.remove(); o.end?.(); } return !o.done; });
-    this.separate();
+    this.separate(dt);
     for (const c of this.chars) if (c.team === 'enemy' && c.dead) c.corpseT = (c.corpseT ?? 0) + dt;
     this.chars = this.chars.filter((c) => { if (c.corpseT > 4) { this.bus.emit('char:removed', { char: c }); return false; } return true; });
   }
@@ -213,14 +213,15 @@ export class Combat {
     c.speedNow = Math.hypot(p.x - ox, p.z - oz) / dt;
   }
 
-  separate() {
-    const cs = this.chars;
+  /** Spoločníci hrdinovi ustúpia a medzi sebou sa rozostúpia pozvoľna, aby nikto neposkakoval do strán. */
+  separate(dt = 1 / 60) {
+    const cs = this.chars, soft = 1 - Math.exp(-12 * dt);
     for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
       const a = cs[i], b = cs[j];
       if (!a.active || !b.active || (a.immortal !== b.immortal)) continue;
       const r = (a.radius + b.radius) * 0.95, dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
       if (d >= r || d < 1e-4) continue;
-      const wa = a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d;
+      const ally = a.team === b.team && a.team === 'hero', wa = ally && a === this.hero ? 0 : ally && b === this.hero ? 1 : a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d * (ally ? soft : 1);
       a.pos.x -= dx * k * wa; a.pos.z -= dz * k * wa; b.pos.x += dx * k * (1 - wa); b.pos.z += dz * k * (1 - wa);
     }
   }

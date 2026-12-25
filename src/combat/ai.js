@@ -5,12 +5,14 @@ const SLOTS = {
   tank: { offset: [1.8, -1.6] }, support: { offset: [-2.6, -2.6] }, ranged: { offset: [2.8, -3.2] }, pet: { offset: [-1.1, -0.7] }, escort: { offset: [0, -2] },
 };
 
+let DT = 1 / 60;
+/** Smer sa hľadá desaťkrát za sekundu a postava sa doň stáča plynule, pri každej frekvencii displeja rovnako. */
 function steer(c, target, speed, w, stop = 0.4) {
   const d = dist2(c.pos, target);
-  if (d < stop) { c.move.set(0, 0, 0); return true; }
-  c.ai.steerT = (c.ai.steerT ?? 0) - 1;
+  if (d < stop) { c.move.set(0, 0, 0); c.ai.go = null; return true; }
+  c.ai.steerT = (c.ai.steerT ?? 0) - DT;
   if (c.ai.steerT <= 0 || !c.ai.dir) {
-    c.ai.steerT = 6;
+    c.ai.steerT = 0.1;
     const want = yawTo(c.pos, target); const side = c.ai.side ?? (c.uid % 2 ? 1 : -1);
     let yaw = want;
     for (const o of [0, 30, -30, 60, -60, 95, -95, 130]) {
@@ -19,14 +21,16 @@ function steer(c, target, speed, w, stop = 0.4) {
     }
     c.ai.dir = yaw;
   }
-  c.move.set(Math.sin(c.ai.dir) * speed, 0, Math.cos(c.ai.dir) * speed);
+  if (c.ai.go == null) { c.ai.go = c.ai.dir; c.ai.pace = Math.min(speed, 1.5); } c.ai.go += angDiff(c.ai.go, c.ai.dir) * (1 - Math.exp(-11 * DT)); c.ai.pace += (speed - c.ai.pace) * (1 - Math.exp(-9 * DT));
+  c.move.set(Math.sin(c.ai.go) * c.ai.pace, 0, Math.cos(c.ai.go) * c.ai.pace);
   return false;
 }
 
-const face = (c, t, k = 0.25) => { c.yaw += angDiff(c.yaw, yawTo(c.pos, t.pos)) * k; };
+const face = (c, t, k = 1 - Math.exp(-17 * DT)) => { c.yaw += angDiff(c.yaw, yawTo(c.pos, t.pos)) * k; };
 const speedOf = (c) => c.def.stats.speed * c.stat('speed') * c.mods.speed;
 
 export function think(c, dt, w) {
+  DT = dt;
   c.ai.face = false;
   if (c.busy) { if (c.stunT > 0) c.move.set(0, 0, 0); return; }
   if (c.team === 'hero') companion(c, dt, w); else enemy(c, dt, w);
