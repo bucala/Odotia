@@ -475,5 +475,6 @@
       {"at": 0.42, "bark": "Kto vás bude milovať, keď stíchnem?", "summon": {"type": "tien", "count": 4}, "buff": {"attackSpeed": 1.25}},
       {"at": 0.18, "bark": "Nie. Nie! Toto nie je môj hlas!", "buff": {"attackSpeed": 1.45}}
     ]
-  }
+  },
+  "klon": {"name": "Klon Fatamorgany", "model": "bosorka_klon", "faction": "bosorka", "xp": 24, "brain": "ranged", "aggro": 24, "keepDistance": 7, "lift": 1.15, "stats": {"hp": 88, "speed": 4.6, "armor": 0, "radius": 0.5}, "abilities": {"a1": {"id": "flasa_s_elixirom", "type": "flask", "anim": "throw", "cooldown": 3.4, "windup": 0.5, "lock": 0.9, "damage": 13, "radius": 1.9, "fly": 0.95, "range": 17, "pool": 3.2, "color": "#7dff5a", "bark": "Ochutnaj môj elixír!"}, "a2": {"id": "masozrave_kvety", "type": "flowers", "anim": "raise", "cooldown": 10, "first": 3.5, "windup": 0.6, "lock": 1.2, "damage": 17, "radius": 1.7, "count": 3, "spread": 3.6, "delay": 1.15, "range": 17, "stun": 0.5, "color": "#ff4a8a", "bark": "Kvetinky moje, obed je tu!"}, "a3": {"id": "cary_mary_fuk", "type": "fuk", "anim": "cast", "cooldown": 12, "first": 7, "windup": 1.05, "lock": 1.4, "damage": 9, "radius": 1.9, "duration": 4, "range": 16, "color": "#c46aff", "bark": "Čáry-máry, fuk!"}}}
 }

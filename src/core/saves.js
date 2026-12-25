@@ -24,26 +24,45 @@ const un64 = (s) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.
 
 export class Saves {
   /** `store` je localStorage alebo čokoľvek s getItem/setItem/removeItem; bez neho sa hrá len z pamäte. */
-  constructor(store, known) { this.store = store; this.known = known; this.lock = false; this.s = this.load(); this.onWrite = null; }
+  constructor(store, known) { this.store = store; this.known = known; this.lock = false; this.onWrite = null; this.load(); }
   load() {
     let s = null; try { s = JSON.parse(this.store.getItem(KEY)); } catch { /* prázdne alebo nedostupné úložisko */ }
     if (!obj(s) || !Array.isArray(s.list)) { s = { active: null, list: [], gone: {} }; let old = null; try { old = JSON.parse(this.store.getItem(OLD)); } catch { /* staršia hra nie je */ } s.list.push(this.fresh('Hráč 1', old && obj(old) ? old : null)); }
-    s.gone = obj(s.gone) ? s.gone : {}; s.list = s.list.filter((p) => obj(p) && p.id).map((p) => ({ ...this.fresh(cleanName(p.name) || 'Hráč'), ...p, name: cleanName(p.name) || 'Hráč', endings: obj(p.endings) ? p.endings : {} })); if (!s.list.length) s.list.push(this.fresh('Hráč 1')); if (!s.list.some((p) => p.id === s.active)) s.active = s.list[0].id; return s;
+    s.gone = obj(s.gone) ? s.gone : {}; s.list = s.list.filter((p) => obj(p) && p.id).map((p) => ({ ...this.fresh(cleanName(p.name) || 'Hráč'), ...p, name: cleanName(p.name) || 'Hráč', endings: obj(p.endings) ? p.endings : {} })); s.who = obj(s.who) && typeof s.who.id === 'string' ? s.who : null; this.s = s; this.settle(); return s;
   }
-  fresh(name, save = null) { return { id: uid(), name, save, endings: {}, at: Date.now() }; }
+  /** Nový hráč patrí účtu, ktorý je práve prihlásený. Bez účtu patrí iba zariadeniu. */
+  fresh(name, save = null) { return { id: uid(), name, save, endings: {}, at: Date.now(), ...(this.s?.who ? { owner: this.s.who.id } : {}) }; }
+  /** Vždy musí byť aspoň jeden hráč a niektorý z nich vybraný. */
+  settle() { if (!this.list.length) this.s.list.push(this.fresh('Hráč 1')); if (!this.active) this.s.active = [...this.list].sort((a, b) => b.at - a.at)[0].id; }
+
+  // ---- Google účty: na jednom zariadení má každý iba svojich hráčov ----------------
+  get who() { return this.s.who; }
+  enter(who) { this.s.who = who; this.settle(); this.flush(); }
+  leave() { this.enter(null); }
+  /** Hráči zariadenia s nejakým postupom, ktorí zatiaľ nepatria žiadnemu účtu. */
+  get guests() { return this.s.list.filter((p) => !p.owner && (p.save || Object.keys(p.endings).length)); }
+  /** Prenesie ich do prihláseného účtu. Ak tam taký hráč už je, ostane novší postup. */
+  adopt() {
+    const id = this.who?.id; if (!id) return; const move = this.guests, last = [...move].sort((a, b) => b.at - a.at)[0];
+    for (const p of move) { const twin = this.get(p.id); if (!twin) { p.name = this.name(p.name); p.owner = id; continue; } if (p.at > twin.at) Object.assign(twin, { save: p.save, at: p.at }); twin.endings = { ...p.endings, ...twin.endings }; this.s.list = this.s.list.filter((q) => q !== p); }
+    this.prune(); if (last) this.s.active = last.id; this.flush();
+  }
+  /** Prázdny „Hráč 1“, ktorého zariadenie vytvorilo samo, nezavadzia medzi skutočnými hráčmi. */
+  prune() { const real = (p) => p.save || Object.keys(p.endings).length || p.name !== 'Hráč 1' || (this.lock && p.id === this.s.active); if (this.list.some(real)) { const L = new Set(this.list.filter((p) => !real(p))); this.s.list = this.s.list.filter((p) => !L.has(p)); } }
+
   /** Vráti false, ak zariadenie zápis odmietlo; hra potom drží postup iba v pamäti. */
   flush() { this.ok = true; try { this.store.setItem(KEY, JSON.stringify(this.s)); } catch { this.ok = false; } this.onWrite?.(); return this.ok; }
-  get list() { return this.s.list; }
-  get active() { return this.s.list.find((p) => p.id === this.s.active); }
-  get(id) { return this.s.list.find((p) => p.id === id); }
+  get list() { const id = this.s.who?.id; return this.s.list.filter((p) => p.owner === id); }
+  get active() { return this.list.find((p) => p.id === this.s.active); }
+  get(id) { return this.list.find((p) => p.id === id); }
   touch(p) { p.at = Date.now(); return this.flush(); }
 
   name(want) { const base = cleanName(want) || `Hráč ${this.list.length + 1}`; let n = base; for (let i = 2; this.list.some((p) => p.name === n); i++) n = `${base.slice(0, NAME_LEN - 3)} ${i}`; return n; }
-  create(name) { if (this.list.length >= MAX_PLAYERS) return null; const p = this.fresh(this.name(name)); this.list.push(p); this.s.active = p.id; this.flush(); return p; }
+  create(name) { if (this.list.length >= MAX_PLAYERS) return null; const p = this.fresh(this.name(name)); this.s.list.push(p); this.s.active = p.id; this.flush(); return p; }
   rename(id, name) { const p = this.get(id), n = cleanName(name); if (!p || !n || n === p.name) return false; p.name = ''; p.name = this.name(n); this.touch(p); return true; }
   select(id) { if (!this.get(id)) return false; this.s.active = id; this.flush(); return true; }
   /** Zmazaného hráča si zapamätá, aby ho nevrátila staršia kópia z Google účtu. */
-  remove(id) { if (!this.get(id)) return false; this.s.gone[id] = Date.now(); this.s.list = this.list.filter((p) => p.id !== id); if (!this.list.length) this.s.list.push(this.fresh('Hráč 1')); if (this.s.active === id) this.s.active = this.list[0].id; this.flush(); return true; }
+  remove(id) { const p = this.get(id); if (!p) return false; this.s.gone[id] = Date.now(); this.s.list = this.s.list.filter((q) => q !== p); this.settle(); this.flush(); return true; }
 
   read() { return this.active.save; }
   write(save) { const p = this.active; p.save = structuredClone(save); return this.touch(p); }
@@ -64,17 +83,19 @@ export class Saves {
   }
   /** `mode`: 'replace' prepíše rovnakého hráča, 'add' pridá nového. Zozbierané konce sa pri prepísaní spoja. */
   accept(player, mode = 'add') {
-    const p = structuredClone(player), old = this.get(p.id); if (mode === 'replace' && old) Object.assign(old, { name: old.name, save: p.save, endings: { ...p.endings, ...old.endings }, at: Date.now() }); else { if (this.list.length >= MAX_PLAYERS) return null; if (old) p.id = uid(); delete this.s.gone[p.id]; p.name = this.name(p.name); p.at = Date.now(); this.list.push(p); }
+    const p = structuredClone(player), old = this.get(p.id); if (mode === 'replace' && old) Object.assign(old, { name: old.name, save: p.save, endings: { ...p.endings, ...old.endings }, at: Date.now() }); else { if (this.list.length >= MAX_PLAYERS) return null; if (old) p.id = uid(); delete this.s.gone[p.id]; p.name = this.name(p.name); p.at = Date.now(); if (this.who) p.owner = this.who.id; this.s.list.push(p); }
     this.s.active = p.id; this.flush(); return this.active;
   }
+
+  /** Čo patrí na Disk prihláseného účtu: jeho hráči a nič cudzie. */
+  get upload() { return { list: this.list.map(({ id, name, save, endings, at }) => ({ id, name, save, endings, at })), gone: this.s.gone }; }
 
   // ---- spojenie s kópiou z iného zariadenia -----------------------------------
   /** U každého hráča vyhrá novší postup, konce sa zjednotia a zmazaní ostanú zmazaní. */
   merge(other) {
     if (!obj(other) || !Array.isArray(other.list)) return false; const gone = { ...this.s.gone }; for (const [k, v] of Object.entries(obj(other.gone) ? other.gone : {})) if (Number.isFinite(v)) gone[k] = Math.max(gone[k] ?? 0, v);
     const mine = (p) => this.lock && p.id === this.s.active; // rozohraného hráča kópia nikdy nezmení ani nezmaže
-    const by = new Map(this.list.map((p) => [p.id, p])); for (const q of other.list) { if (!obj(q) || typeof q.id !== 'string' || !Number.isFinite(q.at) || !obj(q.endings) || !plain(q.endings) || (q.save && !validSave(q.save, this.known))) continue; const p = by.get(q.id), n = { id: q.id, name: cleanName(q.name) || 'Hráč', save: q.save ?? null, endings: q.endings, at: q.at }; if (!p) by.set(q.id, n); else { const e = { ...q.endings, ...p.endings }; if (q.at > p.at && !mine(p)) Object.assign(p, n); p.endings = e; } }
-    // prázdny hráč, ktorého zariadenie vytvorilo samo, nemá zostať medzi stiahnutými
-    const L = [...by.values()].filter((p) => mine(p) || !(gone[p.id] >= p.at)), real = L.filter((p) => mine(p) || p.save || Object.keys(p.endings).length || !/^Hráč 1$/.test(p.name)); this.s.gone = gone; this.s.list = (real.length ? real : L).slice(0, 24); if (!this.list.length) this.s.list.push(this.fresh('Hráč 1')); if (!this.active) this.s.active = [...this.list].sort((a, b) => b.at - a.at)[0].id; this.flush(); return true;
+    const by = new Map(this.list.map((p) => [p.id, p])); for (const q of other.list) { if (!obj(q) || typeof q.id !== 'string' || !Number.isFinite(q.at) || !obj(q.endings) || !plain(q.endings) || (q.save && !validSave(q.save, this.known))) continue; const p = by.get(q.id), n = { id: q.id, name: cleanName(q.name) || 'Hráč', save: q.save ?? null, endings: q.endings, at: q.at, ...(this.who ? { owner: this.who.id } : {}) }; if (!p) by.set(q.id, n); else { const e = { ...q.endings, ...p.endings }; if (q.at > p.at && !mine(p)) Object.assign(p, n); p.endings = e; } }
+    const own = new Set(this.list), L = [...by.values()].filter((p) => mine(p) || !(gone[p.id] >= p.at)); this.s.gone = gone; this.s.list = [...this.s.list.filter((p) => !own.has(p)), ...L.slice(0, 24)]; this.prune(); this.settle(); this.flush(); return true;
   }
 }

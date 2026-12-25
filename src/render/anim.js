@@ -50,7 +50,13 @@ const LOOP = {
   weep: { w: 1.6, lift: -0.5, a: { spine: [0.5], neck: [0.5], legL: [-1.7, 0.2], shinL: [1.9], legR: [-1.7, -0.2], shinR: [1.9], armR: [-1.1, 0, 0.35], foreR: [-1.9], armL: [-1.1, 0, -0.35], foreL: [-1.9] }, s: { spine: [0.6], neck: [0.55], legL: [-1.7, 0.2], shinL: [1.9], legR: [-1.7, -0.2], shinR: [1.9], armR: [-1.15, 0, 0.35], foreR: [-1.95], armL: [-1.15, 0, -0.35], foreL: [-1.95] } },
   hug: { w: 1.4, a: { spine: [0.06], neck: [0.05, 0.2, 0.2], armR: [-1.05, 0, 0.35], foreR: [-0.85], armL: [-1.05, 0, -0.35], foreL: [-0.85] }, s: { spine: [0.09], neck: [0.08, 0.2, 0.22], armR: [-1.08, 0, 0.38], foreR: [-0.9], armL: [-1.08, 0, -0.38], foreL: [-0.9] } },
   tremble: { w: 22, a: { spine: [0.2, 0.02], neck: [-0.2], armR: [-0.7, 0, 0.3], foreR: [-1.9], armL: [-0.7, 0, -0.3], foreL: [-1.9] }, s: { spine: [0.2, -0.02], neck: [-0.2], armR: [-0.72, 0, 0.3], foreR: [-1.95], armL: [-0.72, 0, -0.3], foreL: [-1.95] } },
+  lean: { w: 0.9, a: { spine: [0.13, 0.05], chest: [0.08], neck: [-0.12, 0.1], armR: [-0.42, 0, -0.1], foreR: [-0.5], armL: [0.1, 0, 0.1], foreL: [-0.35] }, s: { spine: [0.17, -0.04], chest: [0.1], neck: [-0.16, -0.12], armR: [-0.46, 0, -0.1], foreR: [-0.52], armL: [0.12, 0, 0.1], foreL: [-0.4] } },
+  spy: { w: 0.42, ease: 1, a: { spine: [0.13], chest: [0.08], neck: [-0.05, 0.1], armR: [-0.42, 0, -0.1], foreR: [-0.5], armL: [-0.6, 0, -0.1], foreL: [-1.0] }, s: { spine: [0.1], chest: [0.02], neck: [-0.08, 0.08], armR: [-0.42, 0, -0.1], foreR: [-0.5], armL: [-1.58, -0.62, 0.05], foreL: [-1.71, 0.33] } },
+  cough: { w: 13, a: { spine: [0.36], chest: [0.2], neck: [0.25], armR: [-0.42, 0, -0.1], foreR: [-0.5], armL: [-1.0, 0, -0.3], foreL: [-2.0] }, s: { spine: [0.24], chest: [0.1], neck: [0.12], armR: [-0.42, 0, -0.1], foreR: [-0.5], armL: [-1.0, 0, -0.3], foreL: [-2.0] } },
+  pet: { w: 4.2, a: { spine: [0.16, 0.1], chest: [0.08], neck: [0.15], armR: [-1.0, 0, 0.12], foreR: [-0.5], handR: [0.3] }, s: { spine: [0.18, -0.12], chest: [0.08], neck: [0.15], armR: [-1.15, 0, -0.22], foreR: [-0.25], handR: [0.3] } },
 };
+/** Sed na letiacej metle: nohy sa pokrčia pod telo, ruky ostávajú voľné na kúzla. */
+const RIDE = { hips: [0.12], legL: [-1.0, 0, 0.13], shinL: [1.45], legR: [-0.85, 0, -0.13], shinR: [1.6], footL: [0.5], footR: [0.5] };
 export const POSES = Object.keys(LOOP);
 for (const k in ACT) { const d = ACT[k]; if (d.s) d.f ??= Object.fromEntries(Object.entries(d.s).map(([n, v]) => [n, v.map((x, i) => (n === 'weapon' ? x : x * (i === 0 ? 1.12 : 1.18)))])); }
 const EX = ['clavL', 'clavR', 'weapon'], setE = (q, v, w = 1) => q.setFromEuler(eul.set((v?.[0] ?? 0) * w, (v?.[1] ?? 0) * w, (v?.[2] ?? 0) * w)), easeOut = (u) => 1 - (1 - u) ** 3, back = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
@@ -89,6 +95,7 @@ export function animateHuman(r, c, dt, h) {
     const n = B[b], o = b * 4, q = D.out[b].set(base.q[o], base.q[o + 1], base.q[o + 2], base.q[o + 3]).normalize(), w = aw * (isLeg[b] ? low : 1);
     if (w > 0) { if (clipA) q1.set(act.q[o], act.q[o + 1], act.q[o + 2], act.q[o + 3]).normalize(); else { setE(q1, pose[n]); if (mix) q1.slerp(setE(q2, poseB[n]), mix); } q.slerp(q1, w); }
     if (robe && isLeg[b] && n !== 'hips' && !clipA) q.slerp(q2.identity(), (1 - rob) * mv);
+    if (h.ride && RIDE[n] && !clipA) q.copy(setE(q1, RIDE[n]));
     D.q[b].slerp(q, kq);
   }
   // ---- jemnosti: dych, náklon do zákrut a zrýchlenia, pohľad, zásah ----
@@ -107,6 +114,8 @@ export function animateHuman(r, c, dt, h) {
   if (r.b.wingL) { const w = ease('wing', name === 'raise' || name === 'cast' ? -0.35 : aw > 0.2 ? -0.12 : 0.3 - mv * 0.12, 7) + S(t * 1.6) * 0.07; r.b.wingL.rotation.set(0.05, w * -1, S(t * 1.6 + 0.6) * 0.07); r.b.wingR.rotation.set(0.05, w, -S(t * 1.6 + 0.6) * 0.07); r.b.tailB.rotation.set(S(t * 0.9) * 0.08, S(t * 1.3) * 0.35, 0); }
   // žezlo v ľavej ruke mieri nahor, pri vyvolávaní k nebu
   if (r.rod && dead) { q0.copy(r.b.hips.quaternion); for (const n of ['spine', 'chest', 'clavL', 'armL', 'foreL', 'handL']) q0.multiply(r.b[n].quaternion); r.b.rod.quaternion.copy(q0.invert().multiply(setE(q2, name === 'raise' && aw > 0 ? [-1.45, 0, 0.1] : [-0.95 - 0.15 * guard, 0.12, 0]))); }
+  // ďalekohľad: pri oku vodorovne, inak visí v ruke
+  if (r.scope) { q0.copy(r.b.hips.quaternion); for (const n of ['spine', 'chest', 'clavL', 'armL', 'foreL', 'handL']) q0.multiply(r.b[n].quaternion); const k = (D.pose === 'spy' ? smooth(0.3, 0.9, mix) * aw : 0); r.b.rod.quaternion.copy(q0.invert().multiply(setE(q2, [1.15 * (1 - k) - 0.04, 0.1 * k, 0]))); }
   // ---- plášť a sukňa ----
   const wind = S(t * 1.1) * 0.05 + S(t * 2.7 + g.x) * 0.03, blow = clamp(vz * 0.085, -0.12, 0.72) + (c.dash ? 0.45 : 0), sway = clamp(-tr * 0.055 - vx * 0.03, -0.5, 0.5), pit = 2 * (r.b.hips.quaternion.x + r.b.spine.quaternion.x + r.b.chest.quaternion.x), hop = -(D.root.y - (D.ry ?? D.root.y)) / Math.max(dt, 0.001) * 0.05; D.ry = D.root.y;
   const c1 = clamp(spring(D, 'c1', 0.05 + blow * 0.75 + wind, dt, 9, 0.5) - Math.min(pit, 0.9) * 0.55, -0.02, 1.5), c2 = clamp(spring(D, 'c2', blow * 0.35 + wind * 0.8 + D.c1_ * -0.05 + hop, dt, 7.5, 0.35), -0.2, 0.8), c3 = clamp(spring(D, 'c3', blow * 0.22 + S(t * 3.3 - 1.5) * (0.04 + Math.abs(vz) * 0.014) + D.c2_ * -0.06, dt, 7, 0.28), -0.3, 0.8), z1 = spring(D, 'z1', sway, dt, 8, 0.4), z2 = spring(D, 'z2', sway * 0.8 + S(t * 2.2) * 0.02, dt, 6, 0.3);

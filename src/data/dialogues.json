@@ -278,11 +278,11 @@
     "neala": "Voda si pamätá všetko, čo do nej spadlo.",
     "oldrich": "Trónna sieň je na severe. Kráľ vie, že idete.",
     "alwin": "Keď zhasne Srdce, zhasnem aj ja. Nebuď smutná. Je to iba spánok.",
-    "elina": "Narovnaj sa, {hero}. Hrad ťa sleduje.",
+    "elina": "Narovnaj sa, {hero}. Hrad ťa sleduje. Môj Ehtna sa hrbí nad receptami už dvadsať rokov a pozri, ako dopadol.",
     "zora_hrad": "Hradby držíme. Ty drž krok.",
     "povstalec3": "Nikdy som nebol v hrade. Je tu menej zlata, než hovorili.",
     "povstalec4": "Našla som brata! Stál pri kasárňach s kladivom od Radima.",
-    "ehtna": "Dýchajte zhlboka. Áno, takto. Predpisujem vám menej mečov a viac polievky.",
+    "ehtna": "Dýchajte zhlboka. Áno, takto. Predpisujem vám menej mečov a viac polievky. Moja Elina by povedala, že aj rovný chrbát.",
     "urshula": "Čerstvý chlieb, ešte teplý! Pre teba, {hero}, aj s kôrkou navyše. Kráľ z neho daň nedostane.",
     "icbon": "Deti sa pýtajú, prečo z učebníc zmizol kráľ Alwin. Hovorím im, že dobrí králi sa občas vrátia.",
     "ynudu": "Pomaly, nech ich nevyplašíš. Ten na pleci je Hrášok. Nosí listy povstalcom, ale to si odo mňa nepočul.",
@@ -308,7 +308,7 @@
     "stamgast6": "Pamätám kráľa Alwina. Sedel presne tam, kde teraz sedí tvoja mačka.",
     "zofka": "Kráľovské košele sú samé škvrny od vína. Tie od strachu sa perú horšie.",
     "bernard": "Večera sa podáva o siedmej. Prevrat, prosím, ohláste deň vopred.",
-    "lenka": "Zametám po stráži. Zametám po stráži znova. Práca, ktorá ma nikdy nesklame.",
+    "lenka": "Zametám po stráži. Zametám po stráži znova. A doma zametám po Radimovi, ten nosí domov pol vyhne.",
     "dorka": "Kráľovnina komnata je zamknutá pre všetkých okrem prachu. A mňa.",
     "ondrej": "Kráľ chcel k obedu jednorožca. Dostal kozu s mrkvou na čele. Nespoznal rozdiel.",
     "kubo": "Nosím listy, tajomstvá a občas aj koláče. Koláče nedonesiem všetky.",
@@ -321,6 +321,13 @@
     "bazo_pan": "Kvrrk. Mýto si zaplatil, mier platí. Bažo je ropucha, ale slovo má čisté.",
     "snezka": "Yetoslav dnes počíta vločky. Prejdi potichu a nič sa nestane.",
     "vendelin": "Cítim prsty! Všetkých deväť. Desiaty bol od začiatku v rukavici.",
+    "lubor": "Nikoho nevidím, nikoho nepočujem. A tie zajace na opasku sa mi zamotali do šnúrky samy.",
+    "fatamorgana": "Khe, khe! Poď ďalej, pasce už spia. Len na prah pozor, ten hryzie iba utorky.",
+    "wilburga": "Z tejto veže som videla všetko. Tri kráľovské svadby, dve povodne a jedného Štefana. Ehm. Zvonára, chcem povedať.",
+    "stefan": "Zvoním ráno, na obed a večer. A raz navyše. Len tak. Aby sa niekto na veži usmial.",
+    "chrabros": "Štyridsať bitiek, jedno koleno. To druhé mi ostalo pri Čiernom brode.",
+    "ehtna_svadba": "Pozrite na moju Elinu, ako krásne sobáši. Rovný chrbát, jasný hlas. Práve som sa do nej zaľúbil znova.",
+    "lenka_svadba": "Dnes nezametám. Dnes tancujem s Radimom a zametať bude niekto iný.",
     "elina_svadba": "Moja malá Belle. Pozrite sa na ňu.",
     "radim_svadba": "Obrúčky som koval ja. Z toho istého striebra, čo umlčalo Tmara.",
     "agata_svadba": "Na lásku byliny nemám. A dobre vám tak.",
@@ -468,5 +475,36 @@
     {"who": "pirri", "text": "Iba ak by došla ryba. Pokračujte."},
     {"who": "elina", "text": "{hero}, čo povieš svojej láske?", "choices": [{"text": "Áno. Dnes aj každý ďalší deň.", "set": {"flag": "ano"}, "actions": [], "next": [{"who": "zora", "text": "Počuli ste to? Celá Odotia to počula!"}]}, {"text": "Áno! A potom tortu!", "set": {"flag": "ano_torta"}, "actions": [], "next": [{"who": "pirri", "text": "Konečne niekto hovorí mojím jazykom."}]}]},
     {"who": "elina", "text": "Tak sa už, prepánajána, pobozkajte!"}
+  ],
+  "lubor": [
+    {"who": "lubor", "text": "Pst! Zohni sa. Vojaci pribíjajú na stromy vyhlášky. Smilenus dá za bosorku Fatamorganu truhlicu zlata."},
+    {"who": "pirri", "text": "Bosorka? S mačkou, alebo bez mačky? To je dôležité."},
+    {"who": "lubor", "text": "Sama, s metlou a s kašľom. Raz mi zahojila nohu, ktorú som si chytil do vlastnej pasce. Strhni tri vyhlášky pri chodníkoch, nech ju nikto nehľadá."}
+  ],
+  "lubor_done": [
+    {"who": "lubor", "text": "Všetky tri? Tak týmto si dnes zakúrim. Vidím, že ti môžem veriť. Zastav sa ešte na slovíčko."}
+  ],
+  "lubor_kompas": [
+    {"who": "lubor", "text": "Vieš, prečo ju Smilenus chce? Fatamorgana má kompas, ktorý neukazuje na sever. Ukazuje na truhlice."},
+    {"who": "pirri", "text": "Na truhlice s rybami?"},
+    {"who": "lubor", "text": "So zlatom, mačka. Býva na čistinke hneď tuto na východ od chodníka. Ale okolo domu nastražila pasce. Čeľuste, bublajúci sliz, výbušné huby, klady na reťazi a kruhy, čo ťa hodia späť."},
+    {"who": "lubor", "text": "Choď pomaly a pozeraj pod nohy. Kto príde s mečom, toho má za vojaka."}
+  ],
+  "fatamorgana": [
+    {"who": "fatamorgana", "text": "Khe, khe! Dosť, dosť! Odložte tie zbrane. Vy predsa nie ste vojaci!"},
+    {"who": "pirri", "text": "Ja som mačka. Dúfala som, že to vidno."},
+    {"who": "fatamorgana", "text": "Odpusťte starej bosorke. Smilenus na mňa posiela vojakov každý mesiac. Keď som počula kroky, myslela som, že sú to zase oni. Khe, khe!"},
+    {"who": "gadin", "text": "Štyri vaše kópie na metlách mi takmer odhryzli plášť."},
+    {"who": "fatamorgana", "text": "Tie kvety majú iba radi modrú. Tu máte, na ospravedlnenie. Kompas na truhlice. Smilenus ho chce už desať rokov."},
+    {"who": "fatamorgana", "text": "Ale dobre ma počúvajte. Khe! Dá sa použiť iba raz. Jediný raz ukáže na najcennejšiu truhlicu kraja, v ktorom práve stojíte, a potom sa rozsype na prach."},
+    {"who": "mussuh", "text": "Jedna cesta, jedna ručička. Múdre kúzlo. Núti človeka premýšľať."},
+    {"who": "fatamorgana", "text": "Presne tak, čarodej. Neminte ho na prvý ker pri ceste. Využite ho veľmi, veľmi múdro. Khe, khe, khe!"}
+  ],
+  "fatamorgana_caj": [
+    {"who": "fatamorgana", "text": "Khe, khe! Ten kašeľ mám z vlastných elixírov. Pomohol by čaj z medvedieho cesnaku, ale medzi vojakov sa mi nechce. Nazbieraš mi tri trsy?"},
+    {"who": "pirri", "text": "Medvedí cesnak. Zvykni si, že odteraz ti budem hovoriť z diaľky."}
+  ],
+  "fatamorgana_caj_done": [
+    {"who": "fatamorgana", "text": "Ach, to vonia! Teda, smrdí, ale liečivo. Khe! No vidíš, už len jedno. Zastav sa, kedykoľvek ťa niečo bolí, nalejem aj tebe."}
   ]
 }

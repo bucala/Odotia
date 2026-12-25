@@ -112,13 +112,22 @@ export class Combat {
     this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom', pos); this.fx.shake(0.2, pos); o.done = true; } } });
   }
 
+  /** Fľaša letí oblúkom, rozbije sa a mláka po nej spomaľuje. */
+  addFlask(c, a, from, to) {
+    this.fx.telegraph(to, a.radius, a.fly, a.color); const view = this.fx.projectile('flasa', 1, a.color), p = from.clone(), last = from.clone(); let t = 0;
+    this.spawnObject({ view, tick: (dt, o) => {
+      t += dt; const u = Math.min(1, t / a.fly); last.copy(p); p.lerpVectors(from, to, u).setY(from.y + (to.y - from.y) * u + Math.sin(u * Math.PI) * 3.2); view.set(p, tmp.copy(p).sub(last).normalize()); if (u < 1) return; o.done = true;
+      this.area(c, to, a.radius, a.damage, { knock: 2, color: a.color }); this.fx.puddle(to, a.radius * 1.15, a.pool, a.color); this.fx.sound('flasa', to); let left = a.pool, k = 0; this.spawnObject({ tick: (d2, q) => { left -= d2; k -= d2; if (left <= 0) q.done = true; if (k > 0) return; k = 0.25; for (const e of this.foes(c)) if (dist2(e.pos, to) < a.radius * 1.1 && !e.immortal && !e.hover) e.addBuff('mlaka', { speed: 0.55 }, 0.45, a.color); } });
+    } });
+  }
+
   /** Ruky z tieňa. Jedno zoslanie chytí každého najviac raz. */
   addHands(c, a, spots) {
     const caught = new Set();
     for (const [i, p] of spots.entries()) {
       let t = a.delay + i * 0.14; this.fx.telegraph(p, a.radius, t, a.color);
       this.spawnObject({ tick: (dt, o) => {
-        t -= dt; if (t > 0) return; o.done = true; this.fx.hand(p, a.radius * 0.85, a.color, 1.7); this.fx.sound('smash', p); this.fx.shake(0.14, p);
+        t -= dt; if (t > 0) return; o.done = true; this.fx[a.look === 'kvet' ? 'flower' : 'hand'](p, a.radius * 0.85, a.color, 1.7); this.fx.sound('smash', p); this.fx.shake(0.14, p);
         for (const e of this.foes(c)) if (!caught.has(e) && dist2(p, e.pos) - e.radius < a.radius) { caught.add(e); this.hit(c, e, a.damage, { stun: a.stun, color: a.color, from: p }); }
       } });
     }

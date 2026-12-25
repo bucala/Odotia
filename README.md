@@ -139,11 +139,15 @@ Keď sa dostaneš hlboko do hradu, mesto ťa zavolá späť. Prídu tiene, treba
 </details>
 
 <details name="zona">
-<summary><b>Čarovný les</b> (6 úloh)</summary>
+<summary><b>Čarovný les</b> (6 úloh a 3 vedľajšie)</summary>
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
 Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spievajú a poletujú farebné vtáky.
+
+<img src="docs/obrazky/bosorka.jpg" alt="Dom bosorky Fatamorgany a jej klony na metlách" width="100%">
+
+Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -271,6 +275,8 @@ V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenani
 V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a v podsvetí. Sedem je voľne prístupných. Päť stojí v zamknutých komorách a tie skrývajú lepšiu výbavu.
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
+* **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy, na ktorých vidno voľné truhlice kraja. Džafar s kozou Šeherezádou a capom Sultánom predáva dračie korenie na silnejšie útoky. Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
 * **Domy:** do 47 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
@@ -459,6 +465,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Koniec príbehu:** texty sú v `endings.json`, o výbere rozhoduje `resolveEnding` v `src/quests/Quests.js`.
 * **Čierny hlas:** kde sa Tmar zjaví, čo komu šepká a kto pomôže v poslednom boji, je v `shadow.json`.
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
+* **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
@@ -467,15 +474,17 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 <details>
 <summary><b>Zapnúť prihlásenie cez Google</b></summary>
 
-Hra vie zálohovať hráčov na Disk Google do skrytého priečinka, ktorý vidí iba ona. Je to pripravené, ale vypnuté, lebo na to treba vlastný identifikátor od Googlu:
+Každý, kto sa prihlási, má svojich hráčov na svojom Disku Google v skrytom priečinku, ktorý vidí iba hra. Na spoločnom zariadení sa účty nemiešajú: po prihlásení vidno len hráčov daného účtu a hráčov zo zariadenia hra prenesie iba po opýtaní. Raz za čas treba prihlásenie obnoviť ťuknutím, dovtedy sa postup ukladá v zariadení.
+
+Je to pripravené, ale vypnuté, lebo na to treba vlastný identifikátor od Googlu:
 
 1. V [Google Cloud Console](https://console.cloud.google.com/) založ projekt a zapni **Google Drive API**.
-2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš.
+2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš. Aby sa mohol prihlásiť každý, klikni na *Publish app*.
 3. Vytvor **OAuth Client ID** typu **Web application** a medzi povolené pôvody (*Authorized JavaScript origins*) pridaj `https://bucala.github.io`.
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
 
-V časti Hráči potom pribudne prihlásenie. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
+V hlavnom menu a v časti Hráči potom pribudne prihlásenie. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
 
 </details>
 

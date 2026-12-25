@@ -41,7 +41,7 @@ export class QuestSystem {
   /** Vedľajší quest, ktorý môže NPC práve ponúknuť alebo uzavrieť. */
   sideFor(npc) {
     return this.data.side.find((q) => q.giver === npc && q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active'
-      && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step));
+      && (!q.needs || this.side[q.needs]?.state === 'done') && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step));
   }
   startSide(q) { this.side[q.id] = { state: 'active', n: 0, ...(q.objective.type === 'escort' && { free: [], out: [] }) }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
   finishSide(q) { this.side[q.id].state = 'done'; this.bus.emit('side:done', { quest: q }); this.bus.emit('quest:update', {}); }

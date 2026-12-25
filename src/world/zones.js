@@ -7,10 +7,14 @@ import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
 import { chambers, ironThrone } from './chambers.js';
 import { pathDist, points } from './paths.js';
+import { life } from '../data/index.js';
+
 import { baziny, mraz } from './wilds.js';
 import { gateOfDoom, priepast } from './priepast.js';
 import { TAU, clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 
+/** Kde v danom kraji zastavujú kupci s vozom; miesto musí ostať voľné. */
+const stops = (id) => Object.values(life.traders).flatMap((t) => t.spots ?? []).filter((q) => q[0] === id).flatMap(([, x, z]) => [[x, z], [x + 2, z], [x - 2, z], [x, z + 2], [x, z - 2]]);
 
 /** Hradná silueta na skale, viditeľná z mesta a z lesa. */
 function farCastle(k, x, y, z, yaw, s = 1) {
@@ -58,21 +62,44 @@ function mesto(def) {
 }
 
 const LES_PATHS = [[[-4, 98], [-8, 80], [-16, 66], [-22, 56], [-12, 40], [8, 26], [24, 14]], [[8, 26], [-1, 4], [-12, -12], [-26, -24], [-46, -42]], [[-1, 4], [5, -34], [10, -66], [12, -98]], [[24, 14], [34, 38], [40, 44]], [[5, -34], [38, -36], [70, -34], [84, -18]], [[-34, 50], [-60, 24]], [[24, 14], [44, 40], [62, 64]], [[-60, 24], [-76, 8], [-88, -2]]];
+/** Krivý dom bosorky Fatamorgany: špicatá strecha ako klobúk, kotol, elixíry a prilby vojakov, čo nedošli. */
+function witchHouse(k, W, H) {
+  const [hx, hz, yaw] = W.house, Y = yaw * Math.PI / 180, at = (x, z, fn, r = 0) => k.at(x, H(x, z), z, r, fn), TAU2 = Math.PI * 2;
+  k.at(hx, 0.35, hz, Y, () => {
+    k.house(5.6, 5, { floors: 2, lit: 1, tint: '#cbb8c8', roof: '#7a6a9a' });
+    // vežička s ohnutou špicou
+    k.cyl('stone', -3.3, -0.4, -0.7, 1.35, 1.25, 6.2, '#b8a8a4', 14); k.solid(-3.3, -0.7, 1.4, 6); for (let i = 0; i < 7; i++) k.add('roof', new THREE.CylinderGeometry(Math.max(0.03, 1.45 - i * 0.235), 1.72 - i * 0.235, 0.78, 14), -3.3 - i * i * 0.028, 6.1 + i * 0.68, -0.7 + i * i * 0.012, 0, 0, i * 0.055, '#6a5494'); k.add('glow', new THREE.OctahedronGeometry(0.2), -4.75, 11, -0.2, 0, 0, 0, '#a0ff70');
+    k.window(-3.3, 2.2, 0.58, 0, true, 0.75); k.window(-3.3, 4.4, 0.58, 0, true, 0.6); k.light(1, 2.5, 3.2, '#d8ff9a', 0.7, false); k.light(-3.3, 5, 1, '#c08aff', 1.2, false);
+    // sušené bylinky a fľaše pri dverách
+    for (let i = 0; i < 7; i++) { const x = -2.4 + i * 0.5; if (Math.abs(x - 1) < 0.75) continue; k.box('wood', x, 1.95, 2.72, 0.03, 0.22, 0.03, '#5a4a30'); k.add('flag', new THREE.ConeGeometry(0.11, 0.4, 7), x, 1.8, 2.72, Math.PI, 0, 0, ['#6a8a3a', '#8a5a9a', '#b08a3a'][i % 3]); }
+    k.box('wood', 2.55, 0, 3.1, 0.9, 0.75, 0.42, '#7a5636'); for (let i = 0; i < 4; i++) { const c = ['#7dff5a', '#ff5a9a', '#5ac8ff', '#ffc84a'][i], x = 2.24 + i * 0.21; k.cyl('glow', x, 0.75, 3.1, 0.07, 0.07, 0.16, c, 9); k.cyl('metal', x, 0.91, 3.1, 0.025, 0.03, 0.09, '#8a9a90', 7); k.cyl('wood', x, 1.0, 3.1, 0.03, 0.026, 0.05, '#8a6a48', 7); }
+    k.add('wood', new THREE.CylinderGeometry(0.03, 0.03, 1.9, 7), -0.35, 0.95, 2.78, 0.16, 0, 0.1, '#7a5634'); k.add('flag', new THREE.ConeGeometry(0.2, 0.6, 9), -0.45, 0.28, 2.95, 0.16, 0, 0.1, '#b08a48');
+  });
+  // bublajúci kotol
+  at(25.6, 76.6, () => { for (let i = 0; i < 8; i++) k.rock(Math.sin(i * 0.785) * 0.95, 0.05, Math.cos(i * 0.785) * 0.95, 0.2, { solid: false, color: '#9a928c' }); k.cyl('metal', 0, 0.22, 0, 0.42, 0.72, 0.42, '#34302e', 18); k.cyl('metal', 0, 0.62, 0, 0.72, 0.62, 0.36, '#34302e', 18); k.add('metal', new THREE.TorusGeometry(0.64, 0.06, 8, 26), 0, 0.99, 0, Math.PI / 2, 0, 0, '#4a4542'); k.add('glow', new THREE.CircleGeometry(0.58, 22), 0, 0.95, 0, -Math.PI / 2, 0, 0, '#8aff4a', { vary: 0 }); for (let i = 0; i < 5; i++) k.add('glow', new THREE.SphereGeometry(0.06 + (i % 3) * 0.035, 9, 7), Math.sin(i * 2.4) * 0.3, 0.98, Math.cos(i * 2.4) * 0.3, 0, 0, 0, '#c8ff8a'); k.light(0, 1.3, 0, '#8aff4a', 1.1, false); k.solid(0, 0, 0.8, 1.2); });
+  // prilby vojakov na koloch a varovné tabule
+  for (const [x, z, s] of [[9.4, 78.6, 1], [13.2, 87.2, 0], [28.5, 84.2, 1], [35.2, 78.8, 0], [33.4, 61.6, 1], [16.2, 62.2, 0], [10.4, 70.8, 1]]) at(x, z, () => { k.add('wood', new THREE.CylinderGeometry(0.05, 0.07, 2, 7), 0, 0.9, 0, 0.06, 0, 0.08, '#6a4c34'); k.solid(0, 0, 0.12, 2); if (s) { k.add('metal', new THREE.SphereGeometry(0.2, 14, 9, 0, TAU2, 0, 1.75), 0.08, 1.95, 0.06, 0.2, 0, 0.18, '#9aa2ae'); k.box('metal', 0.08, 1.82, 0.25, 0.05, 0.2, 0.03, '#7a828e'); } else { k.box('wood', 0.06, 1.3, 0.1, 1.05, 0.55, 0.06, '#9a7448', 0.1); for (const q of [0.7, -0.7]) k.add('flag', new THREE.BoxGeometry(0.62, 0.09, 0.02), 0.07, 1.57, 0.145, 0, 0.1, q, '#b02a2a'); } }, x);
+  // záhon obrovských húb
+  for (const [x, z, s, c] of [[33.6, 74.4, 1.5, '#c0304a'], [34.8, 73, 0.9, '#c0304a'], [24.2, 64.4, 1.2, '#8a4ac0'], [32.6, 64.2, 1.7, '#c0304a'], [34, 66.2, 0.8, '#8a4ac0']]) at(x, z, () => { k.cyl('plaster', 0, -0.1, 0, 0.17 * s, 0.12 * s, 1.0 * s, '#e8dcc8', 10); k.add('flag', new THREE.SphereGeometry(0.55 * s, 18, 9, 0, TAU2, 0, 1.6).scale(1, 0.75, 1), 0, 0.82 * s, 0, 0, 0, 0, c); for (let i = 0; i < 7; i++) { const a = i * 2.4, q = 0.16 + (i % 3) * 0.13; k.add('plaster', new THREE.SphereGeometry(0.06 * s, 7, 5), Math.sin(a) * q * s, (0.82 + Math.sqrt(Math.max(0, 0.302 - q * q)) * 0.75) * s, Math.cos(a) * q * s, 0, 0, 0, '#fff4e0'); } k.solid(0, 0, 0.25 * s, 1.2 * s); });
+}
+/** Chodník k domu bosorky; od starých chodníkov je oddelený, aby sa nimi nepohol zvyšok lesa. */
+const WITCH_PATH = [[[-8, 80], [4, 84], [14, 80], [20, 76]]];
 function les(def) {
+  const W = def.witch, [AX, AZ] = W.arena, pw = (x, z) => pathDist(x, z, WITCH_PATH), clear = (x, z, r = 13.5) => Math.hypot(x - AX - 2, z - AZ + 2) < r || pw(x, z) < 3.4 || W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'klada' ? 4.6 : 2.6));
   const LX = 52, LZ = 0, MX = -46, MZ = -42, r = rng(5);
   const pd = (x, z) => pathDist(x, z, LES_PATHS);
   const H = (x, z) => {
     const R = Math.hypot(x, z), m = Math.hypot(x - MX, z - MZ), l = Math.hypot(x - LX, z - LZ), c = Math.hypot(x + 22, z - 56), calm = smooth(6, 16, c) * smooth(2, 9, pd(x, z)) * 0.8 + 0.2;
-    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, -3.6, smooth(27, 19, l)); h += smooth(99, 150, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
+    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, 0.35, smooth(23, 14, Math.hypot(x - AX - 2, z - AZ + 2))); h = lerp(h, -3.6, smooth(27, 19, l)); h += smooth(99, 150, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
   };
   const map = new CollisionMap({ bounds: { r: 99 }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
   const snow = (x, z) => smooth(4.5, 10, H(x, z) + (fbm(x * 0.15 + 5, z * 0.15 + 5, 3) - 0.5) * 6) * smooth(62, 48, Math.hypot(x - MX, z - MZ));
-  const ground = terrain({ size: 330, seg: 230, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = smooth(29, 25, Math.hypot(x - LX, z - LZ)), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
-  const avoid = points(def), list = [], cols = [];
+  const ground = terrain({ size: 330, seg: 230, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, pw(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
+  const avoid = [...points(def), ...stops('les')], list = [], cols = [];
   for (let i = 0; i < 2600 && list.length < 520; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 138, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 3.6 || Math.hypot(x + 22, z - 56) < 15 || Math.hypot(x - LX, z - LZ) < 28.5 || Math.hypot(x - MX, z - MZ) < 21 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5) || list.some((t) => Math.hypot(t[0] - x, t[2] - z) < 3.1)) continue; const s = snow(x, z); list.push([x, H(x, z), z, 0.85 + r() * 0.95, r(), s]); if (d < 101) cols.push([x, z]); }
-  cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
+  const open = (l, i) => l.filter((t) => !clear(t[0], t[i])); cols.splice(0, cols.length, ...open(cols, 1)); list.splice(0, list.length, ...open(list, 2)); cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
   const place = (x, z, fn) => k.at(x, H(x, z), z, 0, fn), put = (x, z, s, o) => place(x, z, () => k.rock(0, s * 0.1, 0, s, o));
-  for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; put(x, z, 0.5 + r() * 1.3, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
+  for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; const big = 0.5 + r() * 1.3; if (!clear(x, z)) put(x, z, big, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.abs(a - 0.75) < 0.38) continue; put(MX + Math.cos(a) * 21.5, MZ + Math.sin(a) * 21.5, 2 + r() * 1.7, { color: '#dfe8f4', flat: 1.3 }); }
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + 2.4, R = 16.5; place(MX + Math.cos(a) * R, MZ + Math.sin(a) * R, () => { const h = 3 + r() * 3; k.add('snow', new THREE.ConeGeometry(0.7, h, 6), 0, h / 2 - 0.3, 0, 0.12, r() * 6, 0.1, '#8ec8ec'); k.add('snow', new THREE.ConeGeometry(0.4, h * 0.6, 6), 0.6, h * 0.3 - 0.2, 0.3, 0, 0, -0.35, '#a8dcf8'); k.solid(0, 0, 0.7, h); }); }
   // obria sieň: trojkamene
@@ -85,13 +112,14 @@ function les(def) {
   for (const [x, z] of [[-28, 60], [-16, 52.5]]) place(x, z, () => { k.box('wood', 0, 0, 0, 0.12, 4.4, 0.12, '#6a4c30'); k.banner(0, 4.2, 0.12, 0, '#3a5a2a'); k.solid(0, 0, 0.2, 4); }); place(-17, 62, () => { k.crate(0, 0, 0.8); k.crate(0.95, 0.2, 0.7); k.barrel(-0.9, 0.1); });
   // svietiace huby
   const caps = ['#50e0c0', '#60b0ff', '#a080ff']; for (let i = 0; i < 90; i++) { const a = r() * TAU, d = r() * 92, x = Math.cos(a) * d, z = Math.sin(a) * d, q = pd(x, z); if (q < 2 || q > 9 || snow(x, z) > 0.1 || Math.hypot(x - LX, z - LZ) < 26) continue; place(x, z, () => { for (let j = 0; j < 3; j++) { const s = 0.5 + r() * 0.8, ox = (r() - 0.5) * 0.6, oz = (r() - 0.5) * 0.6; k.cyl('flag', ox, -0.05, oz, 0.03 * s, 0.022 * s, 0.24 * s, '#d8d0c0', 6); k.add('glow', new THREE.SphereGeometry(0.1 * s, 9, 5, 0, TAU, 0, 1.7), ox, 0.18 * s, oz, 0, 0, 0, caps[i % 3]); } }); }
+  witchHouse(k, W, H);
   // brány zóny
   place(12, -95, () => k.gate(0, 0, 0, { w: 4.6, h: 7 })); for (const s of [1, -1]) for (let i = 0; i < 6; i++) put(12 + s * (9 + i * 3.6), -95 + i * i * 0.55, 3 + r(), { flat: 1.5 });
   farCastle(k, 40, 62, -250, -0.15, 1.5);
   const lake = liquid(new THREE.CircleGeometry(27.5, 64).rotateX(-Math.PI / 2), 'water'); lake.position.set(LX, -0.95, LZ); lake.receiveShadow = true; k.lights.push({ pos: new THREE.Vector3(LX - 12, 1.2, LZ + 6), color: '#50d0e8', power: 2, flame: false });
   for (let i = 0; i < 24; i++) { const a = r() * TAU, d = 8 + r() * 15; k.add('flag', new THREE.CircleGeometry(0.5 + r() * 0.5, 9, 0.3, 5.7), LX + Math.cos(a) * d, -0.92, LZ + Math.sin(a) * d, -Math.PI / 2, 0, r() * 6, '#4a6a3a'); }
   k.at(LX - 7, -1.2, LZ + 2, 0.5, () => { k.rock(0, 0, 0, 3, { solid: false, flat: 0.5 }); for (let i = 0; i < 5; i++) { const a = i * 1.26; k.cyl('stone', Math.cos(a) * 1.9, 0.6, Math.sin(a) * 1.9, 0.24, 0.2, 1.5 + (i % 3), '#d8e0e4', 10); } });
-  const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; gr.push([x, H(x, z), z, 0.7 + r() * 0.8, 0]); }
+  const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; const s = 0.7 + r() * 0.8; if (Math.hypot(x - AX, z - AZ) > 8 && pw(x, z) > 1.7 && !W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'sliz' ? 2.2 : 0.9))) gr.push([x, H(x, z), z, s, 0]); }
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), lake, mountains({ seed: 8, r0: 150, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
 }
 

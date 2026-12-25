@@ -159,6 +159,7 @@
       [94.5, 20.5, 270],
       [-95, 18, 90]
     ],
+    "witch": {"start": [-7, 80.5], "house": [30, 70, 299], "arena": [20.5, 75.5, 8.5], "traps": [["huby", -1, 82.2], ["celuste", 2.6, 84.4], ["klada", 6, 84, 95], ["celuste", 9.4, 82], ["sliz", 12.2, 80.6], ["runa", 15.2, 78.2], ["celuste", 11.4, 85.6], ["huby", 14.2, 83.8], ["celuste", 16.5, 88], ["sliz", 21, 88.5], ["huby", 26, 88], ["celuste", 31, 86.5], ["runa", 35.5, 83.5], ["celuste", 38.5, 78.5], ["klada", 40, 73, 0], ["sliz", 40.5, 67.5], ["celuste", 38, 62], ["huby", 34, 58.5], ["runa", 29, 57.5], ["celuste", 24, 59], ["sliz", 19.5, 61.2], ["klada", 14.5, 64, 315], ["celuste", 11.5, 67.5], ["huby", 9.5, 72], ["celuste", 8.6, 76.4]]},
     "sectors": [
       {"id": "jazero", "name": "Zakliate jazero", "from": -77.4, "to": 77.4, "share": 0.43},
       {"id": "osada", "name": "Povstalecká osada", "from": 77.4, "to": 163.8, "share": 0.24},
@@ -168,18 +169,26 @@
       "osada": {"name": "Povstalecká osada", "pos": [-22, 56], "r": 16},
       "breh": {"name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10},
       "vrchol": {"name": "Sieň obrov", "pos": [-46, -42], "r": 20},
-      "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10}
+      "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10}
     },
     "npcs": [
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20]},
       {"id": "povstalec1", "name": "Povstalec", "model": "povstalec", "pos": [-32, 57, 90]},
       {"id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250]},
-      {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270]}
+      {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270]},
+      {"id": "lubor", "name": "Pytliak Ľubor", "model": "lubor", "pos": [3.5, 87.5, 225]},
+      {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pos": [23.4, 73.6, 299], "when": "klony_porazene", "pose": "lean"}
     ],
     "props": [
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [40, 44]},
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [84, -18]},
-      {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [38, -36]}
+      {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [38, -36]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [-13, 72]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [-6, 37]},
+      {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [17, 17]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [11, 68]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [33, 57]},
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [41, 80]}
     ],
     "portals": [
       {"id": "do_hradu", "to": "hrad", "pos": [12, -92], "label": "Vystúpiť k hradu", "after": "l_cesta"},
@@ -194,6 +203,7 @@
       "hrungar": [["hrungar", -48, -44]],
       "svah": [["obor", -24, -22], ["vlk", -18, -26], ["vlk", -28, -16]],
       "prepad": [["vojak", -10, 50], ["vojak", -8, 57], ["vojak", -30, 68], ["lukostrelec", -6, 62], ["straz", -14, 68]],
+      "klony": [["klon", 27, 78], ["klon", 25, 66], ["klon", 17, 81], ["klon", 16, 68]],
       "vlci": [["vlk", -62, 22], ["vlk", -66, 27], ["vlk", -58, 28], ["vlk", -64, 18]]
     },
     "ambient": [
@@ -311,7 +321,10 @@
       {"id": "dorka", "name": "Slúžka Dorka", "model": "sluzka", "pos": [-30, -60, 180], "path": [[-30, -58], [-37, -61], [-30, -65], [-23, -61]], "speed": 0.9},
       {"id": "ondrej", "name": "Hradný kuchár Ondrej", "model": "kuchar", "pos": [40.4, -41, 90], "pose": "stir"},
       {"id": "kubo", "name": "Páža Kubo", "model": "chlapec", "pos": [30, -37, 180], "path": [[30, -26], [30, -38], [36, -40], [30, -38]], "speed": 1.7, "scale": 0.7},
-      {"id": "cyril", "name": "Zbrojník Cyril", "model": "mestan", "pos": [23.5, -57, 90], "pose": "stir"}
+      {"id": "cyril", "name": "Zbrojník Cyril", "model": "mestan", "pos": [23.5, -57, 90], "pose": "stir"},
+      {"id": "wilburga", "name": "Wilburga, strážkyňa veže", "model": "wilburga", "pos": [36, 24, 270], "pose": "spy"},
+      {"id": "stefan", "name": "Zvonár Štefan", "model": "stefan", "pos": [-28, 47.5, 100], "pose": "lean"},
+      {"id": "chrabros", "name": "Vyslúžilý rytier Chrabroš", "model": "chrabros", "pos": [12.5, 41, 215]}
     ],
     "props": [
       {"kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 40]},
@@ -614,6 +627,8 @@
     },
     "npcs": [
       {"id": "elina", "name": "Elina, kráľovská vychovávateľka", "model": "elina", "pos": [0, -15.2, 0], "idle": "elina_svadba"},
+      {"id": "ehtna", "name": "Lekár Dr. Ehtna", "model": "ehtna", "pos": [1.7, -15.4, 350], "idle": "ehtna_svadba", "pose": "clap"},
+      {"id": "lenka", "name": "Chyžná Lenka", "model": "sluzka", "pos": [-4.2, 8.1, 90], "idle": "lenka_svadba", "pose": "dance"},
       {"id": "radim", "name": "Kováč Radim", "model": "kovac", "pos": [-4.2, 6.5, 90], "idle": "radim_svadba", "pose": "clap"},
       {"id": "agata", "name": "Bylinkárka Agáta", "model": "agata", "pos": [4.2, 6.5, 270], "idle": "agata_svadba", "pose": "clap"},
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-4.2, 2.5, 90], "idle": "zora_svadba", "pose": "clap"},

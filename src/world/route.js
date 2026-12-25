@@ -1,3 +1,4 @@
+import { reached } from '../data/index.js';
 import { dist2 } from '../core/math.js';
 
 /** Miestnosť, v ktorej bod leží; mimo všetkých vráti najbližšiu. */
@@ -25,3 +26,5 @@ export function waypoint(def, h, t) {
   }
   let best = null; for (const g of def.barriers ?? []) { const [x, z] = g.pos; if ((h.z - z) * (t.z - z) < 0 && (!best || Math.abs(h.z - z) < Math.abs(h.z - best.z))) best = { x, z: Math.hypot(h.x - x, h.z - z) < 4 ? z - Math.sign(h.z - z) * 2.5 : z, h: 3, beam: 1 }; } return best ?? t;
 }
+/** Miesto vozíka: ďalšie dostupné v poradí, ktoré nie je tam, kde práve stál. */
+export function nextSpot(spots, i, step) { for (let k = 1; k <= spots.length; k++) { const j = (i + k) % spots.length; if (reached(step, spots[j][4])) return j; } return i; }

@@ -156,3 +156,10 @@ body:has(.bag) #hud, body:has(.bag) #sub, body:has(.veil, .bag) #whisper { visib
 @media (min-width: 1081px) and (max-width: 1360px) { body:not(.touch) .tools { left: auto; right: 194px; transform: none; } }
 @media (min-width: 641px) and (max-width: 1080px) { body:not(.touch) .tools { left: 8px; right: auto; top: 128px; transform: none; } }
 @media (min-width: 641px) and (max-width: 900px), (min-width: 641px) and (max-width: 1080px) and (max-height: 520px) { body:not(.touch) .tools { top: 86px; } }
+.kompas{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,178,60,.12);box-shadow:inset 0 0 0 1px rgba(232,178,60,.45)}
+.kompas svg{flex:none;width:46px;height:46px}.kompas p{flex:1;margin:0;font-size:14px;line-height:1.35;text-align:left}.kompas b{display:block;color:#ffd98a;font-size:15px}
+.kompas>div{display:flex;gap:8px;flex:none}.kompas .btn{min-height:44px;padding:8px 14px;font-size:14px;margin:0;width:auto;min-width:0}
+.kompas.ask{flex-wrap:wrap}.kompas.ask>div{flex:1 1 100%}.kompas.ask .btn{flex:1}.kompas .needle{transform-origin:24px 25px;animation:needle 5s ease-in-out infinite}.kompas.on .needle{animation:none;transform:rotate(38deg)}
+@keyframes needle{0%,100%{transform:rotate(-70deg)}35%{transform:rotate(95deg)}60%{transform:rotate(20deg)}80%{transform:rotate(160deg)}}
+@media (prefers-reduced-motion:reduce){.kompas .needle{animation:none}}
+.setbody .acc{margin:0 0 12px;text-align:left}
