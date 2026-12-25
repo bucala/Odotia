@@ -16,5 +16,18 @@
       "taunt": 0.6
     },
     "abilities": {}
+  },
+  "yetoslav": {
+    "name": "Yetoslav",
+    "model": "yeti",
+    "scale": 2.15,
+    "unbeatable": true,
+    "stats": {
+      "hp": 9000,
+      "speed": 6.0,
+      "armor": 0.5,
+      "radius": 1.0
+    },
+    "abilities": {}
   }
 }

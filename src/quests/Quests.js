@@ -7,6 +7,7 @@ export class QuestSystem {
     bus.on('area:enter', ({ area }) => this.each('reach', (o) => o.area === area));
     bus.on('prop:used', ({ prop }) => this.each(['collect', 'interact'], (o) => o.tag === prop.tag));
     bus.on('escort:out', ({ quest }) => this.each('escort', (o) => o === quest.objective));
+    bus.on('flag:set', ({ flag }) => this.each('flag', (o) => o.flag === flag));
     bus.on('npc:talked', ({ npc }) => this.each('talk', (o) => o.npc === npc));
   }
   get current() { return this.data.main[this.step] ?? null; }
@@ -48,7 +49,7 @@ export class QuestSystem {
 }
 
 /** Výsledok hry závisí od rozhodnutia (pokľaknúť) a od finálneho súboja. */
-export function resolveEnding({ knelt = false, won = false, hope = 0 }, texts) {
+export function resolveEnding({ knelt = false, won = false, hope = 0, partner = null }, texts) {
   const id = !knelt && won ? 'GOOD_ENDING' : 'BAD_ENDING', t = texts[id];
-  return { id, title: t.title, text: id === 'GOOD_ENDING' ? [t.text, hope >= 3 ? t.high : t.low] : [knelt ? t.knelt : t.lost] };
+  return { id, title: t.title, text: id === 'GOOD_ENDING' ? [t.text, hope >= 3 ? t.high : t.low, ...(partner ? [t.love.replace('{partner}', partner)] : [])] : [knelt ? t.knelt : t.lost] };
 }

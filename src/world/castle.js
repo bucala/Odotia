@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { homeAt } from './home.js';
 import { TAU } from '../core/math.js';
 
 const W = Math.PI / 2, BOOKS = ['#7a2a24', '#2e4a5c', '#5c4a24', '#3c5a34', '#5a2c50', '#8a6a3a', '#2c2c3c'], GOLD = '#c8a050';
 
 /** Východné a západné krídlo hradu: kasárne, záhrady, hrobka, akadémia a knižnica. Vracia stromy a trávu záhrad. */
-export function castleWings(k, r, S) {
+export function castleWings(k, r, S, def) {
   const pick = (a) => a[Math.floor(r() * a.length)];
   /** Hradba pozdĺž osi z s prerušením na bránu. */
   const sideWall = (x, z0, z1, door, h) => { k.wall(x, z0, x, door - 6, h, 2, { color: S }); k.wall(x, door + 6, x, z1, h, 2, { color: S }); };
@@ -22,7 +23,7 @@ export function castleWings(k, r, S) {
   // ---- kasárne (východ, dolná úroveň) ----
   sideWall(44, 2, 60, 20, 10); sideWall(-44, -84, 2, -22, 10); sideWall(-44, 2, 60, 16, 10); k.wall(-44, 60, -44, 84, 10, 2, { color: S }); k.wall(44, 60, 44, 84, 10, 2, { color: S }); sideWall(44, -84, 2, -23, 10);
   k.gate(44, 20, W, { color: S }); k.wall(88, 5, 88, 56, 10, 2, { color: S }); k.wall(44, 56, 88, 56, 10, 2, { color: S }); k.wall(44, 5, 88, 5, 8, 2, { color: S }); for (const [x, z] of [[88, 5], [88, 56], [88, 30]]) k.tower(x, z, 3, 15, { color: S });
-  const slate = { roofMat: 'slate', lit: 0.8, tint: '#e0d0c0' }; for (const x of [54, 66]) k.at(x, 0, 50, Math.PI, () => k.house(10, 7, slate));
+  const slate = { roofMat: 'slate', lit: 0.8, tint: '#e0d0c0' }; for (const x of [54, 66]) if (!homeAt(def, x, 50)) k.at(x, 0, 50, Math.PI, () => k.house(10, 7, slate));
   k.at(77.5, 0, 50.5, Math.PI, () => { for (let i = 0; i < 4; i++) { k.box('wood', -4.5 + i * 3, 0, 0, 0.16, 2.8, 4, '#6a4c30'); if (i < 3) { k.box('wood', -3 + i * 3, 0, 2, 2.8, 1.2, 0.12, '#7a5a3a'); k.box('flag', -3 + i * 3, 0, 0, 2.6, 0.25, 3.4, '#b89a58'); } } k.box('wood', 0, 2.8, 0.2, 9.8, 0.16, 5, '#5a4230'); k.box('slate', 0, 2.95, 0.2, 10, 0.12, 5.2, '#e0d0c8'); k.solidBox(0, 0, 4.7, 2.1, 3); });
   k.cyl('flag', 67, 0.01, 27, 6.6, 6.6, 0.03, '#a88c60', 40); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; if (i % 5 === 0) continue; k.cyl('wood', 67 + Math.sin(a) * 7, 0, 27 + Math.cos(a) * 7, 0.07, 0.07, 0.75, '#7a5a3a', 6); }
   for (const [x, z] of [[54, 34], [57, 36.5], [76, 12], [54.5, 39]]) { k.box('wood', x, 0, z, 0.14, 1.9, 0.14, '#7a5a3a'); k.box('wood', x, 1.25, z, 1.2, 0.12, 0.12, '#7a5a3a'); k.cyl('flag', x, 0.7, z, 0.24, 0.28, 0.8, '#b09a68', 9); k.add('flag', new THREE.SphereGeometry(0.17, 9, 7), x, 1.75, z, 0, 0, 0, '#b09a68'); k.solid(x, z, 0.35, 2); }

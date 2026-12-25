@@ -73,8 +73,9 @@ export class Hud {
   prompt(t) { const el = $('prompt'); if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `<kbd>E</kbd>${esc(t)}`; }
   /** `now` je odpoveď na ťuk hráča: preskočí čakajúce hlášky. */
   bark(who, text, now) { if (now) { this.barks = []; this.barkT = 0; } this.barks.push({ who, text }); if (this.barks.length > 3) this.barks.shift(); if (!(this.barkT > 0) && !this.g.dialogue.active) this.nextBark(); }
-  nextBark() { const b = this.barks.shift(); if (!b) return; this.speak(b.who, b.text, false); const v = this.g.audio.say(b.who, b.text); if (v && !this.g.look.subs) $('sub').hidden = true; this.barkT = v ? Math.max(1.8, v + 0.5) : 2.4 + b.text.length * 0.052; if (b.who === 'pirri' && !v) this.g.audio.play('meow'); }
+  nextBark() { const b = this.barks.shift(); if (!b) return; this.barkWho = b.who; this.speak(b.who, b.text, false); const v = this.g.audio.say(b.who, b.text); if (v && !this.g.look.subs) $('sub').hidden = true; this.barkT = v ? Math.max(1.8, v + 0.5) : 2.4 + b.text.length * 0.052; if (b.who === 'pirri' && !v) this.g.audio.play('meow'); }
   speak(who, text, talk) { this.lineAt = performance.now(); const s = $('sub'); s.hidden = false; s.classList.toggle('talk', talk); try { $('s-face').src = this.g.portrait(who); } catch (e) { console.warn('Portrét', who, e); } $('s-who').textContent = this.g.nameOf(who); $('s-text').textContent = text; $('s-choices').innerHTML = ''; $('s-next').textContent = ''; }
+  get voice() { return this.barkT > 0 ? this.barkWho : null; }
   get speaking() { return this.barkT > 0 || !$('sub').hidden; }
   /** Šepot zo studne má vlastné titulky; prvé písmeno verša slabo žiari. */
   whisper(text) { const e = $('whisper'); e.hidden = !text; if (text) { e.innerHTML = `<b>${esc(text[0])}</b>${esc(text.slice(1))}`; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } }
@@ -84,7 +85,7 @@ export class Hud {
 
   // ---- minimapa -------------------------------------------------------------
   bakeMap(map, size, zone) {
-    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
+    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'baziny' ? '#454a2c' : zone === 'mraz' ? '#a8b8cc' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
     if (zone === 'les' || zone === 'hrad') { const st = 8, im = size / st; for (let i = 0; i < size / 2; i++) for (let j = 0; j < size / 2; j++) { const wx = i * 2 - size / 2, wz = j * 2 - size / 2, h = map.heightAt(wx, wz); if (zone === 'les' && h > 5) { x.fillStyle = `rgba(226,232,242,${clamp((h - 5) / 10, 0, 0.85)})`; x.fillRect(X(wx), X(wz), 2 * S + 1, 2 * S + 1); } } void im; }
     if (map.bounds.walk) { x.fillStyle = '#6a5a66'; for (const a of map.bounds.walk) { if (a.c) { x.beginPath(); x.arc(X(a.c[0]), X(a.c[1]), a.r * S, 0, 7); x.fill(); } else x.fillRect(X(a.rect[0]), X(a.rect[1]), (a.rect[2] - a.rect[0]) * S, (a.rect[3] - a.rect[1]) * S); } }
     for (const k of map.statics) { x.fillStyle = k.h < 0.5 ? '#2f7f96' : k.h > 4.5 && k.r < 0.6 ? '#26331f' : k.h > 3 ? '#c4b8a6' : '#8f8472'; if (k.r !== undefined) { x.beginPath(); x.arc(X(k.x), X(k.z), Math.max(k.h > 4.5 && k.r < 0.6 ? 1.6 : k.r, 0.4) * S, 0, 7); x.fill(); } else { x.save(); x.translate(X(k.x), X(k.z)); x.rotate(-k.rot); x.fillRect(-k.hx * S, -k.hz * S, k.hx * 2 * S, k.hz * 2 * S); x.restore(); } }

@@ -1,0 +1,290 @@
+{
+ "jester": {
+  "zone": "hrad",
+  "every": [
+   70,
+   150
+  ],
+  "stay": 26,
+  "spots": [
+   [
+    -8,
+    40
+   ],
+   [
+    10,
+    30
+   ],
+   [
+    -24,
+    24
+   ],
+   [
+    26,
+    16
+   ],
+   [
+    0,
+    -12
+   ],
+   [
+    -24,
+    -16
+   ],
+   [
+    22,
+    -22
+   ],
+   [
+    -30,
+    -40
+   ],
+   [
+    30,
+    -42
+   ],
+   [
+    60,
+    20
+   ]
+  ],
+  "hello": [
+   {
+    "who": "sasko",
+    "text": "Cink, cink! Kto sa nesmeje, platí daň zo smútku!"
+   },
+   {
+    "who": "sasko",
+    "text": "Pozor, letia gule! Jedna, dva, tri! A kde je štvrtá?"
+   },
+   {
+    "who": "sasko",
+    "text": "Dámy, páni a mačky! Šašo Rolnička je späť!"
+   }
+  ],
+  "jokes": [
+   [
+    {
+     "who": "sasko",
+     "text": "Koľko strážnikov treba na zapálenie fakle?"
+    },
+    {
+     "who": "sasko",
+     "text": "Troch! Jeden zapaľuje a dvaja strážia, aby neutiekla."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Prečo má hrad také hrubé múry?"
+    },
+    {
+     "who": "sasko",
+     "text": "Aby susedia nepočuli, ako kráľ spieva vo vani!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Stretnú sa dva draky. Jeden vraví: ten rytier mi vôbec nesadol."
+    },
+    {
+     "who": "sasko",
+     "text": "A druhý na to: mne ležal v žalúdku celý týždeň!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Čo povie kat, keď príde neskoro do práce?"
+    },
+    {
+     "who": "sasko",
+     "text": "Prepáčte, dnes som úplne stratil hlavu!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Môj kôň je taký lenivý, že na preteky chodí pešo."
+    },
+    {
+     "who": "sasko",
+     "text": "A ja vedľa neho nesiem sedlo!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Prečo nosí Smilenus takú veľkú korunu?"
+    },
+    {
+     "who": "sasko",
+     "text": "Aby sa mu pod ňu zmestilo celé svedomie! Ešte tam ostalo miesto na klobúk."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Kráľ mi povedal, že moje vtipy sú na popukanie."
+    },
+    {
+     "who": "sasko",
+     "text": "Odvtedy v kuchyni chýbajú všetky orechy!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Vedeli ste, že náš duch má strach z výšok?"
+    },
+    {
+     "who": "sasko",
+     "text": "Preto straší iba v pivnici. A aj tam na rebríku plače."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Pýtal som sa rytiera, či spí v brnení."
+    },
+    {
+     "who": "sasko",
+     "text": "Vraj nie, iba v ňom chrápe. Myslel som, že kujú!"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Aký je rozdiel medzi šašom a kráľom?"
+    },
+    {
+     "who": "sasko",
+     "text": "Šašo vie, prečo sa mu ľudia smejú!"
+    }
+   ]
+  ],
+  "bye": [
+   {
+    "who": "sasko",
+    "text": "A šašo mizne! Potlesk pošlite po holuboch!"
+   },
+   {
+    "who": "sasko",
+    "text": "Musím bežať, kráľ si práve sadol na môj ďalší žart!"
+   }
+  ],
+  "cat": {
+   "who": "pirri",
+   "text": "Žongluje s tromi loptičkami. Ja by som ich mala dávno pod skriňou."
+  }
+ },
+ "yeti": {
+  "zone": "mraz",
+  "rage": 150,
+  "poke": 3,
+  "calm": [
+   {
+    "who": "yetoslav",
+    "text": "Uuuh. Malý človek. Nerob krik. Yetoslav počíta vločky."
+   },
+   {
+    "who": "yetoslav",
+    "text": "Yetoslav je strašidelný. Mama to hovorila. Ale Yetoslav nehryzie."
+   },
+   {
+    "who": "yetoslav",
+    "text": "Nehádž do mňa nič. Prosím. Potom ma bolí hlava a rúcam stromy."
+   }
+  ],
+  "close": {
+   "who": "yetoslav",
+   "text": "Príliš blízko. Yetoslav má rád svoj priestor."
+  },
+  "angry": {
+   "who": "yetoslav",
+   "text": "Kto to bol?! Yetoslav sa hnevá!"
+  },
+  "chase": [
+   {
+    "who": "yetoslav",
+    "text": "Stoj! Yetoslav ti vysvetlí slušnosť!"
+   },
+   {
+    "who": "yetoslav",
+    "text": "Neutečieš! Yetoslav má dlhé nohy!"
+   },
+   {
+    "who": "yetoslav",
+    "text": "Aj cez hory! Aj cez mesto! Yetoslav príde!"
+   }
+  ],
+  "caught": {
+   "who": "yetoslav",
+   "text": "Mám ťa! Tak. Teraz sme si kvit. Nabudúce pekne pozdrav."
+  },
+  "tired": {
+   "who": "yetoslav",
+   "text": "Uf. Yetoslav je unavený. Ide domov spať."
+  },
+  "warn": {
+   "who": "pirri",
+   "text": "To je Yetoslav. Nerob nič. Hlavne doňho nepichaj."
+  },
+  "run": {
+   "who": "pirri",
+   "text": "Utekaj! Ten pôjde za nami cez celé kráľovstvo!"
+  },
+  "house": {
+   "who": "pirri",
+   "text": "Do dverí sa nezmestí. Ostaň tu, kým vychladne."
+  }
+ },
+ "wait": {
+  "bohus": {
+   "who": "bohus",
+   "text": "Ešte ti niečo chýba. Skús to doriešiť, pena počká."
+  },
+  "clupko": {
+   "who": "clupko",
+   "text": "Ešte mi chýbajú hrnčeky. Počuješ to ticho? Hrozné."
+  },
+  "rosnicka": {
+   "who": "rosnicka",
+   "text": "Bažo sedí v pevnosti na severe. Buď opatrne, alebo s plným mešcom."
+  },
+  "iskra": {
+   "who": "iskra",
+   "text": "Lampáše sú pri cestičke. Studené a smutné. Rozsvieť ich, prosím."
+  },
+  "snezka": {
+   "who": "snezka",
+   "text": "Tri ľadové kvety. A po špičkách, prosím."
+  },
+  "vendelin": {
+   "who": "vendelin",
+   "text": "O-o-ohnisko. Kdekoľvek. Ch-ch-chvejem sa aj pri rozprávaní."
+  }
+ },
+ "gifts": {
+  "kvak": {
+   "do": "heal",
+   "text": "Pramenitá voda uzdravila celú partiu"
+  },
+  "hlbo": {
+   "do": "mud",
+   "text": "Bahenný obklad ťa tri minúty chráni"
+  }
+ },
+ "tavern": {
+  "npc": "bohus",
+  "price": 12,
+  "parts": 4,
+  "limit": 3,
+  "say": [
+   "Na zdravie! Zapisujem si to na dosku.",
+   "Druhé chutí lepšie než prvé.",
+   "Tretie, a doska je plná. Najprv splátka, potom pena."
+  ]
+ }
+}

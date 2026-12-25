@@ -4,12 +4,12 @@ import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.j
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
+import { chambers, ironThrone } from './chambers.js';
+import { pathDist, points } from './paths.js';
+import { baziny, mraz } from './wilds.js';
 import { gateOfDoom, priepast } from './priepast.js';
 import { TAU, clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 
-const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
-const pathDist = (x, z, ps) => { let d = 1e9; for (const p of ps) for (let i = 0; i < p.length - 1; i++) d = Math.min(d, segDist(x, z, p[i], p[i + 1])); return d; };
-const points = (def) => [...def.props.map((p) => p.pos), ...def.npcs.map((n) => n.pos), ...def.portals.filter((p) => !p.back).map((p) => p.pos), ...Object.values(def.groups).flat().map((g) => [g[1], g[2]]), def.spawn];
 
 /** Hradná silueta na skale, viditeľná z mesta a z lesa. */
 function farCastle(k, x, y, z, yaw, s = 1) {
@@ -56,7 +56,7 @@ function mesto(def) {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 3, r0: 175, height: 210, snow: 0.42 })] };
 }
 
-const LES_PATHS = [[[-4, 98], [-8, 80], [-16, 66], [-22, 56], [-12, 40], [8, 26], [24, 14]], [[8, 26], [-1, 4], [-12, -12], [-26, -24], [-46, -42]], [[-1, 4], [5, -34], [10, -66], [12, -98]], [[24, 14], [34, 38], [40, 44]], [[5, -34], [38, -36], [70, -34], [84, -18]], [[-34, 50], [-60, 24]]];
+const LES_PATHS = [[[-4, 98], [-8, 80], [-16, 66], [-22, 56], [-12, 40], [8, 26], [24, 14]], [[8, 26], [-1, 4], [-12, -12], [-26, -24], [-46, -42]], [[-1, 4], [5, -34], [10, -66], [12, -98]], [[24, 14], [34, 38], [40, 44]], [[5, -34], [38, -36], [70, -34], [84, -18]], [[-34, 50], [-60, 24]], [[24, 14], [44, 40], [62, 64]], [[-60, 24], [-76, 8], [-88, -2]]];
 function les(def) {
   const LX = 52, LZ = 0, MX = -46, MZ = -42, r = rng(5);
   const pd = (x, z) => pathDist(x, z, LES_PATHS);
@@ -99,7 +99,7 @@ function hrad(def) {
   const H = (x, z) => { const o = out(x, z); return smooth(5, -5, z) * 3 - (o > 0 ? smooth(0, 26, o) * 46 + (fbm(x * 0.08 + 40, z * 0.08 + 40) - 0.5) * 14 * smooth(0, 10, o) : 0); };
   const map = new CollisionMap({ bounds: { x: 86.6, z: 82.5 }, height: H }), k = new Kit(map, 23), r = rng(9), W = Math.PI / 2, S = '#dcd2cc';
   const ground = terrain({ size: 420, seg: 252, layers: ['cobble', 'stone', 'rock', 'grass'], height: H, weights: (x, z) => { const o = out(x, z) > 0.5 ? 1 : 0, hall = (Math.abs(x) < 17 && z < -31 && z > -79) || (Math.abs(Math.abs(x) - 66) < 12 && z < -45 && z > -80) ? 1 : 0, park = x < -45 && z < -6 && z > -46 ? smooth(-0.3, 0.5, gardenPath(x, z) + (fbm(x * 0.5 + 60, z * 0.5 + 60, 2) - 0.5)) : 0, d = o ? 0 : Math.max(park, smooth(0.56, 0.74, fbm(x * 0.09 + 20, z * 0.09 + 20, 3)) * 0.6 * (1 - hall)); return [(1 - hall) * (1 - o) * (1 - d), hall * (1 - o), o, d]; } });
-  for (const s of [1, -1]) { for (const z of (s > 0 ? [84, 60, 33, 2, -36, -84] : [84, 60, 30, 2, -36, -84])) k.tower(s * 44, z, 3.4, 15, { color: S }); k.wall(s * 7, 60, s * 44, 60, 9, 1.8, { color: S }); k.wall(s * 7, 2, s * 44, 2, 11, 2, { color: S }); k.wall(s * 17, -32, s * 44, -32, 13, 2, { color: S }); k.wall(s * 6, 84, s * 44, 84, 9, 2, { color: S }); } k.wall(-44, -84, 44, -84, 14, 2, { color: S }); const garden = castleWings(k, r, S);
+  for (const s of [1, -1]) { for (const z of (s > 0 ? [84, 60, 33, 2, -36, -84] : [84, 60, 30, 2, -36, -84])) k.tower(s * 44, z, 3.4, 15, { color: S }); k.wall(s * 7, 60, s * 44, 60, 9, 1.8, { color: S }); k.wall(s * 7, 2, s * 44, 2, 11, 2, { color: S });  k.wall(s * 6, 84, s * 44, 84, 9, 2, { color: S }); } k.wall(-44, -84, 44, -84, 14, 2, { color: S }); const garden = castleWings(k, r, S, def);
   k.gate(0, 84, Math.PI, { color: S }); k.gate(0, 60, 0, { color: S }); k.gate(0, 2, 0, { color: S, h: 11 });
   // dolné nádvorie
   const slate = { roofMat: 'slate', lit: 0.7, tint: '#e8dcd0' }; for (const [x, z, y] of [[37, 50, -W], [-37, 50, W], [38, 11, -W], [-20, 54.5, Math.PI], [21, 54.5, Math.PI]]) if (!homeAt(def, x, z)) k.at(x, 0, z, y, () => k.house(8.5, 7, slate));
@@ -108,14 +108,15 @@ function hrad(def) {
   for (const [x, z] of [[24, 44], [25, 43.2], [-33, 46], [-12, 50], [33, 26], [-38, 22]]) k.barrel(x, z); for (const [x, z] of [[25.2, 45], [-34, 47.2], [34.4, 27], [-38, 23.4], [15, 46], [-13.2, 50.6]]) k.crate(x, z, 0.95, 0, r());
   for (const s of [1, -1]) for (const z of [48, 36, 20, 10]) { k.box('stone', s * 9, 0, z, 0.7, 1.1, 0.7, S); k.cyl('metal', s * 9, 1.1, z, 0.2, 0.42, 0.4, '#3a3432', 10); k.light(s * 9, 1.7, z, '#ff8a40', 1.4); k.solid(s * 9, z, 0.5, 1.5); }
   // horné nádvorie (o 3 m vyššie)
-  k.at(0, 3, 0, 0, () => { k.at(38, 0, -14, -W, () => k.house(8.5, 7, slate)); k.at(-38, 0, -10, W, () => k.house(9, 7, slate)); for (const s of [1, -1]) { for (const z of [-10, -20]) { k.box('stone', s * 8, 0, z, 0.8, 1.2, 0.8, S); k.cyl('metal', s * 8, 1.2, z, 0.2, 0.45, 0.4, '#3a3432', 10); k.light(s * 8, 1.85, z, '#ff8a40', 1.5); k.solid(s * 8, z, 0.5, 1.5); } k.at(s * 17, 0, -14, 0, () => { k.box('stone', 0, 0, 0, 2.4, 1.6, 2.4, S); k.solidBox(0, 0, 1.2, 1.2, 4); k.cyl('stone', 0, 1.6, 0, 0.5, 0.42, 2.0, '#b8b4b8', 10); k.add('stone', new THREE.SphereGeometry(0.34, 12, 9), 0, 4.0, 0, 0, 0, 0, '#b8b4b8'); k.box('stone', 0.45, 2.3, 0.4, 0.2, 0.2, 1.1, '#b8b4b8'); k.box('stone', 0.45, 1.6, 0.95, 0.12, 2.6, 0.12, '#a8a8b0'); }); }
+  k.at(0, 3, 0, 0, () => { for (const [x, z, y] of [[38, -14, -W], [-38, -10, W]]) if (!homeAt(def, x, z)) k.at(x, 0, z, y, () => k.house(8.5, 7, slate)); chambers(k, r, S); for (const s of [1, -1]) { for (const z of [-10, -20]) { k.box('stone', s * 8, 0, z, 0.8, 1.2, 0.8, S); k.cyl('metal', s * 8, 1.2, z, 0.2, 0.45, 0.4, '#3a3432', 10); k.light(s * 8, 1.85, z, '#ff8a40', 1.5); k.solid(s * 8, z, 0.5, 1.5); } k.at(s * 17, 0, -14, 0, () => { k.box('stone', 0, 0, 0, 2.4, 1.6, 2.4, S); k.solidBox(0, 0, 1.2, 1.2, 4); k.cyl('stone', 0, 1.6, 0, 0.5, 0.42, 2.0, '#b8b4b8', 10); k.add('stone', new THREE.SphereGeometry(0.34, 12, 9), 0, 4.0, 0, 0, 0, 0, '#b8b4b8'); k.box('stone', 0.45, 2.3, 0.4, 0.2, 0.2, 1.1, '#b8b4b8'); k.box('stone', 0.45, 1.6, 0.95, 0.12, 2.6, 0.12, '#a8a8b0'); }); }
     // trónna sieň
     const h = 13; for (const s of [1, -1]) { k.wall(s * 17, -32, s * 17, -80, h, 1.8, { color: S }); k.wall(s * 4.4, -32, s * 17, -32, h, 1.8, { color: S }); k.tower(s * 17.5, -32, 3, 21, { color: S, cone: 1.8 }); k.tower(s * 5.2, -32, 1.2, h + 3, { color: S, cone: 2, lit: false }); k.banner(s * 10.5, 9.5, -30.9, 0); }
     k.box('stone', 0, 6.4, -32, 9.5, h - 6.4, 1.8, S); { const c = new THREE.Shape(); c.moveTo(-4.4, 0); c.lineTo(-4.4, 3.4); c.lineTo(4.4, 3.4); c.lineTo(4.4, 0); c.lineTo(3.4, 0); c.absarc(0, 0, 3.4, 0, Math.PI, false); k.add('stone', new THREE.ExtrudeGeometry(c, { depth: 1.8, bevelEnabled: false, curveSegments: 16 }), 0, 3.1, -32.9, 0, 0, 0, S); }
     for (let i = 0; i < 6; i++) { const z = -38 - i * 7; for (const s of [1, -1]) { k.box('stone', s * 10.5, 0, z, 1.9, 0.7, 1.9, S); k.cyl('stone', s * 10.5, 0.7, z, 0.68, 0.6, 8.3, '#f0e6de', 14, { ao: 0.25 }); k.box('stone', s * 10.5, 9, z, 1.8, 0.7, 1.8, S); k.solid(s * 10.5, z, 0.95, 9); k.banner(s * 10.5, 8.2, z + 0.85, 0, i % 2 ? '#7a161a' : '#5a1014'); k.torch(s * 9.55, 3.1, z); for (const q of [1.75, 5.25]) if (i < 5 || q < 2) k.box('glow', s * 16.0, 4.5, z - q, 0.1, 5, 0.9, '#c86a3a'); }
       const a = new THREE.TorusGeometry(10.5, 0.42, 7, 26, Math.PI); k.add('stone', a, 0, 9.5, z, 0, 0, 0, '#e0d4cc'); for (const s of [1, -1]) k.box('wood', s * 5.5, 17.8, z + 3.5, 0.4, 0.4, 7, '#5a4434'); k.box('wood', 0, 19.6, z + 3.5, 0.4, 0.4, 7, '#5a4434'); }
     k.add('flag', new THREE.PlaneGeometry(3.4, 34), 0, 0.03, -50, -W, 0, 0, '#7c1418', { vary: 0 }); for (const s of [1, -1]) k.add('flag', new THREE.PlaneGeometry(0.18, 34), s * 1.55, 0.036, -50, -W, 0, 0, '#c8a050');
-    for (let i = 0; i < 3; i++) k.box('stone', 0, i * 0.18, -71 - i * 0.6, 10 - i * 1.4, 0.18, 7 - i * 1.0, S); k.box('stone', 0, 0.5, -71.6, 2.0, 0.6, 1.5, '#8a7a78'); k.box('stone', 0, 0.5, -72.4, 2.2, 3.6, 0.45, '#8a7a78'); for (const s of [1, -1]) { k.box('stone', s * 0.95, 0.5, -71.6, 0.3, 1.1, 1.5, '#8a7a78'); k.add('metal', new THREE.ConeGeometry(0.2, 1.4, 6), s * 1, 4.6, -72.4, 0, 0, 0, '#c8a050'); } k.box('flag', 0, 1.1, -71.5, 1.5, 0.12, 1.2, '#7c1418'); k.box('metal', 0, 4.0, -72.4, 1.4, 0.3, 0.5, '#c8a050'); k.solidBox(0, -72, 1.2, 0.8, 4);
+    // železný trón: stovky mečov porazených, zvarených dračím ohňom
+    for (let i = 0; i < 3; i++) k.box('stone', 0, i * 0.18, -71 - i * 0.6, 10 - i * 1.4, 0.18, 7 - i * 1.0, S); ironThrone(k, 0, 0.54, -72, r); k.solidBox(0, -72.2, 1.5, 0.9, 4);
     k.wall(-17, -80, 17, -80, h + 4, 1.8, { color: S }); k.add('glow', new THREE.CircleGeometry(3.1, 24), 0, 11, -78.9, 0, 0, 0, '#ff7a40'); for (let i = 0; i < 6; i++) k.add('stone', new THREE.BoxGeometry(0.22, 6.3, 0.2), 0, 11, -78.8, 0, 0, i * Math.PI / 6, S); k.add('stone', new THREE.TorusGeometry(3.2, 0.35, 8, 30), 0, 11, -78.8, 0, 0, 0, S);
   });
   const below = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 132 + r() * 50, x = Math.cos(a) * d, z = Math.sin(a) * d * 1.2; below.push([x, H(x, z) - 1, z, 1 + r() * 0.8, r()]); }
@@ -155,6 +156,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, priepast };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, priepast, baziny, mraz };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else o.geometry?.dispose(); }); } }; return z; }
 export { material };
