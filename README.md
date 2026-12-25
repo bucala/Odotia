@@ -1,57 +1,32 @@
 <div align="center">
 
-<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%">
+<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
 
 # Odotia
 
-**Stredoveká fantasy akčná RPG v 3D. Celá hra je jeden súbor, ktorý beží v prehliadači na počítači aj na mobile.**
+**Stredoveká fantasy akčná RPG v 3D. Beží priamo v prehliadači, na počítači aj na mobile.**
 
-[Hrať](#hrať) · [Vyber si hrdinu](#vyber-si-hrdinu) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Dva konce](#dva-konce) · [Pre vývojárov](#pre-vývojárov)
+<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
+
+[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Pirrina skúška](#pirrina-skúška) · [Dva konce](#dva-konce) · [Pre vývojárov](#pre-vývojárov)
 
 </div>
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť.
 
-> **Pirri:** Toto README sa dá rozklikávať. Začni hrdinom, ja počkám.
+## Prvé rozhodnutie
 
-## Hrať
+Večer v meste pod hradom. Na dlažbe ti zastanú cestu traja Smilenusovi vojaci.
 
-**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 12 MB a po stiahnutí nepotrebuje internet.
-
-<details name="hrat">
-<summary><b>Na počítači</b></summary>
-
-Otvor stiahnutý `index.html` dvojklikom v prehliadači s WebGL 2 (aktuálny Chrome, Edge, Firefox alebo Safari).
-
-</details>
-
-<details name="hrat">
-<summary><b>Na Androide</b></summary>
-
-1. Stiahni `index.html` a otvor ho zo Stiahnutých súborov v prehliadači Chrome.
-2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku. Prepínač celej obrazovky je aj v ponuke a v pauze. V nastaveniach grafiky sa dá zvoliť 60, 90 alebo 120 snímok za sekundu; automaticky hra ide podľa displeja. Keď telefón nestíha, hra najprv jemne zníži rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
-3. Ak hra seká, daj **Pauza** a prepni grafiku na *Strednú* alebo *Nízku*.
-
-</details>
-
-<details name="hrat">
-<summary><b>Na iPhone</b></summary>
-
-Aplikácia Súbory ukáže HTML len ako náhľad, v ktorom hra nemusí bežať. Hru preto treba otvoriť v Safari z webovej adresy, napríklad cez GitHub Pages (postup je v časti [Pre vývojárov](#pre-vývojárov)). Cez **Zdieľať → Pridať na plochu** sa potom spúšťa ako aplikácia.
-
-</details>
-
-## Vyber si hrdinu
-
-Hráš za jedného, zvyšok partie bojuje po tvojom boku. Čo ti je najbližšie?
+> **Pirri:** Tak čo, hrdina? Ťukni na to, čo by si spravil. Ja sa zatiaľ pozerám.
 
 <details name="hrdina">
-<summary><b>Chcem stáť vpredu a vydržať</b></summary>
+<summary><b>Postavím sa im tvárou v tvár</b></summary>
 
 ### Gadin
-Modrý rytier, diamantový meč. Tank partie. Drží nepriateľov pri sebe a odpúšťa chyby, preto je najlepší na prvé hranie.
+Modrý rytier s diamantovým mečom, tank partie. Drží nepriateľov pri sebe a odpúšťa chyby, preto je najlepší na prvé hranie.
 
-<img src="docs/obrazky/gadin.jpg" alt="Výber hrdinu: Gadin" width="100%">
+<a href="https://bucala.github.io/Odotia/?hrdina=gadin"><img src="docs/obrazky/gadin-boj.webp" alt="Gadin v boji, ukážka z hry" width="100%"></a>
 
 | Slot | Schopnosť |
 | --- | --- |
@@ -61,17 +36,17 @@ Modrý rytier, diamantový meč. Tank partie. Drží nepriateľov pri sebe a odp
 | <kbd>R</kbd> super útok | Rozžiarenie meča a štítu |
 | Zdravie | 170 |
 
-[Vyraziť do sveta](#mapa-kráľovstva)
+### [▶ Hrať za Gadina](https://bucala.github.io/Odotia/?hrdina=gadin)
 
 </details>
 
 <details name="hrdina">
-<summary><b>Chcem páliť a meniť sa na draka</b></summary>
+<summary><b>Podpálim ich. A keď to nepomôže, budem drak</b></summary>
 
 ### Mussuh
-Lesný čarodej, kúzla. Ničí skupiny a riadi bojisko. Znesie málo, takže záleží na odstupe.
+Lesný čarodej. Ničí skupiny a riadi bojisko. Znesie málo, takže záleží na odstupe.
 
-<img src="docs/obrazky/mussuh.jpg" alt="Výber hrdinu: Mussuh" width="100%">
+<a href="https://bucala.github.io/Odotia/?hrdina=mussuh"><img src="docs/obrazky/mussuh-boj.webp" alt="Mussuh v boji, ukážka z hry" width="100%"></a>
 
 | Slot | Schopnosť |
 | --- | --- |
@@ -81,17 +56,17 @@ Lesný čarodej, kúzla. Ničí skupiny a riadi bojisko. Znesie málo, takže z�
 | <kbd>R</kbd> super útok | Premena na draka |
 | Zdravie | 115 |
 
-[Vyraziť do sveta](#mapa-kráľovstva)
+### [▶ Hrať za Mussuha](https://bucala.github.io/Odotia/?hrdina=mussuh)
 
 </details>
 
 <details name="hrdina">
-<summary><b>Chcem byť rýchla a strieľať z diaľky</b></summary>
+<summary><b>Odskočím a vystrelím</b></summary>
 
 ### Belle
-Princezná na úteku, kuša. Rýchla strelkyňa. Bojuje z diaľky a z problémov sa vykopne.
+Princezná na úteku s kušou. Bojuje z diaľky a z problémov sa vykopne.
 
-<img src="docs/obrazky/belle.jpg" alt="Výber hrdinu: Belle" width="100%">
+<a href="https://bucala.github.io/Odotia/?hrdina=belle"><img src="docs/obrazky/belle-boj.webp" alt="Belle v boji, ukážka z hry" width="100%"></a>
 
 | Slot | Schopnosť |
 | --- | --- |
@@ -101,7 +76,26 @@ Princezná na úteku, kuša. Rýchla strelkyňa. Bojuje z diaľky a z problémov
 | <kbd>R</kbd> super útok | Dážď šípov |
 | Zdravie | 125 |
 
-[Vyraziť do sveta](#mapa-kráľovstva)
+### [▶ Hrať za Belle](https://bucala.github.io/Odotia/?hrdina=belle)
+
+</details>
+
+Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najprv ti ponúkne pokračovanie. Zvyšok partie bojuje po tvojom boku.
+
+<details name="hrat">
+<summary><b>Hrať na telefóne</b></summary>
+
+1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
+2. Hra má okolo 13 MB, prvé načítanie preto chvíľu trvá.
+3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
+4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
+
+</details>
+
+<details name="hrat">
+<summary><b>Hrať bez internetu</b></summary>
+
+Otvor [docs/index.html](docs/index.html) a ťukni na ikonu sťahovania (*Download raw file*). Celá hra je tento jeden súbor. Na počítači ho otvoríš dvojklikom, na Androide zo Stiahnutých súborov v Chrome. Na iPhone použi webovú adresu, lebo Súbory ukážu HTML iba ako náhľad. Potrebuješ aktuálny prehliadač s WebGL 2.
 
 </details>
 
@@ -243,6 +237,44 @@ Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlí
 
 Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
 
+## Pirrina skúška
+
+> **Pirri:** Tri otázky. Kto odpovie zle, tomu si sadnem na hruď.
+
+**1. Šperhák sa v zámku začal chvieť. Čo spravíš?**
+
+<details name="q1"><summary>Zatlačím viac</summary>
+
+Prask. Šperhák je preč. **Pirri:** Mám deväť životov a ani jeden by som ti nepožičala.
+
+</details>
+<details name="q1"><summary>Hneď povolím</summary>
+
+Správne. Otočíš šperhák inam a skúsiš znova, otvorené západky ostanú otvorené.
+
+</details>
+
+**2. Truhlica je v zamknutej komore. Oplatí sa?**
+
+<details name="q2"><summary>Áno</summary>
+
+Správne. Z 12 truhlíc je päť zamknutých a práve tie skrývajú lepšiu výbavu.
+
+</details>
+<details name="q2"><summary>Nie, vezmem si tie voľné</summary>
+
+Aj tak sa dá. Voľných je sedem, lepšia výbava však čaká za zámkom.
+
+</details>
+
+**3. Stojíš v srdci podsvetia a ponúkajú ti, aby si pokľakol. Čo teraz?**
+
+<details name="q3"><summary>To si musím rozmyslieť</summary>
+
+Rozumné. Pokračuj časťou [Dva konce](#dva-konce).
+
+</details>
+
 ## Dva konce
 
 Na konci ti dajú na výber. Čo urobíš?
@@ -261,6 +293,12 @@ Kráľovstvo zostane v okovách, rovnako ako keď posledný súboj prehráš. **
 
 </details>
 
+<div align="center">
+
+<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
+
+</div>
+
 ## Pre vývojárov
 
 <details>
@@ -273,10 +311,10 @@ npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja a príbehu
 npm run build    # celá hra v jednom súbore dist/index.html
-npm run release  # to isté do docs/index.html, odkiaľ sa hra sťahuje
+npm run release  # to isté do docs/index.html, odkiaľ beží na webe a sťahuje sa
 ```
 
-**Hrateľná webová adresa:** v nastaveniach repozitára otvor *Pages*, zvoľ *Deploy from a branch*, vetvu s hrou a priečinok `/docs`.
+**Webová adresa:** GitHub Pages po každej zmene vo vetve `main` nasadí https://bucala.github.io/Odotia/. Pred odoslaním preto spusti `npm run release`. Koreňový `index.html` tam iba presmeruje do `docs/`. Odkaz `?hrdina=gadin`, `mussuh` alebo `belle` otvorí výber s daným hrdinom.
 
 Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 

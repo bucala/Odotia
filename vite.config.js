@@ -15,7 +15,9 @@ const voices = () => {
 };
 /** Všetky prehliadače s WebGL 2 poznajú woff2, starší formát písma je navyše. */
 const woff2 = () => ({ name: 'odotia-pismo', enforce: 'pre', transform(code, id) { if (/@fontsource.*\.css/.test(id)) return code.replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, ''); } });
+/** Presmerovanie pre GitHub Pages patrí iba do zdrojového index.html, v hre by sa točilo dokola. */
+const noRedirect = () => ({ name: 'odotia-presmerovanie', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!--pages[^]*?<!--\/pages-->\n/, '') } });
 
 const [split, pack] = voices();
 // Výsledkom je jediný dist/index.html, ktorý sa dá otvoriť alebo nahrať kamkoľvek.
-export default defineConfig({ base: './', assetsInclude: ['**/*.bin'], plugins: [split, woff2(), viteSingleFile(), pack], build: { target: 'es2022', chunkSizeWarningLimit: 4000 } });
+export default defineConfig({ base: './', assetsInclude: ['**/*.bin'], plugins: [noRedirect(), split, woff2(), viteSingleFile(), pack], build: { target: 'es2022', chunkSizeWarningLimit: 4000 } });
