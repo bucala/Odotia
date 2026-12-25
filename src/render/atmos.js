@@ -3,17 +3,19 @@ import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js'
 
 const VERT = 'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}';
 const COMMON = `varying vec2 vUv; uniform sampler2D tDepth; uniform vec2 uPx; uniform mat4 uIP; uniform vec2 uNF;
-float raw(vec2 u){ return texture2D(tDepth,u).x; }
+// Hĺbka sa číta vždy presne zo stredu pixelu. Na hranici dvoch pixelov by zaokrúhlenie robilo tmavé pruhy cez celý obraz.
+vec2 sn(vec2 u){ vec2 s=vec2(textureSize(tDepth,0)); return (clamp(floor(u*s+.25),vec2(0.),s-1.)+.5)/s; }
+float raw(vec2 u){ ivec2 s=textureSize(tDepth,0); return texelFetch(tDepth,clamp(ivec2(floor(u*vec2(s)+.02)),ivec2(0),s-1),0).x; }
 float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
 vec3 vpos(vec2 u,float d){ vec4 p=uIP*vec4(vec3(u,d)*2.-1.,1.); return p.xyz/p.w; }
 float hash(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }`;
 const AO = `${COMMON} uniform vec2 uSun; uniform float uRay; uniform float uProj;
-void main(){ float d=raw(vUv); float ao=1.,ray=0.;
- if(d<.99999){ vec3 p=vpos(vUv,d); float z=-p.z; if(z<70.){
-  vec3 r=vpos(vUv+vec2(uPx.x,0.),raw(vUv+vec2(uPx.x,0.))),l=vpos(vUv-vec2(uPx.x,0.),raw(vUv-vec2(uPx.x,0.))),t=vpos(vUv+vec2(0.,uPx.y),raw(vUv+vec2(0.,uPx.y))),b=vpos(vUv-vec2(0.,uPx.y),raw(vUv-vec2(0.,uPx.y)));
+void main(){ vec2 c=sn(vUv); float d=raw(c); float ao=1.,ray=0.;
+ if(d<.99999){ vec3 p=vpos(c,d); float z=-p.z; if(z<70.){
+  vec3 r=vpos(c+vec2(uPx.x,0.),raw(c+vec2(uPx.x,0.))),l=vpos(c-vec2(uPx.x,0.),raw(c-vec2(uPx.x,0.))),t=vpos(c+vec2(0.,uPx.y),raw(c+vec2(0.,uPx.y))),b=vpos(c-vec2(0.,uPx.y),raw(c-vec2(0.,uPx.y)));
   vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l, dy=abs(t.z-p.z)<abs(p.z-b.z)?t-p:p-b; vec3 n=normalize(cross(dx,dy));
   float a=hash(gl_FragCoord.xy)*6.283,o=0.; float R=.62; float sr=min(R*uProj/z,.16);
-  for(int i=0;i<12;i++){ float k=(float(i)+.5)/12.; a+=2.39996; vec2 q=vUv+vec2(cos(a)*uPx.x/uPx.y,sin(a))*sr*k*sqrt(k)*1.2; vec3 v=vpos(q,raw(q))-p; float vv=dot(v,v); o+=max(0.,dot(v,n)-.012*z*.25-.012)/(vv+.012)*smoothstep(R*R*2.2,0.,vv)*.36; }
+  for(int i=0;i<12;i++){ float k=(float(i)+.5)/12.; a+=2.39996; vec2 q=vUv+vec2(cos(a)*uPx.x/uPx.y,sin(a))*sr*k*sqrt(k)*1.2; q=sn(q); vec3 v=vpos(q,raw(q))-p; float vv=dot(v,v); o+=max(0.,dot(v,n)-.012*z*.25-.012)/(vv+.012)*smoothstep(R*R*2.2,0.,vv)*.36; }
   ao=mix(clamp(1.-o*.62,0.,1.),1.,smoothstep(35.,70.,z)); } }
  if(uRay>0.){ vec2 s=(uSun-vUv)/20.; vec2 q=vUv+s*hash(gl_FragCoord.xy+7.); float w=1.,sum=0.; for(int i=0;i<20;i++){ if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) sum+=step(.99999,raw(q))*w; w*=.95; q+=s; } vec2 e=(vUv-uSun)*vec2(uPx.y/uPx.x,1.); ray=sum/13.*exp(-dot(e,e)*1.9)*uRay; }
  gl_FragColor=vec4(ao,ray,0.,1.); }`;
@@ -38,7 +40,7 @@ export class AtmosPass extends Pass {
   mood(dir, color, rays, mist) { this.sun.copy(dir); this.raysMax = rays; this.m2.uniforms.uRayC.value.set(color); if (mist) { this.m2.uniforms.uMistC.value.set(mist.color); this.m2.uniforms.uMist.value.set(mist.density, mist.y ?? 0, mist.fall ?? 0.8, mist.max ?? 0.7); } else this.m2.uniforms.uMist.value.x = 0; }
   /** Rázová vlna zakriví obraz okolo výbuchu. */
   shock(w) { const u = this.m2.uniforms.uWave.value; if (!w) { u.w = 0; return; } const c = this.camera, t = w.t / w.dur; this.p.copy(w.p).setY(w.p.y + 0.8); const z = this.p.distanceTo(c.position); this.p.project(c); if (this.p.z > 1) { u.w = 0; return; } u.set(this.p.x * 0.5 + 0.5, this.p.y * 0.5 + 0.5, (1 - (1 - t) ** 2) * Math.min(1.1, (w.r * 2.6) / z), 0.05 * w.k * (1 - t) ** 1.5); }
-  setSize(w, h) { this.ao.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); this.shared.uPx.value.set(1 / w, 1 / h); }
+  setSize(w, h) { this.ao.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); this.shared.uPx.value.set(1 / Math.floor(w), 1 / Math.floor(h)); }
   render(r, write, read, dt) {
     const c = this.camera, u = this.m1.uniforms; this.shared.tDepth.value = read.depthTexture; this.shared.uNF.value.set(c.near, c.far); u.uProj.value = c.projectionMatrix.elements[5] * 0.5; this.m2.uniforms.uT.value += dt || 0;
     this.p.copy(c.position).addScaledVector(this.sun, 500).project(c); c.getWorldDirection(this.f); const front = this.f.dot(this.sun); u.uSun.value.set(this.p.x * 0.5 + 0.5, this.p.y * 0.5 + 0.5); u.uRay.value = this.raysMax * Math.max(0, Math.min(1, (front - 0.25) * 2.4));
