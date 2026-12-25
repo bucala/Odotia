@@ -13,6 +13,8 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import * as data from './data/index.js';
 import { EventBus } from './core/EventBus.js';
 import { Input } from './core/Input.js';
+import { Tempo, PROBE } from './core/tempo.js';
+import { isFull, setFull } from './core/fullscreen.js';
 import { Audio } from './core/Audio.js';
 import { levelsFrom } from './core/sounds.js';
 import { Combat } from './combat/Combat.js';
@@ -55,7 +57,7 @@ export class Game {
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) t.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(GRADE));
     this.fx = new FX(this.scene, { sound: (n, p) => this.audio.play(n, p), text: (c, t, k) => this.hud.text(c, t, k) });
     this.fx.camera = this.camera; if (this.input.touch) this.fx.density = 0.55; this.lamps = Array.from({ length: this.input.touch ? 3 : 5 }, () => { const l = new THREE.PointLight('#ff9a4a', 0, 17, 1.7); this.scene.add(l); return l; });
-    this.prefs = loadPrefs(); this.quality = this.prefs.quality ?? 'auto'; this.audio.levels = levelsFrom(this.prefs.levels); this.look = { speed: 1, shake: 1, flip: false, subs: true, ...this.prefs.play }; this.gfx = { ...GFX.high }; this.frameAvg = 16; this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null; this.treasure = new Treasure(this); this.homes = new Homes(this); this.abyss = new Abyss(this);
+    this.prefs = loadPrefs(); this.quality = this.prefs.quality ?? 'auto'; this.audio.levels = levelsFrom(this.prefs.levels); this.look = { speed: 1, shake: 1, flip: false, subs: true, ...this.prefs.play }; this.gfx = { ...GFX.high }; this.tempo = new Tempo(this.prefs.fps ?? 'auto', this.prefs.auto?.cap ?? 120); this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null; this.treasure = new Treasure(this); this.homes = new Homes(this); this.abyss = new Abyss(this);
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 14, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vY; void main(){vY=position.y/26.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float vY; void main(){ float a=pow(1.-vY,2.)*.34; gl_FragColor=vec4(vec3(1.,.78,.34)*a,a);}' })); this.beam.visible = false; this.scene.add(this.beam);
     this.reset(); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.setQuality(this.quality); addEventListener('pointerdown', (e) => this.menuPoke(e)); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); });
     this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // telefón po uspaní zahodí grafickú pamäť; postup je uložený
@@ -159,11 +161,12 @@ export class Game {
   loadMenu() { this.zone = buildZone('menu', {}, this.scene); this.fx.heightAt = this.zone.map.heightAt; this.setMood('menu'); this.audio.setZone('menu'); this.menuFocus = null; this.menuRigs = [['mussuh', -1.55, 0.1, 0.22], ['gadin', 0, 0.55, 0], ['belle', 1.5, 0.15, -0.25], ['pirri', 0.72, 1.35, -0.2]].map(([m, x, z, y]) => { const r = makeRig(m); r.group.position.set(x, 0, z); r.group.rotation.y = y; this.scene.add(r.group); r.id = m; return r; }); this.snapCam = true; this.beam.visible = false; }
   dropMenu() { for (const r of this.menuRigs) { this.scene.remove(r.group); r.dispose(); } this.menuRigs = []; }
   newGame(hero) { this.immerse(); this.wipeSave(); this.begin({ hero, step: 0 }); } continueGame() { this.immerse(); this.begin(this.savedGame()); }
-  /** Na dotyku celá obrazovka na šírku a displej, ktorý nezhasne. Čo prehliadač nepodporuje, to sa preskočí. */
-  async immerse() {
-    if (!this.input.touch) return; const wake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; wake(); if (!this.wakeOn) { this.wakeOn = true; document.addEventListener('visibilitychange', wake); }
-    try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* hrá sa ďalej v okne */ }
+  /** Na dotyku celá obrazovka na šírku a displej, ktorý nezhasne. Kto celú obrazovku vypol tlačidlom, ostane v okne. */
+  immerse() {
+    if (this.prefs.full ?? this.input.touch) setFull(true, this.input.touch); if (!this.input.touch || this.wakeOn) return;
+    const wake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; wake(); this.wakeOn = true; document.addEventListener('visibilitychange', wake);
   }
+  toggleFull() { const on = !isFull(); this.savePrefs({ full: on }); return setFull(on, this.input.touch); }
   begin(s) {
     this.audio.start(); this.audio.play('quest'); Screens.closeScreen(); this.state = 'load';
     return this.fade(() => { this.dropMenu(); if (this.party) for (const c of this.party) this.dropView(c); this.clearZone(); this.reset(); Object.assign(this.prog, s.prog ?? {}); this.hope = s.hope ?? 0; this.flags = s.flags ?? {}; delete this.flags.final; this.perks = s.perks ?? {}; this.usedProps = s.usedProps ?? {}; this.triggers.done = s.triggers ?? {}; this.quests.step = s.step ?? 0; this.quests.side = s.side ?? {}; this.bag = new Bag(data.items, data.zones, s.hero, s.bag); this.makeParty(s.hero); const zone = s.zone ?? this.quests.current.zone; this.setZone(zone); this.state = 'play'; this.hud.show(true); this.input.setEnabled(true); this.bus.emit('zone:enter', { zone }); this.quests.enterZone(zone); }, data.zones[s.zone ?? 'mesto'].name);
@@ -239,11 +242,13 @@ export class Game {
     }
   }
 
+  /** Čas pre animáciu postavy: vzdialeným stačí šesťdesiat póz za sekundu aj na rýchlejšom displeji. */
+  beat(c, dt) { c.poseT = (c.poseT ?? 0) + dt; if (c.poseT < 0.0125 && dist2(c.pos, this.hero.pos) > 14) return 0; const t = c.poseT; c.poseT = 0; return t; }
   syncViews(dt) {
-    for (const c of this.combat.chars) { const r = c.view; if (!r) continue; const g = r.group; g.position.copy(c.pos); if (c.hover) g.position.y -= 0.6; if (c.riseT > 0) { c.riseT -= dt; g.position.y -= Math.max(0, c.riseT / 1.1) * 1.9; } c.vy = c.vy === undefined ? c.yaw : c.vy + angDiff(c.vy, c.yaw) * (1 - Math.exp(-16 * dt)); g.rotation.y = c.vy; const sp = c.dash ? 2 : Math.min(c.speedNow ?? 0, 12); c.idleT = sp > 0.3 ? 0 : (c.idleT ?? 0) + dt; const o = { speed: this.dialogue.active ? 0 : sp, guard: c.team === 'enemy' ? !!c.ai.awake : this.fighting, idle: c.idleT }; this.face(c, o, c.vy); if (g.visible || c === this.hero) (r.kind === 'dragon' ? animateDragon : r.kind === 'cat' || r.kind === 'wolf' ? animateBeast : animateHuman)(r, c, dt, o); if (r.b.weapon) { r.b.weapon.scale.setScalar(c.swordOut ? 0.001 : 1); this.weaponTrail(c, r); }
+    for (const c of this.combat.chars) { const r = c.view; if (!r) continue; const g = r.group; g.position.copy(c.pos); if (c.hover) g.position.y -= 0.6; if (c.riseT > 0) { c.riseT -= dt; g.position.y -= Math.max(0, c.riseT / 1.1) * 1.9; } c.vy = c.vy === undefined ? c.yaw : c.vy + angDiff(c.vy, c.yaw) * (1 - Math.exp(-16 * dt)); g.rotation.y = c.vy; const sp = c.dash ? 2 : Math.min(c.speedNow ?? 0, 12); c.idleT = sp > 0.3 ? 0 : (c.idleT ?? 0) + dt; const o = { speed: this.dialogue.active ? 0 : sp, guard: c.team === 'enemy' ? !!c.ai.awake : this.fighting, idle: c.idleT }; this.face(c, o, c.vy); const bt = g.visible || c === this.hero ? this.beat(c, dt) : 0; if (bt) (r.kind === 'dragon' ? animateDragon : r.kind === 'cat' || r.kind === 'wolf' ? animateBeast : animateHuman)(r, c, bt, o); if (r.b.weapon) { r.b.weapon.scale.setScalar(c.swordOut ? 0.001 : 1); this.weaponTrail(c, r); }
       if (c.corpseT > 2.6) g.position.y -= (c.corpseT - 2.6) * 0.9; const u = r.material.userData.u, f = c.hitT > 0 ? Math.min(0.32, c.hitT * 1.8) : 0; u.uFlash.value.setRGB(f, f * 0.55, f * 0.4); const buff = c.buffs.find((b) => b.color && !b.mods.invisible); if (buff && f <= 0) u.uFlash.value.set(buff.color).multiplyScalar(0.05 + Math.sin(this.time * 9) * 0.02 + (buff.mods.invulnerable ? 0.16 : 0)); u.uGlow.value = c.stat('glow', 0) ? 3.2 : 1; const ghost = c.invisible || this.hides(c); r.ghost(ghost); u.uFade.value = ghost ? 0.18 : 1;
       if (c.shield > 0 && !c.dome) { c.dome = new THREE.Mesh(new THREE.SphereGeometry(1.25, 28, 18), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN,vV; void main(){vec4 p=modelViewMatrix*vec4(position,1.); vN=normalMatrix*normal; vV=-p.xyz; gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 vN,vV; void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2); gl_FragColor=vec4(vec3(1.,.82,.4)*(f*1.5+.05),f);}' })); this.scene.add(c.dome); } if (c.dome) { c.dome.visible = c.shield > 0; c.dome.position.copy(c.pos).setY(c.pos.y + 1); } }
-    const h = this.hero; for (const n of this.npcs) { const d = dist2(n.pos, h.pos), w = d < (n.path ? 2.8 : 5) ? yawTo(n.pos, h.pos) : n.yaw0; n.yaw += angDiff(n.yaw, w) * (1 - Math.exp(-4 * dt)); n.rig.group.rotation.y = n.yaw; if (d < 45 && n.rig.group.visible) { const o = { speed: this.dialogue.active ? 0 : n.v ?? 0, idle: 0 }; this.face(n, o, n.yaw); if (o.look === undefined && d < 7) { o.look = angDiff(n.yaw, yawTo(n.pos, h.pos)); if (Math.abs(o.look) > 1.5) o.look = undefined; } animateHuman(n.rig, STILL, dt, o); } n.offer = !!this.quests.sideFor(n.id); if (n.offer && !n.mark) { n.mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.13).scale(1, 1.8, 1), new THREE.MeshBasicMaterial({ color: '#ffd25e' })); this.scene.add(n.mark); } if (n.mark) { n.mark.visible = n.offer && !this.dialogue.active; n.mark.position.set(n.pos.x, n.pos.y + 2.25 * (n.scale ?? 1) + (n.scale ? 0.35 : 0) + Math.sin(this.time * 3) * 0.06, n.pos.z); n.mark.rotation.y += dt * 2; } } for (const p of this.props) if (p.rig && p.group.visible) animateHuman(p.rig, p.still ?? STILL, dt, { speed: p.t > 0 ? 3 : 0, idle: 0 }); this.birds?.update(dt, this.time);
+    const h = this.hero; for (const n of this.npcs) { const d = dist2(n.pos, h.pos), w = d < (n.path ? 2.8 : 5) ? yawTo(n.pos, h.pos) : n.yaw0; n.yaw += angDiff(n.yaw, w) * (1 - Math.exp(-4 * dt)); n.rig.group.rotation.y = n.yaw; if (d < 45 && n.rig.group.visible) { const o = { speed: this.dialogue.active ? 0 : n.v ?? 0, idle: 0 }; this.face(n, o, n.yaw); if (o.look === undefined && d < 7) { o.look = angDiff(n.yaw, yawTo(n.pos, h.pos)); if (Math.abs(o.look) > 1.5) o.look = undefined; } const bt = this.beat(n, dt); if (bt) animateHuman(n.rig, STILL, bt, o); } n.offer = !!this.quests.sideFor(n.id); if (n.offer && !n.mark) { n.mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.13).scale(1, 1.8, 1), new THREE.MeshBasicMaterial({ color: '#ffd25e' })); this.scene.add(n.mark); } if (n.mark) { n.mark.visible = n.offer && !this.dialogue.active; n.mark.position.set(n.pos.x, n.pos.y + 2.25 * (n.scale ?? 1) + (n.scale ? 0.35 : 0) + Math.sin(this.time * 3) * 0.06, n.pos.z); n.mark.rotation.y += dt * 2; } } for (const p of this.props) if (p.rig && p.group.visible) animateHuman(p.rig, p.still ?? STILL, dt, { speed: p.t > 0 ? 3 : 0, idle: 0 }); this.birds?.update(dt, this.time);
   }
   weaponTrail(c, r) {
     const a = c.anim, on = !!a && SWING.has(a.name) && r.blade && a.t / a.dur > a.windup * 0.8 && a.t / a.dur < a.windup + 0.34; if (!on && !this.fx.trails.has(c.uid)) return;
@@ -340,7 +345,7 @@ export class Game {
   /** Predvoľby sú v render/gfx.js. Automaticky ide od vysokej nadol podľa plynulosti, vlastná berie hodnoty hráča. */
   setQuality(q) {
     const dpr = devicePixelRatio || 1, own = q === 'custom'; this.quality = q; this.level = own || q === 'auto' ? 'high' : q; const G = { ...GFX[this.level], ...(own ? this.prefs.gfx : null) };
-    this.scale = own ? G.scale : q === 'high' ? Math.min(dpr, 2) : q === 'auto' ? Math.min(dpr, this.input.touch ? 1.25 : 1.5) : Math.min(dpr, G.scale); if (this.input.touch && !own) { G.particles *= 0.55; if (G.shadows) G.shadows = 1; } this.setGfx(G); this.frameAvg = 18; this.adaptT = 0; const A = this.prefs.auto; if (q === 'auto' && A && GFX[A.level]) { if (A.level !== 'high') this.setLevel(A.level); this.scale = Math.min(this.scale, A.scale); } this.resize();
+    this.scale = own ? G.scale : q === 'high' ? Math.min(dpr, 2) : q === 'auto' ? Math.min(dpr, this.input.touch ? 1.25 : 1.5) : Math.min(dpr, G.scale); if (this.input.touch && !own) { G.particles *= 0.55; if (G.shadows) G.shadows = 1; } this.setGfx(G); const A = this.prefs.auto; this.floor = false; this.tempo.cap = A?.cap ?? 120; this.tempo.clear(600); if (q === 'auto' && GFX[A?.level]) { if (A.level !== 'high') this.setLevel(A.level); this.scale = Math.min(this.scale, A.scale); } this.resize();
   }
   setLevel(l) { this.level = l; this.setGfx({ ...GFX[l], particles: GFX[l].particles * (this.input.touch ? 0.55 : 1) }); }
   setGfx(G) {
@@ -355,12 +360,16 @@ export class Game {
       for (const m of [o.material].flat()) { if (!m?.isMeshStandardMaterial) continue; const f = (m.userData.full ??= { normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, envMapIntensity: m.envMapIntensity }); if (!!m.userData.low === low) continue; m.userData.low = low; for (const k of ['normalMap', 'roughnessMap', 'metalnessMap']) m[k] = low ? null : f[k]; m.needsUpdate = true; }
     });
   }
-  /** Pri nízkom FPS najprv klesá rozlíšenie, potom úroveň grafiky. */
-  adapt(ms) {
-    if (this.quality !== 'auto' || this.state !== 'play') return; this.frameAvg = this.frameAvg * 0.96 + ms * 0.04; this.adaptT = (this.adaptT ?? 0) + ms; if (this.adaptT < 2000 || this.frameAvg <= 27) return;
-    const l = this.level; if (l === 'high' && this.scale > 1) this.scale = Math.max(0.95, this.scale - 0.2); else if (l === 'high') { this.setLevel('medium'); this.scale = Math.min(this.scale, 0.9); } else if (l === 'medium' && this.scale > 0.72) this.scale = 0.7; else if (l === 'medium') { this.setLevel('low'); this.scale = 0.6; } else if (this.scale > 0.5) this.scale = 0.5; else return;
-    this.resize(); this.adaptT = 0; this.frameAvg = 18; this.savePrefs({ auto: { level: this.level, scale: this.scale } }); // nabudúce už začne tu
+  /** Keď hra dlhšie nestíha, najprv na chvíľu prestane kresliť a premeria displej: možno ho spomalil len systém pri slabej batérii. */
+  adapt(ms) { if (this.state !== 'play' || this.probe || this.floor || (this.quality !== 'auto' && (this.tempo.want !== 'auto' || this.tempo.goal <= 60))) return; const avg = this.tempo.judge(ms); if (avg) this.probe = { list: [], avg }; }
+  /** Pri automatike ubúda v poradí: rozlíšenie nad 100 %, tempo na 60, rozlíšenie, úroveň grafiky. Pevne zvolené tempo ostáva a ustupuje iba grafika. */
+  ease() {
+    const T = this.tempo, l = this.level, auto = this.quality === 'auto'; T.clear(600);
+    if (auto && l === 'high' && this.scale > 1) this.scale = 1; else if (T.want === 'auto' && T.goal > 60) T.cap = 60; else if (!auto) { this.floor = true; return; }
+    else if (l === 'high' && this.scale > 0.9) this.scale = 0.85; else if (l === 'high') this.setLevel('medium'); else if (l === 'medium' && this.scale > 0.72) this.scale = 0.7; else if (l === 'medium') { this.setLevel('low'); this.scale = 0.6; } else if (this.scale > 0.5) this.scale = 0.5; else { this.floor = true; return; }
+    this.resize(); this.savePrefs({ auto: { ...(auto ? { level: this.level, scale: this.scale } : this.prefs.auto), cap: T.cap } }); // nabudúce už začne tu
   }
+  setFps(want) { this.tempo.want = want; this.savePrefs({ fps: want, auto: null }); this.setQuality(this.quality); }
   /** Prehliadač hlási časy snímok s odchýlkou niekoľkých milisekúnd. Krok hry preto ide podľa ustálenej dĺžky snímky a rozdiel sa dobieha nebadane. */
   pace(ms) {
     const h = (this.beats ??= []); h.push(ms); if (h.length > 11) h.shift(); const s = [...h].sort((a, b) => a - b), k = s.length >> 2, mid = s.slice(k, s.length - k), m = mid.reduce((a, b) => a + b, 0) / mid.length;
@@ -368,11 +377,19 @@ export class Game {
   }
   frame(now) {
     const ms = clamp(now - (this.last ?? now), 0, 200); this.last = now; const dt = this.pace(ms) / 1000; if (!this.zone || this.state === 'load') return;
-    if (this.hero && this.state !== 'menu') { if (this.state !== 'pause') this.advance(dt); else if (this.show) this.pose(dt); } else this.menuCamera(dt); tickWind(this.time); if (this.noRender) return;
-    if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.composer.render(dt); if (!document.hidden) this.adapt(ms);
+    if (this.hero && this.state !== 'menu') { if (this.state !== 'pause') this.advance(dt); else if (this.show) this.pose(dt); } else this.menuCamera(dt); tickWind(this.time); if (this.noRender || this.probe) return;
+    const sh = this.renderer.shadowMap; sh.autoUpdate = ms > 12 || (this.odd = !this.odd); // nad 80 snímok stačí tiene prekresliť každú druhú
+    if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.composer.render(dt); sh.autoUpdate = true; if (!document.hidden) this.adapt(ms);
   }
   advance(dt) { this.step(dt); if (!this.hero || !this.zone) return; this.syncViews(dt); this.updateCamera(dt); this.soundscape(dt); this.fx.listener.copy(this.hero.pos); this.fx.update(dt); this.updateLights(dt, this.hero.pos); this.env.update(dt, this.hero.pos); this.hud.update(dt); }
-  async start() { await document.fonts?.ready; this.loadMenu(); this.warm(); this.state = 'menu'; Screens.title(this); const loop = (t) => { requestAnimationFrame(loop); this.frame(t); }; requestAnimationFrame(loop); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
+  loop(t) {
+    requestAnimationFrame((q) => this.loop(q)); const T = this.tempo, raw = t - (this.lastRaw ?? t), P = this.probe; this.lastRaw = t;
+    if (P) { P.list.push(raw); if (P.list.length >= PROBE) { this.probe = null; T.probed(P.list); if (T.slow(P.avg)) this.ease(); else T.clear(600); } } else T.raw(raw);
+    if (P || T.due(t - (this.last ?? 0))) this.frame(t);
+  }
+  /** Frekvencia displeja sa meria pred načítaním, kým je grafická karta voľná. */
+  measure() { return new Promise((ok) => { const l = []; let a; const f = (t) => { if (a !== undefined) l.push(t - a); a = t; if (l.length < PROBE) requestAnimationFrame(f); else ok(this.tempo.probed(l)); }; requestAnimationFrame(f); setTimeout(ok, 600); }); }
+  async start() { await Promise.all([document.fonts?.ready, this.measure()]); this.loadMenu(); this.warm(); this.state = 'menu'; Screens.title(this); requestAnimationFrame((t) => this.loop(t)); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
 }
 /** Zvuk pri začatí schopnosti; samotný zásah si pridá svoj. */
 const CAST = { bodnutie: 'thrust', drvivy_sek: 'heavy', hodenie_meca: 'throw', superrychlost: 'haste', stit: 'shieldup', rozziarenie_meca_a_stitu: 'crown', neviditelnost: 'vanish', carovne_steny: 'crystal', dashkick: 'kick', vybusna_strela: 'fuse', neznicitelna_korunka: 'crown', korunka: 'crown', dazd_sipov: 'volley', premena_na_draka: 'magic', premena_na_temneho_vlka: 'howl', zemetrasenie: 'heavy' };
