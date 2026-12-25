@@ -4,14 +4,15 @@
     { "who": "belle", "text": "Pred rokmi zvrhol môjho otca a vzal si jeho korunu. Dnes ju beriem späť." },
     { "who": "gadin", "text": "Môj meč patril tvojmu otcovi, princezná. Teraz patrí tebe." },
     { "who": "mussuh", "text": "Les mi šepká, že kráľ nie je sám. Pod hradom horí oheň, ktorý nezapálil človek." },
-    { "who": "pirri", "text": "Tak dosť rečí. Najprv námestie. Pohyb máš na WASD alebo na ľavej páčke. A neboj sa o mňa, mne sa umrieť nedá. Skúšala som." }
+    { "who": "pirri", "text": "Tak dosť rečí. Najprv námestie. A neboj sa o mňa, mne sa umrieť nedá. Skúšala som." }
   ],
+  "pozehnanie": [{"who": "neala", "text": "Jazero si ťa pamätá. Vstaň."}],
   "radim": [
     { "who": "radim", "text": "Ten diamantový meč som koval ja, ešte pre starého kráľa. Kto ho nesie, je u mňa doma." },
     { "who": "gadin", "text": "Radim! Mysleli sme, že ťa obesili." },
     { "who": "radim", "text": "Kto by im potom koval podkovy? Počúvajte. V lese sa zbierajú povstalci, ale hladujú. Vojaci im ukradli tri bedne zásob." },
     { "who": "radim", "text": "Prineste ich späť a ja vám ukážem, ako sa dostať za Severnú bránu." },
-    { "who": "pirri", "text": "Kým to nájdeme: stlač U alebo ťukni na Vylepšenia. Za skúsenosti dostávaš body." }
+    { "who": "pirri", "text": "Kým to nájdeme: otvor si Vylepšenia. Za skúsenosti dostávaš body." }
   ],
   "vargo_koniec": [
     { "who": "vargo", "text": "Dosť… Kľúč je váš. Mám v meste dcéru. Slúžil som, aby jedla." },

@@ -4,10 +4,11 @@ export class DialogueSystem {
   get active() { return !!this.lines; }
   get current() { return this.lines?.[this.i] ?? null; }
 
-  play(id, onEnd) {
-    if (!this.data[id]) throw new Error(`Neznámy dialóg: ${id}`);
-    if (this.active) { this.waiting.push([id, onEnd]); return; }
-    this.id = id; this.lines = this.data[id].filter((l) => !l.if || this.flag(l.if)); this.i = 0; this.onEnd = onEnd;
+  /** `lines` dovolí prehrať aj krátku repliku mimo hlavných dialógov, napríklad pozdrav mešťana. */
+  play(id, onEnd, lines) {
+    if (!lines && !this.data[id]) throw new Error(`Neznámy dialóg: ${id}`);
+    if (this.active) { this.waiting.push([id, onEnd, lines]); return; }
+    this.id = id; this.lines = (lines ?? this.data[id]).filter((l) => !l.if || this.flag(l.if)); this.i = 0; this.onEnd = onEnd;
     this.bus.emit('dialogue:start', { id }); this.show();
   }
   show() { const l = this.current; this.bus.emit('dialogue:line', { who: l.who, text: this.format(l.text), choices: l.choices?.map((c) => this.format(c.text)) }); }

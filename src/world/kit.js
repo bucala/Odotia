@@ -170,7 +170,7 @@ export function grass(list) {
   const g0 = rng(77), items = LITE ? list.filter((_, i) => i % 5 < 3).map(([x, y, z, s, n]) => [x, y, z, s * 1.2, n]) : list.flatMap((it) => { const o = [it]; const a = g0() * 6.28; o.push([it[0] + Math.cos(a) * 0.34, it[1], it[2] + Math.sin(a) * 0.34, it[3] * (0.55 + g0() * 0.35), it[4]]); return o; });
   blade ??= grassTexture(); const q = [0, 0.8, 1.6, 2.4].map((a) => new THREE.PlaneGeometry(0.95, 0.52, 1, 2).translate(0, 0.25, 0).rotateY(a)), geo = mergeGeometries(q), n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
   const m = new THREE.InstancedMesh(geo, sway(new THREE.MeshStandardMaterial({ map: blade, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }), 0.12), items.length), c = new THREE.Color(), r = rng(31);
-  items.forEach(([x, y, z, s, snow = 0], i) => { M4.compose(V.set(x, y - 0.03, z), Q.setFromEuler(E.set(0, r() * 6.3, 0)), new THREE.Vector3(s, s * (0.7 + r() * 0.6), s)); m.setMatrixAt(i, M4); c.setHSL(0.12 + noise(x * 0.13 + 50, z * 0.13 + 50) * 0.13, 0.45, 0.82 + r() * 0.3).multiplyScalar(1.5).lerp(new THREE.Color('#ffffff'), snow); m.setColorAt(i, c); }); m.receiveShadow = true; m.frustumCulled = false; return m;
+  items.forEach(([x, y, z, s, snow = 0], i) => { M4.compose(V.set(x, y - 0.03, z), Q.setFromEuler(E.set(0, r() * 6.3, 0)), new THREE.Vector3(s, s * (0.7 + r() * 0.6), s)); m.setMatrixAt(i, M4); c.setHSL(0.12 + noise(x * 0.13 + 50, z * 0.13 + 50) * 0.13, 0.45, 0.82 + r() * 0.3).multiplyScalar(1.5).lerp(new THREE.Color('#ffffff'), snow); m.setColorAt(i, c); }); m.receiveShadow = true; m.frustumCulled = false; m.userData.grass = true; return m;
 }
 
 /** Voda alebo láva s animovaným povrchom. */

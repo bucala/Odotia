@@ -16,7 +16,7 @@ Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a 
 
 ## Hrať
 
-**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 6,5 MB a po stiahnutí nepotrebuje internet.
+**[Stiahnuť hru (docs/index.html)](docs/index.html)**: na otvorenej stránke ťukni na ikonu sťahovania (*Download raw file*). Súbor má okolo 12 MB a po stiahnutí nepotrebuje internet.
 
 <details name="hrat">
 <summary><b>Na počítači</b></summary>
@@ -30,7 +30,7 @@ Otvor stiahnutý `index.html` dvojklikom v prehliadači s WebGL 2 (aktuálny Chr
 
 1. Stiahni `index.html` a otvor ho zo Stiahnutých súborov v prehliadači Chrome.
 2. Otoč telefón na šírku a spusti hru. Kde to prehliadač dovolí, prepne sa na celú obrazovku.
-3. Ak hra seká, daj **Pauza** a zníž kvalitu grafiky.
+3. Ak hra seká, daj **Pauza** a prepni grafiku na *Strednú* alebo *Nízku*.
 
 </details>
 
@@ -207,6 +207,19 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje 
 
 </details>
 
+## Grafika a zvuk
+
+Nastavenia sú v ponuke **Pauza** a hra si ich pamätá.
+
+| Grafika | Čo robí |
+| --- | --- |
+| Automaticky | začne na vysokej a pri nízkom FPS sama ide nižšie |
+| Vysoká | tiene, žiara, hmla a plné rozlíšenie |
+| Stredná | bez tieňov a efektov obrazu, nižšie rozlíšenie |
+| Nízka | najplynulejšia: jednoduchšie povrchy, redšia tráva, menej svetiel a častíc |
+
+Všetky dialógy a hlášky majú slovenský dabing. Dá sa vypnúť, titulky ostanú. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
+
 ## Dva konce
 
 Na konci ti dajú na výber. Čo urobíš?
@@ -254,6 +267,7 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
+| `src/core/` | ovládanie, zvuk, dabing, udalosti |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
 | `src/render/` | modely postáv, animácie, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
@@ -268,21 +282,24 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect` alebo `interact`.
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Zvukový efekt:** recept pridaj do `src/core/sounds.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
 </details>
 
 <details>
-<summary><b>Grafické podklady a licencie</b></summary>
+<summary><b>Podklady a licencie</b></summary>
 
-Všetko, čo sa sťahuje z iných zdrojov, je pod licenciou CC0. Pripravené dáta sú v `src/assets/`, na spustenie hry netreba nič ďalšie.
+Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v `src/assets/`, na spustenie hry netreba nič ďalšie.
 
 | Dáta | Pôvod | Ako vznikli |
 | --- | --- | --- |
 | telá, tváre, pokožka, vlasy (`src/assets/humans/`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier; vlasy Elvaerwyn, culturalibre a ďalší), z balíka `ara3d-data` | `python3 -I tools/bake_humans.py <priečinok assets> src/assets/humans` |
 | pohyby (`clips.json`) | Quaternius, z balíka `@netforge/asset-library-files` | `node tools/bake_clips.mjs <priečinok lowpoly>` |
+| dabing (`src/assets/voice/`) | syntéza [Supertonic 3](https://github.com/supertone-inc/supertonic) (kód MIT, model OpenRAIL-M) cez `sherpa-onnx`; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Hudba, zvuky boja a prostredia vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

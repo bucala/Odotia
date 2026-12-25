@@ -1,27 +1,68 @@
-/** Celý zvuk vzniká vo WebAudio; hra nepotrebuje žiadne zvukové súbory. */
+/** Efekty aj hudbu si hra vyrobí sama (sounds.js), jedinou nahrávkou je slovenský dabing v assets/voice. */
+import { BEDS, SFX, Synth } from './sounds.js';
+import { voiceKey } from '../data/lines.js';
+import pack from '../assets/voice/hlasy.bin?inline';
+import index from '../assets/voice/hlasy.json';
+
 const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]] };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
+const RATE = 24000, HEAR = 26;
+
 export class Audio {
-  constructor() { this.volume = 0.7; this.last = {}; this.combat = 0; }
+  constructor() { this.volume = 0.7; this.voiceOn = true; this.last = {}; this.combat = 0; this.bank = {}; this.beds = {}; this.mix = {}; this.live = 0; this.ear = null; this.yaw = 0; }
   start() {
-    if (this.ctx) { this.ctx.resume?.(); return; }
+    if (this.ctx) { if (!document.hidden) this.ctx.resume?.(); return; }
     const AC = window.AudioContext ?? window.webkitAudioContext; if (!AC) return;
-    const c = (this.ctx = new AC()); this.out = c.createGain(); this.out.gain.value = this.volume; const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    const c = (this.ctx = new AC()), bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.out); return g; }; this.out = c.createGain(); this.out.gain.value = this.volume; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; this.out.connect(comp).connect(c.destination);
     const len = c.sampleRate * 2, b = (this.noise = c.createBuffer(1, len, c.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const ir = c.createBuffer(2, c.sampleRate * 2.6, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 3; } this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = 0.4; this.rev.connect(rg).connect(this.out);
-    this.music = c.createGain(); this.music.gain.value = 0.16; this.music.connect(this.out); this.music.connect(this.rev); this.next = c.currentTime + 0.1; this.bar = 0; this.timer = setInterval(() => this.schedule(), 400);
+    const ir = c.createBuffer(2, c.sampleRate * 2.2, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 3; } this.rev = c.createConvolver(); this.rev.buffer = ir; this.wet = bus(0.3); this.rev.connect(this.wet);
+    this.sfx = bus(0.9); this.amb = bus(0.55); this.voice = bus(1.5); this.music = bus(0.16); this.music.connect(this.rev); this.send = c.createGain(); this.send.gain.value = 0.35; this.sfx.connect(this.send).connect(this.rev);
+    this.next = c.currentTime + 0.1; this.bar = 0; this.timer = setInterval(() => this.schedule(), 400); document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend?.() : c.resume?.())); this.cook();
+  }
+  /** Vyrenderuje všetky efekty a slučky na pozadí, najčastejšie zvuky prvé. */
+  async cook() {
+    const OC = window.OfflineAudioContext ?? window.webkitOfflineAudioContext; if (!OC) return; const n = this.noise.getChannelData(0);
+    const make = async (dur, fn, gain) => { const c = new OC(1, Math.ceil(dur * RATE), RATE), nb = c.createBuffer(1, n.length, RATE), g = c.createGain(); nb.getChannelData(0).set(n); g.gain.value = 0.8; g.connect(c.destination); fn(new Synth(c, g, nb)); const b = await c.startRendering(), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); if (p > 0) for (let i = 0, k = gain / p; i < d.length; i++) d[i] *= k; return b; };
+    const jobs = Object.entries(SFX).flatMap(([id, [dur, vol, fn, count]]) => { this.bank[id] = []; return Array.from({ length: count }, () => async () => this.bank[id].push(await make(dur, fn, vol))); }); while (jobs.length) await Promise.all(jobs.splice(0, 12).map((j) => j()));
+    for (const [id, [L, fn, seed]] of Object.entries(BEDS)) {
+      const F = 1.2, r = fn ? (await make(L + F, (s) => fn(s, L + F), 0.7)).getChannelData(0) : new Float32Array(Math.ceil((L + F) * RATE)), src = r.slice();
+      if (seed) { const g = (await Promise.all(Array.from({ length: seed.kinds }, () => make(seed.dur, seed.fn, 1)))).map((b) => b.getChannelData(0)); for (let i = 0; i < seed.n; i++) { const d = g[i % g.length], at = Math.floor(Math.random() * (src.length - d.length)), v = seed.v * (0.25 + 0.75 * Math.random() ** 2); for (let k = 0; k < d.length; k++) src[at + k] += d[k] * v; } }
+      const N = Math.floor(L * RATE), f = Math.floor(F * RATE), b = this.ctx.createBuffer(1, N, RATE), d = b.getChannelData(0); let p = 0.01; for (let i = 0; i < N; i++) { const k = Math.min(1, i / f); d[i] = src[i] * Math.sqrt(k) + (i < f ? src[N + i] * Math.sqrt(1 - k) : 0); p = Math.max(p, Math.abs(d[i])); } for (let i = 0; i < N; i++) d[i] *= 0.7 / p; this.beds[id] = { b };
+    }
+    this.ready = true; this.setBeds(this.mix);
   }
   setVolume(v) { this.volume = v; if (this.out) this.out.gain.value = v; }
-  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; }
-  /** Zvuky prostredia: v lese spievajú vtáky, v meste občas zakráka vrana. */
-  ambience(dt) {
-    if ((this.ambT -= dt) > 0) return; const t = this.ctx.currentTime + 0.02, r = Math.random;
-    if (this.zone === 'les') { this.ambT = this.combat > 0 ? 2 + r() * 3 : 0.5 + r() * 1.7; this.song(t, Math.floor(r() * 5), 0.028 + r() * 0.05, r() * 1.6 - 0.8); }
-    else if (this.zone === 'mesto') { this.ambT = 9 + r() * 13; this.caw(t, 0.1 + r() * 0.1, r() * 1.6 - 0.8); }
-    else this.ambT = 5;
+  setZone(z) { this.zone = z; this.bar = 0; this.ambT = 2; this.spotT = 4; if (this.wet) this.wet.gain.value = { podsvetie: 0.6, hrad: 0.42 }[z] ?? 0.22; if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
+  /** Hlasitosť slučiek prostredia; slučka, ktorú nepočuť, sa zastaví. */
+  setBeds(mix) {
+    this.mix = mix; if (!this.ready) return; const t = this.ctx.currentTime;
+    for (const [id, e] of Object.entries(this.beds)) { const v = mix[id] ?? 0; if (v > 0.01 && !e.src) { e.src = this.ctx.createBufferSource(); e.src.buffer = e.b; e.src.loop = true; e.g = this.ctx.createGain(); e.g.gain.value = 0; e.src.connect(e.g).connect(this.amb); e.src.start(t, Math.random() * e.b.duration); } if (!e.src) continue; e.g.gain.setTargetAtTime(v, t, 0.6); if (v <= 0.01) { e.quiet = (e.quiet ?? 0) + 1; if (e.quiet > 14) { e.src.stop(); e.src = null; e.quiet = 0; } } else e.quiet = 0; }
   }
-  spot(pan) { const c = this.ctx, g = c.createGain(); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.out); p.connect(this.rev); } else { g.connect(this.out); g.connect(this.rev); } return g; }
+  /** Občasné zvuky miesta: vtáky, vrany, pes, zvon, výheň, sova, kvapky, vzdychy. */
+  ambience(dt) {
+    if (!this.ear) return; const t = this.ctx.currentTime + 0.02, r = Math.random, calm = !(this.combat > 0), far = (list, v = 0.5) => { const n = list[Math.floor(r() * list.length)]; this.play(n, null, v * (0.5 + r() * 0.5), r() * 1.6 - 0.8); };
+    if ((this.ambT -= dt) <= 0) { if (this.zone === 'les') { this.ambT = calm ? 0.5 + r() * 1.7 : 2 + r() * 3; this.song(t, Math.floor(r() * 5), 0.028 + r() * 0.05, r() * 1.6 - 0.8); } else if (this.zone === 'mesto' || this.zone === 'hrad') { this.ambT = (this.zone === 'hrad' ? 16 : 9) + r() * 13; this.caw(t, 0.1 + r() * 0.1, r() * 1.6 - 0.8); } else this.ambT = 5; }
+    if ((this.spotT -= dt) <= 0 && calm) { const z = this.zone; this.spotT = z === 'podsvetie' ? 1.5 + r() * 4 : 5 + r() * 9; if (z === 'mesto') far(['dog', 'hen', 'hen', 'creak', 'bell']); else if (z === 'les') far(['pecker', 'pecker', 'owl', 'creak', 'howl'], 0.4); else if (z === 'hrad') far(['chain', 'creak', 'owl', 'bell', 'horn'], 0.35); else if (z === 'podsvetie') far(['moan', 'drip', 'bubble', 'bubble', 'crack'], 0.55); }
+  }
+  spot(pan) { const c = this.ctx, g = c.createGain(); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.amb); p.connect(this.rev); } else { g.connect(this.amb); g.connect(this.rev); } return g; }
+
+  /** Prehrá efekt. `pos` je miesto vo svete: podľa neho sa určí hlasitosť aj strana. */
+  play(name, pos = null, v = 1, pan = 0, rate = 1) {
+    const c = this.ctx, l = this.bank[name]; if (!c || c.state !== 'running' || !l?.length) return; const t = c.currentTime; if (t - (this.last[name] ?? -1) < 0.045) return;
+    if (pos && this.ear) { const dx = pos.x - this.ear.x, dz = pos.z - this.ear.z, d = Math.hypot(dx, dz); if (d > HEAR) return; v *= 1 / (1 + (d / 5.5) ** 2); if (d > 1.2) pan = (-(dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw)) / d) * 0.75; }
+    if (v < 0.02 || this.live > 26 || (this.live > 16 && v < 0.25)) return; this.last[name] = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = l[Math.floor(Math.random() * l.length)]; s.playbackRate.value = rate * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(this.sfx); } else g.connect(this.sfx); this.live++; s.onended = () => { this.live--; }; s.start();
+  }
+
+  /** Povie repliku a vráti jej dĺžku v sekundách; 0 znamená, že ostanú iba titulky. */
+  say(who, text) {
+    this.hush(); const e = index[voiceKey(who, text)], c = this.ctx; if (!e || !this.voiceOn || !c || c.state !== 'running' || !(this.volume > 0)) return 0;
+    const id = (this.sayId = (this.sayId ?? 0) + 1), at = (this.packAt ??= pack.indexOf(',') + 1), raw = atob(pack.slice(at + (e[0] / 3) * 4, at + ((e[0] + e[1]) / 3) * 4)), u = new Uint8Array(raw.length); for (let i = 0; i < u.length; i++) u[i] = raw.charCodeAt(i);
+    c.decodeAudioData(u.buffer).then((b) => { if (this.sayId !== id) return; const s = (this.talk = c.createBufferSource()); s.buffer = b; s.connect(this.voice); s.onended = () => { if (this.sayId === id) this.duck(false); }; s.start(); }, () => { this.duck(false); }); this.duck(true); return e[2] / 1000;
+  }
+  hush() { this.sayId = (this.sayId ?? 0) + 1; try { this.talk?.stop(); } catch { /* už dohral */ } this.talk = null; if (this.ctx) this.duck(false); }
+  duck(on) { const t = this.ctx.currentTime; this.music.gain.setTargetAtTime(on ? 0.07 : 0.16, t, 0.15); this.amb.gain.setTargetAtTime(on ? 0.3 : 0.55, t, 0.15); this.sfx.gain.setTargetAtTime(on ? 0.6 : 0.9, t, 0.15); }
+
   /** Jedna slabika spevu: čistý tón, ktorý kĺže cez zadané frekvencie. */
   note(out, t, dur, fs, v) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(fs[0], t); fs.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + (dur * (i + 1)) / (fs.length - 1))); this.env(g, t, Math.min(0.015, dur * 0.3), v, dur * 0.75); o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05); }
   song(t, kind, v, pan) {
@@ -53,34 +94,4 @@ export class Audio {
   pad(f, t, L, v) { const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + L * 0.35); g.gain.linearRampToValueAtTime(0, t + L); for (const d of [-5, 6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + L); } lp.connect(g).connect(this.music); }
   pluck(f, t, v) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; this.env(g, t, 0.01, v * 2, 1.3); o.connect(g).connect(this.music); o.start(t); o.stop(t + 1.5); }
   drum(t, v) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); this.env(g, t, 0.005, v * 2.4, 0.35); o.connect(g).connect(this.music); o.start(t); o.stop(t + 0.5); }
-  nz(t, dur, f0, f1, v, type = 'bandpass', q = 1) { const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); this.env(g, t, 0.008, v, dur); s.connect(f).connect(g); g.connect(this.out); g.connect(this.rev); s.start(t, Math.random()); s.stop(t + dur + 0.1); }
-  tn(t, dur, f0, f1, v, type = 'sine') { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); this.env(g, t, 0.008, v, dur); o.connect(g); g.connect(this.out); g.connect(this.rev); o.start(t); o.stop(t + dur + 0.1); }
-  play(name) {
-    const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime; if (t - (this.last[name] ?? -1) < 0.05) return; this.last[name] = t; const r = 0.9 + Math.random() * 0.2;
-    switch (name) {
-      case 'swing': this.nz(t, 0.16, 900 * r, 2600, 0.22); break;
-      case 'hit': this.nz(t, 0.12, 1800 * r, 500, 0.4); this.tn(t, 0.12, 190 * r, 70, 0.4); this.tn(t, 0.2, 2300 * r, 1800, 0.05, 'triangle'); break;
-      case 'hurt': this.tn(t, 0.2, 150 * r, 60, 0.5, 'triangle'); this.nz(t, 0.12, 500, 200, 0.3); break;
-      case 'smash': case 'boom': this.nz(t, 0.6, 700, 60, 0.9, 'lowpass'); this.tn(t, 0.5, 110 * r, 32, 0.8); break;
-      case 'nova': this.tn(t, 0.7, 260, 900, 0.25); this.nz(t, 0.7, 300, 3000, 0.35); this.tn(t, 0.6, 90, 35, 0.7); break;
-      case 'fire': this.nz(t, 0.45, 500 * r, 1500, 0.4, 'bandpass', 0.6); break;
-      case 'bow': this.tn(t, 0.09, 420 * r, 140, 0.3, 'triangle'); this.nz(t, 0.14, 3000, 1000, 0.16); break;
-      case 'magic': this.tn(t, 0.35, 480 * r, 920, 0.13); this.tn(t, 0.35, 724 * r, 1380, 0.08); break;
-      case 'zap': this.nz(t, 0.1, 5000, 2000, 0.3, 'highpass'); this.tn(t, 0.09, 1200 * r, 200, 0.12, 'sawtooth'); break;
-      case 'wind': this.nz(t, 1.6, 300, 900, 0.4, 'bandpass', 2); break;
-      case 'buff': [0, 4, 7, 12].forEach((n, i) => this.tn(t + i * 0.05, 0.4, hz(69 + n), hz(69 + n), 0.1)); break;
-      case 'roar': this.tn(t, 1.0, 130 * r, 48, 0.5, 'sawtooth'); this.nz(t, 1.0, 400, 120, 0.6, 'lowpass'); break;
-      case 'coo': for (const [d, f, l] of [[0, 330, 0.16], [0.2, 390, 0.34], [0.6, 320, 0.3]]) this.tn(t + d, l, f, f * 0.86, 0.07); break;
-      case 'flutter': for (let i = 0; i < 6; i++) this.nz(t + i * 0.055, 0.05, 1500 * r, 500, 0.09); break;
-      case 'horn': this.tn(t, 0.9, 196, 208, 0.13, 'sawtooth'); this.tn(t + 0.04, 0.9, 294, 311, 0.08, 'sawtooth'); break;
-      case 'portal': this.tn(t, 0.9, 90, 420, 0.3, 'sawtooth'); this.nz(t, 1.0, 250, 2400, 0.3, 'bandpass', 3); break;
-      case 'quake': this.nz(t, 1.7, 260, 45, 1.1, 'lowpass'); this.tn(t, 1.5, 62, 26, 0.9); for (let i = 0; i < 5; i++) this.nz(t + 0.15 + i * 0.2, 0.16, 500 * r, 120, 0.4, 'lowpass'); break;
-      case 'chain': for (let i = 0; i < 6; i++) this.tn(t + i * 0.05, 0.12, 1700 * r + i * 230, 1300, 0.07, 'square'); this.nz(t, 0.2, 3000, 900, 0.2); break;
-      case 'purr': for (let i = 0; i < 9; i++) this.tn(t + i * 0.055, 0.05, 62, 50, 0.4, 'triangle'); break;
-      case 'pickup': [0, 7, 12].forEach((n, i) => this.tn(t + i * 0.07, 0.35, hz(76 + n), hz(76 + n), 0.12, 'triangle')); break;
-      case 'quest': [0, 5, 9, 12, 17].forEach((n, i) => this.tn(t + i * 0.1, 0.8, hz(62 + n), hz(62 + n), 0.13, 'triangle')); break;
-      case 'ui': this.tn(t, 0.07, 900, 700, 0.07, 'triangle'); break;
-      case 'meow': this.tn(t, 0.32, 620 * r, 880 * r, 0.1, 'triangle'); break;
-    }
-  }
 }

@@ -116,7 +116,7 @@ function enemy(c, dt, w) {
     if (ph.bark) w.bus.emit('bark', { who: c.voice, text: ph.bark });
     if (ph.summon) w.summon(c, ph.summon);
     if (ph.buff) c.addBuff(`phase${i}`, ph.buff, 9999);
-    w.fx.ring(c.pos, 6, '#ff5030'); w.fx.shake(0.4); w.fx.sound('roar');
+    w.fx.ring(c.pos, 6, '#ff5030'); w.fx.shake(0.4); w.fx.sound(c.def.model === 'vespera' ? 'magic' : 'roar', c.pos);
   }
   const d = dist2(c.pos, t.pos) - t.radius, aim = { yaw: yawTo(c.pos, t.pos), target: t };
   c.ai.wait = (c.ai.wait ?? 0.3 + w.random() * 0.8) - dt;

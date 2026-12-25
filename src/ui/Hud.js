@@ -7,17 +7,21 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const SLOT_KEYS = { a1: '1', a2: '2', a3: '3', bonus: 'Q', defense: 'F', super: 'R' };
 const SLOT_KIND = { a1: 'útok', a2: 'útok', a3: 'útok', bonus: 'bonusová abilita', defense: 'obrana', super: 'super útok' };
 const setW = (el, v) => { const s = `scaleX(${clamp(v, 0, 1).toFixed(3)})`; if (el._s !== s) el.style.transform = el._s = s; };
+/** Reaguje hneď na dotyk. Udalosť click telefón neposiela, keď druhý prst drží páčku. */
+const press = (el, fn) => { let at = 0; el.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); at = performance.now(); fn(e); }); el.addEventListener('click', (e) => { if (performance.now() - at > 700) fn(e); }); };
 const setT = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 
 export class Hud {
   constructor(game) {
     this.g = game; this.floats = []; this.bars = new Map(); this.barks = []; this.mini = $('mini').getContext('2d'); this.toasts = [];
     $('b-pause').innerHTML = ICONS.pause; $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
-    $('b-up').onclick = () => game.openUpgrades(); $('b-pause').onclick = () => game.pause(); $('prompt').onclick = () => game.interact();
-    $('sub').onclick = (e) => { if (game.dialogue.active && !e.target.closest('button')) game.advanceDialogue(); };
+    press($('prompt'), () => game.interact()); press($('b-up'), () => this.later(() => game.openUpgrades())); press($('b-pause'), () => this.later(() => game.pause()));
+    press($('sub'), (e) => { if (game.dialogue.active && !e.target.closest('button') && performance.now() - this.lineAt > 180) game.advanceDialogue(); });
     game.input.on('stick', (s) => { const el = $('stick'); el.hidden = !s.on; if (s.on) { el.style.left = `${s.ox}px`; el.style.top = `${s.oy}px`; el.firstElementChild.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } });
     game.input.on('touch', (t) => document.body.classList.toggle('touch', t)); document.body.classList.toggle('touch', game.input.touch);
   }
+  /** Menu sa otvorí až po zdvihnutí prsta, aby ten istý ťuk nestlačil tlačidlo pod ním. */
+  later(fn) { const go = () => { removeEventListener('pointerup', go); removeEventListener('pointercancel', go); clearTimeout(t); setTimeout(fn, 30); }, t = setTimeout(go, 400); addEventListener('pointerup', go); addEventListener('pointercancel', go); }
   show(on) { $('hud').hidden = !on; if (!on) { this.clearFloats(); } }
 
   setParty(hero, mates) {
@@ -55,7 +59,7 @@ export class Hud {
     const seen = new Set(); for (const c of this.g.combat.chars) { if (c.team !== 'enemy' || c.def.boss || !c.active || !c.ai.awake || c.hp >= c.maxHp || c.pos.distanceTo(this.hero.pos) > 24) continue; const p = c.pos.clone(); p.y += c.height * 1.42; const s = this.g.project(p); if (s.hidden) continue; seen.add(c); let e = this.bars.get(c); if (!e) { e = document.createElement('div'); e.className = 'ebar'; e.innerHTML = '<i></i>'; $('floats').append(e); this.bars.set(c, e); } e.style.transform = `translate(${s.x}px,${s.y}px)`; setW(e.firstChild, c.hp / c.maxHp); }
     for (const [c, e] of this.bars) if (!seen.has(c)) { e.remove(); this.bars.delete(c); }
   }
-  updateMark() { const g = this.g, t = g.target, el = $('mark'); if (!t || g.dialogue.active) { el.style.display = 'none'; return; } const d = Math.hypot(t.x - this.hero.pos.x, t.z - this.hero.pos.z); if (d < 4) { el.style.display = 'none'; return; } const p = this.hero.pos.clone().set(t.x, g.zoneMap.heightAt(t.x, t.z) + (t.h ?? 2.6), t.z), s = g.project(p), W = innerWidth, H = innerHeight; let { x, y } = s; if (s.behind) { x = W - x; y = H * 0.7; } x = clamp(x, 40, W - 40); y = clamp(y, H * 0.17, H * 0.68); if (s.behind) x = x < W / 2 ? 40 : W - 40; el.style.display = ''; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; setT(el.lastElementChild, `${Math.round(d)} m`); }
+  updateMark() { const g = this.g, t = g.target, el = $('mark'); if (!t || g.dialogue.active) { el.style.display = 'none'; return; } const d = Math.hypot(t.x - this.hero.pos.x, t.z - this.hero.pos.z); if (d < 4) { el.style.display = 'none'; return; } const p = this.hero.pos.clone().set(t.x, g.zoneMap.heightAt(t.x, t.z) + (t.h ?? 2.6), t.z), s = g.project(p), W = innerWidth, H = innerHeight; let { x, y } = s; if (s.behind) { x = W - x; y = H * 0.7; } x = clamp(x, 40, W - 40); y = clamp(y, H * 0.17, H * 0.68); if (s.behind) x = x < W / 2 ? 40 : W - 40; const q = (this.sideBox = (this.sideT = (this.sideT ?? 0) - 1) > 0 ? this.sideBox : (this.sideT = 30, document.querySelector('.side').getBoundingClientRect())); if (x > q.left - 24 && y < q.bottom + 22) { if (W > 700) x = q.left - 26; else y = q.bottom + 24; } el.style.display = ''; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; setT(el.lastElementChild, `${Math.round(d)} m`); }
 
   // ---- questy a správy ------------------------------------------------------
   quest() {
@@ -67,10 +71,11 @@ export class Hud {
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }
   runToast() { const [a, b] = this.toasts[0]; $('toast').innerHTML = `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`; setTimeout(() => { this.toasts.shift(); $('toast').innerHTML = ''; if (this.toasts.length) this.runToast(); }, 3400); }
   prompt(t) { const el = $('prompt'); if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `<kbd>E</kbd>${esc(t)}`; }
-  bark(who, text) { this.barks.push({ who, text }); if (this.barks.length > 3) this.barks.shift(); if (!(this.barkT > 0) && !this.g.dialogue.active) this.nextBark(); }
-  nextBark() { const b = this.barks.shift(); if (!b) return; this.speak(b.who, b.text, false); this.barkT = 2.4 + b.text.length * 0.052; if (b.who === 'pirri') this.g.audio.play('meow'); }
-  speak(who, text, talk) { const s = $('sub'); s.hidden = false; s.classList.toggle('talk', talk); $('s-face').src = this.g.portrait(who); $('s-who').textContent = this.g.nameOf(who); $('s-text').textContent = text; $('s-choices').innerHTML = ''; $('s-next').textContent = ''; }
-  line({ who, text, choices }) { this.barkT = 0; this.speak(who, text, true); if (choices) choices.forEach((c, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${c}`; b.onclick = () => this.g.choose(i); $('s-choices').append(b); }); else $('s-next').textContent = this.g.input.touch ? 'Ťukni pre pokračovanie' : 'Pokračuj klávesom E alebo klikom'; }
+  /** `now` je odpoveď na ťuk hráča: preskočí čakajúce hlášky. */
+  bark(who, text, now) { if (now) { this.barks = []; this.barkT = 0; } this.barks.push({ who, text }); if (this.barks.length > 3) this.barks.shift(); if (!(this.barkT > 0) && !this.g.dialogue.active) this.nextBark(); }
+  nextBark() { const b = this.barks.shift(); if (!b) return; this.speak(b.who, b.text, false); const v = this.g.audio.say(b.who, b.text); this.barkT = v ? Math.max(1.8, v + 0.5) : 2.4 + b.text.length * 0.052; if (b.who === 'pirri' && !v) this.g.audio.play('meow'); }
+  speak(who, text, talk) { this.lineAt = performance.now(); const s = $('sub'); s.hidden = false; s.classList.toggle('talk', talk); try { $('s-face').src = this.g.portrait(who); } catch (e) { console.warn('Portrét', who, e); } $('s-who').textContent = this.g.nameOf(who); $('s-text').textContent = text; $('s-choices').innerHTML = ''; $('s-next').textContent = ''; }
+  line({ who, text, choices }) { this.barkT = 0; this.speak(who, text, true); if (choices) choices.forEach((c, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${c}`; press(b, () => { if (performance.now() - this.lineAt > 350) this.g.choose(i); }); $('s-choices').append(b); }); else $('s-next').textContent = this.g.input.touch ? 'Ťukni pre pokračovanie' : 'Pokračuj klávesom E alebo klikom'; }
   endDialogue() { $('sub').hidden = true; this.barkT = 0; this.nextBark(); }
 
   // ---- minimapa -------------------------------------------------------------

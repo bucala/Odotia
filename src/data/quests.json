@@ -3,7 +3,7 @@
     { "id": "m1", "zone": "mesto", "title": "Návrat do Odotie", "objective": { "type": "reach", "area": "namestie", "text": "Prejdi hlavnou ulicou na námestie" },
       "onStart": [{ "do": "dialogue", "id": "uvod" }] },
     { "id": "m2", "zone": "mesto", "title": "Kráľova daň", "objective": { "type": "kill", "groups": ["trh"], "text": "Zažeň vojakov z námestia" },
-      "onStart": [{ "do": "spawn", "group": "trh" }, { "do": "bark", "who": "pirri", "text": "Vojaci berú ľuďom posledný chlieb! Útok máš na ľavom tlačidle alebo klávese 1." }],
+      "onStart": [{ "do": "spawn", "group": "trh" }, { "do": "bark", "who": "pirri", "text": "Vojaci berú ľuďom posledný chlieb! Do nich!" }],
       "onComplete": [{ "do": "bark", "who": "pirri", "text": "Mňau, pekná práca. Nadpis v rohu hovorí, kam ďalej. A ja tiež." }] },
     { "id": "m3", "zone": "mesto", "title": "Kováč, ktorý si pamätá", "objective": { "type": "talk", "npc": "radim", "dialogue": "radim", "text": "Porozprávaj sa s kováčom Radimom" } },
     { "id": "m4", "zone": "mesto", "title": "Zásoby pre odboj", "objective": { "type": "collect", "tag": "zasoby", "count": 3, "text": "Získaj späť ukradnuté zásoby" },
