@@ -560,6 +560,20 @@
      }
     ]
    }
+  ],
+  "pista": [
+   {
+    "lines": [
+     {
+      "who": "pista",
+      "text": "Chrrr… pššš… chrrr… pššš…"
+     },
+     {
+      "who": "pista",
+      "text": "Mami, nechaj ma spať!"
+     }
+    ]
+   }
   ]
  },
  "traders": {
@@ -859,6 +873,530 @@
   "dust": {
    "who": "pirri",
    "text": "A kompas je prach. Dúfam, že to za to stálo."
+  }
+ },
+ "pirri": {
+  "rest": 60,
+  "first": {
+   "who": "pirri",
+   "text": "Trochu vyššie. Áno, tam. A nikomu ani slovo."
+  },
+  "heal": [
+   {
+    "who": "pirri",
+    "text": "Pradenie lieči. To vie každá mačka."
+   },
+   {
+    "who": "pirri",
+    "text": "Tak. Všetky škrabance sú preč. Aj tie moje."
+   },
+   {
+    "who": "pirri",
+    "text": "Najlepšia liečiteľka v kráľovstve som ja. A nenechám sa zaplatiť rybou. Teda, nechám."
+   }
+  ],
+  "more": [
+   {
+    "who": "pirri",
+    "text": "Liečenie si musí oddýchnuť. Hladkať však môžeš ďalej."
+   },
+   {
+    "who": "pirri",
+    "text": "Stačilo. Som nesmrteľná, nie plyšová."
+   },
+   {
+    "who": "pirri",
+    "text": "Ešte raz a začnem si účtovať."
+   }
+  ]
+ },
+ "jednorozec": {
+  "zone": "les",
+  "chance": 0.2,
+  "price": 100,
+  "spots": [
+   [
+    -6,
+    -9
+   ],
+   [
+    6,
+    -48
+   ],
+   [
+    -4,
+    33
+   ],
+   [
+    18,
+    78
+   ],
+   [
+    -66,
+    26
+   ],
+   [
+    8,
+    -72
+   ],
+   [
+    -40,
+    40
+   ]
+  ],
+  "vidim": {
+   "who": "pirri",
+   "text": "Nehýbte sa. Medzi stromami stojí jednorožec. A nie, nič som nepila."
+  },
+  "dar": {
+   "who": "pirri",
+   "text": "Dal ti svoj roh. Dobrovoľne! Vraj mu do rána dorastie nový."
+  },
+  "dost": {
+   "who": "pirri",
+   "text": "Jeden roh už máš. Nebuď ako Smilenus."
+  },
+  "rada": {
+   "who": "pirri",
+   "text": "Fusalova rodina pred hradom za taký roh vraj dobre platí."
+  },
+  "bezi": {
+   "who": "pirri",
+   "text": "Pozor, niekto k nám beží. Malý, ušatý a celkom zadýchaný."
+  },
+  "prosba": [
+   {
+    "who": "fusal",
+    "text": "Počkajte! Prosím, počkajte! Jednorožec dá svoj roh iba dobrému srdcu. Také práve hľadám!"
+   },
+   {
+    "who": "fusal",
+    "text": "Som Fusal, lesný škriatok. Smilenusovi vojaci mi vzali ženu Quv a deti. Nolkina, Tuktu aj malého Ho."
+   },
+   {
+    "who": "fusal",
+    "text": "Držia ich v temnici na hradnom nádvorí. Keď sa dostanete na hrad, priveďte mi ich pred bránu. Prosím!"
+   },
+   {
+    "who": "belle",
+    "text": "Vyvedieme ich. Všetkých štyroch."
+   },
+   {
+    "who": "fusal",
+    "text": "A ten roh si dobre schovajte. Moja rodina vám zaň dá sto mincí!"
+   }
+  ],
+  "kupa": {
+   "fusal": "Je to roh jednorožca? Pravý! Dám ti zaň sto mincí, celý náš hríbový poklad.",
+   "quv": "Ukáž ten roh! Z neho bude lampa do každej nory. Sto mincí a je môj.",
+   "nolkin": "Roh jednorožca! Tvrdší než všetok kameň v temnici. Dám ti sto mincí.",
+   "tukta": "Ten roh svieti v tme! Dám ti zaň sto mincí, šetrila som celý život.",
+   "ho": "Roh! Pravý roh! Ocko, máme sto mincí? Máme! Predáš ho?"
+  },
+  "dakujem": {
+   "fusal": "Dohodnuté! Škriatok nezabúda na dobrý obchod.",
+   "quv": "Ďakujem! Dnes večer bude v lese svetlo.",
+   "nolkin": "Skvelé! Mince sú trochu od hliny, ale platia.",
+   "tukta": "Môj! Teda, náš! Ďakujem!",
+   "ho": "Teraz som jednorožec ja! Pozrite, ako bežím!"
+  }
+ },
+ "kradez": {
+  "title": "Kradoš",
+  "after": "m4",
+  "reward": {
+   "xp": 300,
+   "points": 1,
+   "coins": 60
+  },
+  "obvini": {
+   "xavier": [
+    {
+     "who": "xavier",
+     "text": "Okradli ma! V noci mi zmizli tri mapy, kompas aj nedeľná klobása!"
+    },
+    {
+     "who": "xavier",
+     "text": "A viem, kto to bol. Džafar! Na moju klobásu sa vždy pozeral až príliš priateľsky."
+    },
+    {
+     "who": "pirri",
+     "text": "Motív chápem. Dôkaz mi chýba. Poďme sa spýtať Džafara."
+    }
+   ],
+   "dzafar": [
+    {
+     "who": "dzafar",
+     "text": "Hrôza, drahokam môj! Zmizol mi šafran, škorica aj hodvábny koberec!"
+    },
+    {
+     "who": "dzafar",
+     "text": "Bol to Xavier! Kto iný by kradol šafran? Jeho polievka chutí ako mokrá mapa!"
+    },
+    {
+     "who": "pirri",
+     "text": "Jeden okradnutý kupec. Poďme za tým druhým."
+    }
+   ]
+  },
+  "odveta": {
+   "dzafar": [
+    {
+     "who": "dzafar",
+     "text": "Že som kradol? Ja? Veď okradli aj mňa! Šafran, škorica, hodvábny koberec, všetko preč!"
+    },
+    {
+     "who": "dzafar",
+     "text": "Xavier to zvaľuje na mňa, lebo to urobil sám! Zlodej kričí: chyťte zlodeja!"
+    },
+    {
+     "who": "pirri",
+     "text": "Obaja okradnutí a obaja si istí. To mi vonia niekým tretím. Pozrime sa na stopy."
+    }
+   ],
+   "xavier": [
+    {
+     "who": "xavier",
+     "text": "Že som kradol? Ja? Veď okradli aj mňa! Tri mapy, kompas aj nedeľná klobása, všetko preč!"
+    },
+    {
+     "who": "xavier",
+     "text": "Džafar to zvaľuje na mňa, lebo to urobil sám! A mal pri tom plné ústa mojej klobásy!"
+    },
+    {
+     "who": "pirri",
+     "text": "Obaja okradnutí a obaja si istí. To mi vonia niekým tretím. Pozrime sa na stopy."
+    }
+   ]
+  },
+  "caka": {
+   "xavier": {
+    "who": "xavier",
+    "text": "Kým sa nenájde moja klobása, s Džafarom neprehovorím ani slovo!"
+   },
+   "dzafar": {
+    "who": "dzafar",
+    "text": "Bez šafranu som iba muž s kozami. Nájdi toho zlodeja, prosím!"
+   }
+  },
+  "stopy": [
+   {
+    "id": "voz",
+    "pos": [
+     -24.6,
+     -33.6
+    ],
+    "say": [
+     {
+      "who": "pirri",
+      "text": "Stopy vedú k vozu a žiadne nevedú späť. Kto odíde bez stôp? Vták. Alebo niečo horšie."
+     }
+    ]
+   },
+   {
+    "id": "cesnak",
+    "pos": [
+     21,
+     -33.4
+    ],
+    "say": [
+     {
+      "who": "pirri",
+      "text": "Zlodej zobral všetko korenie okrem cesnaku. Ten zahodil čo najďalej. Zaujímavé."
+     }
+    ]
+   },
+   {
+    "id": "plast",
+    "pos": [
+     0,
+     -38
+    ],
+    "say": [
+     {
+      "who": "pirri",
+      "text": "Kus čierneho plášťa s červenou podšívkou. Xavier nosí zelenú, Džafar ružovú."
+     }
+    ]
+   }
+  ],
+  "zistenie": [
+   {
+    "who": "gadin",
+    "text": "Takže to nebol ani jeden z nich."
+   },
+   {
+    "who": "pirri",
+    "text": "Obaja kupci hovorili pravdu. Prvý raz v živote. Nikomu to nehovorte."
+   },
+   {
+    "who": "pirri",
+    "text": "Zlodej chodí v noci a určite sa vráti. Počkajme naňho pri studni na námestí."
+   }
+  ],
+  "studna": [
+   0,
+   4
+  ],
+  "boj": {
+   "who": "pirri",
+   "text": "V uliciach sú ešte stráže. Najprv ich upraceme, potom budeme strašiť v tme."
+  },
+  "ukryt": [
+   8,
+   -36,
+   90
+  ],
+  "noc": {
+   "who": "pirri",
+   "text": "Ticho. Pri Džafarovom voze sa niekto hrabe. Má masku a plášť. Zakrádajme sa."
+  },
+  "zbadal": {
+   "who": "zlodej",
+   "text": "Ups! Vy nespíte?"
+  },
+  "utek": [
+   {
+    "who": "zlodej",
+    "text": "Nechytíte ma! Utekám už tristo rokov!"
+   },
+   {
+    "who": "zlodej",
+    "text": "Doľava! Nie, doprava! Ha, pomýlil som vás!"
+   },
+   {
+    "who": "zlodej",
+    "text": "Prestaňte ma naháňať, je to nezdvorilé!"
+   }
+  ],
+  "pichanie": {
+   "who": "zlodej",
+   "text": "Počkať, počkať! Pichá ma v boku!"
+  },
+  "dolapenie": [
+   {
+    "who": "zlodej",
+    "text": "Dobre, dobre! Mám to všetko, len ma neťahajte za masku!"
+   },
+   {
+    "who": "belle",
+    "text": "Práve som ho potiahla za masku."
+   }
+  ],
+  "odhalenie": [
+   {
+    "who": "upir",
+    "text": "No výborne. Teraz viete, že som upír. Kradoš, teší ma. Tristo rokov bez zubára."
+   },
+   {
+    "who": "pirri",
+    "text": "Upír, ktorý kradne klobásu?"
+   },
+   {
+    "who": "upir",
+    "text": "Krv je dnes strašne drahá! Klobása je skoro to isté. A svedkov si nenechávam!"
+   }
+  ],
+  "koniec": [
+   {
+    "who": "upir",
+    "text": "Stačí! Vzdávam sa! Berte si mapy, šafran aj tú klobásu. Cesnak nechcem!"
+   },
+   {
+    "who": "upir",
+    "text": "Sťahujem sa na vidiek. Tam majú aspoň slušné jaskyne."
+   },
+   {
+    "who": "pirri",
+    "text": "Porazený pre klobásu. Najhorší upír storočia. Vráťme tovar kupcom."
+   }
+  ],
+  "vratenie": [
+   {
+    "who": "xavier",
+    "text": "Moje mapy! Môj kompas! A klobása… je nahryznutá."
+   },
+   {
+    "who": "dzafar",
+    "text": "Môj šafran! Môj koberec! Xavier, odpusť, že som ťa nazval zlodejom."
+   },
+   {
+    "who": "xavier",
+    "text": "Aj ty odpusť, Džafar. Bol to upír. Mal lepší vkus než my dvaja."
+   },
+   {
+    "who": "dzafar",
+    "text": "Lepší než ty určite. Zobral predsa môj šafran!"
+   },
+   {
+    "who": "pirri",
+    "text": "Zmierenie trvalo tri vety. Nový rekord."
+   }
+  ],
+  "trasa": [
+   [
+    21.5,
+    -33,
+    230
+   ],
+   [
+    27.5,
+    -25
+   ],
+   [
+    27.5,
+    -12
+   ],
+   [
+    27.3,
+    0
+   ],
+   [
+    15,
+    4
+   ],
+   [
+    0,
+    9.5
+   ],
+   [
+    0,
+    24
+   ],
+   [
+    0,
+    40
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    12,
+    49.5
+   ],
+   [
+    25.5,
+    46
+   ],
+   [
+    25.5,
+    30
+   ],
+   [
+    26.5,
+    14
+   ],
+   [
+    26.5,
+    4
+   ],
+   [
+    15,
+    4
+   ],
+   [
+    2,
+    -4
+   ],
+   [
+    0,
+    -16
+   ],
+   [
+    0,
+    -34
+   ],
+   [
+    -12,
+    -37
+   ],
+   [
+    -22,
+    -32
+   ],
+   [
+    -26.2,
+    -18
+   ],
+   [
+    -26,
+    -2
+   ],
+   [
+    -26,
+    16
+   ],
+   [
+    -25,
+    34
+   ],
+   [
+    -25,
+    44
+   ],
+   [
+    -20,
+    49.5
+   ],
+   [
+    -9,
+    49.5
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    0,
+    9.5
+   ],
+   [
+    15,
+    4
+   ],
+   [
+    27.3,
+    0
+   ],
+   [
+    27.5,
+    -12
+   ],
+   [
+    27.5,
+    -24
+   ],
+   [
+    16,
+    -37
+   ],
+   [
+    2,
+    -38
+   ],
+   [
+    0,
+    -16
+   ],
+   [
+    0,
+    9.5
+   ]
+  ],
+  "ulohy": {
+   "xavier": "Spýtaj sa Džafara, či kradol Xavierovi",
+   "dzafar": "Spýtaj sa Xaviera, či kradol Džafarovi",
+   "stopy": "Preskúmaj stopy v meste",
+   "cakaj": "Počkaj na noc pri studni na námestí",
+   "noc": "Zakradni sa k zlodejovi",
+   "chyt": "Chyť zlodeja",
+   "boj": "Poraz upíra Kradoša",
+   "vrat": "Vráť tovar kupcom"
   }
  }
 }

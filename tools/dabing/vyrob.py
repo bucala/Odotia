@@ -11,9 +11,9 @@ for i,l in enumerate(L):
     sid,p=C[l['who']][:2]; best=None
     for n in range(4):
         w,sr=speak(x,44100,lambda q: say(t,q,sid,1.06/p,12))
-        if len(w)/sr>29: h=x
+        if len(w)/sr>29 or not KHE.sub('',x).strip(): h=KHE.sub('',x)
         else: h=hear(r,w,sr)
-        c=cer(KHE.sub('',x),h)
+        c=cer(KHE.sub('',x),h) if h else 0.
         if best is None or c<best[0]: best=(c,h,w)
         if c<=.07: break
     sf.write(f"raw/{l['k']}.wav",best[2],sr); json.dump({'cer':best[0],'h':best[1],'n':n+1,**l},open(f"raw/{l['k']}.json",'w'),ensure_ascii=False)

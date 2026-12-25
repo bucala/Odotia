@@ -23,7 +23,7 @@ export class Romance {
   get partner() { return this.s.seen >= 3 ? this.g.data.characters[this.man].name : null; }
 
   tick(dt) {
-    this.fly(dt); const g = this.g, p = this.other; if (this.hold > 0) { this.hold -= dt; p.yaw = Math.atan2(g.hero.pos.x - p.pos.x, g.hero.pos.z - p.pos.z); if (this.hold <= 0 || g.fighting || dist2(p.pos, g.hero.pos) > 1.5) { this.hold = 0; p.goal = null; } } if (!p || g.hero.form || !this.open) return; const free = !g.fighting && !g.boss && !g.dialogue.active && !g.hud.speaking && !g.yeti.angry && !g.homes.now && p.active && g.zone.id !== 'priepast'; this.calm = free ? this.calm + dt : 0; this.rest = Math.max(0, (this.rest ?? 0) - dt); if (!free) return;
+    this.fly(dt); const g = this.g, p = this.other; if (this.hold > 0) { this.hold -= dt; p.yaw = Math.atan2(g.hero.pos.x - p.pos.x, g.hero.pos.z - p.pos.z); if (this.hold <= 0 || g.fighting || dist2(p.pos, g.hero.pos) > 1.5) { this.hold = 0; p.goal = null; } } if (!p || g.hero.form || !this.open || g.thief?.night) return; const free = !g.fighting && !g.boss && !g.dialogue.active && !g.hud.speaking && !g.yeti.angry && !g.homes.now && p.active && g.zone.id !== 'priepast'; this.calm = free ? this.calm + dt : 0; this.rest = Math.max(0, (this.rest ?? 0) - dt); if (!free) return;
     if (this.s.seen < this.open && this.calm > (this.late ? 2 : 6) && !this.rest) return this.scene(this.s.seen);
     if (this.s.seen && (this.t -= dt) <= 0 && this.calm > 4 && dist2(p.pos, g.hero.pos) < 9) this.whisper();
   }

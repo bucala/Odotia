@@ -44,7 +44,7 @@ export class Traders {
 
   /** Rozhovor: zakaždým iné ohováranie a jedna ponuka za mince. */
   talk(id) {
-    const g = this.g, C = this.cfg[id], s = this.s(id), T = this.here.find((q) => q.id === id), had = g.bag.coins, own = C.offer.do === 'mapa' && (g.life.mapy ?? []).includes(g.zone.id), lines = C.say[s.n % C.say.length].map((l) => ({ ...l })); T.npc.talking = true;
+    if (this.g.thief.talk(id, this.here.find((q) => q.id === id).npc)) return; const g = this.g, C = this.cfg[id], s = this.s(id), T = this.here.find((q) => q.id === id), had = g.bag.coins, own = C.offer.do === 'mapa' && (g.life.mapy ?? []).includes(g.zone.id), lines = C.say[s.n % C.say.length].map((l) => ({ ...l })); T.npc.talking = true;
     if (!own) { if (had >= C.offer.price) lines.at(-1).choices = [{ text: C.offer.text, need: { coins: C.offer.price }, actions: [{ do: 'pay', n: C.offer.price }], next: C.sold }, { text: 'Dnes nie, ďakujem' }]; else lines.push(...C.none); }
     g.dialogue.play(`kupec_${id}`, () => { T.npc.talking = false; T.visited = true; s.n++; s.left = true; if (g.bag.coins < had) this.sell(C.offer.do); g.save(); }, lines);
   }
@@ -58,7 +58,7 @@ export class Traders {
     const first = !p[b.model]; p[b.model] = (p[b.model] ?? 0) + 1; if (first) { g.bus.emit('bark', { ...this.cfg.pet[KINDS.indexOf(b.model)] }); if (KINDS.every((k) => p[k])) { g.gainXp(60); g.hud.toast('Somár, koza aj cap sú tvoji kamaráti', 'Zvierací priateľ'); } g.save(); }
   }
   tick(dt) {
-    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if (!T.visited) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
+    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if (!T.visited || g.thief.holds) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
   }
   /** Zvieratá sa nudia, otáčajú za hrdinom hlavu a po pohladení sa natešene mrvia. */
   view(dt) {
