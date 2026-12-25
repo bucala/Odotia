@@ -123,5 +123,7 @@ const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map(
 export const groupOf = (name) => KIND[name] ?? 'other';
 /** Skupiny zvukov, ktoré má hráč v nastaveniach zvlášť. */
 export const GROUPS = ['steps', 'amb', 'animal', 'weapon', 'other'];
+/** Predvolené hlasitosti pre novú hru. */
+export const LEVELS = { all: 0.8, voice: 1, music: 1, steps: 0.25, amb: 0.1, animal: 0.95, weapon: 1, other: 0.9 };
 /** Staré uloženie malo pre všetky zvuky jeden posuvník. */
-export const levelsFrom = (p = {}) => { const { sfx = 1, ...rest } = p; return { all: 0.7, voice: 1, music: 1, ...Object.fromEntries(GROUPS.map((k) => [k, sfx])), ...rest }; };
+export const levelsFrom = (p = {}) => { const { sfx, ...rest } = p; return { ...LEVELS, ...(sfx === undefined ? null : Object.fromEntries(GROUPS.map((k) => [k, sfx]))), ...rest }; };
