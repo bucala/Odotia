@@ -1,6 +1,7 @@
 import { Character } from '../combat/Character.js';
 import { dist2 } from '../core/math.js';
 import { roomAt } from '../world/route.js';
+import { reached } from '../data/index.js';
 
 /**
  * Sprievodný quest: vyslobodené postavy idú s hrdinom a treba ich doviesť do cieľovej oblasti.
@@ -36,7 +37,7 @@ export class Escort {
   }
   /** Kam má ísť hráč: k najbližšiemu väzňovi, alebo s oslobodenými von. */
   target() {
-    const q = this.quest; if (!q) return null; const g = this.g, h = g.hero.pos, rooms = g.zone.def.rooms, rest = g.props.filter((p) => p.tag === q.objective.tag && !p.used), room = roomAt(rooms, h);
+    const q = this.quest; if (!q || !reached(this.g.quests.step, q.requires)) return null; const g = this.g, h = g.hero.pos, rooms = g.zone.def.rooms, rest = g.props.filter((p) => p.tag === q.objective.tag && !p.used), room = roomAt(rooms, h);
     if (!this.chars.length && !['predhradie', 'dolne', 'temnica'].includes(room)) return null; if (rest.length) { const p = rest.reduce((b, x) => (dist2(h, x) < dist2(h, b) ? x : b)); return { x: p.x, z: p.z, h: 2.4, beam: 1 }; }
     const a = g.zone.def.areas[q.objective.area]; return { x: a.pos[0], z: a.pos[1], beam: 1 };
   }

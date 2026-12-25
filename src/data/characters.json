@@ -15,7 +15,7 @@
     }
   },
   "mussuh": {
-    "name": "Mussuh", "title": "Lesný čarodej", "gender": "m", "weapon": "Kúzla",
+    "name": "Mussuh", "title": "Lesný čarodej", "gender": "m", "weapon": "Čarovná palica",
     "blurb": "Ničí skupiny a riadi bojisko. Znesie málo, takže záleží na odstupe.",
     "model": "mussuh", "resource": "Mana", "accent": "#7fe08a",
     "stats": { "hp": 115, "mana": 130, "manaRegen": 11, "speed": 5.1, "armor": 0.04, "radius": 0.42 },

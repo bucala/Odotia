@@ -5,8 +5,9 @@ import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, belt, b
 import { rng, smooth } from '../core/math.js';
 
 /** Zbraň v ruke. Bez popisu ostane pôvodná zbraň hrdinu. */
+/** Bez výbavy (spoločníci, menu) drží každý svoju vlastnú zbraň: Gadin diamantový meč, Mussuh čarovnú palicu, Belle kušu. */
 export function armHero(b, hero, w = {}) {
-  const { type, ...o } = w;
+  const { type: _, ...o } = w, { type } = holds(w, hero);
   if (type === 'spear') spear(b, o); else if (type === 'bow') bow(b, o);
   else if (type === 'crossbow') crossbow(b, o); else if (type === 'staff') staff(b, o);
   else sword(b, o.blade ? { opt: o.glow ? { metal: 0.1, rough: 0.05, vary: 0.05 } : STEEL, ...o } : { blade: '#4fb4ff', len: 1.12, w: 0.047, glow: 0.95, guard: '#c4ccd8', opt: { metal: 0.1, rough: 0.05, vary: 0.05 }, fancy: true, gem: '#aee4ff', core: '#e8faff', grip: '#4a3020' });
@@ -46,7 +47,7 @@ const GADIN = {
     for (const s of [1, -1]) { embroider(b, [[s * 0.02, 1.42], [s * 0.075, 1.34], [s * 0.05, 1.22], [s * 0.012, 1.14]], 0.0055, l.trim, l.glow ? { rough: 0.2, glow: 1.4, vary: 0 } : G, 0.002); embroider(b, [[s * 0.1, 1.4], [s * 0.112, 1.28], [s * 0.08, 1.16]], 0.004, l.trim, l.glow ? { rough: 0.2, glow: 1.1, vary: 0 } : G, 0.002); } gemAt(b, 0, 1.3, 0.2, l.glow ?? '#ff3040', 'chest', 0.024);
     if (l.glow) b.both((s, L) => { for (let i = 0; i < 3; i++) b.add(T(new THREE.ConeGeometry(0.02 - i * 0.003, 0.15 - i * 0.025, 7), s * (0.25 + i * 0.03), 1.55 - i * 0.045, -0.01, 0, 0, -s * (0.35 + i * 0.4)), i ? 'arm' + L : 'clav' + L, '#4a3a5a', DARKSTEEL); gemAt(b, s * 0.25, 1.47, 0.09, l.glow, 'clav' + L, 0.014); });
     belt(b, '#3a2618', { rx: 0.196, rz: 0.166, h: 0.034, buckle: l.trim }); cape(b, l.cape, { width: 0.32, len: 1.3, trim: l.tatter ? undefined : l.trim, tatter: l.tatter ?? 0, folds: 6 }); if (l.crown) furCollar(b, '#eee6da', '#1c1a18', { r: 0.19, n: 130 });
-    helmGreat(b, l.steel, opt, { trim: l.trim, plume: l.plume }); if (l.crown) crown(b, l.trim, { h: 0.06, gem: '#e02034' }); if (l.horns) horns(b, '#1c1620', 0.92); shieldKite(b, { color: l.cloth, gem: l.glow ?? '#ff5060', trim: l.steel, gold: l.trim });
+    b.part('helm', (m) => { helmGreat(m, l.steel, opt, { trim: l.trim, plume: l.plume }); if (l.crown) crown(m, l.trim, { h: 0.06, gem: '#e02034' }); if (l.horns) horns(m, '#1c1620', 0.92); }); shieldKite(b, { color: l.cloth, gem: l.glow ?? '#ff5060', trim: l.steel, gold: l.trim });
   },
 };
 const MUSSUH = {
@@ -105,7 +106,9 @@ const BELLE = {
 };
 export const OUTFITS = { gadin: GADIN, mussuh: MUSSUH, belle: BELLE };
 /** Hlava k odevu: kto má kapucňu alebo prilbu s otvorenou tvárou, potrebuje tvár a bradu. */
+/** Gadinova tvár pod prilbou: vlasy vidno, len keď ju má dole. */
+export const BARE = { skin: 'm', tint: '#f0d4c0', hair: '#8a5a2c', brow: '#6a4422', eye: 0, hands: false, mask: 1, wig: 'povstalec', beard: { len: 0.028, density: 0.9, color: '#8a5a2c' } };
 export const HEADS = {
-  gadin: { rytier: { bare: false, hands: false }, plat: { bare: false, hands: false }, open: { skin: 'm', tint: '#f0d4c0', hair: '#8a5a2c', brow: '#6a4422', noHair: 1, eye: 0, hands: false, beard: { len: 0.028, density: 0.9, color: '#8a5a2c' } } },
+  gadin: { rytier: BARE, plat: BARE, open: { skin: 'm', tint: '#f0d4c0', hair: '#8a5a2c', brow: '#6a4422', noHair: 1, eye: 0, hands: false, beard: { len: 0.028, density: 0.9, color: '#8a5a2c' } } },
   mussuh: { kapucna: { noHair: 1 }, hviezdar: {} }, belle: {},
 };

@@ -66,6 +66,8 @@ export class RigBuilder {
     this.parts.push(g); return this;
   }
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
+  /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
+  part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
   build() { for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
 }
 
@@ -85,10 +87,12 @@ export class Rig {
     for (const n of proto.order) { const d = proto.bones[n], o = new THREE.Bone(); o.name = n; o.position.copy(d.p); if (d.parent) { o.position.sub(proto.bones[d.parent].p); this.b[d.parent].add(o); } o.userData.rest = o.position.clone(); this.b[n] = o; list.push(o); }
     this.material = instanceMaterial(); this.mesh = new THREE.SkinnedMesh(proto.geometry, this.material); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     this.mesh.add(list[0]); this.mesh.bind(new THREE.Skeleton(list)); this.group = new THREE.Group(); this.group.add(this.mesh); this.face = [];
-    for (const e of proto.extra ?? []) { const mat = e.material(); Object.assign(mat.userData.u, { uFlash: this.material.userData.u.uFlash, uGlow: this.material.userData.u.uGlow, uFade: this.material.userData.u.uFade }); const m = new THREE.SkinnedMesh(e.geometry, mat); m.castShadow = !e.geometry.userData.noShadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.mesh.skeleton, this.mesh.bindMatrix); this.group.add(m); if (m.morphTargetInfluences) this.face.push(m); }
+    for (const e of proto.extra ?? []) { const mat = e.material(); Object.assign(mat.userData.u, { uFlash: this.material.userData.u.uFlash, uGlow: this.material.userData.u.uGlow, uFade: this.material.userData.u.uFade }); const m = new THREE.SkinnedMesh(e.geometry, mat); m.castShadow = !e.geometry.userData.noShadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.mesh.skeleton, this.mesh.bindMatrix); this.group.add(m); if (e.part) (this.parts ??= {})[e.part] = [...(this.parts?.[e.part] ?? []), m]; if (m.morphTargetInfluences) this.face.push(m); }
     this.materials = this.group.children.map((m) => m.material); this.expr = { blink: 0, open: 0, smile: 0, angry: 0, brow: 0 }; this.blinkT = 1 + Math.random() * 3;
     this.phase = Math.random() * 6; this.time = Math.random() * 10; this.pose = {}; for (const n of proto.order) this.pose[n] = [0, 0, 0]; this.lift = 0; this.liftNow = 0; this.lean = 0;
   }
+  /** Prilba na hlave zakryje tvár aj vlasy, dole ich odkryje. Vráti true, keď sa niečo zmenilo. */
+  mask(on) { if (!this.parts?.helm || this.masked === on) return false; this.masked = on; for (const m of this.parts.helm) m.visible = on; for (const m of this.parts.head ?? []) m.visible = !on; return true; }
   ghost(on) { if (this.material.transparent === on) return; for (const m of this.materials) { m.transparent = on; m.needsUpdate = true; } }
   dispose() { for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
   zero() { for (const n in this.pose) { const p = this.pose[n]; p[0] = p[1] = p[2] = 0; } this.lift = 0; }

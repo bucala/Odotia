@@ -124,9 +124,9 @@ Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útok
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
-Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, učiteľ Icbon aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
+Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
 
-Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
+Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V mestskej škole so zvoničkou učiteľ Icbon vysvetľuje Jurkovi a Terezke, koľko je sedem krát osem. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -279,7 +279,9 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Kupci:** Xavier so somárom Matúšom predáva mapy, na ktorých vidno voľné truhlice kraja. Džafar s kozou Šeherezádou a capom Sultánom predáva dračie korenie na silnejšie útoky. Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
-* **Domy:** do 47 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
+* **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
+* **Jednorožec:** pri každom príchode do Čarovného lesa je dvadsaťpercentná šanca, že sa ukáže. Za pohladenie ti daruje roh a rodina škriatkov ti zaň dá sto mincí. Ak si ju ešte nezachraňoval, Fusal za tebou pribehne sám.
+* **Domy:** do 46 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
 
 <details>
 <summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
@@ -287,6 +289,8 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * Studňa na námestí šepká modlitbu. Všímaj si prvé písmená veršov.
 * Verše prezradia aj to, čo máš na mieste urobiť, a to trikrát.
 * Zakliate jazero má rado mince.
+* Xavier obviňuje Džafara, Džafar Xaviera a obom v noci niečo zmizlo. Prezri stopy a počkaj na tmu.
+* Vojak Pišta pred hradom iba spí. Skús ho zobudiť.
 * Niečo na námestí vonia. Pirri to už ochutnáva očami.
 * V lese stojí náhrobok, ktorý sa oplatí prečítať.
 * Skús v úvodnej ponuke viackrát ťuknúť na Pirri.
@@ -465,6 +469,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Koniec príbehu:** texty sú v `endings.json`, o výbere rozhoduje `resolveEnding` v `src/quests/Quests.js`.
 * **Čierny hlas:** kde sa Tmar zjaví, čo komu šepká a kto pomôže v poslednom boji, je v `shadow.json`.
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
+* **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.

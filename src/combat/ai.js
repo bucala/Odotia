@@ -39,6 +39,7 @@ export function think(c, dt, w) {
 // ---- spoločníci -----------------------------------------------------------
 function companion(c, dt, w) {
   const h = w.hero, cfg = c.def.ai, far = dist2(c.pos, h.pos);
+  if (c.holdT > 0) { c.holdT -= dt; c.move.set(0, 0, 0); return; }
   if (c.goal) { steer(c, c.goal, speedOf(c) * 0.8, w, 0.7); return; }
   if (far > 34) { c.pos.set(h.pos.x - Math.sin(h.yaw) * 2.5, 0, h.pos.z - Math.cos(h.yaw) * 2.5); w.map.resolve(c.pos, c.radius); w.fx.burst(c.pos, '#ffffff', 10, { up: 2 }); return; }
   let target = null, best = Infinity;
