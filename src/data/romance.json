@@ -1,0 +1,534 @@
+{
+ "stages": [
+  {
+   "after": "h_kobky",
+   "name": "Zaľúbenie"
+  },
+  {
+   "after": "h_zahrady",
+   "name": "Náklonnosť"
+  },
+  {
+   "after": "h_vespera",
+   "name": "Dvorenie"
+  },
+  {
+   "after": "m16",
+   "name": "Láska"
+  },
+  {
+   "after": "h_prisaha",
+   "name": "Láska na celý život"
+  }
+ ],
+ "pairs": {
+  "gadin": {
+   "scenes": [
+    [
+     {
+      "who": "belle",
+      "text": "Gadin, v tých kobkách si sa postavil predo mňa skôr, než som stihla vytiahnuť šíp."
+     },
+     {
+      "who": "gadin",
+      "text": "Zvyk, princezná. A možno nie iba zvyk."
+     },
+     {
+      "who": "belle",
+      "text": "Červenáš sa. Pod helmou to skoro nevidno."
+     },
+     {
+      "who": "gadin",
+      "text": "To je od fakle. Určite od fakle."
+     },
+     {
+      "who": "pirri",
+      "text": "Tá fakľa nehorí. Len hovorím."
+     }
+    ],
+    [
+     {
+      "who": "gadin",
+      "text": "V tej záhrade kvitla jedna biela ruža. Nechal som ju tam. Patrí tebe, aj keď je na kríku."
+     },
+     {
+      "who": "belle",
+      "text": "Rytier, ktorý ruže neseká. Takého som ešte nestretla."
+     },
+     {
+      "who": "gadin",
+      "text": "Keď sa smeješ, zabúdam, ktorou rukou držím meč."
+     },
+     {
+      "who": "belle",
+      "text": "Tak ho chvíľu nedrž. Drž radšej moju ruku."
+     }
+    ],
+    [
+     {
+      "who": "belle",
+      "text": "Keď ťa Vespera zasiahla, prestala som dýchať. To sa mi pri nikom nestalo."
+     },
+     {
+      "who": "gadin",
+      "text": "Kvôli takému dychu by som sa nechal zasiahnuť znova."
+     },
+     {
+      "who": "belle",
+      "text": "Opováž sa. Potrebujem ťa celého.",
+      "choices": [
+       {
+        "text": "Dať pusu na líce.",
+        "set": {
+         "flag": "pusa"
+        },
+        "actions": [
+         {
+          "do": "kiss"
+         }
+        ],
+        "next": [
+         {
+          "who": "belle",
+          "text": "Pusa na šťastie. Ďalšiu dostaneš za odvahu."
+         },
+         {
+          "who": "gadin",
+          "text": "V tom prípade dnes prejdem aj cez stenu."
+         }
+        ]
+       },
+       {
+        "text": "Iba sa usmiať.",
+        "set": {
+         "flag": "usmev"
+        },
+        "actions": [],
+        "next": [
+         {
+          "who": "belle",
+          "text": "Usmievaš sa ako niekto, kto niečo tají."
+         },
+         {
+          "who": "gadin",
+          "text": "Tajím to veľmi zle, však?"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "who": "gadin",
+      "text": "Belle, prisahal som kráľovi aj korune. Ale srdce som si nechal bokom. Až doteraz."
+     },
+     {
+      "who": "belle",
+      "text": "A komu ho dáš?"
+     },
+     {
+      "who": "gadin",
+      "text": "Tebe. Bez pečate a bez svedkov. Iba s jednou urazenou mačkou."
+     },
+     {
+      "who": "pirri",
+      "text": "Nie som urazená. Som dojatá. Vyzerá to rovnako."
+     },
+     {
+      "who": "belle",
+      "text": "Milujem ťa, Gadin. Povedala som to nahlas a strop nespadol."
+     }
+    ],
+    [
+     {
+      "who": "belle",
+      "text": "Zajtra sa postavíme kráľovi. Dnes chcem počuť iba tvoje srdce."
+     },
+     {
+      "who": "gadin",
+      "text": "Bije za teba. Pri každom údere hovorí tvoje meno."
+     },
+     {
+      "who": "belle",
+      "text": "Keď to skončí, chcem s tebou zostarnúť. Chcem sa hádať o prikrývku a smiať sa pri raňajkách."
+     },
+     {
+      "who": "gadin",
+      "text": "Moja láska, moje ráno, moja kráľovná. Kam pôjdeš ty, pôjdem aj ja. Aj do pekla."
+     },
+     {
+      "who": "belle",
+      "text": "Do pekla ideme zajtra. Teraz ma pobozkaj."
+     }
+    ]
+   ],
+   "barks": [
+    [
+     [
+      {
+       "who": "gadin",
+       "text": "Dáva sa na teba dobre pozor, princezná. Teda, pekne. Teda, nič."
+      },
+      {
+       "who": "belle",
+       "text": "Krásne sa ti zamotal jazyk."
+      }
+     ],
+     [
+      {
+       "who": "belle",
+       "text": "Nepozeraj sa na mňa, pozeraj sa na cestu."
+      },
+      {
+       "who": "gadin",
+       "text": "Snažím sa. Cesta nie je taká pekná."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Máš v brnení ryhu. Večer ti ju vyhladím."
+      },
+      {
+       "who": "gadin",
+       "text": "Tak si dnes narobím ešte zopár."
+      }
+     ],
+     [
+      {
+       "who": "gadin",
+       "text": "Voniaš po ružiach aj uprostred boja."
+      },
+      {
+       "who": "belle",
+       "text": "A ty po železe. Zvykla som si. Až príliš rýchlo."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Toto je pre teba. Chytaj!"
+      },
+      {
+       "who": "gadin",
+       "text": "Chytil som! Pusinku si schovám pod pancier."
+      }
+     ],
+     [
+      {
+       "who": "gadin",
+       "text": "Za každého porazeného vojaka jedna pusa?"
+      },
+      {
+       "who": "belle",
+       "text": "Tak to by som mala čo robiť až do rána."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Moje srdce má nového strážcu."
+      },
+      {
+       "who": "gadin",
+       "text": "A ten strážca nikdy nespí."
+      }
+     ],
+     [
+      {
+       "who": "gadin",
+       "text": "Láska moja, drž sa pri mne."
+      },
+      {
+       "who": "belle",
+       "text": "Bližšie už byť neviem. Ale skúsim to."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Milujem ťa viac než trón, Gadin."
+      },
+      {
+       "who": "gadin",
+       "text": "A ja teba viac než celé kráľovstvo."
+      }
+     ],
+     [
+      {
+       "who": "gadin",
+       "text": "Si moje svetlo, Belle. Aj v tej najhlbšej tme."
+      },
+      {
+       "who": "belle",
+       "text": "A ty si môj domov. Kdekoľvek."
+      }
+     ]
+    ]
+   ]
+  },
+  "mussuh": {
+   "scenes": [
+    [
+     {
+      "who": "belle",
+      "text": "Mussuh, vraj rozumieš stromom. Čo hovoria o mne?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Že prišla jar. A to je už neskorá jeseň."
+     },
+     {
+      "who": "belle",
+      "text": "To hovoria stromy, alebo ty?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Stromy. Ja iba prekladám. Veľmi rád."
+     },
+     {
+      "who": "pirri",
+      "text": "Stromy sa práve začervenali. A jeden čarodej tiež."
+     }
+    ],
+    [
+     {
+      "who": "mussuh",
+      "text": "V tvojich záhradách som zachránil jeden púčik. Otvorí sa, keď sa zasmeješ."
+     },
+     {
+      "who": "belle",
+      "text": "A keď sa nezasmejem?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Počkám. V trpezlivosti som majster. Raz som desať rokov čakal na žaluď."
+     },
+     {
+      "who": "belle",
+      "text": "Pozri, otvoril sa. Drž ma za ruku, nech sa nezavrie."
+     }
+    ],
+    [
+     {
+      "who": "belle",
+      "text": "Keď Vespera čarovala, bála som sa o teba viac než o hrad."
+     },
+     {
+      "who": "mussuh",
+      "text": "Poznám sto kúziel, princezná. Na to, čo robíš s mojím srdcom, nemám ani jedno."
+     },
+     {
+      "who": "belle",
+      "text": "Tak sa nebráň.",
+      "choices": [
+       {
+        "text": "Dať pusu na líce.",
+        "set": {
+         "flag": "pusa"
+        },
+        "actions": [
+         {
+          "do": "kiss"
+         }
+        ],
+        "next": [
+         {
+          "who": "belle",
+          "text": "Pusa na šťastie. Ďalšiu dostaneš za odvahu."
+         },
+         {
+          "who": "mussuh",
+          "text": "Práve mi v brade vyrástla sedmokráska."
+         }
+        ]
+       },
+       {
+        "text": "Iba sa usmiať.",
+        "set": {
+         "flag": "usmev"
+        },
+        "actions": [],
+        "next": [
+         {
+          "who": "belle",
+          "text": "Usmievaš sa ako niekto, kto niečo tají."
+         },
+         {
+          "who": "mussuh",
+          "text": "Tajím to už len pred sebou."
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "who": "mussuh",
+      "text": "Belle, les ma naučil tichu. A ty si mi ukázala, čo v ňom chýbalo."
+     },
+     {
+      "who": "belle",
+      "text": "A čo to bolo?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Tvoje kroky. Milujem ťa. Povedal som to aj kameňom, nech je to trvalé."
+     },
+     {
+      "who": "belle",
+      "text": "Aj ja teba. Od koreňov až po korunu."
+     },
+     {
+      "who": "pirri",
+      "text": "Nie som urazená. Som dojatá. Vyzerá to rovnako."
+     }
+    ],
+    [
+     {
+      "who": "belle",
+      "text": "Zajtra sa postavíme kráľovi. Dnes chcem počuť iba tvoje srdce."
+     },
+     {
+      "who": "mussuh",
+      "text": "Bije pomaly ako starý dub. Ale pri tebe ako ďateľ."
+     },
+     {
+      "who": "belle",
+      "text": "Keď to skončí, chcem s tebou zostarnúť. Chcem sa hádať o prikrývku a smiať sa pri raňajkách."
+     },
+     {
+      "who": "mussuh",
+      "text": "Zasadím nám jabloň. Budeme pod ňou šediví a stále zaľúbení. Kam pôjdeš ty, pôjdem aj ja."
+     },
+     {
+      "who": "belle",
+      "text": "Do pekla ideme zajtra. Teraz ma pobozkaj."
+     }
+    ]
+   ],
+   "barks": [
+    [
+     [
+      {
+       "who": "mussuh",
+       "text": "Cestička sa ti sama rovná pod nohami. To nie som ja. Možno trochu."
+      },
+      {
+       "who": "belle",
+       "text": "Ďakujem, pán čarodej. Veľmi nenápadné."
+      }
+     ],
+     [
+      {
+       "who": "belle",
+       "text": "Nepozeraj sa na mňa, pozeraj sa na cestu."
+      },
+      {
+       "who": "mussuh",
+       "text": "Cestu poznám naspamäť. Teba ešte nie."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "V brade máš lístok. Nechaj ho tam, pristane ti."
+      },
+      {
+       "who": "mussuh",
+       "text": "Tak ho tam nechám do jari."
+      }
+     ],
+     [
+      {
+       "who": "mussuh",
+       "text": "Keď ideš okolo, sviečky horia vyššie."
+      },
+      {
+       "who": "belle",
+       "text": "A ty hovoríš tichšie. Páči sa mi to."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Toto je pre teba. Chytaj!"
+      },
+      {
+       "who": "mussuh",
+       "text": "Pusinka! Zasadím ju a vyrastú ďalšie."
+      }
+     ],
+     [
+      {
+       "who": "mussuh",
+       "text": "Vyčaroval som ti motýľa. Sadol si presne tam, kam by som chcel aj ja."
+      },
+      {
+       "who": "belle",
+       "text": "Na líce? Tak poď bližšie."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Moje srdce má nového strážcu."
+      },
+      {
+       "who": "mussuh",
+       "text": "A ten nosí palicu a zelený plášť."
+      }
+     ],
+     [
+      {
+       "who": "mussuh",
+       "text": "Láska moja, drž sa pri mne."
+      },
+      {
+       "who": "belle",
+       "text": "Bližšie už byť neviem. Ale skúsim to."
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "who": "belle",
+       "text": "Milujem ťa viac než trón, Mussuh."
+      },
+      {
+       "who": "mussuh",
+       "text": "A ja teba viac než všetky lesy sveta."
+      }
+     ],
+     [
+      {
+       "who": "mussuh",
+       "text": "Si moje svetlo, Belle. Aj v tej najhlbšej tme."
+      },
+      {
+       "who": "belle",
+       "text": "A ty si môj domov. Kdekoľvek."
+      }
+     ]
+    ]
+   ]
+  }
+ }
+}

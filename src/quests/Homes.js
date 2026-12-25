@@ -1,13 +1,22 @@
 import { dist2 } from '../core/math.js';
-import { makeHome } from '../world/home.js';
+import { Street, makeHome } from '../world/home.js';
 
 /** Domy, do ktorých sa dá vojsť: dvere, spoločníci čakajúci pred nimi a jedna vec, ktorá sa dá vnútri spraviť. */
 export class Homes {
   constructor(game) { this.g = game; this.list = []; this.now = null; }
-  enter() { const g = this.g; this.list = (g.zone.def.homes ?? []).map((h) => makeHome(h, g.zoneMap, g.scene, g.zone.lights)); }
-  clear() { for (const h of this.list) h.remove(); this.list = []; this.now = null; }
+  enter() { const g = this.g; this.list = (g.zone.def.homes ?? []).map((h) => makeHome(h, g.zoneMap, g.scene, g.zone.lights)); if (!this.list.length) return; this.street = new Street(this.list, g.scene); for (const h of this.list) if (h.locked && g.usedProps[`zamok:${h.c.id}`]) h.unlock(); }
+  clear() { for (const h of this.list) h.remove(); this.street?.remove(); this.street = null; this.list = []; this.now = null; }
+  of(id) { return this.list.find((h) => h.c.id === id); }
+  /** Vidno do domu, kde NPC býva? Zvonku ho cez zatvorené dvere ani neosloviť. */
+  sees(n) { return !n.home || !!this.of(n.home)?.shown; }
+  reach(n) { return (n.home ?? null) === (this.now?.c.id ?? null); }
+  /** Zámok na dverách sa páči rovnako ako komora. */
+  door(h) { const g = this.g; g.treasure.pick({ c: { hard: h.c.locked }, x: h.outside.x, z: h.outside.z, onOpen: () => { h.unlock(); g.usedProps[`zamok:${h.c.id}`] = true; g.audio.play('gate', h.outside, 0.4); g.bus.emit('home:unlocked', { home: h.c.id }); g.save(); } }); }
   solid(p) { for (const h of this.list) if (h.solid(p)) return true; return false; }
-  near(t) { const h = this.now, g = this.g; if (!h || g.fighting || g.usedProps[`dom:${h.c.id}`]) return; const d = dist2(g.hero.pos, h); if (d < 2.6) t(d * 0.6, { label: h.c.label, go: () => this.act(h) }); }
+  near(t) {
+    const h = this.now, g = this.g; for (const q of this.list) if (q.locked && q.shown) { const d = dist2(g.hero.pos, q.outside); if (d < 2) t(d, { label: `Zamknuté. Odomknúť šperhákom (${g.bag.picks})`, go: () => this.door(q) }); }
+    if (!h?.c.label || g.fighting || g.usedProps[`dom:${h.c.id}`]) return; const d = dist2(g.hero.pos, h); if (d < 2.6) t(d * 0.6, { label: h.c.label, go: () => this.act(h) });
+  }
   /** Účinok je v dátach domu: odpočinok, posilnenie alebo pár mincí, ktoré sa dajú nájsť iba raz. */
   act(h) {
     const g = this.g, e = h.c.effect, H = g.hero; if (e.heal) { for (const c of g.party) if (c.active) { c.hp = c.maxHp; c.mana = c.maxMana; } g.fx.healing(H.pos.clone(), '#ffd98a'); g.audio.play('purr', null, 0.4); }
@@ -16,7 +25,7 @@ export class Homes {
     g.hud.toast(h.c.name, e.text);
   }
   tick(dt) {
-    const g = this.g, H = g.hero.pos; let now = null; for (const h of this.list) { if (dist2(H, h.outside) > 26) continue; if (h.update(dt, H)) g.audio.play('creak', h.outside, 0.7); if (h.inside) now = h; }
+    const g = this.g, H = g.hero.pos; let now = null; for (const h of this.list) { if (!h.shown && Math.hypot(H.x - h.x0, H.z - h.z0) > 20) continue; if (h.update(dt, H)) g.audio.play('creak', h.outside, 0.7); if (h.inside) now = h; }
     if (now !== this.now) { this.now = now; this.t = 0; if (now) g.bus.emit('home:enter', { home: now.c.id }); }
     // partia počká vonku, Pirri ide všade; v boji sa pravidlo ruší
     const wait = now && !g.fighting; let i = 0; for (const c of g.party) { if (c === g.hero || c.immortal) continue; if (wait) { c.goal = now.seat(i++); c.doorstep = true; } else if (c.doorstep) { c.goal = null; c.doorstep = false; } }

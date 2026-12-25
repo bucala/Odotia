@@ -2,12 +2,15 @@
 import { ICONS } from './icons.js';
 import { esc } from './Hud.js';
 import { Lock } from '../core/Lock.js';
-import { items } from '../data/index.js';
+import { PINT } from '../core/tab.js';
+import { items, life } from '../data/index.js';
 
 const root = () => document.getElementById('screen'), $ = (s) => root().querySelector(s);
 const page = (html, binds) => { root().innerHTML = html; for (const [sel, fn] of Object.entries(binds)) root().querySelectorAll(sel).forEach((e) => { e.onclick = () => fn(e); }); };
 const COIN = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8b23c" stroke="#8a5a14" stroke-width="2"/><circle cx="12" cy="12" r="6.500" fill="none" stroke="#fff0b4" stroke-width="1.400"/><path d="M8.500 14V9.500l2 1.800L12 8.500l1.500 2.800 2-1.800V14z" fill="#8a5a14"/></svg>';
 const PICK = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l11-11 3-6 2 .600-1 1.800 2.200.800-1.200 1.800-2-.700-1.700 3L5 22.500z" fill="#c4ccd8" stroke="#3a4250"/></svg>';
+const MUG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#d8922a" stroke="#5c3410" stroke-width="1.500"/><path d="M16 10h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3" fill="none" stroke="#5c3410" stroke-width="2"/><path d="M3 9a3 3 0 0 1 3-4 4 4 0 0 1 7-1 3 3 0 0 1 4 4c0 2-2 2-3 1-1 2-3 2-4 0-1 2-3 2-4 0-1 1-3 1-3 0z" fill="#fff6dc" stroke="#5c3410"/></svg>';
+const SLATE = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="#2a3436" stroke="#9a6c3a" stroke-width="2.500"/><path d="M8 8v8m3-8v8m3-8v8M6.500 15l10-6" stroke="#f0ece0" stroke-width="1.400" stroke-linecap="round"/></svg>';
 const word = (n, a, b, c) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`, coins = (n) => word(n, 'minca', 'mince', 'mincí'), picks = (n) => word(n, 'šperhák', 'šperháky', 'šperhákov');
 const purse = (b) => `<div class="purse"><span title="Zlaté mince">${COIN}${coins(b.coins)}</span><span title="Šperháky">${PICK}${picks(b.picks)}</span></div>`;
 
@@ -49,6 +52,14 @@ export function burned(g, lost, done) {
 export function shopScreen(g, done, note) {
   const b = g.bag, P = items.shop.pick, can = b.coins >= P;
   page(`<div class="veil"><div class="panel shop"><div class="shophead"><img src="${g.portrait('radim')}" alt=""><div><h2>Radimova kováčňa</h2><p>${note ?? 'Jemná oceľ, dlhý hrot. Čo zlomíš, to si zlomil sám.'}</p></div></div>${purse(b)}<div class="ware">${PICK}<div><strong>Šperhák</strong><span>Otvorí zamknutú komoru, ak máš pevnú ruku.</span></div><button class="btn" data-a="buy" ${can ? '' : 'disabled'}>Kúpiť za ${coins(P)}</button></div>${can ? '' : `<p class="tip">Chýba ti ešte ${coins(P - b.coins)}. Mince padajú z nepriateľov a ležia v truhliciach.</p>`}<div class="menu"><button class="btn main" data-a="ok">Odísť</button></div></div></div>`, { '[data-a=buy]': () => { if (b.buyPick()) { g.audio.play('coin'); g.save(); shopScreen(g, done, 'Tu máš. A ťahaj pomaly.'); } }, '[data-a=ok]': done });
+}
+
+/** Krčma s doskou na dlhy. */
+export function tavernScreen(g, done, note) {
+  const b = g.bag, T = life.tavern, tab = (g.life.tab ??= { debt: 0, n: 0 }), S = PINT.part(T), beer = PINT.can(tab, T, b.coins), again = (t) => { g.save(); tavernScreen(g, done, t); };
+  page(`<div class="veil"><div class="panel shop"><div class="shophead"><img src="${g.portrait('bohus')}" alt=""><div><h2>Krčma U deravého štítu</h2><p>${note ?? 'Pivo je studené, doska na dlhy trpezlivá.'}</p></div></div>${purse(b)}<div class="ware">${MUG}<div><strong>Krčah piva</strong><span>${T.parts} splátky po ${coins(S)}, prvá hneď. Uzdraví ťa a na chvíľu pridá silu.</span></div><button class="btn" data-a="beer" ${beer ? '' : 'disabled'}>Naliať za ${coins(S)}</button></div><div class="ware">${SLATE}<div><strong>Tvoj dlh</strong><span>${tab.debt ? `Na doske svieti ${coins(tab.debt)}.` : 'Doska je čistá.'}</span></div><button class="btn" data-a="pay" ${tab.debt && b.coins ? '' : 'disabled'}>Zaplatiť splátku</button></div>${beer ? '' : `<p class="tip">${b.coins < S ? 'Na prvú splátku nemáš dosť mincí.' : 'Doska je plná. Najprv zaplať splátku.'}</p>`}<div class="menu"><button class="btn main" data-a="ok">Odísť</button></div></div></div>`, {
+    '[data-a=beer]': () => { b.coins -= PINT.drink(tab, T); const H = g.hero; H.hp = Math.min(H.maxHp, H.hp + H.maxHp * 0.4); H.addBuff('pivo', { damage: 1.12, speed: 0.95 }, 60, '#ffc860'); g.audio.play('napoj'); g.tipsy = 10 + Math.min(3, tab.n) * 6; if (PINT.full(tab, T)) g.tell('tab:full', {}); const t = T.say[PINT.full(tab, T) ? 2 : (tab.n - 1) % 2]; g.audio.say(T.npc, t); again(t); },
+    '[data-a=pay]': () => { b.coins -= PINT.pay(tab, T, b.coins); g.audio.play('coin'); again(tab.debt ? 'Ďalšia čiarka preč. Slušný človek!' : 'Doska je čistá. Taký hosť je poklad!'); }, '[data-a=ok]': done });
 }
 
 /** Šperhákovanie: ťahaním nastavíš uhol, podržaním tlačidla napneš valec. Kde sa zasekne, tam sa šperhák chveje a láme. */

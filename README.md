@@ -86,7 +86,7 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 <summary><b>Hrať na telefóne</b></summary>
 
 1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
-2. Hra má okolo 13 MB, prvé načítanie preto chvíľu trvá.
+2. Hra má okolo 18 MB, prvé načítanie preto chvíľu trvá.
 3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
 4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
 
@@ -104,6 +104,8 @@ Otvor [docs/index.html](docs/index.html) a ťukni na ikonu sťahovania (*Downloa
 ```mermaid
 flowchart LR
   M["Mesto pod hradom<br/>7 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>14 úloh"] --> P["Podsvetie<br/>3 úlohy"]
+  L -.-> B["Bažiny<br/>3 vedľajšie úlohy"]
+  L -.-> Y["Mrazivý kraj<br/>2 vedľajšie úlohy"]
   P --> D(["Dobrý koniec"])
   P --> Z(["Zlý koniec"])
 ```
@@ -116,6 +118,8 @@ Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útok
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
 Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, učiteľ Icbon aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
+
+Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -141,11 +145,41 @@ Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s d
 </details>
 
 <details name="zona">
+<summary><b>Bažiny</b> (odbočka z lesa)</summary>
+
+<img src="docs/obrazky/baziny.jpg" alt="Bažova bahnová pevnosť v bažinách" width="100%">
+
+Lávky cez mokrade, obrie huby a bahnová pevnosť, kde vládne ropuší pán Bažo. Väčšina jeho ropušiakov a bahniakov útočí, no nie všetci sú zlí: žabí prievozník Kvak partiu uzdraví a Hlbo pridá ochranný obklad. Vodník Čľupko, bludička Iskra a kuchárka Rosnička potrebujú pomoc.
+
+<details>
+<summary>Odhaliť dej (prezradí príbeh)</summary>
+
+S Bažom sa dá bojovať, alebo si mier kúpiť za štyridsať mincí. Po dohode aj po prehre jeho ropušiaci z bažín zmiznú.
+
+</details>
+</details>
+
+<details name="zona">
+<summary><b>Mrazivý kraj</b> (odbočka z lesa)</summary>
+
+<img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
+
+Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
+
+<details>
+<summary>Čo sa stane, keď ho nahneváš</summary>
+
+Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry preskakuje. Do domu sa nezmestí. Jeho úder bolí, ale nezabije, a po treťom ste si kvit.
+
+</details>
+</details>
+
+<details name="zona">
 <summary><b>Hrad nad mestom</b> (14 úloh)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
-Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň.
+Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň so železným trónom zváraným z mečov. Z horného nádvoria vedú dvere do hodovnej siene, kráľovninej komnaty, kúpeľov, kuchyne, zbrojnice a hudobného salóna. Po hrade pracujú komorník, slúžky, páža a kuchári. Občas sa pred tebou zjaví šašo Rolnička, žongluje a rozpráva vtipy.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -173,6 +207,10 @@ Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje 
 
 </details>
 </details>
+
+## Láska
+
+V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak hráš za Belle, jej srdce patrí Gadinovi. Láska sa ozve aj v dobrom konci.
 
 ## Ovládanie
 
@@ -208,7 +246,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
-* **Domy:** do kováčovej dielne, krčmy, pekárne, Agátinej izby, opusteného domu, sýpky a do strážnice na hrade sa dá vojsť. Dvere sa otvoria samy a v každom dome sa dá niečo spraviť alebo nájsť.
+* **Domy:** do 47 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
 
 <details>
 <summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
@@ -340,13 +378,15 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 ### Ako pridať obsah
 
 * **Schopnosť:** uprav záznam v `characters.json`. Pole `type` vyberá správanie z `src/combat/abilities.js`.
-* **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect` alebo `interact`.
+* **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect`, `interact`, `escort` alebo `flag` (príznak príbehu).
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
 * **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
+* **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
+* **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 

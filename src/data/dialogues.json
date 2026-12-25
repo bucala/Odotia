@@ -1,224 +1,253 @@
 {
   "uvod": [
-    { "who": "pirri", "text": "Vstávaj, {hero}. Slnko zapadá a hrad na kopci už zase páchne po Smilenusovi." },
-    { "who": "belle", "text": "Pred rokmi zvrhol môjho otca a vzal si jeho korunu. Dnes ju beriem späť." },
-    { "who": "gadin", "text": "Môj meč patril tvojmu otcovi, princezná. Teraz patrí tebe." },
-    { "who": "mussuh", "text": "Les mi šepká, že kráľ nie je sám. Pod hradom horí oheň, ktorý nezapálil človek." },
-    { "who": "pirri", "text": "Tak dosť rečí. Najprv námestie. A neboj sa o mňa, mne sa umrieť nedá. Skúšala som." }
+    {"who": "pirri", "text": "Vstávaj, {hero}. Slnko zapadá a hrad na kopci už zase páchne po Smilenusovi."},
+    {"who": "belle", "text": "Pred rokmi zvrhol môjho otca a vzal si jeho korunu. Dnes ju beriem späť."},
+    {"who": "gadin", "text": "Môj meč patril tvojmu otcovi, princezná. Teraz patrí tebe."},
+    {"who": "mussuh", "text": "Les mi šepká, že kráľ nie je sám. Pod hradom horí oheň, ktorý nezapálil človek."},
+    {"who": "pirri", "text": "Tak dosť rečí. Najprv námestie. A neboj sa o mňa, mne sa umrieť nedá. Skúšala som."}
   ],
-  "pozehnanie": [{"who": "neala", "text": "Jazero si ťa pamätá. Vstaň."}],
+  "pozehnanie": [
+    {"who": "neala", "text": "Jazero si ťa pamätá. Vstaň."}
+  ],
   "radim": [
-    { "who": "radim", "text": "Ten diamantový meč som koval ja, ešte pre starého kráľa. Kto ho nesie, je u mňa doma." },
-    { "who": "gadin", "text": "Radim! Mysleli sme, že ťa obesili." },
-    { "who": "radim", "text": "Kto by im potom koval podkovy? Počúvajte. V lese sa zbierajú povstalci, ale hladujú. Vojaci im ukradli tri bedne zásob." },
-    { "who": "radim", "text": "Prineste ich späť a ja vám ukážem, ako sa dostať za Severnú bránu." },
-    { "who": "radim", "text": "A ešte niečo. Po celom kráľovstve sú zamknuté komory so starou výzbrojou. Kto má šperhák a trpezlivé ruky, odnesie si poklad." },
-    { "who": "radim", "text": "Dva šperháky vraj už máte. Keď sa zlomia, príďte. Za pár zlatých vám vykujem ďalšie." },
-    { "who": "pirri", "text": "Kým to nájdeme: otvor si Vylepšenia. Za skúsenosti dostávaš body." }
+    {"who": "radim", "text": "Ten diamantový meč som koval ja, ešte pre starého kráľa. Kto ho nesie, je u mňa doma."},
+    {"who": "gadin", "text": "Radim! Mysleli sme, že ťa obesili."},
+    {"who": "radim", "text": "Kto by im potom koval podkovy? Počúvajte. V lese sa zbierajú povstalci, ale hladujú. Vojaci im ukradli tri bedne zásob."},
+    {"who": "radim", "text": "Prineste ich späť a ja vám ukážem, ako sa dostať za Severnú bránu."},
+    {"who": "radim", "text": "A ešte niečo. Po celom kráľovstve sú zamknuté komory so starou výzbrojou. Kto má šperhák a trpezlivé ruky, odnesie si poklad."},
+    {"who": "radim", "text": "Dva šperháky vraj už máte. Keď sa zlomia, príďte. Za pár zlatých vám vykujem ďalšie."},
+    {"who": "pirri", "text": "Kým to nájdeme: otvor si Vylepšenia. Za skúsenosti dostávaš body."}
   ],
   "vargo_koniec": [
-    { "who": "vargo", "text": "Dosť… Kľúč je váš. Mám v meste dcéru. Slúžil som, aby jedla." },
-    { "who": "pirri", "text": "Rozhodni ty, {hero}. Pamätaj, že ľudia sa pozerajú.",
-      "choices": [
-        { "text": "Ušetriť ho. Nech ide za dcérou.", "set": { "flag": "vargo_zije" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "vargo", "text": "Na toto nezabudnem. Mestská stráž dnes v noci zatvorí oči." }] },
-        { "text": "Žiadne zľutovanie pre kráľových katov.", "set": { "flag": "vargo_mrtvy" }, "actions": [{ "do": "hope", "n": -1 }, { "do": "xp", "n": 60 }], "next": [{ "who": "belle", "text": "Mesto stíchlo. Neviem, či od úľavy, alebo od strachu." }] }
-      ] },
-    { "who": "mussuh", "text": "Brána je voľná. Za ňou sa začína môj les." }
+    {"who": "vargo", "text": "Dosť… Kľúč je váš. Mám v meste dcéru. Slúžil som, aby jedla."},
+    {"who": "pirri", "text": "Rozhodni ty, {hero}. Pamätaj, že ľudia sa pozerajú.", "choices": [{"text": "Ušetriť ho. Nech ide za dcérou.", "set": {"flag": "vargo_zije"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "vargo", "text": "Na toto nezabudnem. Mestská stráž dnes v noci zatvorí oči."}]}, {"text": "Žiadne zľutovanie pre kráľových katov.", "set": {"flag": "vargo_mrtvy"}, "actions": [{"do": "hope", "n": -1}, {"do": "xp", "n": 60}], "next": [{"who": "belle", "text": "Mesto stíchlo. Neviem, či od úľavy, alebo od strachu."}]}]},
+    {"who": "mussuh", "text": "Brána je voľná. Za ňou sa začína môj les."}
   ],
   "zora": [
-    { "who": "zora", "text": "Stáť! Modrý rytier, čarodej, mačka… a princezná Belle. Takže tie piesne neklamali." },
-    { "who": "belle", "text": "Potrebujeme sa dostať do hradu, Zora." },
-    { "who": "zora", "text": "Cestu stráži Hrungar, kráľ obrov. Bistusk ho začaroval, aby nikoho nepustil. Oceľ tú kliatbu neprereže." },
-    { "who": "mussuh", "text": "Ale Neala áno. Duch Zakliateho jazera. Vzali jej tri mesačné kamene a odvtedy blúdi." },
-    { "who": "zora", "text": "Vráťte jej ich. Keď vám pomôže, moji ľudia vystúpia na hradby na vaše znamenie." }
+    {"who": "zora", "text": "Stáť! Modrý rytier, čarodej, mačka… a princezná Belle. Takže tie piesne neklamali."},
+    {"who": "belle", "text": "Potrebujeme sa dostať do hradu, Zora."},
+    {"who": "zora", "text": "Cestu stráži Hrungar, kráľ obrov. Bistusk ho začaroval, aby nikoho nepustil. Oceľ tú kliatbu neprereže."},
+    {"who": "mussuh", "text": "Ale Neala áno. Duch Zakliateho jazera. Vzali jej tri mesačné kamene a odvtedy blúdi."},
+    {"who": "zora", "text": "Vráťte jej ich. Keď vám pomôže, moji ľudia vystúpia na hradby na vaše znamenie."}
   ],
   "neala": [
-    { "who": "neala", "text": "Cítim ich svetlo. Moje kamene… Dlho som bez nich nevidela mesiac." },
-    { "who": "mussuh", "text": "Pozor na slová. Kamene poslúchnu toho, kto ich drží." },
-    { "who": "neala", "text": "Vráť mi ich a dám vám požehnanie. Alebo si ich nechaj a vezmi si silu, ktorá mi patrila.",
-      "choices": [
-        { "text": "Kamene patria tebe. Vezmi si ich.", "set": { "flag": "neala_volna" }, "actions": [{ "do": "hope", "n": 1 }, { "do": "perk", "id": "pozehnanie" }], "next": [{ "who": "neala", "text": "Jazero si ťa zapamätá. Keď bude najhoršie, príde k tebe jeho svetlo." }] },
-        { "text": "Tú silu potrebujeme viac.", "set": { "flag": "kamene_nase" }, "actions": [{ "do": "hope", "n": -1 }, { "do": "perk", "id": "ukradnuta_sila" }], "next": [{ "who": "neala", "text": "Tak vládne aj on. Nech ti tá sila neťaží ruky." }] }
-      ] },
-    { "who": "neala", "text": "Hrungarova kliatba slabne. Nájdeš ho na zasneženom vrchole, na severozápade." }
+    {"who": "neala", "text": "Cítim ich svetlo. Moje kamene… Dlho som bez nich nevidela mesiac."},
+    {"who": "mussuh", "text": "Pozor na slová. Kamene poslúchnu toho, kto ich drží."},
+    {"who": "neala", "text": "Vráť mi ich a dám vám požehnanie. Alebo si ich nechaj a vezmi si silu, ktorá mi patrila.", "choices": [{"text": "Kamene patria tebe. Vezmi si ich.", "set": {"flag": "neala_volna"}, "actions": [{"do": "hope", "n": 1}, {"do": "perk", "id": "pozehnanie"}], "next": [{"who": "neala", "text": "Jazero si ťa zapamätá. Keď bude najhoršie, príde k tebe jeho svetlo."}]}, {"text": "Tú silu potrebujeme viac.", "set": {"flag": "kamene_nase"}, "actions": [{"do": "hope", "n": -1}, {"do": "perk", "id": "ukradnuta_sila"}], "next": [{"who": "neala", "text": "Tak vládne aj on. Nech ti tá sila neťaží ruky."}]}]},
+    {"who": "neala", "text": "Hrungarova kliatba slabne. Nájdeš ho na zasneženom vrchole, na severozápade."}
   ],
   "hrungar_koniec": [
-    { "who": "hrungar", "text": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč." },
-    { "who": "hrungar", "text": "Malí ľudia. Choďte. Obri už cestu nestrážia." },
-    { "who": "zora", "text": "Dokázali ste to! Cesta k hradu vedie na sever. Zapáľte tri ohne na nádvorí a my prídeme." },
-    { "who": "pirri", "text": "Hrad. Konečne. Na hradnej streche bola vždy najlepšia slnečná terasa." }
+    {"who": "hrungar", "text": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč."},
+    {"who": "hrungar", "text": "Malí ľudia. Choďte. Obri už cestu nestrážia."},
+    {"who": "zora", "text": "Dokázali ste to! Cesta k hradu vedie na sever. Zapáľte tri ohne na nádvorí a my prídeme."},
+    {"who": "pirri", "text": "Hrad. Konečne. Na hradnej streche bola vždy najlepšia slnečná terasa."}
   ],
   "oldrich": [
-    { "who": "oldrich", "text": "Princezná Belle… Ja som tú noc otvoril bránu. Smilenus mal moju ženu. Neprežila ani tak." },
-    { "who": "belle", "text": "Celé roky som chcela vedieť, kto to bol." },
-    { "who": "oldrich", "text": "Pečať kráľovstva zlomil na tri časti. Bez nej sa trónna sieň neotvorí. Jednu strážia tu, druhá je v záhradách, tretia u učencov.",
-      "choices": [
-        { "text": "Bol to strach, nie zlo. Pomôž nám to napraviť.", "set": { "flag": "oldrich_odpustene" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "oldrich", "text": "Ďakujem. Ešte mám kráľovské havrany. Roznesú správu, že princezná žije. Tu je kľúč od záhrad. V hrobke za nimi sa v noci svieti, hoci tam nikto nechodí." }] },
-        { "text": "Povedz, kde sú časti, a zmizni.", "set": { "flag": "oldrich_vyhnany" }, "actions": [{ "do": "hope", "n": -1 }], "next": [{ "who": "oldrich", "text": "Zaslúžim si to. Tu je kľúč od záhrad. Choďte najprv ta. V hrobke za nimi sa v noci svieti a nikto z nás tam nemá odvahu vojsť." }] }
-      ] }
+    {"who": "oldrich", "text": "Princezná Belle… Ja som tú noc otvoril bránu. Smilenus mal moju ženu. Neprežila ani tak."},
+    {"who": "belle", "text": "Celé roky som chcela vedieť, kto to bol."},
+    {"who": "oldrich", "text": "Pečať kráľovstva zlomil na tri časti. Bez nej sa trónna sieň neotvorí. Jednu strážia tu, druhá je v záhradách, tretia u učencov.", "choices": [{"text": "Bol to strach, nie zlo. Pomôž nám to napraviť.", "set": {"flag": "oldrich_odpustene"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "oldrich", "text": "Ďakujem. Ešte mám kráľovské havrany. Roznesú správu, že princezná žije. Tu je kľúč od záhrad. V hrobke za nimi sa v noci svieti, hoci tam nikto nechodí."}]}, {"text": "Povedz, kde sú časti, a zmizni.", "set": {"flag": "oldrich_vyhnany"}, "actions": [{"do": "hope", "n": -1}], "next": [{"who": "oldrich", "text": "Zaslúžim si to. Tu je kľúč od záhrad. Choďte najprv ta. V hrobke za nimi sa v noci svieti a nikto z nás tam nemá odvahu vojsť."}]}]}
   ],
   "oldrich_havrany": [
-    { "who": "oldrich", "text": "Tri klietky s havranmi sú na nádvoriach. Vypusti ich a celá Odotia sa dozvie, že sa vracia pravá kráľovná." }
+    {"who": "oldrich", "text": "Tri klietky s havranmi sú na nádvoriach. Vypusti ich a celá Odotia sa dozvie, že sa vracia pravá kráľovná."}
   ],
   "oldrich_done": [
-    { "who": "oldrich", "text": "Vidím ich nad mestom. Počuješ? Zvonia zvony. Po toľkých rokoch zvonia zvony." }
+    {"who": "oldrich", "text": "Vidím ich nad mestom. Počuješ? Zvonia zvony. Po toľkých rokoch zvonia zvony."}
   ],
   "morvan_uvod": [
-    { "who": "belle", "text": "Kasárne. Odtiaľto Smilenus posiela vojakov do mesta." },
-    { "who": "gadin", "text": "Tomu, čo im velí, som kedysi hovoril brat. Morvan. Prisahali sme v ten istý deň tomu istému kráľovi." },
-    { "who": "mussuh", "text": "Prísaha je ako strom. Aj zlomená má korene." },
-    { "who": "pirri", "text": "Krásne. A teraz pozor, má väčší meč než spomienky." }
+    {"who": "belle", "text": "Kasárne. Odtiaľto Smilenus posiela vojakov do mesta."},
+    {"who": "gadin", "text": "Tomu, čo im velí, som kedysi hovoril brat. Morvan. Prisahali sme v ten istý deň tomu istému kráľovi."},
+    {"who": "mussuh", "text": "Prísaha je ako strom. Aj zlomená má korene."},
+    {"who": "pirri", "text": "Krásne. A teraz pozor, má väčší meč než spomienky."}
   ],
   "morvan_koniec": [
-    { "who": "morvan", "text": "Dobre si sa učil, Gadin. Tú noc som mal na bráne stáť s tebou. Ja som ju nechal otvorenú." },
-    { "who": "gadin", "text": "Prečo?" },
-    { "who": "morvan", "text": "Sľúbil mi, že kráľ prežije. Že ho len pošle preč. Verím tomu klamstvu každý deň znova, inak by som nevstal z postele." },
-    { "who": "pirri", "text": "Čo s ním, {hero}?",
-      "choices": [
-        { "text": "Vstaň a drž tú bránu dnes.", "set": { "flag": "morvan_zije" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "morvan", "text": "Dnes ju udržím. Kobky sú pri východnom múre. Je tam niekto, kto princeznú pozná od kolísky." }] },
-        { "text": "Zrada má svoju cenu. Odovzdaj meč.", "set": { "flag": "morvan_vyhnany" }, "actions": [{ "do": "hope", "n": -1 }, { "do": "xp", "n": 120 }], "next": [{ "who": "morvan", "text": "Spravodlivé. Kobky sú pri východnom múre. Kľúče ležia vedľa mojej cti, niekde na zemi." }] }
-      ] }
+    {"who": "morvan", "text": "Dobre si sa učil, Gadin. Tú noc som mal na bráne stáť s tebou. Ja som ju nechal otvorenú."},
+    {"who": "gadin", "text": "Prečo?"},
+    {"who": "morvan", "text": "Sľúbil mi, že kráľ prežije. Že ho len pošle preč. Verím tomu klamstvu každý deň znova, inak by som nevstal z postele."},
+    {"who": "pirri", "text": "Čo s ním, {hero}?", "choices": [{"text": "Vstaň a drž tú bránu dnes.", "set": {"flag": "morvan_zije"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "morvan", "text": "Dnes ju udržím. Kobky sú pri východnom múre. Je tam niekto, kto princeznú pozná od kolísky."}]}, {"text": "Zrada má svoju cenu. Odovzdaj meč.", "set": {"flag": "morvan_vyhnany"}, "actions": [{"do": "hope", "n": -1}, {"do": "xp", "n": 120}], "next": [{"who": "morvan", "text": "Spravodlivé. Kobky sú pri východnom múre. Kľúče ležia vedľa mojej cti, niekde na zemi."}]}]}
   ],
   "elina_kobka": [
-    { "who": "elina", "text": "Ten nos. To je nos po otcovi. Belle? Moja malá Belle?" },
-    { "who": "belle", "text": "Elina! Povedali mi, že si umrela v tú istú noc." },
-    { "who": "elina", "text": "To hovorili o každom, kto si niečo pamätal. Počúvaj ma. Tvojho otca nepochovali tak, ako kážu zvyky. Nad hrobkou nezhasína svetlo." },
-    { "who": "mussuh", "text": "Duša, ktorú nepustili. To nie je Smilenusova práca. Takto viaže Bistusk." },
-    { "who": "elina", "text": "Najprv dostaňte do hradu tých svojich z lesa. Tri ohne na dolnom nádvorí. Zvonka ich vidno až v osade." }
+    {"who": "elina", "text": "Ten nos. To je nos po otcovi. Belle? Moja malá Belle?"},
+    {"who": "belle", "text": "Elina! Povedali mi, že si umrela v tú istú noc."},
+    {"who": "elina", "text": "To hovorili o každom, kto si niečo pamätal. Počúvaj ma. Tvojho otca nepochovali tak, ako kážu zvyky. Nad hrobkou nezhasína svetlo."},
+    {"who": "mussuh", "text": "Duša, ktorú nepustili. To nie je Smilenusova práca. Takto viaže Bistusk."},
+    {"who": "elina", "text": "Najprv dostaňte do hradu tých svojich z lesa. Tri ohne na dolnom nádvorí. Zvonka ich vidno až v osade."}
   ],
   "elina_ruze": [
-    { "who": "elina", "text": "Kráľovná nosila v deň korunovácie červené ruže. Ak ešte nejaké prežili, prines mi štyri. Nepôjdeš na trón bez nich, Belle." }
+    {"who": "elina", "text": "Kráľovná nosila v deň korunovácie červené ruže. Ak ešte nejaké prežili, prines mi štyri. Nepôjdeš na trón bez nich, Belle."}
   ],
   "elina_done": [
-    { "who": "elina", "text": "Tie isté. Ešte voňajú. Vpletiem ich do venca a budem ho držať, kým sa vrátite. Všetci štyria, rozumeli sme si?" }
+    {"who": "elina", "text": "Tie isté. Ešte voňajú. Vpletiem ich do venca a budem ho držať, kým sa vrátite. Všetci štyria, rozumeli sme si?"}
   ],
   "alwin": [
-    { "who": "alwin", "text": "Kto to ide? Kroky poznám. Tie malé, čo vždy preskočili tretí schod." },
-    { "who": "belle", "text": "Otec." },
-    { "who": "alwin", "text": "Vyrástla si. A ja som pri tom nebol. To je jediná vec, ktorú Smilenusovi neodpustím." },
-    { "who": "gadin", "text": "Môj kráľ. Nestál som pri vás. Mal som tam byť." },
-    { "who": "alwin", "text": "Mal si dvadsať rokov a rozkaz odviesť moju dcéru do bezpečia. Splnil si ho, Gadin. Vstaň." },
-    { "who": "alwin", "text": "Smilenus si myslí, že kúpil korunu. V skutočnosti ňou platí. Každý rok jeho vlády živí niečo pod hradom. Bistusk to volá Srdce." },
-    { "who": "mussuh", "text": "Preto les tak kričí. Srdce pije z koreňov." },
-    { "who": "alwin", "text": "Na Nádvorí učencov si Bistusk odložil denník. Nájdite ho a zistíte, ako Srdce zastaviť. Pečať na bráne vám zlomím sám." },
-    { "who": "belle", "text": "Bojím sa, že to nezvládnem. Kráľovstvo. Trón. Všetko.",
-      "choices": [
-        { "text": "Nemusí to zvládnuť sama. Sme tu.", "set": { "flag": "belle_verime" }, "actions": [{ "do": "hope", "n": 1 }], "next": [{ "who": "alwin", "text": "Vidíš? Ja som mal radcov. Ty máš priateľov. Budeš lepšia kráľovná, než som bol kráľ." }] },
-        { "text": "Strach nechaj tu. Hore ho nepotrebuješ.", "set": { "flag": "belle_tvrda" }, "actions": [{ "do": "xp", "n": 120 }], "next": [{ "who": "belle", "text": "Dobre. Nechám ho tu, otec. Postráž mi ho." }] }
-      ] },
-    { "who": "alwin", "text": "Vezmite si moje požehnanie. Je to posledné, čo mi nevzali." }
+    {"who": "alwin", "text": "Kto to ide? Kroky poznám. Tie malé, čo vždy preskočili tretí schod."},
+    {"who": "belle", "text": "Otec."},
+    {"who": "alwin", "text": "Vyrástla si. A ja som pri tom nebol. To je jediná vec, ktorú Smilenusovi neodpustím."},
+    {"who": "gadin", "text": "Môj kráľ. Nestál som pri vás. Mal som tam byť."},
+    {"who": "alwin", "text": "Mal si dvadsať rokov a rozkaz odviesť moju dcéru do bezpečia. Splnil si ho, Gadin. Vstaň."},
+    {"who": "alwin", "text": "Smilenus si myslí, že kúpil korunu. V skutočnosti ňou platí. Každý rok jeho vlády živí niečo pod hradom. Bistusk to volá Srdce."},
+    {"who": "mussuh", "text": "Preto les tak kričí. Srdce pije z koreňov."},
+    {"who": "alwin", "text": "Na Nádvorí učencov si Bistusk odložil denník. Nájdite ho a zistíte, ako Srdce zastaviť. Pečať na bráne vám zlomím sám."},
+    {"who": "belle", "text": "Bojím sa, že to nezvládnem. Kráľovstvo. Trón. Všetko.", "choices": [{"text": "Nemusí to zvládnuť sama. Sme tu.", "set": {"flag": "belle_verime"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "alwin", "text": "Vidíš? Ja som mal radcov. Ty máš priateľov. Budeš lepšia kráľovná, než som bol kráľ."}]}, {"text": "Strach nechaj tu. Hore ho nepotrebuješ.", "set": {"flag": "belle_tvrda"}, "actions": [{"do": "xp", "n": 120}], "next": [{"who": "belle", "text": "Dobre. Nechám ho tu, otec. Postráž mi ho."}]}]},
+    {"who": "alwin", "text": "Vezmite si moje požehnanie. Je to posledné, čo mi nevzali."}
   ],
   "vespera_koniec": [
-    { "who": "vespera", "text": "Zvláštne. Majster sľúbil, že bolesť zmizne, keď sa vzdám mena. Klamal." },
-    { "who": "mussuh", "text": "Aké meno si mala?" },
-    { "who": "vespera", "text": "Ema. Z mlyna pri jazere. V knižnici sú strany jeho denníka. Prečítajte tú poslednú. Tú sa bál aj on." }
+    {"who": "vespera", "text": "Zvláštne. Majster sľúbil, že bolesť zmizne, keď sa vzdám mena. Klamal."},
+    {"who": "mussuh", "text": "Aké meno si mala?"},
+    {"who": "vespera", "text": "Ema. Z mlyna pri jazere. V knižnici sú strany jeho denníka. Prečítajte tú poslednú. Tú sa bál aj on."}
   ],
   "dennik": [
-    { "who": "mussuh", "text": "„Smilenus verí, že je kráľ. Je to misa. Keď bude plná, Srdce si ho vezme a ja si vezmem Srdce.“" },
-    { "who": "gadin", "text": "Takže Bistusk ho zradí. Na tom hrade nie je nikto, kto by nezradil." },
-    { "who": "pirri", "text": "Ja som ešte nikoho nezradila. Raz som niekomu zjedla večeru, ale to priznal aj on." },
-    { "who": "belle", "text": "Tu je tá posledná strana. „Srdce drží na reťaziach z duší starej stráže. Ak ich niekto rozbije, neudržím ho ani ja.“" },
-    { "who": "mussuh", "text": "Potom vieme, čo nás čaká dole. Ale najprv pečať a trónna sieň." }
+    {"who": "mussuh", "text": "„Smilenus verí, že je kráľ. Je to misa. Keď bude plná, Srdce si ho vezme a ja si vezmem Srdce.“"},
+    {"who": "gadin", "text": "Takže Bistusk ho zradí. Na tom hrade nie je nikto, kto by nezradil."},
+    {"who": "pirri", "text": "Ja som ešte nikoho nezradila. Raz som niekomu zjedla večeru, ale to priznal aj on."},
+    {"who": "belle", "text": "Tu je tá posledná strana. „Srdce drží na reťaziach z duší starej stráže. Ak ich niekto rozbije, neudržím ho ani ja.“"},
+    {"who": "mussuh", "text": "Potom vieme, čo nás čaká dole. Ale najprv pečať a trónna sieň."}
   ],
   "prisaha": [
-    { "who": "zora", "text": "Hradby sú naše. Zvyšok gardy sa zavrel v trónnej sieni a Smilenus s nimi." },
-    { "who": "zora", "if": "vargo_zije", "text": "A ešte niečo. Vargo otvoril mestskú bránu. Kováč Radim vedie hore ľudí s kladivami." },
-    { "who": "zora", "if": "morvan_zije", "text": "Pri kasárňach stojí Morvan a nikoho nepúšťa von. Plače pri tom, ale stojí." },
-    { "who": "gadin", "text": "Belle, keď to skončí, zložím meč. Chcel som len, aby si to vedela pred bitkou, nie po nej." },
-    { "who": "belle", "text": "Keď to skončí, Gadin, budem potrebovať niekoho, kto mi povie, keď sa začnem podobať na neho." },
-    { "who": "pirri", "text": "To zariadim ja. Hlasno a o piatej ráno." },
-    { "who": "zora", "text": "Mám ešte sudok jazernej vody od Nealy. Stačí na jedno. Na čepele, alebo na rany?",
-      "choices": [
-        { "text": "Na čepele. Nech to skončí rýchlo.", "set": { "flag": "voda_cepele" }, "actions": [{ "do": "perk", "id": "cepele" }], "next": [{ "who": "zora", "text": "Dobre. Svietia ako mesiac. Dvere sú vaše." }] },
-        { "text": "Na rany. Chcem, aby sme sa vrátili všetci.", "set": { "flag": "voda_rany" }, "actions": [{ "do": "perk", "id": "rany" }], "next": [{ "who": "zora", "text": "Presne to by povedala dobrá kráľovná. Alebo jej dobrý priateľ. Dvere sú vaše." }] }
-      ] }
+    {"who": "zora", "text": "Hradby sú naše. Zvyšok gardy sa zavrel v trónnej sieni a Smilenus s nimi."},
+    {"who": "zora", "if": "vargo_zije", "text": "A ešte niečo. Vargo otvoril mestskú bránu. Kováč Radim vedie hore ľudí s kladivami."},
+    {"who": "zora", "if": "morvan_zije", "text": "Pri kasárňach stojí Morvan a nikoho nepúšťa von. Plače pri tom, ale stojí."},
+    {"who": "gadin", "text": "Belle, keď to skončí, zložím meč. Chcel som len, aby si to vedela pred bitkou, nie po nej."},
+    {"who": "belle", "text": "Keď to skončí, Gadin, budem potrebovať niekoho, kto mi povie, keď sa začnem podobať na neho."},
+    {"who": "pirri", "text": "To zariadim ja. Hlasno a o piatej ráno."},
+    {"who": "zora", "text": "Mám ešte sudok jazernej vody od Nealy. Stačí na jedno. Na čepele, alebo na rany?", "choices": [{"text": "Na čepele. Nech to skončí rýchlo.", "set": {"flag": "voda_cepele"}, "actions": [{"do": "perk", "id": "cepele"}], "next": [{"who": "zora", "text": "Dobre. Svietia ako mesiac. Dvere sú vaše."}]}, {"text": "Na rany. Chcem, aby sme sa vrátili všetci.", "set": {"flag": "voda_rany"}, "actions": [{"do": "perk", "id": "rany"}], "next": [{"who": "zora", "text": "Presne to by povedala dobrá kráľovná. Alebo jej dobrý priateľ. Dvere sú vaše."}]}]}
   ],
   "podsvetie_uvod": [
-    { "who": "pirri", "text": "Tu dole som už raz umrela. Trikrát. Drž sa svetla." },
-    { "who": "alwin", "text": "Som s vami, kým horí oheň. Tie okovy držia moju starú stráž. Ich silou sa Bistusk kŕmi." },
-    { "who": "belle", "text": "Poznala som ich po mene. Rozbijeme každú reťaz." }
+    {"who": "pirri", "text": "Tu dole som už raz umrela. Trikrát. Drž sa svetla."},
+    {"who": "alwin", "text": "Som s vami, kým horí oheň. Tie okovy držia moju starú stráž. Ich silou sa Bistusk kŕmi."},
+    {"who": "belle", "text": "Poznala som ich po mene. Rozbijeme každú reťaz."}
   ],
   "bistusk_uvod": [
-    { "who": "bistusk", "text": "Moje reťaze! Viete, koľko trvá, kým duša prestane kričať? Teraz musím začať odznova. S vami." },
-    { "who": "mussuh", "text": "Kedysi si bol strážca lesa, Bistusk. Stál si tam, kde stojím ja." },
-    { "who": "bistusk", "text": "Les mi dal listy. Oheň mi dal všetko." }
+    {"who": "bistusk", "text": "Moje reťaze! Viete, koľko trvá, kým duša prestane kričať? Teraz musím začať odznova. S vami."},
+    {"who": "mussuh", "text": "Kedysi si bol strážca lesa, Bistusk. Stál si tam, kde stojím ja."},
+    {"who": "bistusk", "text": "Les mi dal listy. Oheň mi dal všetko."}
   ],
   "bistusk_koniec": [
-    { "who": "bistusk", "text": "Hlupáci. Ja som to Srdce držal. Kto ho bude držať teraz?" },
-    { "who": "smilenus", "text": "Ja." },
-    { "who": "gadin", "text": "To bol Smilenusov hlas. Išiel spoza bariéry." },
-    { "who": "belle", "text": "Denník mal pravdu. Misa je plná. Poďme, kým z neho ešte niečo zostalo." }
+    {"who": "bistusk", "text": "Hlupáci. Ja som to Srdce držal. Kto ho bude držať teraz?"},
+    {"who": "smilenus", "text": "Ja."},
+    {"who": "gadin", "text": "To bol Smilenusov hlas. Išiel spoza bariéry."},
+    {"who": "belle", "text": "Denník mal pravdu. Misa je plná. Poďme, kým z neho ešte niečo zostalo."}
   ],
   "smilenus_siena": [
-    { "who": "smilenus", "text": "Dievča s korunkou, plechový rytier, lesný žobrák a mačka. Toto je tá slávna vzbura?" },
-    { "who": "belle", "text": "Sedíš na stoličke môjho otca." },
-    { "who": "smilenus", "text": "A veľmi pohodlne. Poď si po ňu." },
-    { "who": "belle", "text": "Čítali sme Bistuskov denník. Nie si kráľ. Si misa, do ktorej naberá." },
-    { "who": "smilenus", "text": "Klamstvo. Ja som si ho kúpil. Ja! Garda, prečo tu nikto nestojí? Tak to spravím sám." }
+    {"who": "smilenus", "text": "Dievča s korunkou, plechový rytier, lesný žobrák a mačka. Toto je tá slávna vzbura?"},
+    {"who": "belle", "text": "Sedíš na stoličke môjho otca."},
+    {"who": "smilenus", "text": "A veľmi pohodlne. Poď si po ňu."},
+    {"who": "belle", "text": "Čítali sme Bistuskov denník. Nie si kráľ. Si misa, do ktorej naberá."},
+    {"who": "smilenus", "text": "Klamstvo. Ja som si ho kúpil. Ja! Garda, prečo tu nikto nestojí? Tak to spravím sám."}
   ],
   "smilenus_utek": [
-    { "who": "smilenus", "text": "Myslíte si, že trón je to, čo ma drží pri moci? Bistusk! Otvor bránu!" },
-    { "who": "bistusk", "text": "Pod hradom čaká starší kráľ, než si ty, Smilenus. Priveď mi ich." },
-    { "who": "gadin", "text": "Utiekol za trón. Tie schody vedú do podsvetia." },
-    { "who": "pirri", "text": "Kto ide dole, nemusí sa vrátiť. Okrem mňa. Vylepši sa, kým máš čas, a potom choď za ním." }
+    {"who": "smilenus", "text": "Myslíte si, že trón je to, čo ma drží pri moci? Bistusk! Otvor bránu!"},
+    {"who": "bistusk", "text": "Pod hradom čaká starší kráľ, než si ty, Smilenus. Priveď mi ich."},
+    {"who": "gadin", "text": "Utiekol za trón. Tie schody vedú do podsvetia."},
+    {"who": "pirri", "text": "Kto ide dole, nemusí sa vrátiť. Okrem mňa. Vylepši sa, kým máš čas, a potom choď za ním."}
   ],
   "smilenus_ponuka": [
-    { "who": "smilenus2", "text": "Bistusk bol slabý. Vzal som si jeho peklo. Pozri, čo zo mňa spravilo." },
-    { "who": "smilenus2", "text": "Ponúkam ti to isté, {hero}. Pokľakni a budeš vládnuť po mojom boku. Alebo tu zhoríš s ostatnými.",
-      "choices": [
-        { "text": "Nikdy. Odotia už nebude kľačať.", "actions": [{ "do": "spawn", "group": "smilenus2" }, { "do": "flag", "id": "final" }], "next": [{ "who": "smilenus2", "text": "Tak zhor." }] },
-        { "text": "Pokľaknúť pred Smilenusom.", "actions": [{ "do": "ending", "knelt": true }], "next": [{ "who": "pirri", "text": "{hero}… nie. Povedz, že to nemyslíš vážne." }] }
-      ] }
+    {"who": "smilenus2", "text": "Bistusk bol slabý. Vzal som si jeho peklo. Pozri, čo zo mňa spravilo."},
+    {"who": "smilenus2", "text": "Ponúkam ti to isté, {hero}. Pokľakni a budeš vládnuť po mojom boku. Alebo tu zhoríš s ostatnými.", "choices": [{"text": "Nikdy. Odotia už nebude kľačať.", "actions": [{"do": "spawn", "group": "smilenus2"}, {"do": "flag", "id": "final"}], "next": [{"who": "smilenus2", "text": "Tak zhor."}]}, {"text": "Pokľaknúť pred Smilenusom.", "actions": [{"do": "ending", "knelt": true}], "next": [{"who": "pirri", "text": "{hero}… nie. Povedz, že to nemyslíš vážne."}]}]}
   ],
   "agata": [
-    { "who": "agata", "text": "Ranených pribúda a mne došli byliny. Rastú pri hradbách, v štyroch rohoch mesta, ale vojaci ma tam nepustia. Pomôžete?" }
+    {"who": "agata", "text": "Ranených pribúda a mne došli byliny. Rastú pri hradbách, v štyroch rohoch mesta, ale vojaci ma tam nepustia. Pomôžete?"}
   ],
   "agata_done": [
-    { "who": "agata", "text": "Srdcovník! Z tohto uvarím lieky pre celú štvrť. Vezmi si niečo aj pre seba." }
+    {"who": "agata", "text": "Srdcovník! Z tohto uvarím lieky pre celú štvrť. Vezmi si niečo aj pre seba."}
   ],
   "povstalec1": [
-    { "who": "povstalec1", "text": "V noci chodia k osade vlci, čo nevrhajú tieň. Sú tieň. Majú brloh na západ odtiaľto." }
+    {"who": "povstalec1", "text": "V noci chodia k osade vlci, čo nevrhajú tieň. Sú tieň. Majú brloh na západ odtiaľto."}
   ],
   "povstalec1_done": [
-    { "who": "povstalec1", "text": "Dnes sa vyspia aj deti. Ďakujeme." }
+    {"who": "povstalec1", "text": "Dnes sa vyspia aj deti. Ďakujeme."}
   ],
-  "fusal": [{"who": "fusal", "text": "Psst! Tu dole. Nie, nižšie. Ja som Fusal, lesný škriatok, a nie, nekradnem lyžičky."}, {"who": "pirri", "text": "To hovorí každý škriatok."}, {"who": "fusal", "text": "Smilenusovi vojaci prišli do lesa so sieťami. Vzali mi rodinu. Quv, moju ženu. Nolkina, Tuktu aj malého Ho."}, {"who": "fusal", "text": "Držia ich v temnici za západnou bránou nádvoria. Lámu tam kameň od svitania do tmy. V putách."}, {"who": "belle", "text": "Vyvedieme ich. Všetkých štyroch."}, {"who": "fusal", "text": "Ochranka ich nenechá odísť. Pôjdu po vás celou cestou, z každých dverí. Priveďte mi ich sem, pred bránu. Prosím."}],
-  "fusal_done": [{"who": "ho", "text": "Ocko! Ocko, videl si, ako rýchlo bežím?"}, {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."}, {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."}, {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."}, {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}],
+  "fusal": [
+    {"who": "fusal", "text": "Psst! Tu dole. Nie, nižšie. Ja som Fusal, lesný škriatok, a nie, nekradnem lyžičky."},
+    {"who": "pirri", "text": "To hovorí každý škriatok."},
+    {"who": "fusal", "text": "Smilenusovi vojaci prišli do lesa so sieťami. Vzali mi rodinu. Quv, moju ženu. Nolkina, Tuktu aj malého Ho."},
+    {"who": "fusal", "text": "Držia ich v temnici za západnou bránou nádvoria. Lámu tam kameň od svitania do tmy. V putách."},
+    {"who": "belle", "text": "Vyvedieme ich. Všetkých štyroch."},
+    {"who": "fusal", "text": "Ochranka ich nenechá odísť. Pôjdu po vás celou cestou, z každých dverí. Priveďte mi ich sem, pred bránu. Prosím."}
+  ],
+  "fusal_done": [
+    {"who": "ho", "text": "Ocko! Ocko, videl si, ako rýchlo bežím?"},
+    {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."},
+    {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."},
+    {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."},
+    {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}
+  ],
   "brana_varovanie": [
-    { "who": "strazca", "text": "Stoj. Som strážca tejto brány a nikoho cez ňu nelákam. Ja varujem." },
-    { "who": "strazca", "text": "Za ňou horí Ballrok. Nikto ho neporazil a neporazíš ho ani ty. Čaká ťa istá smrť." },
-    { "who": "strazca", "text": "Čo máš pri sebe, zhorí s tebou. Zbrane, zbroj, mince aj šperháky. Nič z toho sa nevráti." },
-    { "who": "pirri", "text": "Mám deväť životov a nedala by som naňho ani jeden. Poďme preč." },
-    { "who": "strazca", "text": "Počúvaj svoju mačku. Obráť sa, kým môžeš.",
-      "choices": [
-        { "text": "Máš pravdu. Odchádzam.", "next": [{ "who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov." }] },
-        { "text": "Aj tak chcem vojsť.", "next": [
-          { "who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.",
-            "choices": [
-              { "text": "Nie. Vraciam sa.", "next": [{ "who": "strazca", "text": "Dobre. Ži." }] },
-              { "text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{ "do": "travel", "to": "priepast" }], "next": [{ "who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem." }] }
-            ] }
-        ] }
-      ] }
+    {"who": "strazca", "text": "Stoj. Som strážca tejto brány a nikoho cez ňu nelákam. Ja varujem."},
+    {"who": "strazca", "text": "Za ňou horí Ballrok. Nikto ho neporazil a neporazíš ho ani ty. Čaká ťa istá smrť."},
+    {"who": "strazca", "text": "Čo máš pri sebe, zhorí s tebou. Zbrane, zbroj, mince aj šperháky. Nič z toho sa nevráti."},
+    {"who": "pirri", "text": "Mám deväť životov a nedala by som naňho ani jeden. Poďme preč."},
+    {"who": "strazca", "text": "Počúvaj svoju mačku. Obráť sa, kým môžeš.", "choices": [{"text": "Máš pravdu. Odchádzam.", "next": [{"who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov."}]}, {"text": "Aj tak chcem vojsť.", "next": [{"who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.", "choices": [{"text": "Nie. Vraciam sa.", "next": [{"who": "strazca", "text": "Dobre. Ži."}]}, {"text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{"do": "travel", "to": "priepast"}], "next": [{"who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem."}]}]}]}]}
   ],
   "brana_znova": [
-    { "who": "strazca", "text": "Varoval som ťa. Popol z tvojich vecí je ešte teplý." },
-    { "who": "strazca", "text": "Nič sa nezmenilo. Ballrok vyhrá znova a znova prídeš o všetko.",
-      "choices": [
-        { "text": "Máš pravdu. Odchádzam.", "next": [{ "who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov." }] },
-        { "text": "Aj tak chcem vojsť.", "next": [
-          { "who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.",
-            "choices": [
-              { "text": "Nie. Vraciam sa.", "next": [{ "who": "strazca", "text": "Dobre. Ži." }] },
-              { "text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{ "do": "travel", "to": "priepast" }], "next": [{ "who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem." }] }
-            ] }
-        ] }
-      ] }
+    {"who": "strazca", "text": "Varoval som ťa. Popol z tvojich vecí je ešte teplý."},
+    {"who": "strazca", "text": "Nič sa nezmenilo. Ballrok vyhrá znova a znova prídeš o všetko.", "choices": [{"text": "Máš pravdu. Odchádzam.", "next": [{"who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov."}]}, {"text": "Aj tak chcem vojsť.", "next": [{"who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.", "choices": [{"text": "Nie. Vraciam sa.", "next": [{"who": "strazca", "text": "Dobre. Ži."}]}, {"text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{"do": "travel", "to": "priepast"}], "next": [{"who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem."}]}]}]}]}
   ],
   "ballrok_uvod": [
-    { "who": "ballrok", "text": "Ďalší. Tisíc rokov prichádzajú a tisíc rokov sa nikto nenaučil čítať nápisy." },
-    { "who": "pirri", "text": "Chcem, aby bolo zapísané, že som bola proti." },
-    { "who": "ballrok", "text": "Najprv zhoríš ty. Potom všetko, čo nesieš. A potom na teba zabudnem." }
+    {"who": "ballrok", "text": "Ďalší. Tisíc rokov prichádzajú a tisíc rokov sa nikto nenaučil čítať nápisy."},
+    {"who": "pirri", "text": "Chcem, aby bolo zapísané, že som bola proti."},
+    {"who": "ballrok", "text": "Najprv zhoríš ty. Potom všetko, čo nesieš. A potom na teba zabudnem."}
+  ],
+  "bohus_sudy": [
+    {"who": "bohus", "text": "Ty máš poctivú tvár a silné ruky. Také niečo sa tu dlho neukázalo."},
+    {"who": "bohus", "text": "Stráže mi v noci odkotúľali štyri sudy. Vraj daň z peny. Určite ich niekde pri uliciach odložili, keď im odpadli ruky."},
+    {"who": "bohus", "text": "Nájdi ich a prvé pivo je na účet podniku. Teda, na splátky. Ale výhodné!"},
+    {"who": "pirri", "text": "Sudy. Konečne úloha, pri ktorej sa dá sedieť."}
+  ],
+  "bohus_sudy_done": [
+    {"who": "bohus", "text": "Všetky štyri! A skoro plné. Prosím ťa, nepýtaj sa, prečo iba skoro."},
+    {"who": "bohus", "text": "Na zdravie tomu, kto sa nebojí špinavých rúk!"}
+  ],
+  "bohus_dane": [
+    {"who": "bohus", "text": "Mám ešte jednu vec. Na juhovýchode mesta sa usadili traja výbercovia dane. Berú aj to, čo ľudia nemajú."},
+    {"who": "bohus", "text": "Keby sa niekam stratili, celá krčma by na chvíľu nevidela a nepočula."}
+  ],
+  "bohus_dane_done": [
+    {"who": "bohus", "text": "Vraj odišli. A vraj veľmi rýchlo. Čo ti poviem, zdravý vzduch."},
+    {"who": "bohus", "text": "Tu máš niečo od nás všetkých. Poskladali sme sa. Dokonca aj Imrich."}
+  ],
+  "clupko": [
+    {"who": "clupko", "text": "Bŕŕ, kľúk. Ropušiaci mi rozniesli hrnčeky! Štyri hrnčeky s viečkami! Každý bol darček od jednej kvapky dažďa."},
+    {"who": "pirri", "text": "Vo vodníckych hrnčekoch vraj bývajú duše."},
+    {"who": "clupko", "text": "To bolo za prastarého otca! Ja v nich pestujem ozveny. Prosím, nájdi ich, bez nich je tu hrozné ticho."}
+  ],
+  "clupko_done": [
+    {"who": "clupko", "text": "Raz, dva, tri, štyri! Pozdrav, ozvena! Počuješ? Vraví ti ďakujem. A ešte raz. A ešte raz."}
+  ],
+  "iskra": [
+    {"who": "iskra", "text": "Pozor, tu nestúpaj! Prepáč. Zvyčajne práve naopak ľudí do bahna vodíme. Ale ja nechcem."},
+    {"who": "iskra", "text": "Tri staré lampáše tu kedysi ukazovali bezpečnú cestu. Rozsvieť ich a moje sestry sa k nim pridajú."}
+  ],
+  "iskra_done": [
+    {"who": "iskra", "text": "Horia! Pozri, aj sestry prileteli. Odteraz budeme svietiť na cestu a nie na koniec cesty."}
+  ],
+  "rosnicka": [
+    {"who": "rosnicka", "text": "Tíško, kvak. Som kuchárka z pevnosti. Dvadsať rokov varím Bažovi muchy na smotane."},
+    {"who": "rosnicka", "text": "Nie je celý zlý. Len ho nikto nikdy nezastavil. Jeho ropušiaci zatiaľ berú pútnikom všetko, čo majú na sebe."},
+    {"who": "rosnicka", "text": "Choď za ním. Poraz ho, alebo sa s ním dohodni. Má rád mince, rešpekt a keď sa mu nikto nesmeje do brucha."}
+  ],
+  "rosnicka_done": [
+    {"who": "rosnicka", "text": "V pevnosti je ticho! Dobré ticho. Ropušiaci dnes prvý raz umyli riad."},
+    {"who": "rosnicka", "text": "Zober si toto. Od celej kuchyne."}
+  ],
+  "bazo_uvod": [
+    {"who": "bazo_pan", "text": "Kvrrrk. Kto to šliape po mojom bahne v takých čistých čižmách?"},
+    {"who": "pirri", "text": "Snaž sa nepozerať na to brucho."},
+    {"who": "bazo_pan", "text": "Ja som Bažo! Pán bažín, kráľ kaluží, cisár čvachtania! Kto prejde mojou pevnosťou, platí mýto. Štyridsať mincí. Alebo bojuje.", "choices": [{"text": "Zaplatiť štyridsať mincí a dohodnúť mier.", "need": {"coins": 40}, "set": {"flag": "bazo_mier"}, "actions": [{"do": "pay", "n": 40}, {"do": "flag", "id": "bazo_hotovo"}, {"do": "hope", "n": 1}], "next": [{"who": "bazo_pan", "text": "Kvrrk! Slušný hosť! Tu máš moje slovo a môj obľúbený kameň. Ropušiaci už na pútnikov nesiahnu."}]}, {"text": "Tvoja vláda dnes končí.", "set": {"flag": "bazo_boj"}, "actions": [{"do": "spawn", "group": "bazo"}], "next": [{"who": "bazo", "text": "Kvrrrááák! Tak dobre! Všetci ku mne! Dnes bude polievka z hrdinov!"}]}, {"text": "Prišli sme sa iba pozrieť.", "set": {"flag": "bazo_videny"}, "actions": [], "next": [{"who": "bazo_pan", "text": "Pozrieť! No tak sa pozri. Z boku som ešte krajší. A potom sa vráť s mincami."}]}]}
+  ],
+  "snezka": [
+    {"who": "snezka", "text": "Pst. Počuješ ten dych? To je Yetoslav, najväčší obor severu. Vyzerá ako koniec sveta, ale muche neublíži."},
+    {"who": "snezka", "text": "Len ho nikdy neprovokuj. Naposledy doňho niekto hodil šišku a on ho naháňal cez les, mesto aj hrad. A po ceste zrúcal pol lesa."},
+    {"who": "snezka", "text": "Rastú tu tri ľadové kvety. Potrebujem ich, aby zima vedela, kedy má skončiť. Jeden je pri jeho brlohu. Choď po špičkách."}
+  ],
+  "snezka_done": [
+    {"who": "snezka", "text": "Ani jeden zlomený. Jar ti raz osobne poďakuje."}
+  ],
+  "vendelin": [
+    {"who": "vendelin", "text": "D-d-dobrý deň. Išiel som na p-p-púť. Mapa bola hore nohami."},
+    {"who": "vendelin", "text": "Sú tu dve ohniská, ale mrzne mi aj iskra. Z-z-zapálil by ich niekto, prosím?"}
+  ],
+  "vendelin_done": [
+    {"who": "vendelin", "text": "Teplo! Krásne, voňavé teplo! Keď sa dostanem domov, pomenujem po tebe kozu."}
   ],
   "idle": {
     "strazca": "Obráť sa.",
@@ -246,6 +275,34 @@
     "quv": "Doma v lese mám hríbový koláč. Ak ho Fusal nespálil.",
     "nolkin": "Ten kameň, čo som lámal? Každý druhý som zámerne pokazil.",
     "tukta": "Naučila som sa pískať ako strážnik. Zišlo sa mi to dvakrát.",
-    "ho": "Keď vyrastiem, budem rytier. Taký na veľkom jazvecovi."
+    "ho": "Keď vyrastiem, budem rytier. Taký na veľkom jazvecovi.",
+    "bozena": "Miešam a miešam. Kto varí s láskou, tomu sa nepripáli ani za kráľa Smilenusa. Ochutnaj!",
+    "misko": "Toto je hrad a toto je drak. Drak práve vyhral. Môžeš byť kráľ, ak chceš.",
+    "anicka": "Môj koník sa volá Blesk. Je z dreva, ale beží, keď sa nikto nepozerá.",
+    "hedviga": "Štrikujem ponožky pre povstalcov. Jedna je dlhšia. To je zámer.",
+    "matej": "Kráľ chce tristo zástav. Tak mu do každej utkám jednu malú mačku.",
+    "filip": "Učím sa na skúšku z dejín. Každý rok ich niekto prepíše a ja sa učím odznova.",
+    "bohus": "Vitaj U deravého štítu! Pivo teraz, peniaze potom. Píšem si to sem, na túto dosku.",
+    "stamgast1": "Doktor mi zakázal piť. Tak som si našiel iného doktora.",
+    "stamgast2": "Môj muž je na hradbách. Vraj na stráži. Vraj.",
+    "stamgast3": "V lese som videl stopu veľkú ako tento stôl. Patrila Yetoslavovi. Neublíži ti, len doňho nerýp.",
+    "stamgast4": "Cez bažiny už nejazdím. Bažo berie mýto a jeho ropušiaci berú zvyšok.",
+    "stamgast5": "Vypi to do dna. Na dne je vždy najviac piva.",
+    "stamgast6": "Pamätám kráľa Alwina. Sedel presne tam, kde teraz sedí tvoja mačka.",
+    "zofka": "Kráľovské košele sú samé škvrny od vína. Tie od strachu sa perú horšie.",
+    "bernard": "Večera sa podáva o siedmej. Prevrat, prosím, ohláste deň vopred.",
+    "lenka": "Zametám po stráži. Zametám po stráži znova. Práca, ktorá ma nikdy nesklame.",
+    "dorka": "Kráľovnina komnata je zamknutá pre všetkých okrem prachu. A mňa.",
+    "ondrej": "Kráľ chcel k obedu jednorožca. Dostal kozu s mrkvou na čele. Nespoznal rozdiel.",
+    "kubo": "Nosím listy, tajomstvá a občas aj koláče. Koláče nedonesiem všetky.",
+    "cyril": "Leštím meče, ktoré nikto nesmie používať. Aspoň sa v nich vidím.",
+    "kvak": "Kvak! Dobrý človek! Ropušiakom s vidlami never, mne áno. Tu máš liečivú vodu z prameňa. A drž sa svetlých chodníkov.",
+    "clupko": "Hrnčeky sú späť na poličke a každý si pospevuje. Počuješ?",
+    "rosnicka": "Dnes varím bez strachu. Aj polievka chutí inak, keď ti nikto nevrčí nad hrncom.",
+    "iskra": "Svietime správne! Už nikoho nezavedieme do bahna. Teda, okrem tých s vidlami.",
+    "hlbo": "Hlbo dobrý. Hlbo dá obklad. Bahno lieči. Bahno chráni. Bahno nehovorí veľa.",
+    "bazo_pan": "Kvrrk. Mýto si zaplatil, mier platí. Bažo je ropucha, ale slovo má čisté.",
+    "snezka": "Yetoslav dnes počíta vločky. Prejdi potichu a nič sa nestane.",
+    "vendelin": "Cítim prsty! Všetkých deväť. Desiaty bol od začiatku v rukavici."
   }
 }

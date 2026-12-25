@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), R = Math.random, TAU = Math.PI * 2;
 const SONG = [['#3a6ad0', '#f0d040', '#22305a'], ['#7a5a40', '#e8662a', '#6a4c36'], ['#c82a30', '#e84a40', '#2a2226'], ['#1a8ac0', '#f08a30', '#1470a8'], ['#7ab030', '#e0e050', '#5a8424'], ['#d8a020', '#f8e070', '#2a2622'], ['#8a4ac0', '#e8b0e0', '#5a2a90']];
 /** Zostavy vtákov v zónach: [druh, počet]. */
-const FLOCKS = { mesto: [['crow', 6], ['pigeon', 7]], les: [['song', 10]] };
+const FLOCKS = { mesto: [['crow', 6], ['pigeon', 7]], les: [['song', 10]], baziny: [['crow', 5]] };
 const KIND = {
   crow: { size: 1.25, speed: 6.5, alt: [7, 15], range: 34, land: 0.3, sit: [5, 14], fear: 5, flap: 13 },
   pigeon: { size: 0.85, speed: 4.2, alt: [2.2, 5.5], range: 5.5, land: 0.45, sit: [3, 9], fear: 1.6, flap: 21 },

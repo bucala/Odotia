@@ -1,6 +1,6 @@
 /** Prehrávač dialógov. UI len číta `current` a volá advance()/choose(). */
 export class DialogueSystem {
-  constructor({ data, bus, format = (s) => s, run = () => {}, flag = () => true }) { this.data = data; this.bus = bus; this.format = format; this.run = run; this.flag = flag; this.lines = null; this.waiting = []; }
+  constructor({ data, bus, format = (s) => s, run = () => {}, flag = () => true, can = () => true }) { this.data = data; this.bus = bus; this.format = format; this.run = run; this.flag = flag; this.can = can; this.lines = null; this.waiting = []; }
   get active() { return !!this.lines; }
   get current() { return this.lines?.[this.i] ?? null; }
 
@@ -11,7 +11,8 @@ export class DialogueSystem {
     this.id = id; this.lines = (lines ?? this.data[id]).filter((l) => !l.if || this.flag(l.if)); this.i = 0; this.onEnd = onEnd;
     this.bus.emit('dialogue:start', { id }); this.show();
   }
-  show() { const l = this.current; this.bus.emit('dialogue:line', { who: l.who, text: this.format(l.text), choices: l.choices?.map((c) => this.format(c.text)) }); }
+  /** Voľba, na ktorú hrdina nemá (napríklad mince), sa vôbec neponúkne. */
+  show() { if (this.current.choices) this.lines[this.i] = { ...this.current, choices: this.current.choices.filter((c) => !c.need || this.can(c.need)) }; const l = this.current; this.bus.emit('dialogue:line', { who: l.who, text: this.format(l.text), choices: l.choices?.map((c) => this.format(c.text)) }); }
   advance() {
     if (!this.active || this.current.choices) return;
     this.i++;
