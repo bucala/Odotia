@@ -8,7 +8,7 @@ import { ICONS } from '../src/ui/icons.js';
 import { QuestSystem } from '../src/quests/Quests.js';
 import { EventBus } from '../src/core/EventBus.js';
 
-const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending']);
+const ACTIONS = new Set(['bark', 'dialogue', 'spawn', 'hope', 'xp', 'flag', 'perk', 'heal', 'ending', 'travel']);
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 test('hrateľné postavy majú 3 útoky, bonus, obranu a super podľa špecifikácie', () => {

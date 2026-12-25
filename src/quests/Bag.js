@@ -28,6 +28,8 @@ export class Bag {
   add(id) { if (!this.items.includes(id)) this.items.push(id); }
   equip(id) { const it = this.get(id); if (!it || !this.items.includes(id) || !this.valid(id, it.slot)) return false; this.on[it.slot] = id; return true; }
   buyPick() { const p = this.cfg.shop.pick; if (this.coins < p) return false; this.coins -= p; this.picks++; return true; }
+  /** Všetko zhorí: ostane len základná výbava a prázdny mešec. Otvorené truhlice ostanú otvorené. Vráti zoznam strát. */
+  burn() { const base = ['weapon', 'outfit'].map((s) => this.all.find((id) => this.cfg.list[id].slot === s && this.cfg.list[id].tier === 0)), lost = { items: this.items.filter((id) => !base.includes(id)), coins: this.coins, picks: this.picks }; this.items = [...base]; this.on = { weapon: base[0], outfit: base[1] }; this.coins = 0; this.picks = 0; return lost; }
   /** Súčin bonusov z nasadenej výbavy. */
   mod(stat) { return Object.values(this.on).reduce((v, id) => v * (this.get(id).mods[stat] ?? 1), 1); }
   get abilities() { return this.get(this.on.weapon).abilities ?? {}; }

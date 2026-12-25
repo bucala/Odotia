@@ -184,7 +184,44 @@
   ],
   "fusal": [{"who": "fusal", "text": "Psst! Tu dole. Nie, nižšie. Ja som Fusal, lesný škriatok, a nie, nekradnem lyžičky."}, {"who": "pirri", "text": "To hovorí každý škriatok."}, {"who": "fusal", "text": "Smilenusovi vojaci prišli do lesa so sieťami. Vzali mi rodinu. Quv, moju ženu. Nolkina, Tuktu aj malého Ho."}, {"who": "fusal", "text": "Držia ich v temnici za západnou bránou nádvoria. Lámu tam kameň od svitania do tmy. V putách."}, {"who": "belle", "text": "Vyvedieme ich. Všetkých štyroch."}, {"who": "fusal", "text": "Ochranka ich nenechá odísť. Pôjdu po vás celou cestou, z každých dverí. Priveďte mi ich sem, pred bránu. Prosím."}],
   "fusal_done": [{"who": "ho", "text": "Ocko! Ocko, videl si, ako rýchlo bežím?"}, {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."}, {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."}, {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."}, {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}],
+  "brana_varovanie": [
+    { "who": "strazca", "text": "Stoj. Som strážca tejto brány a nikoho cez ňu nelákam. Ja varujem." },
+    { "who": "strazca", "text": "Za ňou horí Ballrok. Nikto ho neporazil a neporazíš ho ani ty. Čaká ťa istá smrť." },
+    { "who": "strazca", "text": "Čo máš pri sebe, zhorí s tebou. Zbrane, zbroj, mince aj šperháky. Nič z toho sa nevráti." },
+    { "who": "pirri", "text": "Mám deväť životov a nedala by som naňho ani jeden. Poďme preč." },
+    { "who": "strazca", "text": "Počúvaj svoju mačku. Obráť sa, kým môžeš.",
+      "choices": [
+        { "text": "Máš pravdu. Odchádzam.", "next": [{ "who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov." }] },
+        { "text": "Aj tak chcem vojsť.", "next": [
+          { "who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.",
+            "choices": [
+              { "text": "Nie. Vraciam sa.", "next": [{ "who": "strazca", "text": "Dobre. Ži." }] },
+              { "text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{ "do": "travel", "to": "priepast" }], "next": [{ "who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem." }] }
+            ] }
+        ] }
+      ] }
+  ],
+  "brana_znova": [
+    { "who": "strazca", "text": "Varoval som ťa. Popol z tvojich vecí je ešte teplý." },
+    { "who": "strazca", "text": "Nič sa nezmenilo. Ballrok vyhrá znova a znova prídeš o všetko.",
+      "choices": [
+        { "text": "Máš pravdu. Odchádzam.", "next": [{ "who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov." }] },
+        { "text": "Aj tak chcem vojsť.", "next": [
+          { "who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.",
+            "choices": [
+              { "text": "Nie. Vraciam sa.", "next": [{ "who": "strazca", "text": "Dobre. Ži." }] },
+              { "text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{ "do": "travel", "to": "priepast" }], "next": [{ "who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem." }] }
+            ] }
+        ] }
+      ] }
+  ],
+  "ballrok_uvod": [
+    { "who": "ballrok", "text": "Ďalší. Tisíc rokov prichádzajú a tisíc rokov sa nikto nenaučil čítať nápisy." },
+    { "who": "pirri", "text": "Chcem, aby bolo zapísané, že som bola proti." },
+    { "who": "ballrok", "text": "Najprv zhoríš ty. Potom všetko, čo nesieš. A potom na teba zabudnem." }
+  ],
   "idle": {
+    "strazca": "Obráť sa.",
     "radim": "Šperháky mám čerstvo vykované. Ťahaj jemne, zámok nie je nepriateľ. Čo to bude?",
     "agata": "Dávajte na seba pozor. Obväzov mám málo.",
     "mestan1": "Hovorí sa, že v lese horia ohne. Vraj tam nie sú sami zbojníci.",

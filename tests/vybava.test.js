@@ -51,7 +51,7 @@ test('zámok: presný uhol otvorí, násilie šperhák zlomí', () => {
 
 test('Meč zabudnutej prísahy: slabý na jednu ranu, silný na dve, boss na tri', () => {
   const w = new Combat({ bus: new EventBus(), fx: noop, map: new CollisionMap({ bounds: { r: 60 } }) }), hero = new Character('gadin', characters.gadin, { team: 'hero', control: 'player' }); w.chars.push(hero); w.hero = hero; w.random = () => 0.5;
-  for (const [type, def] of Object.entries(enemies)) { const e = w.add(new Character(type, def, { team: 'enemy' })); let n = 0; while (e.active && n < 9) { e.guardT = 0; w.hit(hero, e, 1, { mighty: true }); n++; } const max = def.boss ? 3 : def.elite || def.stats.hp >= 200 ? 2 : 1; assert.ok(n <= max, `${type}: ${n}`); }
+  for (const [type, def] of Object.entries(enemies)) { if (def.unbeatable) continue; const e = w.add(new Character(type, def, { team: 'enemy' })); let n = 0; while (e.active && n < 9) { e.guardT = 0; w.hit(hero, e, 1, { mighty: true }); n++; } const max = def.boss ? 3 : def.elite || def.stats.hp >= 200 ? 2 : 1; assert.ok(n <= max, `${type}: ${n}`); }
   for (const h of PLAYABLE) assert.ok(Object.values(items.list).some((i) => i.hero === h && Object.values(i.abilities ?? {}).some((a) => a.mighty)), h);
 });
 

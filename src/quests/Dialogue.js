@@ -25,9 +25,9 @@ export class DialogueSystem {
     this.lines[this.i] = { ...this.current, choices: null };
     this.lines.splice(this.i + 1, 0, ...(c.next ?? []));
     if (c.set) this.run([{ do: 'flag', id: c.set.flag }]);
-    // Koniec hry musí počkať, kým dobehnú posledné repliky.
-    const late = (c.actions ?? []).filter((a) => a.do === 'ending');
-    this.run((c.actions ?? []).filter((a) => a.do !== 'ending'));
+    // Koniec hry aj odchod do inej oblasti musia počkať, kým dobehnú posledné repliky.
+    const wait = (a) => a.do === 'ending' || a.do === 'travel', late = (c.actions ?? []).filter(wait);
+    this.run((c.actions ?? []).filter((a) => !wait(a)));
     if (late.length) { const prev = this.onEnd; this.onEnd = () => { prev?.(); this.run(late); }; }
     this.advance();
   }

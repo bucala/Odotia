@@ -170,7 +170,7 @@ Vespera sa vie premeniť na temného vlka. Smilenus má okrem meča Rubínové �
 
 <img src="docs/obrazky/podsvetie.jpg" alt="Podsvetie hradu" width="100%">
 
-Zabudnuté schody, láva a duše v reťaziach.
+Zabudnuté schody, láva a duše v reťaziach. Zo svätyne odbočuje most z kostí k bráne, pred ktorou stojí pekelný strážca. Počúvaj ho.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -214,6 +214,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
+* **Domy:** do kováčovej dielne, krčmy, pekárne, Agátinej izby, opusteného domu, sýpky a do strážnice na hrade sa dá vojsť. Dvere sa otvoria samy a v každom dome sa dá niečo spraviť alebo nájsť.
 
 <details>
 <summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
@@ -224,6 +225,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * Niečo na námestí vonia. Pirri to už ochutnáva očami.
 * V lese stojí náhrobok, ktorý sa oplatí prečítať.
 * Skús v úvodnej ponuke viackrát ťuknúť na Pirri.
+* Za bránou z kostí čaká Ohnivý Ballrok. Súboj s ním sa nedá vyhrať a zhorí pri ňom celá výbava, mince aj šperháky. Príbeh, úroveň a vylepšenia ostanú.
 
 </details>
 
@@ -233,7 +235,7 @@ Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
 
 | Sekcia | Čo nastavíš |
 | --- | --- |
-| Zvuk | celkovú hlasitosť a zvlášť dabing, zvuky a hudbu |
+| Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
 | Grafika | Automaticky, Vysoká, Stredná, Nízka alebo Vlastná |
 | Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
 
@@ -305,7 +307,9 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
 * **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
-* **Zvukový efekt:** recept pridaj do `src/core/sounds.js`.
+* **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
+* **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
+* **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
 </details>

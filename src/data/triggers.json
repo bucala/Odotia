@@ -24,5 +24,11 @@
   { "id": "t_komnata", "on": "zone:enter", "match": { "zone": "komnata" }, "do": [{ "do": "bark", "who": "pirri", "text": "Tak preto tá stena dýchala. A potom sa vraj čudne správajú mačky." }] },
   { "id": "t_mec", "on": "sword:taken", "do": [{ "do": "bark", "who": "pirri", "text": "Tristo rokov s ním nikto ani nepohol. Prosím ťa, nemier s tým na mňa." }] },
   { "id": "t_kura", "on": "egg:chicken", "do": [{ "do": "bark", "who": "pirri", "text": "To kura bolo moje! Budem si to pamätať deväť životov." }] },
-  { "id": "t_kabat", "on": "item:equipped", "do": [{ "do": "bark", "who": "pirri", "text": "Pristane ti to. Teda, na človeka." }] }
+  { "id": "t_kabat", "on": "item:equipped", "do": [{ "do": "bark", "who": "pirri", "text": "Pristane ti to. Teda, na človeka." }] },
+  { "id": "t_kosti", "on": "area:enter", "match": { "area": "most_kosti" }, "do": [{ "do": "bark", "who": "pirri", "text": "Chodník z kostí. Keď niekto dláždi cestu ľuďmi, nechodí sa po nej." }] },
+  { "id": "t_brana_pekla", "on": "area:enter", "match": { "area": "brana_pekla" }, "do": [{ "do": "bark", "who": "ballrok", "text": "Cítim teplé mäso. Poď bližšie." }, { "do": "bark", "who": "pirri", "text": "To volalo na nás? Ja som nič nepočula. Otoč sa." }] },
+  { "id": "t_priepast", "on": "zone:enter", "match": { "zone": "priepast" }, "do": [{ "do": "bark", "who": "pirri", "text": "Brána zmizla. Samozrejme, že zmizla." }] },
+  { "id": "t_arena", "on": "area:enter", "match": { "area": "arena" }, "do": [{ "do": "dialogue", "id": "ballrok_uvod" }] },
+  { "id": "t_popol", "on": "abyss:burned", "repeat": true, "do": [{ "do": "bark", "who": "pirri", "text": "Dýchaš. Nič iné ti neostalo, ale dýchaš. Zatvorené truhlice na nás ešte čakajú." }] },
+  { "id": "t_domy", "on": "home:enter", "do": [{ "do": "bark", "who": "pirri", "text": "Konečne teplo. Poobzeraj sa, ja si zatiaľ nájdem vankúš." }] }
 ]

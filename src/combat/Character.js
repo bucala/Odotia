@@ -117,7 +117,7 @@ export class Character {
     if (this.stat('invulnerable', 0) > 0 || this.dodgeT > 0) { world.fx.text(this, this.dodgeT > 0 ? 'Úskok' : 'Imunita', 'info'); return 0; }
     let dmg = amount * (1 - (this.def.stats.armor ?? 0)) * (1 - this.stat('block', 0));
     if (this.shield > 0) { const s = Math.min(this.shield, dmg); this.shield -= s; dmg -= s; if (this.shield <= 0) { this.shieldT = 0; this.buffs = this.buffs.filter((b) => b.id !== 'shield'); } }
-    dmg = Math.min(this.hp, dmg);
+    dmg = Math.min(this.def.unbeatable ? this.hp - 1 : this.hp, dmg);
     this.hp -= dmg;
     this.hitT = 0.18;
     world.bus.emit('char:damaged', { char: this, source, amount: dmg });

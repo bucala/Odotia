@@ -36,7 +36,7 @@ export class CollisionMap {
     for (const a of areas) {
       let x, z;
       if (a.c) { const dx = p.x - a.c[0], dz = p.z - a.c[1], d = Math.hypot(dx, dz), R = a.r - r; if (d <= R) return; x = a.c[0] + dx / d * R; z = a.c[1] + dz / d * R; }
-      else { const [x0, z0, x1, z1] = a.rect; x = clamp(p.x, x0 + r, x1 - r); z = clamp(p.z, z0, z1); if (x === p.x && z === p.z) return; }
+      else { const [x0, z0, x1, z1] = a.rect; const s = a.side ? 0 : r, e = r - s; x = clamp(p.x, x0 + s, x1 - s); z = clamp(p.z, z0 + e, z1 - e); if (x === p.x && z === p.z) return; }
       const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = [x, z]; }
     }
     p.x = best[0]; p.z = best[1];

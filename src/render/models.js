@@ -5,6 +5,7 @@ import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, WOOD, b
 import { field, furMaterial, furShells, sculpt } from './sculpt.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
 import { dragon } from './dragon.js';
+import { ballrok } from './ballrok.js';
 import { HEADS, OUTFITS, armHero, holds } from './outfits.js';
 
 const HUMAN_BONES = [
@@ -168,6 +169,8 @@ const CATALOG = {
   vlk: () => beast({ s: 1.12, fur: '#3a3448', snout: 1.35, ears: 1.2, tail: 2, long: 0, eyes: '#c080ff', eyeGlow: 4, spikes: '#221c30', colorFn: (c, x, y) => { c.multiplyScalar(0.6 + y * 0.7); } }),
   temny_vlk: () => beast({ s: 1, fur: '#1f172b', slim: 1.32, hd: 1.32, fangs: 1, snout: 1.3, ears: 1.35, tail: 2.6, long: 0, eyes: '#ff5ad0', eyeGlow: 6, spikes: '#7a2aa8', colorFn: (c, x, y, z) => { c.multiplyScalar(0.55 + y * 0.6); } }),
   dragon,
+  ballrok: () => ballrok(HUMAN_BONES),
+  strazca: () => human('vargo', (b) => { const c = '#3c3438', o = { ...DARKSTEEL, rough: 0.5 }; clothes(b, { top: '#2c2226', topOpt: MAIL, pants: '#1a1416', boot: '#2a2428', bootOpt: DARKSTEEL, bootT: 0.003 }); plate(b, c, { opt: o, big: 1.34, trim: '#b0441c' }); skirt(b, '#3a1214', [[0.99, 0.186, 0.155], [0.4, 0.25, 0.225]], { folds: 7, jag: 0.35, open: 0.4 }); panel(b, '#4a1414', { z: 0.165, trim: '#b0441c', emblem: 1, jag: 0.25 }); belt(b, '#1c1214', { rx: 0.194, rz: 0.164, buckle: '#d0581c' }); cape(b, '#260e10', { width: 0.32, len: 1.35, tatter: 0.5 }); helmGreat(b, c, o, { trim: '#b0441c' }); horns(b, '#5a4434', 0.8); for (const s of [1, -1]) b.add(T(ball(0.012, 1.5, 0.5, 0.6, 10), s * 0.034, 1.69, 0.135), 'head', '#ff6a1c', { rough: 0.1, glow: 4, vary: 0 }); spear(b, { blade: '#c86a3a', wood: '#241a1c', tassel: '#7a1a12', glow: 0.5 }); }, { bare: false, hands: false }),
   vojak: () => human('vojak', (b) => { soldier(b); sword(b, { len: 0.8 }); }, { skin: 'm', tint: '#ecd2c4', hair: '#3a2a1e', noHair: 1, eye: 2, hands: false, beard: { len: 0.03, density: 0.8 } }),
   padly: () => human('vojak', (b) => { soldier(b, { cloth: '#3a2226', steel: '#6a625c' }); cape(b, '#2c1a1e', { len: 0.9, tatter: 0.5, width: 0.22 }); sword(b, { len: 0.8, blade: '#8a5a48', opt: { metal: 0.6, rough: 0.8, vary: 0.6 } }); }, { skin: 'mo', tint: '#7d8a78', hair: '#2a2420', noHair: 1, eyeGlow: '#ff3040', hands: false, skinOpt: { bump: 0.04, veins: 1.6 } }),
   straz: () => human('vojak', (b) => { const c = '#7c828e'; clothes(b, { top: '#6a6e76', topOpt: MAIL, pants: '#2c2622', boot: '#4a4c54', bootOpt: DARKSTEEL, bootT: 0.003 }); plate(b, c, { opt: DARKSTEEL, big: 1.12, trim: '#9a7a40' }); skirt(b, '#7a1a1c', [[0.99, 0.186, 0.155], [0.55, 0.23, 0.205]], { folds: 7, trim: '#a88440', open: 0.5 }); panel(b, '#7a1a1c', { z: 0.165, trim: '#b08c48', emblem: 1, jag: 0.02 }); belt(b, '#2e2018', { rx: 0.194, rz: 0.164 }); helmGreat(b, c, DARKSTEEL, { trim: '#a08048', plume: '#a01c20' }); spear(b); }, { bare: false, hands: false }),
@@ -220,8 +223,8 @@ function giant(b, king) {
   furCollar(b, '#d8dce0', '#a89c8c', { r: 0.24, n: 170, y: 1.49, len: 0.11 }); b.both((s, L) => { bracer(b, '#5a4030', s * 1.0, L); for (let i = 0; i < 3; i++) b.add(T(dome(0.115 - i * 0.004, 0.08, { sz: 1.1, rim: 0.007 }), s * (0.236 + i * 0.026), 1.46 - i * 0.05, 0, 0, 0, -s * (0.55 + i * 0.22)), i ? 'arm' + L : 'clav' + L, '#77808c', DARKSTEEL); }); club(b);
   if (king) { crown(b, '#a8d8f0', { h: 0.13, points: 9, gem: '#70e0ff', spikes: 1.5, rx: 0.098, rz: 0.118 }); cape(b, '#c8ccd0', { width: 0.36, len: 1.1, tatter: 0.35, opt: FUR }); b.both((k, L) => { for (let i = 0; i < 5; i++) b.add(T(new THREE.OctahedronGeometry(0.04).scale(0.7, 3.2, 0.7), k * (0.22 + i * 0.022), 1.54 - i * 0.022, -0.07 + i * 0.04, 0, i, -k * (0.35 + i * 0.13)), 'clav' + L, '#a8e4ff', { rough: 0.08, glow: 0.55 }); }); }
 }
-const BLADE = { gadin: 1.2, morvan: 1.3, vojak: 0.9, padly: 0.9, vargo: 1.25, smilenus: 1.35, smilenus2: 1.35, zora: 0.94, obor: 1.4, hrungar: 1.5 };
-const POLE = new Set(['mussuh', 'bistusk', 'temnik', 'vespera', 'straz', 'povstalec', 'lukostrelec', 'povstalkyna']);
+const BLADE = { gadin: 1.2, morvan: 1.3, vojak: 0.9, padly: 0.9, vargo: 1.25, smilenus: 1.35, smilenus2: 1.35, zora: 0.94, obor: 1.4, hrungar: 1.5, ballrok: 1.42 };
+const POLE = new Set(['mussuh', 'bistusk', 'temnik', 'vespera', 'straz', 'povstalec', 'lukostrelec', 'povstalkyna', 'strazca']);
 const GOBLIN = new Set(['fusal', 'quv', 'nolkin', 'tukta', 'ho']);
 const protos = new Map();
 const KIND = { pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe' };

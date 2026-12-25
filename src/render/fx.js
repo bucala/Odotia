@@ -119,6 +119,14 @@ export class FX {
   shake(a, p) { const k = p ? Math.max(0, 1 - p.distanceTo(this.listener) / 28) : 1; this.shakeAmt = Math.min(0.75, Math.max(this.shakeAmt, a * k)); }
 
   /** Objekty s metódami set(pos, dir) a remove(). */
+  /** Vzor každého druhu efektu, z ktorého `compile` pripraví shader pred bojom. Vzory ostávajú v pamäti: bez nich by sa shader po doznení efektu zahodil a pri ďalšom kúzle prekladal znova. */
+  rehearse(compile) {
+    if (this.stock) { this.scene.add(...this.stock); compile(); this.scene.remove(...this.stock); return; }
+    const had = new Set(this.scene.children), n = this.live.length, keep = [this.kick, this.shakeAmt, this.wave, this.flashT, this.flashL.intensity], S = this.sound, p = new THREE.Vector3(0, -300, 0), q = new THREE.Vector3(0, -298, 2), c = '#ffffff', Y = this.heightAt; this.sound = () => {}; this.heightAt = () => -300; this.listener.y += 1e4;
+    const who = { pos: p, yaw: 0, scale: 1, view: null }, run = (f) => { try { f(); } catch (e) { console.warn('Efekt sa nedal pripraviť', e); } };
+    for (const f of [() => this.explosion(p, 3, c), () => this.smash(p, 3, c), () => this.supernova(p, 5, c), () => this.aura(p, c), () => this.lightning(p, q, c), () => this.telegraph(p, 3, 1, c), () => this.telegraphLine(p, 0, 8, 1, 1, c), () => this.spike(0, 0, 0, 1), () => this.spike(0, 0, 0, 1, '#6a625a', c), () => this.hand(p, 1, c), () => this.portal(p, 0, c, 1), () => this.quake(p, 6, 1, c), () => this.impact(p, q.clone().sub(p).normalize(), c, 1, true), () => this.tornado(2, c), () => this.rain(p, 3, c), () => this.wall([{ x: 0, z: 0, yaw: 0 }], c), ...['bolt', 'arrow', 'bomb', 'sword', 'rock', 'dark', 'ghost', 'fire'].map((k) => () => this.projectile(k, 1, c)), ...['stab', 'slash'].map((anim) => () => this.slash(who, { type: 'melee', anim, range: 3, arc: 90, color: c }))]) run(f);
+    compile(); this.live.length = n; this.stock = this.scene.children.filter((x) => !had.has(x)); this.scene.remove(...this.stock); [this.kick, this.shakeAmt, this.wave, this.flashT, this.flashL.intensity] = keep; this.sound = S; this.heightAt = Y; this.listener.y -= 1e4;
+  }
   projectile(look, size, color) {
     const g = new THREE.Group(), spr = (c, s, o = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: c, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.scale.setScalar(s); g.add(m); return m; };
     const uT = { value: 0 }, orb = (r, body, c, un = {}) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 5), col(lit(body, un), c)); m.material.uniforms.uT = uT; g.add(m); return m; }; let fly; const arrow = look === 'bolt' || look === 'arrow' || look === 'bomb', light = look !== 'arrow' && look !== 'rock';

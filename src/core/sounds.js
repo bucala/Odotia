@@ -111,3 +111,17 @@ export const BEDS = {
   hlbina: [12, (s, L) => { for (const f of [41, 43.5, 61.5]) s.t(0, L * 0.98, f, f * 1.01, 0.32, 'sine', 0.5); for (let i = 0; i < 5; i++) s.n((i * L) / 5, L / 4, 85 + R() * 60, 130, 0.6, 'lowpass', 1.5, L / 6); }],
   lava: [9, (s, L) => s.n(0, L, 150, 170, 0.6, 'lowpass', 1, 0.4), { n: 46, kinds: 8, dur: 0.3, v: 0.35, fn: (s) => { s.t(0, 0.08 + R() * 0.1, 60 + R() * 60, 150 + R() * 130, 0.9); s.n(0.07, 0.05, 700, 300, 0.35); } }],
 };
+
+/** Skupina zvuku pre posuvníky v nastaveniach; čo tu nie je, patrí medzi ostatné. */
+const KINDS = {
+  steps: ['step_kamen', 'step_trava', 'step_sneh', 'paw', 'stomp', 'clank'],
+  amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell'],
+  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter'],
+  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'grunt', 'gruntf', 'die', 'roar', 'dodge'],
+};
+const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((n) => [n, k])));
+export const groupOf = (name) => KIND[name] ?? 'other';
+/** Skupiny zvukov, ktoré má hráč v nastaveniach zvlášť. */
+export const GROUPS = ['steps', 'amb', 'animal', 'weapon', 'other'];
+/** Staré uloženie malo pre všetky zvuky jeden posuvník. */
+export const levelsFrom = (p = {}) => { const { sfx = 1, ...rest } = p; return { all: 0.7, voice: 1, music: 1, ...Object.fromEntries(GROUPS.map((k) => [k, sfx])), ...rest }; };

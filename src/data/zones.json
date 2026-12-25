@@ -3,6 +3,14 @@
     "name": "Mesto pod hradom", "group": "kralovstvo", "share": 0.2333333333,
     "bounds": { "x": 62, "z": 66 }, "spawn": [0, 56, 180],
     "environment": "dusk",
+    "homes": [
+      { "id": "kovacna", "kind": "kovac", "name": "Radimova dielňa", "pos": [-48.5, 4, 90], "size": [10, 7], "tint": "#d8c8b0", "inner": "#c8b8a4", "sign": "#6a6c74", "spot": [-0.1, -0.05], "label": "Nabrúsiť zbraň", "effect": { "buff": { "damage": 1.15 }, "time": 180, "color": "#ffb060", "sound": "forge", "text": "Tri minúty väčšie poškodenie" } },
+      { "id": "krcma", "kind": "krcma", "name": "Krčma U deravého štítu", "pos": [-20, 13, 180], "size": [8.4, 7.4], "sign": "#a07040", "spot": [-0.42, -0.35], "label": "Dať si guláš", "effect": { "heal": true, "text": "Celá partia je zdravá a najedená" } },
+      { "id": "pekaren", "kind": "pekaren", "name": "Pekáreň", "pos": [20.5, 13, 180], "size": [8, 7.4], "tint": "#f4e4c8", "sign": "#d0a050", "spot": [0.1, 0.12], "label": "Vziať teplý chlieb", "effect": { "buff": { "speed": 1.12 }, "time": 180, "color": "#ffd98a", "text": "Tri minúty rýchlejší krok" } },
+      { "id": "bylinky", "kind": "bylinky", "name": "Agátina izba s bylinkami", "pos": [36, 24, 270], "size": [7.6, 7.4], "tint": "#e8d4c0", "sign": "#4a7a4a", "spot": [-0.05, -0.1], "label": "Vypiť odvar", "effect": { "buff": { "block": 0.15 }, "time": 180, "color": "#8affa0", "text": "Tri minúty ťa všetko menej bolí" } },
+      { "id": "dom", "kind": "dom", "name": "Opustený dom", "pos": [-35, 33.5, 90], "size": [7.6, 7.4], "spot": [0.45, -0.7], "label": "Prehľadať truhlicu", "effect": { "coins": 9, "text": "Pod prikrývkou bolo pár mincí" } },
+      { "id": "sypka", "kind": "sypka", "name": "Kráľovská sýpka", "pos": [55.6, 4.5, 270], "size": [18, 7.5], "floors": 3, "tint": "#c8b498", "roof": "#d0b0a0", "spot": [0.25, -0.1], "label": "Prehľadať zápisky správcu", "effect": { "coins": 14, "picks": 1, "text": "Správca si odkladal bokom. Už nie." } }
+    ],
     "chests": [[-30.5, -63.5, 0], [28.5, -63.5, 0], [-59.5, -13.5, 90], [28.5, 63.5, 180], [59.5, -21.5, 270], [59.5, 25.5, 270]],
     "vaults": [[42.5, 53.5, 90], [57.5, -60.5, 270], [-57.5, -19.5, 90], [-56.5, -61.5, 0]],
     "areas": {
@@ -90,6 +98,7 @@
     "name": "Hrad nad mestom", "group": "kralovstvo", "share": 0.4666666667,
     "bounds": { "x": 88, "z": 84 }, "spawn": [0, 76, 180],
     "environment": "castle",
+    "homes": [{ "id": "straznica", "kind": "straznica", "name": "Strážnica", "pos": [37, 50, 270], "size": [8.5, 7], "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078", "sign": "#7a1a1c", "spot": [-0.35, 0.4], "label": "Zobrať výhru zo stola", "effect": { "coins": 12, "picks": 1, "text": "Stráže hrali kocky. Vyhral si ty." } }],
     "chests": [[42, 80, 270], [-42, 80, 90], [-23, -30, 0], [46, -43, 90], [84, 54, 180], [-86, 25, 90], [-15, -77, 90], [-76.5, -56.5, 90]],
     "vaults": [[-48, 52, 180], [84.5, -19.5, 270], [57.5, -75.5, 90], [84, 42, 0]],
     "areas": {
@@ -183,7 +192,7 @@
   },
   "podsvetie": {
     "name": "Podsvetie hradu", "group": "podsvetie", "share": 0.10,
-    "bounds": { "walk": [ { "c": [0, 62], "r": 10 }, { "rect": [-4.5, 24, 4.5, 62] }, { "c": [0, 8], "r": 22 }, { "rect": [-4, -34, 4, 0] }, { "c": [0, -52], "r": 24 } ] },
+    "bounds": { "walk": [ { "c": [0, 62], "r": 10 }, { "rect": [-4.5, 24, 4.5, 62] }, { "c": [0, 8], "r": 22 }, { "rect": [-4, -34, 4, 0] }, { "c": [0, -52], "r": 24 }, { "rect": [-34, 4.6, -18, 11.4], "side": true }, { "c": [-39, 8], "r": 7.6 } ] },
     "spawn": [0, 64, 180],
     "environment": "underworld",
     "chests": [[-17.5, -36.5, 180], [23, -56, 270], [16, -6, 270], [-10, -73, 0]],
@@ -191,16 +200,19 @@
     "areas": {
       "vstup": { "name": "Zabudnuté schody", "pos": [0, 62], "r": 9 },
       "svatyna": { "name": "Bistuskova svätyňa", "pos": [0, 8], "r": 19 },
-      "srdce": { "name": "Srdce podsvetia", "pos": [0, -52], "r": 21 }
+      "srdce": { "name": "Srdce podsvetia", "pos": [0, -52], "r": 21 },
+      "most_kosti": { "name": "Most z kostí", "pos": [-26, 8], "r": 5.5 },
+      "brana_pekla": { "name": "Brána ohnivej priepasti", "pos": [-39, 8], "r": 7 }
     },
-    "npcs": [],
+    "npcs": [{ "id": "strazca", "name": "Pekelný strážca brány", "model": "strazca", "scale": 1.4, "pos": [-42.4, 11, 110] }],
     "props": [
       { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [-6, 58] },
       { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [6, 58] },
       { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [-13, 12] },
       { "kind": "chain", "tag": "retaze", "label": "Rozbiť okovy", "pos": [13, 12] }
     ],
-    "portals": [{ "id": "spat_hrad", "to": "hrad", "pos": [0, 70.6], "label": "Vystúpiť späť do trónnej siene", "back": true, "arrive": [0, -68, 0] }],
+    "portals": [{ "id": "spat_hrad", "to": "hrad", "pos": [0, 70.6], "label": "Vystúpiť späť do trónnej siene", "back": true, "arrive": [0, -68, 0] },
+      { "id": "do_priepasti", "to": "priepast", "pos": [-45.4, 8], "yaw": 90, "label": "Vojsť do priepasti: istá smrť", "guard": true, "hell": true }],
     "barriers": [{ "pos": [0, -15.5], "hx": 4.5, "after": "m19", "kind": "magic", "hint": "Kým Bistusk žije, cez túto bariéru neprejdeš." }],
     "groups": {
       "most": [["temnik", -2, 42], ["temnik", 2, 36], ["prizrak", -8, 16], ["prizrak", 8, 16], ["temnik", 0, 4]],
@@ -219,5 +231,16 @@
     "portals": [{ "id": "z_komnaty", "to": "hrad", "pos": [0, 14.9], "label": "Vrátiť sa do hrobky", "back": true, "arrive": [-61, -76, 60] }],
     "groups": {},
     "ambient": []
+  },
+  "priepast": {
+    "name": "Ohnivá priepasť", "group": "tajomstvo", "share": 0,
+    "bounds": { "walk": [ { "c": [0, 0], "r": 27 }, { "rect": [-3.2, 24, 3.2, 46] } ] }, "spawn": [0, 44, 180],
+    "environment": "abyss",
+    "areas": { "arena": { "name": "Ballrokov kruh", "pos": [0, 0], "r": 24 } },
+    "npcs": [],
+    "props": [],
+    "portals": [],
+    "groups": {},
+    "ambient": [["ballrok", 0, -13]]
   }
 }
