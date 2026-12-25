@@ -14,7 +14,7 @@ const setT = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 export class Hud {
   constructor(game) {
     this.g = game; this.floats = []; this.bars = new Map(); this.barks = []; this.mini = $('mini').getContext('2d'); this.toasts = [];
-    $('b-pause').innerHTML = ICONS.pause; $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
+    $('b-pause').innerHTML = `<kbd>P</kbd>${ICONS.pause}`; $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
     press($('prompt'), () => game.interact()); press($('b-up'), () => this.later(() => game.openUpgrades())); press($('b-bag'), () => this.later(() => game.openBag())); press($('b-pause'), () => this.later(() => game.pause()));
     press($('sub'), (e) => { if (game.dialogue.active && !e.target.closest('button') && performance.now() - this.lineAt > 180) game.advanceDialogue(); });
     game.input.on('stick', (s) => { const el = $('stick'); el.hidden = !s.on; if (s.on) { el.style.left = `${s.ox}px`; el.style.top = `${s.oy}px`; el.firstElementChild.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } });
