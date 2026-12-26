@@ -320,8 +320,10 @@ Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
 | Sekcia | Čo nastavíš |
 | --- | --- |
 | Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
-| Grafika | Automaticky, Vysoká, Stredná, Nízka alebo Vlastná |
+| Grafika | Automaticky, Ultra, Vysoká, Stredná, Nízka alebo Vlastná |
 | Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
+
+Podrobné modely, fotografické materiály a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Na *Nízkej* hra používa jednoduché tvary a malé textúry, *Ultra* pridáva najväčšie textúry a najostrejšie tiene. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie.
 
 Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
 
@@ -519,9 +521,11 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | telá, tváre, pokožka, vlasy (`src/assets/humans/`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier; vlasy Elvaerwyn, culturalibre a ďalší), z balíka `ara3d-data` | `python3 -I tools/bake_humans.py <priečinok assets> src/assets/humans` |
 | pohyby (`clips.json`) | Quaternius, z balíka `@netforge/asset-library-files` | `node tools/bake_clips.mjs <priečinok lowpoly>` |
 | dabing (`src/assets/voice/`) | [ElevenLabs](https://elevenlabs.io), model Eleven v4; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
+| hudba (`src/assets/hudba/`) | [ElevenLabs](https://elevenlabs.io), model Eleven Music | `tools/dabing/hudba.py`, výber skladieb je v `src/data/music.json` |
+| materiály, stromy a predmety (`src/assets/povrch/`, `src/assets/modely/`) | [Poly Haven](https://polyhaven.com), CC0 | `tools/grafika/`, zoznam je v `zdroje.json` |
 | kroky, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Hudba a zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`), rovnako ako náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

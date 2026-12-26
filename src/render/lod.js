@@ -18,8 +18,10 @@ export function lods(g) {
   for (const c of CELLS.slice(1)) { const ix = simplify(g, c), q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.morphAttributes = g.morphAttributes; q.morphTargetsRelative = g.morphTargetsRelative; q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; q.setIndex(new BufferAttribute(ix, 1)); L.push(q); }
   return L;
 }
+/** Násobok jemnosti podľa kvality obrazu. */
 /** `ppm` je počet bodov obrazu na meter v mieste postavy. */
+export const FINE = { k: 1 };
 export function setLod(rig, ppm) {
-  let l = 0; for (let i = CELLS.length - 1; i > 0; i--) if (CELLS[i] * ppm * (rig.lod >= i ? 0.88 : 1) < 1.5) { l = i; break; } if (l === (rig.lod ?? 0)) return; rig.lod = l;
+  ppm *= FINE.k; let l = 0; for (let i = CELLS.length - 1; i > 0; i--) if (CELLS[i] * ppm * (rig.lod >= i ? 0.88 : 1) < 1.5) { l = i; break; } if (l === (rig.lod ?? 0)) return; rig.lod = l;
   for (const m of rig.group.children) if (m.isSkinnedMesh) { const L = lods(m.userData.full ??= m.geometry); m.geometry = L[Math.min(l, L.length - 1)]; }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
-import { SURF, detailArray } from './textures.js';
+import { SURF, detailArray, fineArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
 export function loft(sections, seg = 16, { capTop = true, capBottom = true, shape } = {}) {
@@ -27,9 +27,12 @@ const VERT = 'attribute vec4 aMR; varying vec4 vMR; varying vec3 vRP,vRN;', FRAG
 const float DSC[8]=float[8](9.,5.,3.2,9.,9.,6.,3.,5.); const float DBU[8]=float[8](.0024,.003,.0012,.0026,.0011,.006,.005,.012); vec4 gDet; vec3 gGr;
 void tri(float l,float s){ vec3 w=pow(abs(normalize(vRN)),vec3(5.)); w/=w.x+w.y+w.z; vec4 t; float k=0.; gDet=vec4(0.); gGr=vec3(0.);
  if(w.x>.02){t=texture(uDet,vec3(vRP.zy*s,l)); gDet+=w.x*t; k+=w.x; t-=.502; gGr+=w.x*vec3(0.,t.b,t.g);} if(w.y>.02){t=texture(uDet,vec3(vRP.xz*s,l)); gDet+=w.y*t; k+=w.y; t-=.502; gGr+=w.y*vec3(t.g,0.,t.b);} if(w.z>.02){t=texture(uDet,vec3(vRP.xy*s,l)); gDet+=w.z*t; k+=w.z; t-=.502; gGr+=w.z*vec3(t.g,t.b,0.);} gDet/=k; gGr*=256.*s/k; }`;
+const DET = { value: null }; let fine;
+/** Podrobné tkaniny, koža a oceľ z fotografií pre vysoké detaily; spoločné pre všetky postavy. */
+export async function outfit(on, bitmap) { DET.value ??= detailArray(); if (!on) { outfit.on = false; DET.value = detailArray(); return; } outfit.on = true; try { const t = await (fine ??= fineArray(bitmap)); if (outfit.on) DET.value = t; } catch { fine = null; } }
 /** Jeden materiál pre výstroj všetkých postáv: farba, kovovosť, drsnosť, žiara a druh povrchu idú cez vertexy, detail je trojplošne premietaný. */
 export function instanceMaterial() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDet: { value: detailArray() } };
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDet: (DET.value ??= detailArray(), DET) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=aMR; vRP=position; vRN=normal;');

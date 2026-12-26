@@ -1,4 +1,8 @@
+import { outfit } from './render/rig.js';
 import * as THREE from 'three';
+import { Skins, bitmap } from './render/skins.js';
+import { Meshes } from './render/meshes.js';
+import { RELIEF } from './world/kit.js';
 import { Bag } from './quests/Bag.js';
 import { Treasure } from './quests/Treasure.js';
 import { Homes } from './quests/Homes.js';
@@ -31,7 +35,7 @@ import { EventBus } from './core/EventBus.js';
 import { Input } from './core/Input.js';
 import { Pad } from './core/Pad.js';
 import { Gate, Tempo, PROBE } from './core/tempo.js';
-import { setLod } from './render/lod.js';
+import { FINE, setLod } from './render/lod.js';
 import { isFull, setFull } from './core/fullscreen.js';
 import { Audio } from './core/Audio.js';
 import { levelsFrom } from './core/sounds.js';
@@ -70,8 +74,6 @@ const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povst
 /** Kam sa vracia hráč, ktorý si chce vybrať iný koniec: úloha a miesto. */
 const BACK = { m20: [0, -26, 180], f_tmar: [0, 14, 180] }, CHOICES = ['final', 'za_tmarom', 'domov', 'srdce_spolu', 'svadba', 'stavba', 'straz', 'hlas', 'ano', 'ano_torta'];
 const storage = () => { try { return localStorage; } catch { return null; } };
-/** Pôvodné textúry materiálov. Mimo userData, lebo to sa pri klonovaní materiálu prepíše na text a textúra by sa pokazila. */
-const FULL = new WeakMap();
 /** Kraje mimo hlavnej trasy, kde lúč ukazuje aj na vedľajšie úlohy. */
 const ASIDE = new Set(['baziny', 'mraz']);
 /** Kto pri činnosti sedí, ten sa za hrdinom neotáča ani nevstane. */
@@ -84,13 +86,14 @@ export class Game {
   constructor(canvas) {
     this.data = data; this.canvas = canvas; canvas.tabIndex = 0;
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, 1, 0.1, 2200); this.input = new Input(canvas); this.env = new Environment(this.scene, r, { shadow: this.input.touch ? 1024 : 2048 }); this.audio = new Audio(); this.bus = new EventBus();
+    this.skins = new Skins(r); this.meshes = new Meshes(); this.scene = new THREE.Scene(); this.scene.addEventListener('pribudlo', (e) => this.adopt(e.root)); this.camera = new THREE.PerspectiveCamera(58, 1, 0.1, 2200); this.input = new Input(canvas); this.env = new Environment(this.scene, r, { shadow: this.input.touch ? 1024 : 2048 }); this.audio = new Audio(); this.bus = new EventBus();
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) t.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(GRADE));
     this.fx = new FX(this.scene, { sound: (n, p) => this.audio.play(n, p), text: (c, t, k) => this.hud.text(c, t, k) });
     this.fx.camera = this.camera; if (this.input.touch) this.fx.density = 0.55; this.lamps = Array.from({ length: this.input.touch ? 3 : 5 }, () => { const l = new THREE.PointLight('#ff9a4a', 0, 17, 1.7); this.scene.add(l); return l; });
     this.prefs = loadPrefs(); this.quality = this.prefs.quality ?? 'auto'; this.audio.levels = levelsFrom(this.prefs.levels); this.look = { speed: 1, shake: 1, flip: false, subs: true, ...this.prefs.play }; this.gfx = { ...GFX.high }; this.gate = new Gate(r.getContext()); this.tempo = new Tempo(this.prefs.fps ?? 'auto', this.prefs.auto?.cap ?? 120); this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null; this.treasure = new Treasure(this); this.witch = new Witch(this); this.traders = new Traders(this); this.quirks = new Quirks(this); this.road = new Road(this); this.unicorn = new Unicorn(this); this.farm = new Farm(this); this.wild = new Wild(this); this.horse = new Horse(this); this.thief = new Thief(this); this.homes = new Homes(this); this.abyss = new Abyss(this); this.yeti = new Yeti(this); this.jester = new Jester(this); this.romance = new Romance(this); this.shadow = new Shadow(this); this.wedding = new Wedding(this); this.saves = new Saves(storage(), { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: data.quests.main.map((q) => q.id) }); this.cloud = new Cloud(data.cloud, this.saves); this.saves.onWrite = () => this.cloud.nudge();
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 14, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vY; void main(){vY=position.y/26.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float vY; void main(){ float a=pow(1.-vY,2.)*.34; gl_FragColor=vec4(vec3(1.,.78,.34)*a,a);}' })); this.beam.visible = false; this.scene.add(this.beam);
     this.reset(); this.pad = new Pad(this); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.setQuality(this.quality); addEventListener('pointerdown', (e) => this.menuPoke(e)); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); });
+    this.renderer.domElement.addEventListener('webglcontextlost', () => { const lower = { ultra: 'high', high: 'medium', custom: 'medium', medium: 'low' }[this.quality]; if (document.hidden) return; if (lower) this.savePrefs({ quality: lower }); else if (this.quality === 'auto') this.savePrefs({ auto: { cap: 60, ...this.prefs.auto, level: 'low', scale: 0.6 } }); }); // grafická karta to neuniesla: po obnovení začne hra na nižšej úrovni
     this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // telefón po uspaní zahodí grafickú pamäť; postup je uložený
   }
 
@@ -170,20 +173,22 @@ export class Game {
 
   // ---- zóny -----------------------------------------------------------------
   clearZone() { this.horse.clear(); this.farm.clear(); this.wild.clear(); this.treasure.clear(); this.witch.clear(); this.traders.clear(); this.unicorn.clear(); this.thief.clear(); this.yeti.clear(); this.jester.clear(); this.romance.clear(); this.shadow.clear(); this.wedding.clear(); this.homes.clear(); this.abyss.clear(); this.escort.clear(); this.birds?.dispose(); this.birds = null; for (const c of this.combat.chars) if (c.team === 'enemy') this.dropView(c); this.combat.clear(); for (const n of this.npcs) { this.scene.remove(n.rig.group); n.rig.dispose(); if (n.mark) this.fx.drop(n.mark); } for (const p of [...this.props, ...this.barriers]) p.remove(); for (const p of this.portals) this.scene.remove(p.mesh); this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.zone?.dispose(); this.zone = null; this.boss = null; this.target = null; this.lit = null; this.lampT = 0; }
-  async fade(fn, label = '') { const f = document.getElementById('fade'); document.getElementById('load').textContent = label; f.classList.remove('off'); await wait(this.fast ? 0 : 560); await paint(); fn(); this.warm(); await paint(); f.classList.add('off'); }
+  async fade(fn, label = '') { const f = document.getElementById('fade'); document.getElementById('load').textContent = label; f.classList.remove('off'); await wait(this.fast ? 0 : 560); await paint(); fn(); await this.settled(); this.warm(); await paint(); f.classList.add('off'); }
+  /** Počká na povrchy a modely oblasti. Na pomalom pripojení hra začne s jednoduchými a zvyšok sa doplní za behu. */
+  async settled(max = 7000) { this.waiting = true; try { await Promise.race([this.ready, wait(max)]); } finally { this.waiting = false; this.last = undefined; } }
   /** Preloží shadery pre výstup, do ktorého sa bude naozaj kresliť, vrátane efektov, ktoré ešte nikto nevyvolal. */
   warm() {
     const R = this.renderer; if (this.usePost) R.setRenderTarget(this.composer.renderTarget1); const go = () => R.compile(this.scene, this.camera); if (this.hero) this.fx.rehearse(go); else go();
     const D = this.hero?.def, f = D?.forms?.[D.abilities.super?.form]?.model; if (f) { const d = makeRig(f), S = this.camera; this.scene.add(d.group); d.group.position.copy(this.hero.pos); d.group.updateMatrixWorld(true); R.compile(d.group, S, this.scene); const rt = (this.tiny ??= new THREE.WebGLRenderTarget(8, 8)); R.setRenderTarget(rt); R.render(this.scene, S); this.scene.remove(d.group); d.dispose(); } R.setRenderTarget(null); this.last = performance.now();
   }
   setZone(id, pos) {
-    this.clearZone(); this.tempo.hold = 0; this.floor = false; this.tempo.clear(1500); const def = data.zones[id]; const z = (this.zone = buildZone(id, def, this.scene)); z.id = id; z.def = def; this.dress(); this.zoneMap = this.combat.map = z.map; this.fx.heightAt = z.map.heightAt; this.setMood(def.environment); this.audio.setZone(id); this.combat.enemyDamage = 1;
+    this.clearZone(); this.tempo.hold = 0; this.floor = false; this.tempo.clear(1500); const def = data.zones[id]; const z = (this.zone = buildZone(id, def, this.scene)); z.id = id; z.def = def; this.zoneMap = this.combat.map = z.map; this.fx.heightAt = z.map.heightAt; this.setMood(def.environment); this.audio.setZone(id); this.combat.enemyDamage = 1;
     const [sx, sz, sy = def.spawn[2]] = pos ?? def.spawn; this.party.forEach((c, i) => { c.pos.set(sx + [0, 1.6, -1.6, 0.8][i], 0, sz + [0, 1.4, 1.6, 0.8][i]); z.map.resolve(c.pos, c.radius); z.map.ground(c.pos); c.yaw = c.vy = sy * Math.PI / 180; c.knock.set(0, 0, 0); c.move.set(0, 0, 0); if (c.downT > 0) { c.downT = 0; c.anim = null; } c.hp = c.maxHp; c.mana = c.maxMana; }); this.camYaw = sy * Math.PI / 180; this.camPitch = 0.2; this.snapCam = true; this.checkpoint = this.hero.pos.clone();
     if (!this.flags.bazo_hotovo) delete this.flags.bazo_boj; this.escort.prepare(); this.addNpcs(); this.wedding.enter(); this.treasure.enter(id); this.homes.enter(); this.yeti.enter(id); this.witch.enter(id); this.thief.gather(id); this.traders.enter(id); this.thief.enter(id); this.unicorn.enter(id); this.farm.enter(id); this.wild.enter(id); this.horse.enter(id);
     for (const [i, d] of def.props.entries()) { const p = makeProp(d, z.map, this.scene, z.lights); p.key = `${id}:${i}`; if (this.propDone(d.tag, d.who) || (this.usedProps[p.key] && !this.pending(d.tag))) p.use(true); this.props.push(p); } for (const d of def.barriers ?? []) if (!reached(this.quests.step, d.after)) this.barriers.push(makeBarrier(d, z.map, this.scene));
     for (const d of def.portals) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40).scale(1, 1.35, 1).translate(0, 2.2, 0), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { uT: { value: 0 }, uF: { value: 1 }, uA: { value: new THREE.Color(...(d.hell ? [1.1, 0.09, 0.01] : [0.12, 0.35, 0.9])) }, uB: { value: new THREE.Color(...(d.hell ? [2.2, 0.85, 0.16] : [0.75, 0.92, 1])) } }, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uT,uF; uniform vec3 uA,uB; void main(){ float r=length(vU),a=atan(vU.y,vU.x); float s=sin(a*3.+r*9.-uT*2.6)*.5+.5; float e=smoothstep(1.,.75,r); vec3 c=mix(uA,uB,s*r); gl_FragColor=vec4(c*1.4,e*uF*(.35+s*.5));}' })); m.position.set(d.pos[0], z.map.heightAt(...d.pos), d.pos[1]); m.visible = false; if (d.yaw) m.rotation.y = d.yaw * Math.PI / 180; if (d.hell) m.scale.set(1.45, 1.15, 1); this.scene.add(m); this.portals.push({ ...d, mesh: m, x: d.pos[0], z: d.pos[1] }); }
     this.hud.bakeMap(z.map, id === 'les' ? 360 : 190, id); this.hud.area(def.name); this.areaNow = new Set(); for (const [t, x, zz] of def.ambient) if (t !== 'ropusiak' || !this.flags.bazo_hotovo) this.spawnEnemy(t, x, zz); for (const q of this.quests.data.side) { const s = this.quests.side[q.id]; if (q.zone === id && s?.state === 'active') { s.n = 0; if (q.objective.guards) q.objective.groups.forEach((g) => this.spawnGroup(g)); if (q.objective.type === 'kill') q.objective.groups.forEach((g) => this.spawnGroup(g)); } }
-    this.escort.enter(); if (Birds.at(id)) this.birds = new Birds(this.scene, this, id);
+    this.escort.enter(); if (Birds.at(id)) this.birds = new Birds(this.scene, this, id); this.dress();
   }
   /** Postavy s `after` prídu do zóny až po splnení danej úlohy. */
   addNpcs() {
@@ -204,7 +209,7 @@ export class Game {
   // ---- priebeh --------------------------------------------------------------
   async toMenu() { this.state = 'menu'; this.saves.lock = false; this.input.setEnabled(false); this.hud.show(false); document.getElementById('sub').hidden = true; await this.fade(() => { if (this.party) { for (const c of this.party) this.dropView(c); } this.clearZone(); this.party = null; this.hero = null; this.bag = null; this.reset(); this.loadMenu(); }, 'Odotia'); Screens.title(this); }
   setMood(m) { this.env.set(m); const e = this.env; this.atmos.mood(e.disc, e.mood.sunColor, e.mood.rays ?? 0, e.mood.mist); }
-  loadMenu() { this.zone = buildZone('menu', {}, this.scene); this.fx.heightAt = this.zone.map.heightAt; this.setMood('menu'); this.audio.setZone('menu'); this.menuFocus = null; this.menuRigs = [['mussuh', -1.55, 0.1, 0.22], ['gadin', 0, 0.55, 0], ['belle', 1.5, 0.15, -0.25], ['pirri', 0.72, 1.35, -0.2]].map(([m, x, z, y]) => { const r = makeRig(m); r.group.position.set(x, 0, z); r.group.rotation.y = y; this.scene.add(r.group); r.id = m; r.mask(false); return r; }); this.snapCam = true; this.beam.visible = false; }
+  loadMenu() { this.zone = buildZone('menu', {}, this.scene); this.fx.heightAt = this.zone.map.heightAt; this.setMood('menu'); this.audio.setZone('menu'); this.dress(); this.menuFocus = null; this.menuRigs = [['mussuh', -1.55, 0.1, 0.22], ['gadin', 0, 0.55, 0], ['belle', 1.5, 0.15, -0.25], ['pirri', 0.72, 1.35, -0.2]].map(([m, x, z, y]) => { const r = makeRig(m); r.group.position.set(x, 0, z); r.group.rotation.y = y; this.scene.add(r.group); r.id = m; r.mask(false); return r; }); this.snapCam = true; this.beam.visible = false; }
   dropMenu() { for (const r of this.menuRigs) { this.scene.remove(r.group); r.dispose(); } this.menuRigs = []; }
   newGame(hero) { this.immerse(); this.saves.wipe(); this.begin({ hero, step: 0 }); } continueGame() { this.immerse(); this.begin(this.savedGame()); }
   /** Na dotyku celá obrazovka na šírku a displej, ktorý nezhasne. Kto celú obrazovku vypol tlačidlom, ostane v okne. */
@@ -246,7 +251,7 @@ export class Game {
   }
   /** Záver príbehu. Uložená hra sa vráti pred finále, takže sa dá hneď skúsiť iná cesta. */
   finish({ won = false, knelt = false, path }) {
-    if (this.state === 'end') return; const last = this.zone.id === 'ticho', e = resolveEnding({ won, knelt, path, last, hope: this.hope, flags: this.flags, partner: this.romance.partner, hero: this.hero.name }, data.endings), good = ['GOOD_ENDING', 'SHADOW_ENDING'].includes(e.id); this.state = 'end'; this.lastEnding = e.id; this.input.setEnabled(false);
+    if (this.state === 'end') return; const last = this.zone.id === 'ticho', e = resolveEnding({ won, knelt, path, last, hope: this.hope, flags: this.flags, partner: this.romance.partner, hero: this.hero.name }, data.endings), good = ['GOOD_ENDING', 'SHADOW_ENDING'].includes(e.id); this.state = 'end'; this.lastEnding = e.id; this.audio.setMood({ end: e.id }); this.input.setEnabled(false);
     if (this.back) this.saves.write(this.back); this.saves.unlock(e.id); this.bus.emit('game:end', e); setTimeout(() => { this.hud.show(false); document.getElementById('sub').hidden = true; if (good) this.setMood('menu'); Screens.ending(this, e); }, this.fast ? 0 : won ? 2600 : 700);
   }
 
@@ -353,7 +358,7 @@ export class Game {
     }
     if ((this.scapeT = (this.scapeT ?? 0) - dt) > 0) return; this.scapeT = 0.4; const z = this.zone, near = (x, zz, r) => clamp(1 - Math.hypot(h.x - x, h.z - zz) / r, 0, 1), at = (id, k = 2.6) => { const q = z.def.areas[id]; return q ? near(q.pos[0], q.pos[1], q.r * k) : 0; }, f = this.lit?.find((l) => l.flame), fire = f ? clamp(1 - f.pos.distanceTo(h) / 11, 0, 1) : 0;
     const inside = z.id === 'hrad' && ['siena', 'hrobka', 'kniznica', 'temnica'].some((k) => this.areaNow?.has(k)), calm = this.fighting ? 0.4 : 1;
-    const hora = this.areaNow?.has('hora') && h.y > 5, home = this.homes.now, water = waterNear(z.id, h.x, h.z), wind = 0.35 + a.nature.gust() * 1.1; a.scene = { speed: this.hero.speedNow ?? 0, fight: this.fighting, water }; a.perch = (n) => this.perch(n); a.place(home ? 'dom' : inside ? 'sien' : hora ? 'hora' : z.id);
+    const hora = this.areaNow?.has('hora') && h.y > 5, home = this.homes.now, water = waterNear(z.id, h.x, h.z), wind = 0.35 + a.nature.gust() * 1.1; a.scene = { speed: this.hero.speedNow ?? 0, fight: this.fighting, water }; a.perch = (n) => this.perch(n); a.setMood({ fight: !!this.fighting, boss: !!(this.boss?.active && this.boss.ai?.awake !== false), home: home?.c.kind ?? null }); a.place(home ? 'dom' : inside ? 'sien' : hora ? 'hora' : z.id);
     const mix = { mesto: { vietor: 0.2 * wind, listie: 0.12 * wind, dav: (0.1 + at('namestie', 3) * 0.6) * calm, voda: water }, les: hora ? { fujavica: 0.75 * wind } : { vietor: 0.2 * wind, listie: 0.65 * wind, voda: water * 0.8 }, hrad: { vietor: (inside ? 0.1 : 0.5) * wind, hlbina: inside ? 0.4 : 0 }, podsvetie: { hlbina: 0.85, lava: 0.6 }, priepast: { hlbina: 1, lava: 0.9, ohen: 0.4 }, komnata: { hlbina: 0.5, vietor: 0.05 }, baziny: { mociar: 0.5 * calm, vietor: 0.15 * wind, voda: water * 0.3 }, mraz: { fujavica: 0.7 * wind }, ticho: { hlbina: 0.6 }, svadba: { listie: 0.35 * wind, dav: 0.35 * calm } }[z.id] ?? {}; if (home) { for (const q in mix) mix[q] *= 0.25; if (home.c.kind === 'krcma') mix.krcma = 0.8 * calm; }
     a.setBeds({ ...mix, ohen: Math.max(mix.ohen ?? 0, fire * 0.75) });
     if (z.id === 'mesto' && calm === 1 && (this.anvilT = (this.anvilT ?? 6) - 0.4) <= 0) { const q = z.def.areas.kovacna.pos, n = (this.anvilN = (this.anvilN || 4 + Math.floor(Math.random() * 4)) - 1); this.anvilT = n ? 0.6 + Math.random() * 0.45 : 22 + Math.random() * 30; a.play('hammer', { x: q[0], z: q[1] }, 0.6 + Math.random() * 0.25); }
@@ -423,26 +428,26 @@ export class Game {
   savePrefs(p) { Object.assign(this.prefs, p); try { localStorage.setItem(PREFS, JSON.stringify(this.prefs)); } catch { /* bez úložiska platí nastavenie do zatvorenia hry */ } }
   /** Predvoľby sú v render/gfx.js. Automaticky ide od vysokej nadol podľa plynulosti, vlastná berie hodnoty hráča. */
   setQuality(q) {
-    const dpr = devicePixelRatio || 1, own = q === 'custom'; this.quality = q; this.level = own || q === 'auto' ? 'high' : q; const G = { ...GFX[this.level], ...(own ? this.prefs.gfx : null) };
-    this.scale = own ? G.scale : q === 'high' ? Math.min(dpr, this.input.touch ? 1.5 : 2) : q === 'auto' ? Math.min(dpr, this.input.touch ? 1.25 : 1.5) : Math.min(dpr, G.scale); if (this.input.touch && !own) { G.particles *= 0.55; if (G.shadows) G.shadows = 1; } this.setGfx(G); const A = this.prefs.auto; this.floor = false; this.tempo.hold = 0; this.tempo.cap = A?.cap ?? 120; this.tempo.clear(600); if (q === 'auto' && GFX[A?.level]) { if (A.level !== 'high') this.setLevel(A.level); this.scale = Math.min(this.scale, A.scale); } this.resize();
+    const dpr = devicePixelRatio || 1, own = q === 'custom'; this.quality = q; this.level = own || q === 'auto' ? (navigator.deviceMemory <= 3 && !own ? 'medium' : 'high') : q; const G = { ...GFX[this.level], ...(own ? this.prefs.gfx : null) };
+    this.scale = own ? G.scale : q === 'high' || q === 'ultra' ? Math.min(dpr, this.input.touch ? 1.5 : 2) : q === 'auto' ? Math.min(dpr, this.input.touch ? 1.25 : 1.5) : Math.min(dpr, G.scale); if (this.input.touch && !own) { G.particles *= 0.55; if (G.shadows) G.shadows = q === 'ultra' ? 2 : 1; if (q !== 'ultra') { G.relief = 0; if (q === 'auto') G.detail = Math.min(G.detail, 1); } } this.setGfx(G); const A = this.prefs.auto; this.floor = false; this.tempo.hold = 0; this.tempo.cap = A?.cap ?? 120; this.tempo.clear(600); if (q === 'auto' && GFX[A?.level]) { if (A.level !== 'high') this.setLevel(A.level); this.scale = Math.min(this.scale, A.scale); } this.resize();
   }
-  setLevel(l) { this.level = l; this.setGfx({ ...GFX[l], particles: GFX[l].particles * (this.input.touch ? 0.55 : 1) }); }
+  setLevel(l) { this.level = l; this.setGfx({ ...GFX[l], particles: GFX[l].particles * (this.input.touch ? 0.55 : 1), ...(this.input.touch ? { relief: 0, detail: Math.min(1, GFX[l].detail) } : null) }); }
   setGfx(G) {
-    this.gfx = G; this.usePost = G.ao > 0 || G.bloom > 0 || G.mist > 0; this.atmos.level = { ao: G.ao, mist: G.mist }; this.atmos.enabled = G.ao > 0 || G.mist > 0; this.bloom.enabled = G.bloom > 0; this.bloom.strength = 0.42 * G.bloom;
+    this.gfx = G; FINE.k = [0.45, 0.8, 1, 2][G.detail]; outfit(G.detail > 1, bitmap); this.usePost = G.ao > 0 || G.bloom > 0 || G.mist > 0; this.atmos.level = { ao: G.ao, mist: G.mist }; this.atmos.enabled = G.ao > 0 || G.mist > 0; this.bloom.enabled = G.bloom > 0; this.bloom.strength = 0.42 * G.bloom;
     const sun = this.env.sun, N = SHADOW[G.shadows]; sun.castShadow = N > 0; if (N && sun.shadow.mapSize.x !== N) { sun.shadow.mapSize.set(N, N); sun.shadow.map?.dispose(); sun.shadow.map = null; } this.fx.density = G.particles; this.lamps.forEach((x, i) => { x.visible = i < LAMPS[G.lamps]; }); this.dress();
   }
-  /** Zjednoduší povrchy a preriedi trávu; pri návrate vyššie vráti pôvodné. */
+  /** Oblečie oblasť podľa kvality: textúry, podrobné modely a hustota trávy. */
   dress() {
-    const z = this.zone; if (!z) return; const low = !this.gfx.detail;
-    for (const root of [z.kit.group, ...z.meshes]) root.traverse((o) => {
-      if (o.userData.grass) { const n = (o.userData.all ??= o.count); o.count = Math.floor(n * this.gfx.grass); }
-      for (const m of [o.material].flat()) { if (!m?.isMeshStandardMaterial) continue; let f = FULL.get(m); if (!f) FULL.set(m, (f = { low: false, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap })); if (f.low === low) continue; f.low = low; for (const k of ['normalMap', 'roughnessMap', 'metalnessMap']) m[k] = low ? null : f[k]; m.needsUpdate = true; }
-    });
+    const z = this.zone; if (!z) return; const G = this.gfx, mats = new Set(); RELIEF.on = !!G.relief; RELIEF.msaa = !!this.usePost; const models = this.meshes.dress(this.scene, G.detail);
+    this.scene.traverse((o) => { if (o.userData.grass) { const n = (o.userData.all ??= o.count); o.count = Math.floor(n * G.grass); } for (const m of [o.material].flat()) if (m?.userData.skin?.put) mats.add(m); }); for (const h of z.def?.homes ? this.homes.list ?? [] : []) for (const k of ['shell', 'room', 'hat', 'door']) h.mould[k].traverse((o) => { if (o.material?.userData.skin?.put) mats.add(o.material); if (G.detail && o.userData.model) { this.meshes.load(o.userData.model); mats.add(this.meshes.material(o.userData.model)); } });
+    if (G.detail) for (const m of this.meshes.names()) mats.add(m); this.dressed = mats; this.ready = Promise.all([models, this.skins.dress(mats, G.detail, G.detail > 1 ? 8 : 4)]);
   }
+  /** Dom alebo predmet, ktorý v oblasti pribudol neskôr. */
+  adopt(root) { const more = this.meshes.adopt(root); root.traverse((o) => { if (o.material?.userData?.skin?.put) more.push(o.material); }); const n = this.dressed?.size; if (!n) return; for (const m of more) this.dressed.add(m); if (this.dressed.size > n) this.skins.dress(this.dressed, this.gfx.detail, this.skins.anis); }
   adapt(ms) { if (this.state !== 'play' || this.floor) return; const avg = this.tempo.judge(ms); if (avg) this.ease(avg); }
   /** Preťažený telefón: najprv rozlíšenie (pri každej predvoľbe), pri automatike aj tempo a úroveň grafiky, nakoniec rovnomerné nižšie tempo. Vlastné rozlíšenie hráča sa nemení. */
   ease(avg) {
-    const T = this.tempo, l = this.level, auto = this.quality === 'auto', own = this.quality === 'custom', min = own ? 9 : l === 'high' ? 0.8 : l === 'medium' ? 0.7 : 0.5, k = clamp(Math.sqrt(1000 / T.goal / avg), 0.72, 0.9); T.clear(500);
+    const T = this.tempo, l = this.level, auto = this.quality === 'auto', own = this.quality === 'custom', min = own ? 9 : l === 'high' || l === 'ultra' ? 0.8 : l === 'medium' ? 0.7 : 0.5, k = clamp(Math.sqrt(1000 / T.goal / avg), 0.72, 0.9); T.clear(500);
     if (T.want === 'auto' && T.goal > 60 && (avg > 14 || this.scale <= 1)) T.cap = 60; else if (this.scale > min + 0.02) this.scale = Math.max(min, this.scale * k); else if (auto && l === 'high') { this.setLevel('medium'); this.scale = Math.min(this.scale, 0.85); } else if (auto && l === 'medium') { this.setLevel('low'); this.scale = 0.6; } else if (!T.settle(avg)) { this.floor = true; return; } else return;
     if (this.sized !== this.scale) this.resize(); if (auto) this.savePrefs({ auto: { level: this.level, scale: this.scale, cap: T.cap } }); // nabudúce už začne tu
   }
@@ -454,14 +459,14 @@ export class Game {
     if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.composer.render(dt); sh.autoUpdate = true; this.gate.mark(); if (!document.hidden) this.adapt(ms);
   }
   /** Dlhšia snímka sa dopočíta po menších krokoch, aby hra nestrácala čas a nikto nepreskočil stenu. */
-  advance(dt) { const n = Math.ceil(dt / 0.034 - 0.01); for (let i = 0; i < n; i++) { this.step(dt / n); if (!this.hero || !this.zone) return; } this.syncViews(dt); this.updateCamera(dt); this.soundscape(dt); this.fx.listener.copy(this.hero.pos); this.fx.update(dt); this.updateLights(dt, this.hero.pos); this.env.update(dt, this.hero.pos); this.hud.update(dt); }
+  advance(dt) { const n = Math.ceil(dt / 0.034 - 0.01); for (let i = 0; i < n; i++) { this.step(dt / n); if (!this.hero || !this.zone) return; } this.syncViews(dt); this.updateCamera(dt); this.meshes.update(this.camera.position); this.soundscape(dt); this.fx.listener.copy(this.hero.pos); this.fx.update(dt); this.updateLights(dt, this.hero.pos); this.env.update(dt, this.hero.pos); this.hud.update(dt); }
   loop(t) {
-    requestAnimationFrame((q) => this.loop(q)); this.pad.poll(Math.min(0.1, (t - (this.lastRaw ?? t)) / 1000)); const T = this.tempo; T.raw(t - (this.lastRaw ?? t)); this.lastRaw = t;
+    requestAnimationFrame((q) => this.loop(q)); this.pad.poll(Math.min(0.1, (t - (this.lastRaw ?? t)) / 1000)); const T = this.tempo; T.raw(t - (this.lastRaw ?? t)); this.lastRaw = t; if (this.waiting) return;
     if (T.due(t - (this.last ?? 0)) && this.gate.open()) this.frame(t);
   }
   /** Frekvencia displeja sa meria pred načítaním, kým je grafická karta voľná. */
   measure() { return new Promise((ok) => { const l = []; let a; const f = (t) => { if (a !== undefined) l.push(t - a); a = t; if (l.length < PROBE) requestAnimationFrame(f); else ok(this.tempo.probed(l)); }; requestAnimationFrame(f); setTimeout(ok, 600); }); }
-  async start() { await Promise.all([document.fonts?.ready, this.measure()]); this.loadMenu(); this.warm(); this.state = 'menu'; Screens.first(this); requestAnimationFrame((t) => this.loop(t)); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
+  async start() { await Promise.all([document.fonts?.ready, this.measure()]); this.loadMenu(); await this.settled(5000); this.warm(); this.state = 'menu'; Screens.first(this); requestAnimationFrame((t) => this.loop(t)); await paint(); document.getElementById('fade').classList.add('off'); addEventListener('pointerdown', () => this.audio.start(), { once: true }); }
 }
 /** Zvuk pri začatí schopnosti; samotný zásah si pridá svoj. */
 const CAST = { bodnutie: 'thrust', drvivy_sek: 'heavy', hodenie_meca: 'throw', superrychlost: 'haste', stit: 'shieldup', rozziarenie_meca_a_stitu: 'crown', neviditelnost: 'vanish', carovne_steny: 'crystal', dashkick: 'kick', vybusna_strela: 'fuse', neznicitelna_korunka: 'crown', korunka: 'crown', dazd_sipov: 'volley', premena_na_draka: 'magic', premena_na_temneho_vlka: 'howl', zemetrasenie: 'heavy' };

@@ -1,0 +1,24 @@
+{
+  "pause": [9, 24],
+  "places": {
+    "menu": ["tema"],
+    "mesto": ["mesto1", "mesto2"],
+    "krcma": ["krcma"],
+    "les": ["les1", "les2"],
+    "hrad": ["hrad1", "hrad2"],
+    "podsvetie": ["podsvetie"],
+    "priepast": ["podsvetie"],
+    "komnata": ["ticho"],
+    "ticho": ["ticho"],
+    "baziny": ["baziny"],
+    "mraz": ["mraz"],
+    "svadba": ["svadba"],
+    "dobry": ["vitazstvo"],
+    "laska": ["svadba"],
+    "zly": ["prehra"]
+  },
+  "fight": { "mesto": "boj1", "hrad": "boj1", "svadba": "boj1", "podsvetie": "boj1", "les": "boj2", "baziny": "boj2", "mraz": "boj2" },
+  "boss": "boss",
+  "loop": ["krcma"],
+  "endings": { "GOOD_ENDING": "dobry", "WEDDING_ENDING": "laska", "SHADOW_ENDING": "dobry", "SACRIFICE_ENDING": "zly", "DARK_ENDING": "zly", "BAD_ENDING": "zly" }
+}

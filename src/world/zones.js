@@ -1,7 +1,7 @@
 import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
-import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.js';
+import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from './kit.js';
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
@@ -102,6 +102,7 @@ function les(def) {
   // výbežky: vlastný generátor, aby sa starý les nepohol. Stromy pri nových chodníkoch a na čistinkách zmiznú, ostatné dostanú kmeň, do ktorého sa dá naraziť.
   const r2 = rng(23), far = [], wild = (x, z) => wd(x, z) < 3.4 || glade(x, z); { const keep = list.filter((t) => !wild(t[0], t[2])); list.splice(0, list.length, ...keep); for (const [x, , z] of keep) { const d = Math.hypot(x, z); if (d >= 101 && d < rimAt(x, z) + 2) map.add({ x, z, r: 0.42, h: 6 }); } }
   for (let i = 0; i < 9000 && far.length < 430; i++) { const a = r2() * TAU, d = Math.sqrt(r2()) * 210, x = Math.cos(a) * d, z = Math.sin(a) * d, e = rimAt(x, z), inn = d < e + 2, s = r2(), t = r2(); if (d < 104 || e < RIM + 6 || d > e + 38 || wild(x, z) || list.some((q) => Math.hypot(q[0] - x, q[2] - z) < 4.2) || far.some((q) => Math.hypot(q[0] - x, q[2] - z) < (inn ? 4.6 : 6)) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5)) continue; far.push([x, H(x, z), z, 0.85 + s * 1.0, t, snow(x, z)]); if (inn) map.add({ x, z, r: 0.42, h: 6 }); }
+  litter(k, list.filter((t) => Math.hypot(t[0], t[2]) < 108), H, (x, z) => pd(x, z) > 3 && !avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4));
   const place = (x, z, fn) => k.at(x, H(x, z), z, 0, fn), put = (x, z, s, o) => place(x, z, () => k.rock(0, s * 0.1, 0, s, o));
   for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; const big = 0.5 + r() * 1.3; if (!clear(x, z)) put(x, z, big, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.abs(a - 0.75) < 0.38) continue; put(MX + Math.cos(a) * 21.5, MZ + Math.sin(a) * 21.5, 2 + r() * 1.7, { color: '#dfe8f4', flat: 1.3 }); }
