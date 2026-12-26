@@ -54,7 +54,7 @@ test('po znovunačítaní stránky ostane účet vybraný, prihlásenie treba ib
 });
 
 test('návrat z Googlu: kľúč zmizne z adresy, cudzia alebo zamietnutá odpoveď neprihlási', async () => {
-  const mk = () => { const D = drive(); return { D, C: new Cloud({ clientId: 'x', file: 'o.json' }, new Saves(box(), known), D.env) }; }; { const { D, C } = mk(); C.go(); assert.equal(D.url.host, 'accounts.google.com'); assert.equal(D.url.searchParams.get('redirect_uri'), 'https://hra.sk/o/'); assert.equal(D.url.searchParams.get('prompt'), 'select_account'); await login(C); assert.equal(D.env.location.hash, ''); assert.ok(C.on); C.go(); assert.equal(D.url.searchParams.get('login_hint'), 'ema@example.com'); assert.equal(D.url.searchParams.get('prompt'), null); }
+  const mk = () => { const D = drive(); return { D, C: new Cloud({ clientId: 'x', file: 'o.json' }, new Saves(box(), known), D.env) }; }; { const { D, C } = mk(); C.go(); assert.equal(D.url.host, 'accounts.google.com'); assert.equal(D.url.searchParams.get('redirect_uri'), 'https://hra.sk/o/'); assert.equal(D.url.searchParams.get('prompt'), null); C.go(true); assert.equal(D.url.searchParams.get('prompt'), 'select_account'); await login(C); assert.equal(D.env.location.hash, ''); assert.ok(C.on); C.go(); assert.equal(D.url.searchParams.get('login_hint'), 'ema@example.com'); assert.equal(D.url.searchParams.get('prompt'), null); }
   for (const [a, re] of [[{ state: 'iny' }, /overiť/], [{ error: 'access_denied' }, /zrušené/], [{ scope: 'openid' }, /povolenia/]]) { const { C } = mk(); await assert.rejects(login(C, false, a), re); assert.equal(C.on, false); assert.equal(C.who, null); }
   const { D, C } = mk(); D.env.location.hash = '#access_token=x&state=stav1&expires_in=9'; assert.match(C.receive().error, /overiť/); D.env.location.hash = '#nieco'; assert.equal(C.receive(), null);
 });
@@ -69,4 +69,7 @@ test('podvrhnuté údaje z importu ani z Disku nedostanú do stránky kód', () 
 test('vo vloženom okne sa hra k prihláseniu nedostane a cudzí kľúč zmizne z adresy', () => {
   const D = drive(); D.env.sessionStorage.setItem('odotia-google', JSON.stringify({ token: 't', until: Date.now() + 1e6 })); D.env.top = {}; D.env.self = {}; assert.equal(new Cloud({ clientId: 'x' }, new Saves(box(), known), D.env).on, false);
   const E = drive(); E.env.location.hash = '#access_token=cudzi'; const C = new Cloud({ clientId: 'x' }, new Saves(box(), known), E.env); assert.equal(E.env.location.hash, ''); assert.match(C.back.error, /overiť/); assert.equal(C.on, false);
+});
+test('cloud: po odhlásení si ďalší hráč vyberá účet, inak hra výber navyše nepýta', async () => {
+  const D = drive(), C = new Cloud({ clientId: 'x', file: 'o.json' }, new Saves(box()), D.env); await login(C); C.go(); assert.equal(D.url.searchParams.get('prompt'), null); assert.ok(D.url.searchParams.get('login_hint')); await C.signOut(); C.go(); assert.equal(D.url.searchParams.get('prompt'), 'select_account'); assert.equal(D.url.searchParams.get('login_hint'), null);
 });
