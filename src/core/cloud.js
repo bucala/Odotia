@@ -14,9 +14,9 @@ export class Cloud {
   recall() { const t = this.kept(TOKEN); if (t && t.who === this.who?.id && Date.now() < t.until) { this.token = t.token; this.until = t.until; } }
   /** Adresa hry, na ktorú sa Google vracia. Presne tá istá musí byť v Google Cloud Console medzi Authorized redirect URIs. */
   get page() { const l = this.env.location; return l.origin + l.pathname.replace(/index\.html$/, ''); }
-  /** Prihlásenie bez vyskakovacieho okna: karta s hrou prejde na Google a po povolení sa vráti. `other` ponúkne výber iného účtu. */
+  /** Prihlásenie bez vyskakovacieho okna: karta s hrou prejde na Google a po povolení sa vráti. Výber účtu si Google pýta sám, keď ich je v prehliadači viac; hra ho vynúti iba pri `other` a hneď po odhlásení, aby ďalší hráč neskončil v cudzom účte. */
   go(other = false) {
-    const state = this.env.crypto.randomUUID(); this.keep(STATE, state); const q = new URLSearchParams({ client_id: this.id, redirect_uri: this.page, response_type: 'token', scope: SCOPE, state }); if (this.who?.mail && !other) q.set('login_hint', this.who.mail); else q.set('prompt', 'select_account'); this.env.location.assign(`${LOGIN}?${q}`);
+    const state = this.env.crypto.randomUUID(); this.keep(STATE, state); const q = new URLSearchParams({ client_id: this.id, redirect_uri: this.page, response_type: 'token', scope: SCOPE, state }); if (other || this.left) q.set('prompt', 'select_account'); else if (this.who?.mail) q.set('login_hint', this.who.mail); this.env.location.assign(`${LOGIN}?${q}`);
   }
   /** Po návrate prečíta odpoveď za mriežkou a hneď ju z adresy zmaže. Cudziu odpoveď, o ktorú hra nežiadala, odmietne. */
   receive() {
@@ -33,7 +33,7 @@ export class Cloud {
     this.keep(TOKEN, { token: this.token, until: this.until, who: this.who.id }); return this.sync();
   }
   /** Pred odhlásením pošle posledný postup. Povolenie účtu ostáva, takže nabudúce stačí jedno ťuknutie. */
-  async signOut() { if (this.on) try { await this.sync(); } catch { /* ostane v zariadení a pošle sa nabudúce */ } this.token = null; this.keep(TOKEN, null); this.saves.leave(); }
+  async signOut() { if (this.on) try { await this.sync(); } catch { /* ostane v zariadení a pošle sa nabudúce */ } this.token = null; this.keep(TOKEN, null); this.saves.leave(); this.left = true; }
   async call(url, o = {}) { let r; try { r = await this.env.fetch(url, { ...o, headers: { ...o.headers, Authorization: `Bearer ${this.token}` } }); } catch { throw new Error('Disk Google je nedostupný. Skontroluj pripojenie. Postup zostal uložený v tomto zariadení.'); } if (r.status === 401) { this.token = null; this.keep(TOKEN, null); throw new Error('Prihlásenie vypršalo. Prihlás sa znova.'); } if (r.status === 403 && /accessNotConfigured|SERVICE_DISABLED/.test(await r.text().catch(() => ''))) throw new Error('V Google Cloud Console ešte nie je zapnuté Google Drive API. Postup zostal uložený v tomto zariadení.'); if (!r.ok) throw new Error('Disk Google teraz neodpovedá. Postup zostal uložený v tomto zariadení.'); return r; }
   /** Stiahne kópiu, spojí ju s hráčmi v zariadení a výsledok pošle späť. */
   sync() { return (this.busy ??= this.run().catch((e) => { this.dirty = true; throw e; }).finally(() => { this.busy = null; })); }
