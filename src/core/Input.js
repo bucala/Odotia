@@ -2,11 +2,11 @@
 const KEYS = { Digit1: 'a1', Digit2: 'a2', Digit3: 'a3', KeyQ: 'bonus', KeyF: 'defense', KeyR: 'super' };
 
 /** Klávesy ponúk fungujú aj vtedy, keď hráč práve potiahol posuvník. */
-const MENU = ['KeyU', 'KeyI', 'KeyP', 'Escape'];
+const MENU = ['KeyU', 'KeyI', 'KeyM', 'KeyP', 'Escape'];
 
 export class Input {
   constructor(canvas) {
-    this.canvas = canvas; this.keys = new Set(); this.held = new Set(); this.look = { x: 0, y: 0 }; this.stick = { x: 0, y: 0, on: false }; this.zoom = 0; this.handlers = {}; this.enabled = false; this.locked = false; this.touch = matchMedia('(pointer: coarse)').matches; this.canLock = !this.touch;
+    this.canvas = canvas; this.keys = new Set(); this.held = new Set(); this.look = { x: 0, y: 0 }; this.stick = { x: 0, y: 0, on: false }; this.pad = { x: 0, y: 0 }; this.run = false; this.zoom = 0; this.handlers = {}; this.enabled = false; this.locked = false; this.touch = matchMedia('(pointer: coarse)').matches; this.canLock = !this.touch;
     addEventListener('keydown', (e) => { if (['SELECT', 'TEXTAREA'].includes(e.target.tagName) || (e.target.tagName === 'INPUT' && !MENU.includes(e.code))) return; if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && this.enabled) e.preventDefault(); if (e.repeat) return; this.keys.add(e.code); if (KEYS[e.code]) this.press(KEYS[e.code]); this.emit('key', e.code); if (this.wants && e.code !== 'Escape') this.grab(); });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); if (KEYS[e.code]) this.release(KEYS[e.code]); }); addEventListener('blur', () => this.clear()); document.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('textarea, input')) e.preventDefault(); });
     document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; if (this.locked) { this.ever = true; this.wants = false; if (!this.enabled) this.free(); } const own = this.leaving; if (!this.locked) this.leaving = false; if (was && !this.locked) { this.release('a1'); this.release('defense'); if (!own) this.emit('unlock'); else if (this.enabled) this.grab(); } });
@@ -30,7 +30,7 @@ export class Input {
   }
   /** Uzamkne myš na otáčanie kamery. Chrome to asi sekundu po Esc odmieta, preto sa pokus zopakuje. Natrvalo sa vzdá iba vtedy, keď sa to po kliknutí nepodarilo ani raz. */
   grab(click, tries = 5) {
-    clearTimeout(this.again); if (this.touch || !this.canLock || !this.enabled || this.locked) return; this.wants = true;
+    clearTimeout(this.again); if (this.touch || !this.canLock || !this.enabled || this.locked || document.body.classList.contains('pad')) return; this.wants = true;
     const no = () => { if (click && !this.ever) { this.canLock = this.wants = false; return; } if (this.ever && tries) this.again = setTimeout(() => this.grab(false, tries - 1), 350); };
     try { this.canvas.requestPointerLock()?.catch?.(no); } catch { no(); }
   }
@@ -41,6 +41,6 @@ export class Input {
   press(s) { if (this.enabled) { this.held.add(s); this.emit('ability', s); } } release(s) { this.held.delete(s); }
   clear() { this.keys.clear(); this.held.clear(); this.stick = { x: 0, y: 0, on: false }; this.lookId = null; this.emit('stick', this.stick); }
   setEnabled(on) { if (this.enabled === on) return; this.enabled = on; if (on) this.grab(); else { clearTimeout(this.again); this.wants = false; this.clear(); if (this.locked) this.free(); } }
-  axis() { const k = this.keys, x = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.stick.x, y = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y, l = Math.hypot(x, y); return l > 1 ? { x: x / l, y: y / l } : { x, y }; }
+  axis() { const k = this.keys, x = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.stick.x + this.pad.x, y = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y - this.pad.y, l = Math.hypot(x, y); return l > 1 ? { x: x / l, y: y / l } : { x, y }; }
   takeLook(dt) { const k = this.keys, a = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0); const r = { x: this.look.x + a * 900 * dt, y: this.look.y, zoom: this.zoom }; this.look.x = this.look.y = this.zoom = 0; return r; }
 }

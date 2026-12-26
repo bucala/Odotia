@@ -42,15 +42,21 @@ export class Traders {
   clear() { for (const T of [...this.here]) this.drop(T); }
   move(id) { const s = this.s(id), spots = this.cfg[id].spots; s.i = nextSpot(spots, s.i, this.g.quests.step); s.left = false; return spots[s.i][0]; }
 
-  /** Rozhovor: zakaždým iné ohováranie a jedna ponuka za mince. */
+  /** Rozhovor: zakaždým iné ohováranie, potom otvorí obchod. */
   talk(id) {
-    if (this.g.thief.talk(id, this.here.find((q) => q.id === id).npc)) return; const g = this.g, C = this.cfg[id], s = this.s(id), T = this.here.find((q) => q.id === id), had = g.bag.coins, own = C.offer.do === 'mapa' && (g.life.mapy ?? []).includes(g.zone.id), lines = C.say[s.n % C.say.length].map((l) => ({ ...l })); T.npc.talking = true;
-    if (!own) { if (had >= C.offer.price) lines.at(-1).choices = [{ text: C.offer.text, need: { coins: C.offer.price }, actions: [{ do: 'pay', n: C.offer.price }], next: C.sold }, { text: 'Dnes nie, ďakujem' }]; else lines.push(...C.none); }
-    g.dialogue.play(`kupec_${id}`, () => { T.npc.talking = false; T.visited = true; s.n++; s.left = true; if (g.bag.coins < had) this.sell(C.offer.do); g.save(); }, lines);
+    const T = this.here.find((q) => q.id === id); if (this.g.thief.talk(id, T.npc)) return; const g = this.g, C = this.cfg[id], s = this.s(id); T.npc.talking = true;
+    g.dialogue.play(`kupec_${id}`, () => { T.npc.talking = false; T.visited = true; s.n++; s.left = true; g.save(); g.openTrader(id); }, C.say[s.n % C.say.length].map((l) => ({ ...l })));
   }
-  sell(what) {
-    const g = this.g, h = g.hero; if (what === 'mapa') { (g.life.mapy ??= []).push(g.zone.id); g.audio.play('page'); g.hud.toast('Truhlice kraja sú na minimape', 'Xavierova mapa'); return; }
-    h.addBuff('korenie', { damage: 1.25, attackSpeed: 1.12 }, 180, '#ff8a30'); g.fx.fire(h.pos.clone().setY(h.pos.y + 1.4), 0.4, 26, '#ff7a2a', { up: 4 }); g.audio.play('fire'); g.hud.toast('Tri minúty silnejších útokov', 'Dračie korenie');
+  owns(zone) { return !!this.g.life.mapy?.includes(zone); }
+  /** Mapa kraja; každú stačí kúpiť raz. */
+  buyMap(zone) { const g = this.g, m = this.cfg.xavier.maps.find((q) => q.zone === zone); if (!m || this.owns(zone) || g.bag.coins < m.price) return false; g.bag.coins -= m.price; (g.life.mapy ??= []).push(zone); g.audio.play('coin'); g.audio.play('page'); g.save(); return true; }
+  count(id) { return this.g.life.koreniny?.[id] ?? 0; }
+  /** Korenie ide do vrecka; každý kus sa dá použiť iba raz. */
+  buySpice(id) { const g = this.g, m = this.cfg.dzafar.spices.find((q) => q.id === id); if (!m || g.bag.coins < m.price) return false; g.bag.coins -= m.price; (g.life.koreniny ??= {})[id] = this.count(id) + 1; g.audio.play('coin'); g.save(); return true; }
+  useSpice(id) {
+    const g = this.g, h = g.hero, m = this.cfg.dzafar.spices.find((q) => q.id === id); if (!m || !this.count(id) || !h.active) return false; g.life.koreniny[id]--; if (m.buff) h.addBuff(`korenie_${id}`, m.buff, m.time, m.color);
+    else { for (const c of g.party) if (c.active) { c.hp = c.maxHp; g.fx.healing(c.pos.clone(), m.color); } } if (m.buff?.recharge) for (const s of ['a1', 'a2', 'a3']) if (h.cooldowns[s]) h.cooldowns[s].t = 0;
+    const hot = id === 'peklo', p = h.pos.clone().setY(h.pos.y + 1.4); if (hot) g.fx.fire(p, 0.4, 26, '#ff7a2a', { up: 4 }); else g.fx.burst(p, m.color, 34, { up: 4 }); g.audio.play(hot ? 'fire' : 'buff'); g.hud.toast(m.toast, m.name); g.save(); return true;
   }
   near(t) { const g = this.g; if (g.hero.form) return; for (const T of this.here) for (const b of T.beasts) t(dist2(g.hero.pos, b.pos) + 0.3, { label: b.label, go: () => this.pet(b) }); }
   pet(b) {
@@ -58,7 +64,7 @@ export class Traders {
     const first = !p[b.model]; p[b.model] = (p[b.model] ?? 0) + 1; if (first) { g.bus.emit('bark', { ...this.cfg.pet[KINDS.indexOf(b.model)] }); if (KINDS.every((k) => p[k])) { g.gainXp(60); g.hud.toast('Somár, koza aj cap sú tvoji kamaráti', 'Zvierací priateľ'); } g.save(); }
   }
   tick(dt) {
-    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if (!T.visited || g.thief.holds) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
+    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if ((T.callT = (T.callT ?? 15 + Math.random() * 40) - dt) <= 0) { T.callT = 60 + Math.random() * 90; const b = T.beasts[Math.floor(Math.random() * T.beasts.length)]; if (b && !g.fighting) g.audio.play(CALL[b.model][0], b.pos, 0.6, 0, CALL[b.model][1]); } if (!T.visited || g.thief.holds) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
   }
   /** Zvieratá sa nudia, otáčajú za hrdinom hlavu a po pohladení sa natešene mrvia. */
   view(dt) {

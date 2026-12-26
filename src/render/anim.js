@@ -57,6 +57,8 @@ const LOOP = {
   pet: { w: 4.2, a: { spine: [0.16, 0.1], chest: [0.08], neck: [0.15], armR: [-1.0, 0, 0.12], foreR: [-0.5], handR: [0.3] }, s: { spine: [0.18, -0.12], chest: [0.08], neck: [0.15], armR: [-1.15, 0, -0.22], foreR: [-0.25], handR: [0.3] } },
 };
 /** Sed na letiacej metle: nohy sa pokrčia pod telo, ruky ostávajú voľné na kúzla. */
+/** Obkročmo v sedle: kolená od seba, ruky vpredu pri opratiach. */
+const SADDLE = { hips: [-0.04], legL: [-0.92, 0, 0.52], shinL: [1.02], legR: [-0.92, 0, -0.52], shinR: [1.02], footL: [-0.1], footR: [-0.1], armL: [-0.55, 0, 0.12], foreL: [-0.75, 0.25, 0], armR: [-0.55, 0, -0.12], foreR: [-0.75, -0.25, 0] };
 const RIDE = { hips: [0.12], legL: [-1.0, 0, 0.13], shinL: [1.45], legR: [-0.85, 0, -0.13], shinR: [1.6], footL: [0.5], footR: [0.5] };
 export const POSES = Object.keys(LOOP);
 for (const k in ACT) { const d = ACT[k]; if (d.s) d.f ??= Object.fromEntries(Object.entries(d.s).map(([n, v]) => [n, v.map((x, i) => (n === 'weapon' ? x : x * (i === 0 ? 1.12 : 1.18)))])); }
@@ -96,7 +98,7 @@ export function animateHuman(r, c, dt, h) {
     const n = B[b], o = b * 4, q = D.out[b].set(base.q[o], base.q[o + 1], base.q[o + 2], base.q[o + 3]).normalize(), w = aw * (isLeg[b] ? low : 1);
     if (w > 0) { if (clipA) q1.set(act.q[o], act.q[o + 1], act.q[o + 2], act.q[o + 3]).normalize(); else { setE(q1, pose[n]); if (mix) q1.slerp(setE(q2, poseB[n]), mix); } q.slerp(q1, w); }
     if (robe && isLeg[b] && n !== 'hips' && !clipA) q.slerp(q2.identity(), (1 - rob) * mv);
-    if (h.ride && RIDE[n] && !clipA) q.copy(setE(q1, RIDE[n]));
+    if (h.ride && !clipA) { const e = (h.saddle ? SADDLE : RIDE)[n]; if (e) q.copy(setE(q1, e)); }
     D.q[b].slerp(q, kq);
   }
   // ---- jemnosti: dych, náklon do zákrut a zrýchlenia, pohľad, zásah ----
@@ -139,6 +141,7 @@ export function animateBeast(r, c, dt, h) {
   r.addPose({ neck: [S(t * 1.1) * 0.05, S(t * 0.37) * 0.35 * (1 - a)], tail1: [0.25 + S(t * 1.2) * 0.1, S(t * 1.5) * 0.35], tail2: [0.2, S(t * 1.5 - 0.7) * 0.4], tail3: [0.15, S(t * 1.5 - 1.4) * 0.45] });
   if (r.kind === 'cat') { // Pirri sa správa takmer ako mačka
     r.addPose({ tail1: [-0.25, 0], tail2: [-0.1, 0], tail3: [-0.1, S(t * 3.1) * 0.12] }); const w = t % 11, tilt = smooth(6, 6.7, w) * smooth(10, 9.4, w), e1 = Math.max(0, S(t * 23)) * (S(t * 0.9) > 0.93 ? 1 : 0), e2 = Math.max(0, S(t * 21)) * (S(t * 0.7 + 2) > 0.95 ? 1 : 0); r.addPose({ head: [h.talk ? S(t * 5.3) * 0.05 : 0, (h.look ?? 0) * 0.55 * (1 - a * 0.5), tilt * 0.62 * (1 - a)], neck: [0, (h.look ?? 0) * 0.3, 0], earL: [e1 * 0.25, 0, -e1 * 0.45 - tilt * 0.2], earR: [e2 * 0.25, 0, e2 * 0.45], jaw: [h.talk ? 0.1 + Math.abs(S(t * 10.3) * S(t * 5.7 + 1)) * 0.5 : 0] }); const q = r.b.eyeL; if (q) { const x = clamp((h.look ?? 0) * 0.15, -0.12, 0.12); q.rotation.y = r.b.eyeR.rotation.y = x; } delete r.pose.eyeL; delete r.pose.eyeR; }
+  if (r.droop) r.addPose({ tail1: [-0.75], tail2: [-0.3], tail3: [-0.1] }); if (h.graze) r.addPose({ neck: [0.85 * h.graze], head: [0.35 * h.graze, S(t * 0.8) * 0.12 * h.graze], jaw: [0.12 * h.graze * Math.abs(S(t * 6))] }); if (h.rear) r.addPose({ hips: [-0.62 * h.rear], neck: [0.3 * h.rear], legBL: [0.55 * h.rear], legBR: [0.55 * h.rear], legFL: [-0.5 * h.rear + S(t * 11) * 0.45 * h.rear], legFR: [-0.5 * h.rear - S(t * 11) * 0.45 * h.rear], lowFL: [1.1 * h.rear], lowFR: [1.1 * h.rear] });
   const an = c.anim; let k = 16;
   if (an?.name === 'dead') { r.zero(); r.addPose({ hips: [0, 0, 1.5], neck: [0.3] }); r.lift = -r.b.hips.userData.rest.y * 0.65; k = 7; }
   else if (an?.name === 'pounce') { const u = an.t / an.dur; k = 28; if (u < an.windup) { r.addPose({ hips: [0.15], neck: [0.3], legFL: [-0.3], legFR: [-0.3], lowFL: [0.5], lowFR: [0.5] }); r.lift = -0.06; } else if (u < 0.7) { r.addPose({ hips: [-0.5], legFL: [-1.2], legFR: [-1.0], legBL: [0.6], legBR: [0.6], neck: [0.2], jaw: [0.5] }); r.lift = 0.12 * r.b.hips.userData.rest.y * 3; } }

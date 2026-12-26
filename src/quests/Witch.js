@@ -64,7 +64,7 @@ export class Witch {
     this.npc ??= g.npcs.find((n) => n.id === 'fatamorgana'); const n = this.npc; if (!n) return; const near = dist2(n.pos, h.pos);
     if (n.path && Math.hypot(n.pos.x - n.path[0][0], n.pos.z - n.path[0][1]) < 0.35) { n.path = null; n.v = 0; g.zoneMap.add((n.col = { x: n.pos.x, z: n.pos.z, r: 0.45, h: 1.8 })); }
     if (!this.calm) { if (near < 5 && !n.path && !g.fighting) this.meet(); return; }
-    if (n.cough > 0) { n.cough -= dt; if (n.cough <= 0) n.pose = 'lean'; } else if ((this.coughT -= dt) <= 0) { this.coughT = 9 + Math.random() * 9; if (near < 14) { n.cough = 1.2; n.pose = 'cough'; g.audio.play('kasel', n.pos, 0.9); } }
+    if (n.cough > 0) { n.cough -= dt; if (n.cough <= 0) n.pose = 'lean'; } else if ((this.coughT -= dt) <= 0) { this.coughT = 22 + Math.random() * 28; if (near < 14) { n.cough = 1.2; n.pose = 'cough'; g.audio.play('kasel', n.pos, 0.9); } }
   }
   greetable() { this.npc.go = () => (this.calm ? this.g.talk(this.npc) : this.meet()); }
   appear() {

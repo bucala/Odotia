@@ -87,7 +87,7 @@ export class Character {
     if (!this.canUse(slot)) return false;
     const a = this.ability(slot);
     const speed = this.stat('attackSpeed');
-    const cd = a.cooldown * this.mods.cooldown / (slot.startsWith('a') ? speed : 1) * (this.def.elite ? 0.9 : 1);
+    const cd = a.cooldown * this.mods.cooldown / (slot.startsWith('a') ? speed * this.stat('recharge') : 1) * (this.def.elite ? 0.9 : 1);
     this.cooldowns[this.cdKey(slot)] = { t: cd, max: cd };
     this.mana -= a.cost ?? 0;
     if (aim.yaw !== undefined) this.yaw = aim.yaw;

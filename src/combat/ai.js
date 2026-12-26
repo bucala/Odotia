@@ -27,7 +27,7 @@ function steer(c, target, speed, w, stop = 0.4) {
 }
 
 const face = (c, t, k = 1 - Math.exp(-17 * DT)) => { c.yaw += angDiff(c.yaw, yawTo(c.pos, t.pos)) * k; };
-const speedOf = (c) => c.def.stats.speed * c.stat('speed') * c.mods.speed;
+const speedOf = (c) => c.def.stats.speed * c.stat('speed') * c.mods.speed * (c.ride ?? 1);
 
 export function think(c, dt, w) {
   DT = dt;
@@ -39,6 +39,7 @@ export function think(c, dt, w) {
 // ---- spoločníci -----------------------------------------------------------
 function companion(c, dt, w) {
   const h = w.hero, cfg = c.def.ai, far = dist2(c.pos, h.pos);
+  if (c.pillion) { c.pos.copy(h.pos); c.yaw = h.yaw; c.move.set(0, 0, 0); return; }
   if (c.holdT > 0) { c.holdT -= dt; c.move.set(0, 0, 0); return; }
   if (c.goal) { steer(c, c.goal, speedOf(c) * 0.8, w, 0.7); return; }
   if (far > 34) { c.pos.set(h.pos.x - Math.sin(h.yaw) * 2.5, 0, h.pos.z - Math.cos(h.yaw) * 2.5); w.map.resolve(c.pos, c.radius); w.fx.burst(c.pos, '#ffffff', 10, { up: 2 }); return; }
@@ -80,7 +81,7 @@ function companion(c, dt, w) {
     }
     c.move.set(0, 0, 0); c.ai.face = true; face(c, target); return;
   }
-  const [ox, oz] = c.slot ?? SLOTS[cfg.role].offset, s = Math.sin(h.yaw), k = Math.cos(h.yaw);
+  const w8 = c.ride ? 1.75 : 1, [ox, oz] = (c.slot ?? SLOTS[cfg.role].offset).map((q) => q * w8), s = Math.sin(h.yaw), k = Math.cos(h.yaw);
   const spot = { x: h.pos.x + ox * k + oz * s, z: h.pos.z - ox * s + oz * k };
   const d = dist2(c.pos, spot);
   if (d > 1.6 || c.ai.walking) {

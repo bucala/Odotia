@@ -1,0 +1,182 @@
+{
+ "povrchy": {
+  "stone": {
+   "id": "medieval_blocks_05"
+  },
+  "wood": {
+   "id": "weathered_brown_planks"
+  },
+  "plaster": {
+   "id": "medieval_wall_01"
+  },
+  "roof": {
+   "id": "clay_roof_tiles_02"
+  },
+  "slate": {
+   "id": "roof_slates_03"
+  },
+  "cobble": {
+   "id": "cobblestone_floor_08"
+  },
+  "grass": {
+   "id": "leafy_grass"
+  },
+  "dirt": {
+   "id": "brown_mud_dry"
+  },
+  "rock": {
+   "id": "rock_boulder_dry"
+  },
+  "snow": {
+   "id": "snow_02"
+  },
+  "basalt": {
+   "id": "rock_pitted_mossy"
+  },
+  "bark": {
+   "id": "pine_bark"
+  }
+ },
+ "latky": {
+  "cloth": "rough_linen",
+  "leather": "brown_leather",
+  "steel": "metal_plate_02",
+  "fur": "knitted_fleece",
+  "wood": "weathered_brown_planks",
+  "wool": "wool_boucle"
+ },
+ "vetvy": [
+  "fir_tree_01",
+  "pine_tree_01"
+ ],
+ "modely": {
+  "wine_barrel_01": {
+   "lod": [
+    6000,
+    1600,
+    300
+   ]
+  },
+  "wooden_crate_02": {
+   "lod": [
+    4000,
+    1200,
+    250
+   ]
+  },
+  "treasure_chest": {
+   "nodes": [
+    0,
+    2,
+    3
+   ],
+   "lod": [
+    12000,
+    2600,
+    500
+   ]
+  },
+  "large_castle_door": {
+   "lod": [
+    8000,
+    2000,
+    400
+   ]
+  },
+  "wooden_table_02": {
+   "lod": [
+    196
+   ]
+  },
+  "wooden_bucket_01": {
+   "lod": [
+    5116,
+    1200,
+    300
+   ]
+  },
+  "wicker_basket_01": {
+   "lod": [
+    9000,
+    2500,
+    500
+   ]
+  },
+  "tree_stump_01": {
+   "lod": [
+    9000,
+    2200,
+    400
+   ]
+  },
+  "dead_tree_trunk": {
+   "lod": [
+    9000,
+    2200,
+    400
+   ]
+  },
+  "namaqualand_boulder_02": {
+   "lod": [
+    9000,
+    1800,
+    300
+   ]
+  },
+  "namaqualand_boulder_03": {
+   "lod": [
+    9000,
+    1800,
+    300
+   ]
+  },
+  "namaqualand_boulder_04": {
+   "lod": [
+    9000,
+    1800,
+    300
+   ]
+  },
+  "boulder_01": {
+   "lod": [
+    9000,
+    1800,
+    300
+   ]
+  },
+  "fern_02": {
+   "nodes": [
+    0
+   ],
+   "lod": [
+    3000
+   ]
+  },
+  "gothic_statue": {
+   "lod": [
+    20000,
+    4000,
+    900
+   ]
+  },
+  "GothicBed_01": {
+   "lod": [
+    12000,
+    3000,
+    700
+   ]
+  },
+  "treasure_chest_lid": {
+   "src": "treasure_chest",
+   "nodes": [
+    1,
+    4
+   ],
+   "lod": [
+    8000,
+    1400,
+    300
+   ]
+  }
+ }
+}

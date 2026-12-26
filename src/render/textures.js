@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clamp, lerp, rng, smooth } from '../core/math.js';
 
 /** Procedurálne dlaždicové textúry: každý recept vracia [r,g,b,výška] pre bod (u,v) v 0..1. */
-const SIZE = 512;
+const SIZE = 128; // iba náhrada, kým sa stiahnu skutočné povrchy
 const lattice = new Float32Array(65536); { const r = rng(7); for (let i = 0; i < 65536; i++) lattice[i] = r(); }
 const at = (x, y, p, s) => lattice[(((x % p) + p) % p + (((y % p) + p) % p) * 157 + s * 911) & 65535];
 function n(u, v, p, s = 0) {
@@ -41,28 +41,17 @@ const RECIPES = {
   rock(u, v) { const g = f(u, v, 4, 16, 6), [d] = cells(u + g * 0.12, v + g * 0.1, 5, 80), r = 1 - Math.abs(f(u, v, 5, 25, 5) * 2 - 1); const k = 0.4 + g * 0.6 + r * 0.25; return [...mul(mix([96, 90, 86], [136, 126, 116], r), k * (0.7 + 0.3 * smooth(0, 0.12, d))), g * 0.5 + r * 0.4 + smooth(0, 0.1, d) * 0.2]; },
   snow(u, v) { const g = f(u, v, 4, 18, 5), h = n(u, v, 256, 5); return [...mul(mix([196, 208, 226], [240, 244, 250], g), 0.88 + h * 0.12), g * 0.8 + h * 0.2]; },
   basalt(u, v) { const [d, id] = cells(u, v, 7, 90), g = f(u, v, 6, 27, 5), e = smooth(0.0, 0.1, d); return [...mix([26, 12, 12], mul(mix([54, 46, 52], [78, 66, 72], id), 0.55 + g * 0.8), e), e * 0.6 + g * 0.4]; },
+  bark(u, v) { const g = f(u, v * 0.3, 14, 44, 4), h = n(u, v * 0.4, 40, 45); return [...mul([92, 72, 56], 0.4 + g * 0.6 + h * 0.3), g * 0.7 + h * 0.3]; },
   cloth(u, v) { const g = f(u, v, 8, 33, 5), h = n(u, v, 128, 12); return [255, 255, 255, g * 0.8 + h * 0.2]; },
 };
 
 const cache = new Map();
-/** Vráti { map, normalMap }. `tile` = veľkosť dlaždice v metroch (UV sú v metroch). */
-export function surface(name, tile = 3, strength = 2.4) {
+/** Jednoduchý povrch bez sťahovania; priehľadnosť nesie výšku. */
+export function surface(name) {
   if (cache.has(name)) return cache.get(name);
-  const N = SIZE, rgba = new Uint8ClampedArray(N * N * 4), h = new Float32Array(N * N), nm = new Uint8ClampedArray(N * N * 4), recipe = RECIPES[name];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, c = recipe(x / N, y / N); h[i] = c[3];
-    rgba[i * 4] = c[0]; rgba[i * 4 + 1] = c[1]; rgba[i * 4 + 2] = c[2]; rgba[i * 4 + 3] = clamp(c[3], 0.02, 1) * 255;
-  }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const i = y * N + x, l = h[y * N + ((x - 1 + N) % N)], r = h[y * N + ((x + 1) % N)], u = h[((y - 1 + N) % N) * N + x], d = h[((y + 1) % N) * N + x];
-    let nx = (l - r) * strength * 2, ny = (u - d) * strength * 2; const q = 1 / Math.hypot(nx, ny, 1);
-    nm[i * 4] = (nx * q * 0.5 + 0.5) * 255; nm[i * 4 + 1] = (ny * q * 0.5 + 0.5) * 255; nm[i * 4 + 2] = (q * 0.5 + 0.5) * 255; nm[i * 4 + 3] = 255;
-  }
-  const make = (data, srgb) => {
-    const t = new THREE.DataTexture(new Uint8Array(data.buffer), N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / tile, 1 / tile); t.needsUpdate = true; return t;
-  };
-  const out = { map: make(rgba, true), normalMap: make(nm, false) }; cache.set(name, out); return out;
+  const N = SIZE, d = new Uint8Array(N * N * 4), recipe = RECIPES[name];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, c = recipe(x / N, y / N); d[i] = clamp(c[0], 0, 255); d[i + 1] = clamp(c[1], 0, 255); d[i + 2] = clamp(c[2], 0, 255); d[i + 3] = clamp(c[3], 0.02, 1) * 255; }
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; cache.set(name, t); return t;
 }
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -82,6 +71,17 @@ export const glowTexture = () => canvasTex(64, 64, (g) => { const d = g.createRa
 /** Detail materiálov postáv: vrstvy 0 látka, 1 koža, 2 oceľ, 3 krúžky, 4 rytina, 5 kožušina, 6 drevo, 7 prešívanica. R výška, G a B sklon výšky, A veľké škvrny. */
 export const SURF = { cloth: 0, leather: 1, steel: 2, mail: 3, engraved: 4, fur: 5, wood: 6, quilt: 7 };
 let detail;
+/** Rovnaké vrstvy ako detailArray v dvojnásobnom rozlíšení: látka, koža, oceľ, srsť a drevo z fotografií, krúžky, rytina a prešívanie z výpočtu. */
+export async function fineArray(bitmap) {
+  const S = 512, L = 8, base = detailArray().image.data, url = Object.values(import.meta.glob('../assets/povrch/latky.webp', { query: '?url', import: 'default', eager: true }))[0], img = await bitmap(url, false), cv = document.createElement('canvas'); cv.width = S; cv.height = S * 6; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); img.close?.(); const px = g.getImageData(0, 0, S, S * 6).data, d = new Uint8Array(S * S * 4 * L), from = [0, 1, 2, -1, -1, 3, 4, -1];
+  for (let l = 0; l < L; l++) {
+    const b = l * S * S, h = new Float32Array(S * S), k = from[l], low = (x, y, c) => { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y, q = (i, j) => base[(l * 65536 + ((Y + j) & 255) * 256 + ((X + i) & 255)) * 4 + c]; return (q(0, 0) * (1 - fx) + q(1, 0) * fx) * (1 - fy) + (q(0, 1) * (1 - fx) + q(1, 1) * fx) * fy; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, p = (Math.max(k, l === 7 ? 5 : 2) * S * S + i) * 4; h[i] = k >= 0 ? px[p] : low(x / 2, y / 2, 0) + (px[p] - 128) * (l === 7 ? 0.35 : 0.12); const o = (b + i) * 4; d[o] = clamp(h[i], 0, 255); d[o + 3] = low(x / 2, y / 2, 3); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const o = (b + y * S + x) * 4, at = (X, Y) => h[((Y + S) % S) * S + ((X + S) % S)]; d[o + 1] = clamp(128 + (at(x + 1, y) - at(x - 1, y)), 0, 255); d[o + 2] = clamp(128 + (at(x, y + 1) - at(x, y - 1)), 0, 255); }
+    await new Promise((ok) => setTimeout(ok)); // po vrstvách, aby sa obraz nezasekol
+  }
+  const t = new THREE.DataArrayTexture(d, S, S, L); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
+}
 export function detailArray() {
   if (detail) return detail; const S = 256, L = 8, d = new Uint8Array(S * S * 4 * L), T2 = Math.PI * 2;
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); g.lineCap = 'round';

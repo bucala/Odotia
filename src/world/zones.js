@@ -1,13 +1,15 @@
 import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
-import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.js';
+import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from './kit.js';
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
+import { buildFarm } from './farm.js';
 import { chambers, ironThrone } from './chambers.js';
-import { pathDist, points } from './paths.js';
+import { onFarm, pathDist, points, streetDist } from './paths.js';
 import { life } from '../data/index.js';
+import { GLADES, LES_PATHS, RIM, WILD_PATHS, WITCH_PATH, rimAt } from './forest.js';
 
 import { baziny, mraz } from './wilds.js';
 import { gateOfDoom, priepast } from './priepast.js';
@@ -31,10 +33,8 @@ function farCastle(k, x, y, z, yaw, s = 1) {
 
 function mesto(def) {
   const map = new CollisionMap({ bounds: { x: 60, z: 64 } }), k = new Kit(map, 11), r = rng(77), W = Math.PI / 2;
-  const S = [[-52, 4, 52, 4], [0, -62, 0, 62], [-24, 40, -24, -36], [25, 40, 25, -36]].map(([a, b, c, d]) => [[a, b], [c, d]]);
-  const street = (x, z) => Math.min(pathDist(x, z, S.slice(0, 2)) - 4.2, pathDist(x, z, S.slice(2)) - 2.4, Math.hypot(x, z - 4) - 15.5);
   const H = (x, z) => (Math.max(Math.abs(x) - 66, Math.abs(z) - 70) > 0 ? -smooth(0, 60, Math.max(Math.abs(x) - 66, Math.abs(z) - 70)) * 10 + fbm(x * 0.03 + 30, z * 0.03 + 30) * 4 * smooth(0, 40, Math.max(Math.abs(x) - 66, Math.abs(z) - 70)) : 0);
-  const ground = terrain({ size: 420, seg: 210, layers: ['grass', 'cobble', 'dirt', 'rock'], height: H, weights: (x, z) => { const inTown = Math.abs(x) < 62 && Math.abs(z) < 66, d = street(x, z) + (fbm(x * 0.4 + 50, z * 0.4 + 50, 2) - 0.5) * 1.6; const c = inTown ? smooth(0.6, -0.5, d) : Math.abs(x) < 4 ? 0.8 : 0, dirt = inTown ? smooth(5, 0, d) * 0.7 + fbm(x * 0.12 + 9, z * 0.12 + 9, 3) * 0.35 : 0.1; return [Math.max(0, 1 - c - dirt), c, Math.min(dirt, 1 - c), 0]; } });
+  const ground = terrain({ size: 420, seg: 210, layers: ['grass', 'cobble', 'dirt', 'rock'], height: H, weights: (x, z) => { const inTown = Math.abs(x) < 62 && Math.abs(z) < 66, d = streetDist(x, z) + (fbm(x * 0.4 + 50, z * 0.4 + 50, 2) - 0.5) * 1.6; const c = inTown ? smooth(0.6, -0.5, d) : Math.abs(x) < 4 ? 0.8 : 0, dirt = inTown ? smooth(5, 0, d) * 0.7 + fbm(x * 0.12 + 9, z * 0.12 + 9, 3) * 0.35 + (onFarm(x, z) ? 0.3 : 0) : 0.1; return [Math.max(0, 1 - c - dirt), c, Math.min(dirt, 1 - c), 0]; } });
   // hlavná ulica
   const tints = ['#ffffff', '#f4e4c8', '#e8d4c0', '#f8ecd8', '#dcd4c8'], roofs = ['#ffffff', '#e8c8b8', '#d8b8a8', '#ffe0cc'], pick = (a) => a[Math.floor(r() * a.length)];
   const house = (x, z, yaw, w = 7.6, d = 7.4, o = {}) => !homeAt(def, x, z) && k.at(x, 0, z, yaw + (r() - 0.5) * 0.06, () => k.house(w, d, { tint: pick(tints), roof: pick(roofs), floors: r() < 0.3 ? 3 : 2, ...o }));
@@ -53,15 +53,18 @@ function mesto(def) {
   for (const [x, z] of [[-14, 11], [-14.6, 10.2], [15, 10], [14, -7.6], [-4.4, 21], [4.6, 40.5], [-22, 20.6], [27.4, 38], [-15, -3.4], [32, 7.8], [-34, 7.8], [-27.5, 27]]) k.barrel(x, z); for (const [x, z] of [[14.8, 11], [-5, 30], [28, 18], [-28, -14], [22, -24], [5, -34]]) k.crate(x, z, 0.8, 0, r());
   k.at(6, 0, 17.5, 0.6, () => { k.box('wood', 0, 0.62, 0, 1.4, 0.1, 2.6, '#8a6844'); for (const s of [1, -1]) { k.box('wood', s * 0.72, 0.7, 0, 0.07, 0.45, 2.6, '#7a5a3a'); k.add('wood', new THREE.TorusGeometry(0.5, 0.06, 6, 18), s * 0.85, 0.52, 0.2, 0, W, 0, '#6a4c30'); for (let i = 0; i < 4; i++) k.add('wood', new THREE.BoxGeometry(0.05, 0.96, 0.05), s * 0.85, 0.52, 0.2, i * 0.785, 0, 0, '#6a4c30'); } for (let i = 0; i < 9; i++) k.add('flag', new THREE.SphereGeometry(0.3, 8, 6), (r() - 0.5) * 0.8, 0.9 + r() * 0.2, (r() - 0.5) * 2, 0, 0, 0, '#a08a5a'); k.solidBox(0, 0, 0.9, 1.3, 1.2); });
   for (const [x, z] of [[-4.9, 18], [4.9, 30.5], [-4.9, 40], [4.9, -14], [-4.9, -24], [15, 3], [-15, 4.6], [30, 0.2], [-27, 8], [36, 9], [-22, -14], [27.8, -14]]) { k.box('wood', x, 0, z, 0.14, 2.9, 0.14, '#5a4230'); k.torch(x, 3.0, z); k.solid(x, z, 0.15, 3); }
+  buildFarm(k);
+  // drevo a vypínacie rámy na kožky pri domčeku poľovníka
+  for (let i = 0; i < 12; i++) k.add('wood', new THREE.CylinderGeometry(0.14, 0.15, 1.3, 9).rotateX(Math.PI / 2), 51 + (i % 5) * 0.31 + (i > 4 ? 0.15 : 0) + (i > 8 ? 0.15 : 0), 0.15 + (i > 8 ? 2 : i > 4 ? 1 : 0) * 0.27, 56.9, 0, 0, 0, i % 2 ? '#8a6844' : '#7a5a3a'); k.solidBox(51.7, 56.9, 0.85, 0.7, 0.9);
+  for (const z of [45.6]) k.at(53.4, 0, z, 0.2, () => { for (const s of [1, -1]) k.box('wood', s * 0.8, 0, 0, 0.09, 1.9, 0.09, '#6a4c30'); for (const y of [0.35, 1.75]) k.box('wood', 0, y, 0, 1.75, 0.08, 0.08, '#6a4c30'); k.add('flag', new THREE.CircleGeometry(0.58, 9).scale(1.05, 1.12, 1), 0, 1.05, 0.02, 0, 0, 0.3, '#a8743c'); k.add('flag', new THREE.CircleGeometry(0.58, 9).scale(1.05, 1.12, 1).rotateY(Math.PI), 0, 1.05, -0.02, 0, 0, 0.3, '#d8c09a'); k.solidBox(0, 0, 0.9, 0.12, 1.8); });
   // hradby
   for (const s of [1, -1]) { k.wall(s * 62, -66, s * 62, 66, 8); k.wall(s * 7, 66, s * 62, 66, 8); k.wall(s * 7, -66, s * 62, -66, 8); for (const t of [1, -1]) k.tower(s * 62, t * 66, 3.6, 12); k.tower(s * 62, 0, 3, 11); } k.gate(0, 66, Math.PI); k.gate(0, -66, 0); for (const s of [1, -1]) k.banner(s * 24, 7.4, -65, 0);
   farCastle(k, 46, 52, -250, -0.15, 1.35);
-  const list = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 84 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 || (Math.abs(x) < 68 && Math.abs(z) < 72)) continue; list.push([x, H(x, z), z, 0.8 + r() * 0.9, r()]); } for (const [x, z] of [[-55, 48], [-45, 54], [55, 47], [44, 57], [56, -46], [-55, -47], [-54, -55], [45, -47]]) { list.push([x, 0, z, 0.75 + r() * 0.3, r()]); k.solid(x, z, 0.4, 4); }
-  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (street(x, z) > 1.4 && !homeAt(def, x, z, 0.3)) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
+  const list = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 84 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 || (Math.abs(x) < 68 && Math.abs(z) < 72)) continue; list.push([x, H(x, z), z, 0.8 + r() * 0.9, r()]); } for (const [x, z] of [[-41.4, 43], [-40.9, 56], [58.4, 43.4], [44, 57], [56, -46], [-55, -47], [-54, -55], [45, -47]]) { list.push([x, 0, z, 0.75 + r() * 0.3, r()]); k.solid(x, z, 0.4, 4); }
+  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (streetDist(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 3, r0: 175, height: 210, snow: 0.42 })] };
 }
 
-const LES_PATHS = [[[-4, 98], [-8, 80], [-16, 66], [-22, 56], [-12, 40], [8, 26], [24, 14]], [[8, 26], [-1, 4], [-12, -12], [-26, -24], [-46, -42]], [[-1, 4], [5, -34], [10, -66], [12, -98]], [[24, 14], [34, 38], [40, 44]], [[5, -34], [38, -36], [70, -34], [84, -18]], [[-34, 50], [-60, 24]], [[24, 14], [44, 40], [62, 64]], [[-60, 24], [-76, 8], [-88, -2]]];
 /** Krivý dom bosorky Fatamorgany: špicatá strecha ako klobúk, kotol, elixíry a prilby vojakov, čo nedošli. */
 function witchHouse(k, W, H) {
   const [hx, hz, yaw] = W.house, Y = yaw * Math.PI / 180, at = (x, z, fn, r = 0) => k.at(x, H(x, z), z, r, fn), TAU2 = Math.PI * 2;
@@ -82,22 +85,24 @@ function witchHouse(k, W, H) {
   // záhon obrovských húb
   for (const [x, z, s, c] of [[33.6, 74.4, 1.5, '#c0304a'], [34.8, 73, 0.9, '#c0304a'], [24.2, 64.4, 1.2, '#8a4ac0'], [32.6, 64.2, 1.7, '#c0304a'], [34, 66.2, 0.8, '#8a4ac0']]) at(x, z, () => { k.cyl('plaster', 0, -0.1, 0, 0.17 * s, 0.12 * s, 1.0 * s, '#e8dcc8', 10); k.add('flag', new THREE.SphereGeometry(0.55 * s, 18, 9, 0, TAU2, 0, 1.6).scale(1, 0.75, 1), 0, 0.82 * s, 0, 0, 0, 0, c); for (let i = 0; i < 7; i++) { const a = i * 2.4, q = 0.16 + (i % 3) * 0.13; k.add('plaster', new THREE.SphereGeometry(0.06 * s, 7, 5), Math.sin(a) * q * s, (0.82 + Math.sqrt(Math.max(0, 0.302 - q * q)) * 0.75) * s, Math.cos(a) * q * s, 0, 0, 0, '#fff4e0'); } k.solid(0, 0, 0.25 * s, 1.2 * s); });
 }
-/** Chodník k domu bosorky; od starých chodníkov je oddelený, aby sa nimi nepohol zvyšok lesa. */
-const WITCH_PATH = [[[-8, 80], [4, 84], [14, 80], [20, 76]]];
 function les(def) {
   const W = def.witch, [AX, AZ] = W.arena, pw = (x, z) => pathDist(x, z, WITCH_PATH), clear = (x, z, r = 13.5) => Math.hypot(x - AX - 2, z - AZ + 2) < r || pw(x, z) < 3.4 || W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'klada' ? 4.6 : 2.6));
   const LX = 52, LZ = 0, MX = -46, MZ = -42, r = rng(5);
-  const pd = (x, z) => pathDist(x, z, LES_PATHS);
+  const pd = (x, z) => pathDist(x, z, LES_PATHS), wd = (x, z) => pathDist(x, z, WILD_PATHS), glade = (x, z, e = 0) => Object.values(GLADES).some(([a, b, q]) => Math.hypot(x - a, z - b) < q + e);
   const H = (x, z) => {
     const R = Math.hypot(x, z), m = Math.hypot(x - MX, z - MZ), l = Math.hypot(x - LX, z - LZ), c = Math.hypot(x + 22, z - 56), calm = smooth(6, 16, c) * smooth(2, 9, pd(x, z)) * 0.8 + 0.2;
-    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, 0.35, smooth(23, 14, Math.hypot(x - AX - 2, z - AZ + 2))); h = lerp(h, -3.6, smooth(27, 19, l)); h += smooth(99, 150, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
+    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, 0.35, smooth(23, 14, Math.hypot(x - AX - 2, z - AZ + 2))); h = lerp(h, -3.6, smooth(27, 19, l)); for (const [a, b, q] of Object.values(GLADES)) { const d = Math.hypot(x - a, z - b); if (d < q + 12) h = lerp(h, 0.6, smooth(q + 12, q - 6, d) * 0.85); } const e = rimAt(x, z); h += smooth(e, e + 51, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
   };
-  const map = new CollisionMap({ bounds: { r: 99 }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
+  const map = new CollisionMap({ bounds: { r: RIM, rim: rimAt }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
   const snow = (x, z) => smooth(4.5, 10, H(x, z) + (fbm(x * 0.15 + 5, z * 0.15 + 5, 3) - 0.5) * 6) * smooth(62, 48, Math.hypot(x - MX, z - MZ));
-  const ground = terrain({ size: 330, seg: 230, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, pw(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
-  const avoid = [...points(def), ...stops('les')], list = [], cols = [];
+  const ground = terrain({ size: 470, seg: 326, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, Math.min(pw(x, z), wd(x, z)) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
+  const avoid = [...points({ ...def, npcs: def.npcs.filter((n) => !n.wild) }), ...stops('les')], list = [], cols = [];
   for (let i = 0; i < 2600 && list.length < 520; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 138, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 3.6 || Math.hypot(x + 22, z - 56) < 15 || Math.hypot(x - LX, z - LZ) < 28.5 || Math.hypot(x - MX, z - MZ) < 21 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5) || list.some((t) => Math.hypot(t[0] - x, t[2] - z) < 3.1)) continue; const s = snow(x, z); list.push([x, H(x, z), z, 0.85 + r() * 0.95, r(), s]); if (d < 101) cols.push([x, z]); }
   const open = (l, i) => l.filter((t) => !clear(t[0], t[i])); cols.splice(0, cols.length, ...open(cols, 1)); list.splice(0, list.length, ...open(list, 2)); cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
+  // výbežky: vlastný generátor, aby sa starý les nepohol. Stromy pri nových chodníkoch a na čistinkách zmiznú, ostatné dostanú kmeň, do ktorého sa dá naraziť.
+  const r2 = rng(23), far = [], wild = (x, z) => wd(x, z) < 3.4 || glade(x, z); { const keep = list.filter((t) => !wild(t[0], t[2])); list.splice(0, list.length, ...keep); for (const [x, , z] of keep) { const d = Math.hypot(x, z); if (d >= 101 && d < rimAt(x, z) + 2) map.add({ x, z, r: 0.42, h: 6 }); } }
+  for (let i = 0; i < 9000 && far.length < 430; i++) { const a = r2() * TAU, d = Math.sqrt(r2()) * 210, x = Math.cos(a) * d, z = Math.sin(a) * d, e = rimAt(x, z), inn = d < e + 2, s = r2(), t = r2(); if (d < 104 || e < RIM + 6 || d > e + 38 || wild(x, z) || list.some((q) => Math.hypot(q[0] - x, q[2] - z) < 4.2) || far.some((q) => Math.hypot(q[0] - x, q[2] - z) < (inn ? 4.6 : 6)) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5)) continue; far.push([x, H(x, z), z, 0.85 + s * 1.0, t, snow(x, z)]); if (inn) map.add({ x, z, r: 0.42, h: 6 }); }
+  litter(k, list.filter((t) => Math.hypot(t[0], t[2]) < 108), H, (x, z) => pd(x, z) > 3 && !avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4));
   const place = (x, z, fn) => k.at(x, H(x, z), z, 0, fn), put = (x, z, s, o) => place(x, z, () => k.rock(0, s * 0.1, 0, s, o));
   for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; const big = 0.5 + r() * 1.3; if (!clear(x, z)) put(x, z, big, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.abs(a - 0.75) < 0.38) continue; put(MX + Math.cos(a) * 21.5, MZ + Math.sin(a) * 21.5, 2 + r() * 1.7, { color: '#dfe8f4', flat: 1.3 }); }
@@ -113,6 +118,13 @@ function les(def) {
   // svietiace huby
   const caps = ['#50e0c0', '#60b0ff', '#a080ff']; for (let i = 0; i < 90; i++) { const a = r() * TAU, d = r() * 92, x = Math.cos(a) * d, z = Math.sin(a) * d, q = pd(x, z); if (q < 2 || q > 9 || snow(x, z) > 0.1 || Math.hypot(x - LX, z - LZ) < 26) continue; place(x, z, () => { for (let j = 0; j < 3; j++) { const s = 0.5 + r() * 0.8, ox = (r() - 0.5) * 0.6, oz = (r() - 0.5) * 0.6; k.cyl('flag', ox, -0.05, oz, 0.03 * s, 0.022 * s, 0.24 * s, '#d8d0c0', 6); k.add('glow', new THREE.SphereGeometry(0.1 * s, 9, 5, 0, TAU, 0, 1.7), ox, 0.18 * s, oz, 0, 0, 0, caps[i % 3]); } }); }
   witchHouse(k, W, H);
+  for (let i = 0; i < 46; i++) { const a = r2() * TAU, d = 104 + r2() * 62, x = Math.cos(a) * d, z = Math.sin(a) * d, b = 0.5 + r2() * 1.2; if (d > rimAt(x, z) - 3 || wild(x, z) || wd(x, z) < 4.5 || glade(x, z, 2) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; put(x, z, b, { color: '#c8d0b8' }); }
+  // Mustangova pláň: napájadlo, vysoká tráva a padnuté kmene; poľovníkova čistinka má posed a ohnisko
+  { const [mx, mz] = GLADES.mustang, [hx, hz] = GLADES.polovnik, [jx, jz] = GLADES.jelene, log = (x, z, yaw, l = 3.4) => place(x, z, () => k.at(0, 0, 0, yaw, () => { k.add('wood', new THREE.CylinderGeometry(0.3, 0.36, l, 11).rotateZ(Math.PI / 2), 0, 0.24, 0, 0, 0, 0, '#7a6248'); for (const s of [1, -1]) k.add('wood', new THREE.CircleGeometry(0.3, 14).rotateY(s * Math.PI / 2), s * (l / 2 + 0.005), 0.24, 0, 0, 0, 0, '#c8a878'); k.solidBox(0, 0, l / 2, 0.3, 0.6); }));
+    log(mx - 13, mz + 11, 0.5, 4); log(mx + 9, mz - 14, 2.2); log(jx + 6, jz + 7, 1); log(hx - 4.4, hz + 3.2, 0.6, 2.6);
+    place(mx + 12, mz + 8, () => { for (const [x, z, s] of [[-1.9, 0.4, 0.5], [1.8, -0.5, 0.6], [0.3, 1.7, 0.45], [-0.6, -1.7, 0.55], [1.4, 1.3, 0.4], [-1.5, -1.2, 0.4]]) k.rock(x, 0.05, z, s, { solid: false, color: '#b8b8a8' }); k.add('metal', new THREE.CylinderGeometry(1.75, 1.75, 0.05, 26), 0, 0.09, 0, 0, 0, 0, '#2a5a6a'); k.solid(0, 0, 1.6, 0.2); });
+    place(hx + 6.5, hz - 5, () => k.at(0, 0, 0, -0.9, () => { for (const a of [1, -1]) for (const b of [1, -1]) k.add('wood', new THREE.CylinderGeometry(0.09, 0.11, 3.9, 8), a * 0.85, 1.8, b * 0.85, b * -0.05, 0, a * 0.05, '#6a4c30'); k.box('wood', 0, 3.4, 0, 2, 0.12, 2, '#8a6844'); for (const [x, z, w, d] of [[0, -0.95, 2, 0.08], [0.95, 0, 0.08, 2], [-0.95, 0, 0.08, 2]]) k.box('wood', x, 3.5, z, w, 0.8, d, '#7a5a3a'); for (const a of [1, -1]) for (const b of [1, -1]) k.box('wood', a * 0.92, 3.5, b * 0.92, 0.1, 2, 0.1, '#6a4c30'); k.at(0, 5.4, 0, 0, () => k.roofGable(2.3, 2.3, 0.9, 0, 'roof', '#c8b090', 0.2)); for (const s of [1, -1]) k.box('wood', s * 0.3, 0, 1.25, 0.08, 3.5, 0.08, '#8a6844'); for (let i = 0; i < 8; i++) k.box('wood', 0, 0.35 + i * 0.4, 1.25, 0.64, 0.06, 0.07, '#8a6844'); k.solidBox(0, 0, 1, 1.2, 3); }));
+    place(hx, hz, () => { for (let i = 0; i < 8; i++) k.add('rock', new THREE.IcosahedronGeometry(0.2, 1), Math.sin(i * 0.785) * 0.65, 0.06, Math.cos(i * 0.785) * 0.65, i, i, 0, '#a09890'); for (let i = 0; i < 4; i++) k.add('wood', new THREE.CylinderGeometry(0.06, 0.07, 0.9, 7), 0, 0.2, 0, 1.15, i * 1.57, 0, '#5a3a24'); k.light(0, 0.45, 0, '#ff8a3a', 1.3); k.solid(0, 0, 0.6, 0.5); }); }
   // brány zóny
   place(12, -95, () => k.gate(0, 0, 0, { w: 4.6, h: 7 })); for (const s of [1, -1]) for (let i = 0; i < 6; i++) put(12 + s * (9 + i * 3.6), -95 + i * i * 0.55, 3 + r(), { flat: 1.5 });
   farCastle(k, 40, 62, -250, -0.15, 1.5);
@@ -120,7 +132,8 @@ function les(def) {
   for (let i = 0; i < 24; i++) { const a = r() * TAU, d = 8 + r() * 15; k.add('flag', new THREE.CircleGeometry(0.5 + r() * 0.5, 9, 0.3, 5.7), LX + Math.cos(a) * d, -0.92, LZ + Math.sin(a) * d, -Math.PI / 2, 0, r() * 6, '#4a6a3a'); }
   k.at(LX - 7, -1.2, LZ + 2, 0.5, () => { k.rock(0, 0, 0, 3, { solid: false, flat: 0.5 }); for (let i = 0; i < 5; i++) { const a = i * 1.26; k.cyl('stone', Math.cos(a) * 1.9, 0.6, Math.sin(a) * 1.9, 0.24, 0.2, 1.5 + (i % 3), '#d8e0e4', 10); } });
   const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; const s = 0.7 + r() * 0.8; if (Math.hypot(x - AX, z - AZ) > 8 && pw(x, z) > 1.7 && !W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'sliz' ? 2.2 : 0.9))) gr.push([x, H(x, z), z, s, 0]); }
-  return { map, kit: k, meshes: [ground, trees(list), grass(gr), lake, mountains({ seed: 8, r0: 150, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
+  const gw = []; for (let i = 0; i < 16000 && gw.length < 3000; i++) { const a = r2() * TAU, d = 90 + Math.sqrt(r2()) * 80, x = Math.cos(a) * d, z = Math.sin(a) * d, s = r2(); if (d < 96 || d > rimAt(x, z) - 1 || wd(x, z) < 1.7 || snow(x, z) > 0.25 || pd(x, z) < 1.9) continue; const lush = Math.hypot(x - GLADES.mustang[0], z - GLADES.mustang[1]) < GLADES.mustang[2]; gw.push([x, H(x, z), z, (lush ? 0.95 : 0.7) + s * 0.8, 0]); }
+  return { map, kit: k, meshes: [ground, trees(list), trees(far), grass(gr), grass(gw), lake, mountains({ seed: 8, r0: 205, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
 }
 
 function hrad(def) {

@@ -48,8 +48,9 @@
     {"who": "pirri", "text": "Hrad. Konečne. Na hradnej streche bola vždy najlepšia slnečná terasa."}
   ],
   "oldrich": [
-    {"who": "oldrich", "text": "Princezná Belle… Ja som tú noc otvoril bránu. Smilenus mal moju ženu. Neprežila ani tak."},
+    {"who": "oldrich", "text": "Princezná Belle… Tú noc sme pri bráne stáli s Morvanom. Smilenus mal moju ženu. V strachu som Morvanovi prikázal, aby bránu otvoril."},
     {"who": "oldrich", "text": "Neprikázal mi to kráľ. Pošepol mi to hlas. Vraj jej ublížia mojou vinou, ak budem váhať."},
+    {"who": "oldrich", "text": "Brána sa ešte hýbala a my dvaja sme už vedeli, čo sme spravili. Oľutoval som to skôr, než dozneli kroky. A moja žena neprežila ani tak."},
     {"who": "belle", "text": "Celé roky som chcela vedieť, kto to bol."},
     {"who": "oldrich", "text": "Pečať kráľovstva zlomil na tri časti. Bez nej sa trónna sieň neotvorí. Jednu strážia tu, druhá je v záhradách, tretia u učencov.", "choices": [{"text": "Bol to strach, nie zlo. Pomôž nám to napraviť.", "set": {"flag": "oldrich_odpustene"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "oldrich", "text": "Ďakujem. Ešte mám kráľovské havrany. Roznesú správu, že princezná žije. Tu je kľúč od záhrad. V hrobke za nimi sa v noci svieti, hoci tam nikto nechodí."}]}, {"text": "Povedz, kde sú časti, a zmizni.", "set": {"flag": "oldrich_vyhnany"}, "actions": [{"do": "hope", "n": -1}], "next": [{"who": "oldrich", "text": "Zaslúžim si to. Tu je kľúč od záhrad. Choďte najprv ta. V hrobke za nimi sa v noci svieti a nikto z nás tam nemá odvahu vojsť."}]}]}
   ],
@@ -66,9 +67,10 @@
     {"who": "pirri", "text": "Krásne. A teraz pozor, má väčší meč než spomienky."}
   ],
   "morvan_koniec": [
-    {"who": "morvan", "text": "Dobre si sa učil, Gadin. Tú noc som mal na bráne stáť s tebou. Ja som ju nechal otvorenú."},
+    {"who": "morvan", "text": "Dobre si sa učil, Gadin. Tú noc som mal na bráne stáť s tebou. Stál som tam s Oldrichom a otvoril som ju."},
     {"who": "gadin", "text": "Prečo?"},
-    {"who": "morvan", "text": "Sľúbil mi, že kráľ prežije. Že ho len pošle preč. Verím tomu klamstvu každý deň znova, inak by som nevstal z postele."},
+    {"who": "morvan", "text": "Oldrich sa triasol od strachu. Skríkol, nech otvorím, a ja som poslúchol. O chvíľu sme obaja vedeli, čo sme spravili. Ľutovali sme to hneď, ale vojsko už bolo dnu."},
+    {"who": "morvan", "text": "Niekto mi vtedy sľúbil, že kráľ prežije. Že ho len pošle preč. Verím tomu klamstvu každý deň znova, inak by som nevstal z postele."},
     {"who": "mussuh", "text": "Kto ti to sľúbil? Smilenus?"},
     {"who": "morvan", "text": "Nie. Ten v kapucni, čo stál za ním. Mal hlas ako teplá prikrývka."},
     {"who": "pirri", "text": "Čo s ním, {hero}?", "choices": [{"text": "Vstaň a drž tú bránu dnes.", "set": {"flag": "morvan_zije"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "morvan", "text": "Dnes ju udržím. Kobky sú pri východnom múre. Je tam niekto, kto princeznú pozná od kolísky."}]}, {"text": "Zrada má svoju cenu. Odovzdaj meč.", "set": {"flag": "morvan_vyhnany"}, "actions": [{"do": "hope", "n": -1}, {"do": "xp", "n": 120}], "next": [{"who": "morvan", "text": "Spravodlivé. Kobky sú pri východnom múre. Kľúče ležia vedľa mojej cti, niekde na zemi."}]}]}
@@ -98,7 +100,7 @@
     {"who": "alwin", "text": "Môj učiteľ. A Smilenusov tiež. Mne šepkal, že budem veľký kráľ. Jemu, že sa mu smejem. Klamal obom."},
     {"who": "alwin", "text": "Vyhnal som ho, keď ho tvoja matka prekukla. Bola to moja posledná pokojná noc. Hľadajte, čo o ňom napísala."},
     {"who": "alwin", "text": "Na Nádvorí učencov si Bistusk odložil denník. Nájdite ho a zistíte, ako Srdce zastaviť. Pečať na bráne vám zlomím sám."},
-    {"who": "belle", "text": "Bojím sa, že to nezvládnem. Kráľovstvo. Trón. Všetko.", "choices": [{"text": "Nemusí to zvládnuť sama. Sme tu.", "set": {"flag": "belle_verime"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "alwin", "text": "Vidíš? Ja som mal radcov. Ty máš priateľov. Budeš lepšia kráľovná, než som bol kráľ."}]}, {"text": "Strach nechaj tu. Hore ho nepotrebuješ.", "set": {"flag": "belle_tvrda"}, "actions": [{"do": "xp", "n": 120}], "next": [{"who": "belle", "text": "Dobre. Nechám ho tu, otec. Postráž mi ho."}]}]},
+    {"who": "belle", "text": "Bojím sa, že to nezvládnem. Kráľovstvo. Trón. Všetko.", "choices": [{"text": "Nemusí to zvládnuť sama. Sme tu.", "set": {"flag": "belle_verime"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "alwin", "text": "Vidíš? Ja som mal radcov. Ty máš priateľov. Budeš lepšia kráľovná, než som bol kráľ."}]}, {"text": "Strach nechaj tu. Hore ho nepotrebuješ.", "set": {"flag": "belle_tvrda"}, "actions": [{"do": "xp", "n": 120}], "next": [{"who": "belle", "text": "Dobre. Nechám ho tu, otec. Postráž mi ho."}, {"who": "alwin", "text": "Postrážim. Teraz si presne ako tvoja matka. Aj ona takto zdvihla bradu, keď sa rozhodla."}, {"who": "belle", "text": "Naozaj sa na ňu podobám?"}, {"who": "alwin", "text": "Očami, hlasom aj tvrdohlavosťou. Každý deň ste mi chýbali. Obe."}, {"who": "belle", "text": "Aj ty nám, otec."}, {"who": "alwin", "text": "Máš dobré srdce a dobrých ľudí pri sebe. Viac som nemal ani ja."}, {"who": "alwin", "text": "Určite sa vám to podarí. Určite… áno."}, {"who": "pirri", "text": "To druhé určite znelo menšie než to prvé."}, {"who": "alwin", "text": "Tak buďte opatrní. Všetci štyria. Nechcem vás tu privítať priskoro."}, {"who": "belle", "text": "Neprivítaš. Vrátim sa ti povedať, že sme vyhrali."}]}]},
     {"who": "alwin", "text": "Vezmite si moje požehnanie. Je to posledné, čo mi nevzali."}
   ],
   "vespera_koniec": [
@@ -111,6 +113,9 @@
     {"who": "mussuh", "text": "„Smilenus verí, že je kráľ. Je to misa. Keď bude plná, Srdce si ho vezme a ja si vezmem Srdce.“"},
     {"who": "gadin", "text": "Takže Bistusk ho zradí. Na tom hrade nie je nikto, kto by nezradil."},
     {"who": "pirri", "text": "Ja som ešte nikoho nezradila. Raz som niekomu zjedla večeru, ale to priznal aj on."},
+    {"who": "mussuh", "text": "Počkajte. Táto strana je staršia. „Smilenus prikázal a kráľovná Adela ochorela. Moju kliatbu nespozná nijaký lekár. Ani Ehtna.“"},
+    {"who": "belle", "text": "Mala som deväť rokov. Ochorela zo dňa na deň a o pár mesiacov zomrela. Všetci mi hovorili, že nikto nevie prečo."},
+    {"who": "gadin", "text": "Teraz to vieme. A Smilenus nám to povie do očí."},
     {"who": "belle", "text": "Tu je tá posledná strana. „Srdce drží na reťaziach z duší starej stráže. Ak ich niekto rozbije, neudržím ho ani ja.“"},
     {"who": "mussuh", "text": "Potom vieme, čo nás čaká dole. Ale najprv pečať a trónna sieň."},
     {"who": "belle", "text": "Tu na okraji je rukopis mojej mamy! „Tmar klame. Moje listy sú tam, kde sme jedli, spievali a spali.“"}
@@ -146,7 +151,9 @@
     {"who": "smilenus", "text": "Dievča s korunkou, plechový rytier, lesný žobrák a mačka. Toto je tá slávna vzbura?"},
     {"who": "belle", "text": "Sedíš na stoličke môjho otca."},
     {"who": "smilenus", "text": "A veľmi pohodlne. Poď si po ňu."},
-    {"who": "belle", "text": "Čítali sme Bistuskov denník. Nie si kráľ. Si misa, do ktorej naberá."},
+    {"who": "belle", "text": "Čítali sme Bistuskov denník. Kliatbu na moju mamu si prikázal ty. Mala som deväť rokov."},
+    {"who": "smilenus", "text": "Tmar vravel, že ma pripraví o všetko. Stačilo, aby mlčala."},
+    {"who": "belle", "text": "V tom denníku je aj zvyšok. Nie si kráľ. Si misa, do ktorej naberá."},
     {"who": "smilenus", "text": "Tmar mi dal slovo. Jediný človek, ktorý sa mi nikdy nesmial."},
     {"who": "belle", "text": "Ani otec sa ti nikdy nesmial, Smilenus. To ti nahovoril Tmar."},
     {"who": "smilenus", "text": "Klamstvo. Ja som si ho kúpil. Ja! Garda, prečo tu nikto nestojí? Tak to spravím sám."}
@@ -325,6 +332,11 @@
     "snezka": "Yetoslav dnes počíta vločky. Prejdi potichu a nič sa nestane.",
     "vendelin": "Cítim prsty! Všetkých deväť. Desiaty bol od začiatku v rukavici.",
     "lubor": "Nikoho nevidím, nikoho nepočujem. A tie zajace na opasku sa mi zamotali do šnúrky samy.",
+    "helena": "Čo chceš? Nespala som! Ten kohút začal o druhej v noci a skončil práve teraz. Teda pozor, neskončil.",
+    "tomas": "Som poľovník Tomáš. Raz ma nájdeš v lese, raz doma. Podľa toho, či varí Dollores, alebo dvojčatá.",
+    "dollores": "Volám sa Dollores, s dvoma l. Jedno je za Kubka, druhé za Katku.",
+    "kubko": "Bu! Ja som dlak! Gllll!",
+    "katka": "Ja som plvá! Kubko je dluhý! O pol minúty!",
     "fatamorgana": "Khe, khe! Poď ďalej, pasce už spia. Len na prah pozor, ten hryzie iba utorky.",
     "wilburga": "Z tejto veže som videla všetko. Tri kráľovské svadby, dve povodne a jedného Štefana. Ehm. Zvonára, chcem povedať.",
     "stefan": "Zvoním ráno, na obed a večer. A raz navyše. Len tak. Aby sa niekto na veži usmial.",
@@ -350,7 +362,7 @@
     "alwin_svadba": "Tretí schod dnes nepreskočila. Kráčala po ňom ako kráľovná.",
     "adela_svadba": "Vrátila si sa k ľuďom, Belle. O viac som nikdy neprosila.",
     "ema_svadba": "Vespera odišla. Ja som Ema. Teší ma, konečne.",
-    "smilenus_svadba": "Nežiadam o odpustenie. Iba som chcel počuť, ako znejú zvony bez šepotu.",
+    "smilenus_svadba": "Nikto ma nepozval a nežiadam o odpustenie. Iba som chcel počuť, ako znejú zvony bez šepotu. Keď stíchnu, odídem.",
     "lujza": "Otec mi vždy vyrezal koníka, keď odchádzal. Mám ich už celé stádo.",
     "tmar_pan": "Pýtaj sa. Odpoviem presne to, čo chceš počuť."
   },
@@ -465,7 +477,12 @@
   "svadba_uvod": [
     {"who": "pirri", "text": "Zvony zvonia, torta stojí a nikto neplače, okrem Radima. Tak poď, {hero}. Čaká na teba celé kráľovstvo."},
     {"who": "radim", "text": "Neplačem. To je od výhne."},
-    {"who": "zora", "text": "Výhňu máš tri ulice odtiaľto, Radim."}
+    {"who": "zora", "text": "Výhňu máš tri ulice odtiaľto, Radim."},
+    {"who": "zora", "text": "Belle, tam vzadu pod stromami. Stojí tam Smilenus. Mám ho dať odviesť?"},
+    {"who": "belle", "text": "Pozval ho niekto?"},
+    {"who": "zora", "text": "Nikto. Bližšie nejde. Iba stojí a počúva."},
+    {"who": "belle", "text": "Neodpustila som mu mamu. Ale dnešný deň mu nedám. Nech stojí, kde stojí."},
+    {"who": "pirri", "text": "Budem ho strážiť jedným okom. Druhé mám na torte."}
   ],
   "svadba_slub": [
     {"who": "elina", "text": "Naučila som ju chodiť, čítať aj klamať, že zjedla polievku. Dnes ju vediem k oltáru. Dovoľte mi chvíľu nemať hlas."},

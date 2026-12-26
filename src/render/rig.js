@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
-import { SURF, detailArray } from './textures.js';
+import { SURF, detailArray, fineArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
 export function loft(sections, seg = 16, { capTop = true, capBottom = true, shape } = {}) {
@@ -27,9 +27,12 @@ const VERT = 'attribute vec4 aMR; varying vec4 vMR; varying vec3 vRP,vRN;', FRAG
 const float DSC[8]=float[8](9.,5.,3.2,9.,9.,6.,3.,5.); const float DBU[8]=float[8](.0024,.003,.0012,.0026,.0011,.006,.005,.012); vec4 gDet; vec3 gGr;
 void tri(float l,float s){ vec3 w=pow(abs(normalize(vRN)),vec3(5.)); w/=w.x+w.y+w.z; vec4 t; float k=0.; gDet=vec4(0.); gGr=vec3(0.);
  if(w.x>.02){t=texture(uDet,vec3(vRP.zy*s,l)); gDet+=w.x*t; k+=w.x; t-=.502; gGr+=w.x*vec3(0.,t.b,t.g);} if(w.y>.02){t=texture(uDet,vec3(vRP.xz*s,l)); gDet+=w.y*t; k+=w.y; t-=.502; gGr+=w.y*vec3(t.g,0.,t.b);} if(w.z>.02){t=texture(uDet,vec3(vRP.xy*s,l)); gDet+=w.z*t; k+=w.z; t-=.502; gGr+=w.z*vec3(t.g,t.b,0.);} gDet/=k; gGr*=256.*s/k; }`;
+const DET = { value: null }; let fine;
+/** Podrobné tkaniny, koža a oceľ z fotografií pre vysoké detaily; spoločné pre všetky postavy. */
+export async function outfit(on, bitmap) { DET.value ??= detailArray(); if (!on) { outfit.on = false; DET.value = detailArray(); return; } outfit.on = true; try { const t = await (fine ??= fineArray(bitmap)); if (outfit.on) DET.value = t; } catch { fine = null; } }
 /** Jeden materiál pre výstroj všetkých postáv: farba, kovovosť, drsnosť, žiara a druh povrchu idú cez vertexy, detail je trojplošne premietaný. */
 export function instanceMaterial() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDet: { value: detailArray() } };
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uDet: (DET.value ??= detailArray(), DET) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=aMR; vRP=position; vRN=normal;');
@@ -68,7 +71,8 @@ export class RigBuilder {
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
   /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
   part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
-  build() { for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+  /** Vrchol bez normály by v tieňovaní dal neplatné číslo a z neho oslepivú žiaru; dostane smer zvislo nahor. */
+  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
 }
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. */

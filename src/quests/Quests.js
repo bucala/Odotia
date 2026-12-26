@@ -50,8 +50,8 @@ export class QuestSystem {
 
 const PATHS = { domov: 'SHADOW_ENDING', spolu: 'GOOD_ENDING', svadba: 'WEDDING_ENDING', straz: 'SACRIFICE_ENDING', hlas: 'DARK_ENDING' };
 /** Výsledok hry: pokľaknutie a prehra vedú k zlému koncu, inak rozhodne cesta zvolená po boji. `last` je súboj s Tmarom. */
-export function resolveEnding({ knelt = false, won = false, hope = 0, partner = null, path = 'spolu', last = false, hero = '' }, texts) {
+export function resolveEnding({ knelt = false, won = false, hope = 0, partner = null, path = 'spolu', last = false, hero = '', flags = {} }, texts) {
   const id = knelt || !won ? 'BAD_ENDING' : PATHS[path] ?? 'GOOD_ENDING', t = texts[id], put = (s) => s.replaceAll('{partner}', partner ?? 'Belle').replaceAll('{hero}', hero);
-  const text = id === 'BAD_ENDING' ? [knelt ? t.knelt : last ? t.tmar : t.lost] : [t.text, hope >= 4 ? t.high : t.low, ...(t.end ? [t.end] : []), ...(partner && t.love ? [t.love] : [])];
+  const text = id === 'BAD_ENDING' ? [knelt ? t.knelt : last ? t.tmar : t.lost] : [t.text, hope >= 4 ? t.high : t.low, ...(t.fates ?? []).filter((f) => flags[f.flag]).map((f) => f.text), ...(t.end ? [t.end] : []), ...(partner && t.love ? [t.love] : [])];
   return { id, kind: t.kind, title: t.title, text: text.map(put) };
 }

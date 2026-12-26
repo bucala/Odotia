@@ -42,13 +42,13 @@ export function makeVault(c, map, scene, lights, zone) {
 /** Truhlica s odklápacím vekom. Vzácna je zo zlatom kovaného tmavého dreva s modrými drahokamami. */
 export function makeChest(c, map, scene, { floor = 0 } = {}) {
   const rich = !!c.locked, wood = rich ? '#4a1e24' : '#8a5a34', iron = rich ? '#e0ae4c' : '#5c5856', dark = rich ? '#8a6428' : '#3c3836', k = new Kit(dummy, 21), w = rich ? 1.25 : 1.1, D = 0.72, h = 0.5;
-  k.box('wood', 0, 0.06, 0, w, h, D, wood); k.box('metal', 0, 0, 0, w + 0.06, 0.09, D + 0.06, dark); k.box('metal', 0, h, 0, w + 0.05, 0.07, D + 0.05, iron); k.box('basalt', 0, h - 0.02, 0, w - 0.1, 0.1, D - 0.1, '#1a1210');
+  const S = [w / 0.96, (h + 0.09) / 0.4205, D / 2 / 0.2571], tone = rich ? '#e8a8a0' : '#ffffff'; k.model('treasure_chest', 0, 0, 0, 0, S, null, tone); k.plain = true; k.box('wood', 0, 0.06, 0, w, h, D, wood); k.box('metal', 0, 0, 0, w + 0.06, 0.09, D + 0.06, dark); k.box('metal', 0, h, 0, w + 0.05, 0.07, D + 0.05, iron); k.box('basalt', 0, h - 0.02, 0, w - 0.1, 0.1, D - 0.1, '#1a1210');
   for (const s of [1, -1]) { for (const f of [1, -1]) k.box('metal', s * (w / 2 - 0.02), 0.02, f * (D / 2 - 0.02), 0.12, h + 0.04, 0.12, iron); k.box('metal', s * w * 0.2, 0.05, 0, 0.09, h, D + 0.05, iron); k.add('metal', new THREE.TorusGeometry(0.09, 0.02, 6, 14), s * (w / 2 + 0.05), 0.34, 0, 0, Math.PI / 2, 0, dark); }
-  for (let i = 0; i < 16; i++) k.cyl('metal', Math.sin(i * 2.4) * w * 0.36, h + 0.06 + (i % 3) * 0.015, Math.cos(i * 1.7) * D * 0.3, 0.05, 0.05, 0.014, '#ffcf50', 10);
-  const l = new Kit(dummy, 22), r0 = D / 2;
+  k.plain = false; k.add('metal', new THREE.SphereGeometry(0.5, 18, 8).scale(w * 0.84, 0.2, D * 0.78), 0, h - 0.03, 0, 0, 0, 0, '#c8902c'); for (let i = 0; i < 16; i++) k.cyl('metal', Math.sin(i * 2.4) * w * 0.36, h + 0.06 + (i % 3) * 0.015, Math.cos(i * 1.7) * D * 0.3, 0.05, 0.05, 0.014, '#ffcf50', 10);
+  const l = new Kit(dummy, 22), r0 = D / 2; l.model('treasure_chest_lid', 0, -h - 0.09, r0, 0, S, null, tone); l.plain = true;
   const half = (r, len, col, mat, x = 0) => { const s = new THREE.Shape(); s.moveTo(-r, 0); s.absarc(0, 0, r, Math.PI, 0, true); s.lineTo(-r, 0); const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: 14 }).translate(0, 0, -len / 2).rotateY(Math.PI / 2).scale(1, 0.82, 1); l.add(mat, g, x, 0, D / 2, 0, 0, 0, col); };
   half(r0, w, wood, 'wood'); for (const x of [-(w / 2 - 0.05), -w * 0.2, w * 0.2, w / 2 - 0.05]) half(r0 + 0.03, 0.1, iron, 'metal', x);
-  l.box('metal', 0, -0.13, D + 0.03, 0.2, 0.24, 0.05, iron); if (rich) for (const x of [-0.32, 0, 0.32]) l.add('glow', new THREE.OctahedronGeometry(0.055), x, x ? 0.16 : 0.0, D + (x ? -0.05 : 0.07), 0, 0, 0, '#58b8ff', { vary: 0 });
+  l.box('metal', 0, -0.13, D + 0.03, 0.2, 0.24, 0.05, iron); l.plain = false; if (rich) for (const x of [-0.32, 0, 0.32]) l.add('glow', new THREE.OctahedronGeometry(0.055), x, x ? 0.16 : 0.0, D + (x ? -0.05 : 0.07), 0, 0, 0, '#58b8ff', { vary: 0 });
   const g = new THREE.Group(), lid = l.finish(scene), y = map.heightAt(c.x, c.z) + floor; g.add(k.finish(scene)); g.add(lid); lid.position.set(0, h + 0.09, -D / 2); g.position.set(c.x, y, c.z); g.rotation.y = c.yaw * Math.PI / 180;
   const off = rich ? -0.95 : 0, a = g.rotation.y; g.position.x += Math.sin(a) * off; g.position.z += Math.cos(a) * off; scene.add(g);
   map.add({ x: g.position.x, z: g.position.z, hx: w / 2 + 0.05, hz: D / 2 + 0.05, rot: a, h: 0.9 }); let t;

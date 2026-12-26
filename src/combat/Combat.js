@@ -227,7 +227,7 @@ export class Combat {
     const cs = this.chars, soft = 1 - Math.exp(-12 * dt);
     for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
       const a = cs[i], b = cs[j];
-      if (!a.active || !b.active || (a.immortal !== b.immortal)) continue;
+      if (!a.active || !b.active || a.pillion || b.pillion || (a.immortal !== b.immortal)) continue;
       const r = (a.radius + b.radius) * 0.95, dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
       if (d >= r || d < 1e-4) continue;
       const ally = a.team === b.team && a.team === 'hero', wa = ally && a === this.hero ? 0 : ally && b === this.hero ? 1 : a.def.boss ? 0.05 : b.def.boss ? 0.95 : a === this.hero ? 0.25 : b === this.hero ? 0.75 : 0.5, k = (r - d) / d * (ally ? soft : 1);

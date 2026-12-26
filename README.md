@@ -8,7 +8,7 @@
 
 <a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
 
-[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
+[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Grafika a hudba](#grafika-a-hudba) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
 
 </div>
 
@@ -88,16 +88,9 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 <summary><b>Hrať na telefóne</b></summary>
 
 1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
-2. Hra má okolo 24 MB, prvé načítanie preto chvíľu trvá.
+2. Prvé načítanie má na telefóne asi 8 MB, na počítači asi 15 MB. Ďalšie oblasti, hlasy a hudba sa sťahujú počas hry, preto je lepšia Wi-Fi.
 3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
 4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
-
-</details>
-
-<details name="hrat">
-<summary><b>Hrať bez internetu</b></summary>
-
-Otvor [docs/index.html](docs/index.html) a ťukni na ikonu sťahovania (*Download raw file*). Celá hra je tento jeden súbor. Na počítači ho otvoríš dvojklikom, na Androide zo Stiahnutých súborov v Chrome. Na iPhone použi webovú adresu, lebo Súbory ukážu HTML iba ako náhľad. Potrebuješ aktuálny prehliadač s WebGL 2.
 
 </details>
 
@@ -258,6 +251,26 @@ V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenani
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
+| <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
+
+</details>
+
+<details name="ovladanie">
+<summary><b>Ovládač Xbox</b></summary>
+
+Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlačidlo. Hra ho spozná sama a všetky značky na obrazovke zmení na jeho tlačidlá. Keď sa dotkneš klávesnice alebo myši, vrátia sa späť.
+
+| Tlačidlo | Akcia |
+| --- | --- |
+| ľavá páčka / pravá páčka | pohyb / kamera |
+| **RT**, **X**, **Y** | tri klasické útoky |
+| **RB** / **LT** / **LB** | bonusová abilita / obrana / super útok |
+| **A** / **B** | rozhovor a použitie / úskok |
+| stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
+| kríž hore / vpravo / vľavo | vylepšenia / výbava / kôň |
+| **View** / **Menu** | mapa kraja / pauza |
+
+Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
 
 </details>
 
@@ -276,7 +289,9 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy, na ktorých vidno voľné truhlice kraja. Džafar s kozou Šeherezádou a capom Sultánom predáva dračie korenie na silnejšie útoky. Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy a prechody, truhlice nie. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
+* **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
 * **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
@@ -305,12 +320,33 @@ Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
 | Sekcia | Čo nastavíš |
 | --- | --- |
 | Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
-| Grafika | Automaticky, Vysoká, Stredná, Nízka alebo Vlastná |
+| Grafika | Automaticky, Ultra, Vysoká, Stredná, Nízka alebo Vlastná |
 | Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
 
-Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
+Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
 
-Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
+## Grafika a hudba
+
+<img src="docs/obrazky/material.jpg" alt="Gadin v rytej zbroji na dláždenej ulici, kvalita Ultra" width="100%">
+
+| Kvalita | Pre koho | Čo uvidíš |
+| --- | --- | --- |
+| Automaticky | pre každého | hra sleduje plynulosť a kvalitu si upraví sama |
+| Ultra | silná grafická karta | najväčšie textúry, najostrejšie tiene, najpodrobnejšie postavy |
+| Vysoká | bežný herný počítač | fotografické materiály s reliéfom, podrobné modely, žiara, hmla a tiene |
+| Stredná | starší počítač, novší telefón | menšie textúry a ľahšie modely, bez tieňov a hmly |
+| Nízka | slabý hardvér | jednoduché tvary, malé textúry a menej trávy |
+
+Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
+
+<details>
+<summary><b>Čo hrá v ktorej časti hry</b></summary>
+
+<img src="docs/obrazky/krcma.jpg" alt="Krčma U deravého štítu pri svetle sviečok" width="100%">
+
+Hra má 18 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, Sieň šepotu a svadba. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
+
+</details>
 
 ## Pirrina skúška
 
@@ -409,7 +445,7 @@ Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup
 * **Exportovať:** stiahne súbor alebo skopíruje kód. Nájdeš to pri hráčovi aj v pauze.
 * **Importovať:** na druhom zariadení vyber súbor alebo vlož kód. Ak tam ten hráč už je, hra sa opýta, či ho má prepísať.
 
-Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export. Webová stránka a stiahnutý súbor majú uloženia oddelené.
+Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
 
 <div align="center">
 
@@ -428,8 +464,8 @@ Potrebuješ Node.js 22.
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja, príbehu a ukladania
-npm run build    # celá hra v jednom súbore dist/index.html
-npm run release  # to isté do docs/index.html, odkiaľ beží na webe a sťahuje sa
+npm run build    # hotová hra v priečinku dist/ (skontroluješ ju cez npm run preview)
+npm run release  # to isté do docs/, odkiaľ beží na webe
 ```
 
 **Webová adresa:** GitHub Pages po každej zmene vo vetve `main` nasadí https://bucala.github.io/Odotia/. Pred odoslaním preto spusti `npm run release`. Koreňový `index.html` tam iba presmeruje do `docs/`. Odkaz `?hrdina=gadin`, `mussuh` alebo `belle` otvorí výber s daným hrdinom.
@@ -446,9 +482,9 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
-| `src/core/` | ovládanie, zvuk, dabing, udalosti, hráči a uloženie |
+| `src/core/` | ovládanie, zvuk, hudba, dabing, udalosti, hráči a uloženie |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
-| `src/render/` | modely postáv, animácie, efekty, obloha a svetlo |
+| `src/render/` | modely postáv, animácie, úrovne kvality, textúry a podrobné modely, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
 | `src/Game.js` | spojenie všetkého dohromady |
 | `dev/viewer.html` | prehliadač modelov, napr. `/dev/viewer.html?m=gadin,belle&a=slash&t=0.4` |
@@ -462,7 +498,10 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
-* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
+* **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
+* **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
 * **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
@@ -471,6 +510,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
+* **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
@@ -489,7 +529,7 @@ Identifikátor pre stránku tejto hry je už nastavený. Ak hru spustíš na ine
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
 
-Prihlásenie je v hlavnom menu a v časti Hráči. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
+Prihlásenie je v hlavnom menu a v časti Hráči. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
 
 </details>
 
@@ -502,9 +542,12 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | --- | --- | --- |
 | telá, tváre, pokožka, vlasy (`src/assets/humans/`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier; vlasy Elvaerwyn, culturalibre a ďalší), z balíka `ara3d-data` | `python3 -I tools/bake_humans.py <priečinok assets> src/assets/humans` |
 | pohyby (`clips.json`) | Quaternius, z balíka `@netforge/asset-library-files` | `node tools/bake_clips.mjs <priečinok lowpoly>` |
-| dabing (`src/assets/voice/`) | syntéza [Supertonic 3](https://github.com/supertone-inc/supertonic) (kód MIT, model OpenRAIL-M) cez `sherpa-onnx`; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
+| dabing (`src/assets/voice/`) | [ElevenLabs](https://elevenlabs.io), model Eleven v4; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
+| hudba (`src/assets/hudba/`) | [ElevenLabs](https://elevenlabs.io), model Eleven Music | `tools/dabing/hudba.py`, výber skladieb je v `src/data/music.json` |
+| materiály, stromy a predmety (`src/assets/povrch/`, `src/assets/modely/`) | [Poly Haven](https://polyhaven.com), CC0 | `tools/grafika/`, zoznam je v `zdroje.json` |
+| kroky, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Hudba, zvuky boja a prostredia vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`), rovnako ako náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, stavby a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

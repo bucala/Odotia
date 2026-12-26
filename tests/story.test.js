@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zones, quests, endings, dialogues, shadow, stepOf, triggers } from '../src/data/index.js';
+import { zones, quests, endings, dialogues, shadow, stepOf, triggers, life } from '../src/data/index.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { QuestSystem, resolveEnding } from '../src/quests/Quests.js';
+import { Road } from '../src/quests/Road.js';
 import { DialogueSystem } from '../src/quests/Dialogue.js';
 import { Triggers } from '../src/quests/Triggers.js';
 import { nextPortal } from '../src/world/route.js';
@@ -62,4 +63,16 @@ test('po porážke Smilenusa sa Tmar naozaj postaví hráčovi', () => {
   new Triggers({ data: triggers, bus, game: { flags, run, quests: { get current() { return { id: step }; } } } }); const pick = (id) => run(dialogues[id].flatMap((l) => l.choices ?? []).find((c) => c.actions.some((a) => a.do === 'spawn')).actions);
   bus.emit('area:enter', { area: 'srdce' }); assert.equal(played.at(-1), 'smilenus_ponuka'); pick('smilenus_ponuka'); assert.ok(flags.final); run(quests.main.find((q) => q.id === 'm20').onComplete); assert.ok(!flags.final);
   step = 'f_tmar'; bus.emit('area:enter', { area: 'stred' }); assert.equal(played.at(-1), 'tmar_ponuka'); pick('tmar_ponuka'); const n = played.length; bus.emit('area:enter', { area: 'stred' }); assert.equal(played.length, n);
+});
+
+test('scenár: osudy Varga a Morvana v dobrom konci sa riadia rozhodnutiami hráča', () => {
+  const T = (flags, hope = 5) => resolveEnding({ won: true, path: 'spolu', hope, flags }, endings).text.join(' ');
+  assert.match(T({ vargo_zije: true, morvan_zije: true }), /Lujza ich rozdávala.*Morvan strážil bránu/); assert.match(T({ vargo_mrtvy: true, morvan_vyhnany: true }, 0), /popraviť.*Gadin po večeroch/); assert.doesNotMatch(T({ vargo_mrtvy: true, morvan_vyhnany: true }), /Lujza|strážil bránu/);
+  const flags = new Set(JSON.stringify(dialogues).match(/"flag":"\w+"/g)); for (const f of endings.GOOD_ENDING.fates) assert.ok(flags.has(`"flag":"${f.flag}"`), f.flag);
+});
+
+test('rozhovory na ceste: idú podľa voľby v hrobke, iba v pokoji a striedajú sa', () => {
+  const said = [], g = { flags: {}, life: {}, data: { life }, bus: { emit: (_, l) => said.push(l) }, hud: {}, yeti: {}, wedding: {}, zone: { id: 'hrad' } }, r = new Road(g), go = (s) => { for (let i = 0; i < s; i++) r.tick(1); };
+  go(2000); assert.equal(said.length, 0); g.flags.belle_verime = true; go(90); assert.equal(said.length, 0); g.fighting = true; go(500); assert.equal(said.length, 0); g.fighting = false; go(60); assert.deepEqual(said.map((l) => l.who), ['belle', 'gadin']);
+  go(4000); const n = new Set(said.map((l) => l.text)).size; assert.equal(n, 12); assert.ok(said.length < 45); g.flags = { belle_tvrda: true }; said.length = 0; go(400); assert.ok(life.cesta.belle_tvrda.flat().some((l) => l.text === said[0].text));
 });
