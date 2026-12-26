@@ -64,7 +64,7 @@ export class Traders {
     const first = !p[b.model]; p[b.model] = (p[b.model] ?? 0) + 1; if (first) { g.bus.emit('bark', { ...this.cfg.pet[KINDS.indexOf(b.model)] }); if (KINDS.every((k) => p[k])) { g.gainXp(60); g.hud.toast('Somár, koza aj cap sú tvoji kamaráti', 'Zvierací priateľ'); } g.save(); }
   }
   tick(dt) {
-    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if (!T.visited || g.thief.holds) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
+    const g = this.g, h = g.hero; for (const T of [...this.here]) { const d = Math.hypot(h.pos.x - T.x, h.pos.z - T.z); if ((T.callT = (T.callT ?? 15 + Math.random() * 40) - dt) <= 0) { T.callT = 60 + Math.random() * 90; const b = T.beasts[Math.floor(Math.random() * T.beasts.length)]; if (b && !g.fighting) g.audio.play(CALL[b.model][0], b.pos, 0.6, 0, CALL[b.model][1]); } if (!T.visited || g.thief.holds) continue; if (d > 8 && !T.bye) { T.bye = true; if (!g.fighting) g.bus.emit('bark', { ...this.cfg[T.id].bye[0] }); } if (d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 3, 24); g.dropNpc(T.npc); this.drop(T); const z = this.move(T.id); g.hud.toast(`Presťahoval sa ${IN[z]}`, this.cfg[T.id].name.split(',')[0]); if (z === g.zone.id) this.build(T.id); g.save(); } }
   }
   /** Zvieratá sa nudia, otáčajú za hrdinom hlavu a po pohladení sa natešene mrvia. */
   view(dt) {

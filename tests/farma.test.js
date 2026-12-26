@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { life, zones } from '../src/data/index.js';
 import { balance, openAir } from '../src/quests/ride.js';
-import { FARM, onFarm } from '../src/world/farm.js';
+import { FARM } from '../src/world/farm.js';
+import { onFarm } from '../src/world/paths.js';
 import { GLADES, RIM, rimAt } from '../src/world/forest.js';
 
 // Vite číta JSON bez atribútu a obrázky ako adresy, Node nie.

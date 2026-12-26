@@ -2,7 +2,6 @@ import * as THREE from 'three';
 
 /** Rozloženie Heleninej farmy; ohrady pozná stavba aj správanie zvierat. Ohrada: [x0, z0, x1, z1]. */
 export const FARM = { pasture: [-59.4, 41.2, -50.8, 51.6], pen: [-49.6, 41.2, -45, 44.8], hens: [-45.6, 56.8, 3.6], coop: [-42.6, 60.9], walk: [[-49.2, 52.6], [-44.6, 53], [-43.4, 48.2], [-48.6, 49.4]], open: [44.6, 47.6] };
-export const onFarm = (x, z) => x > -60 && x < -40.6 && z > 40.6 && z < 63;
 
 /** Ohrady, kurín, seno, korytá a hnojisko. `k` je staviteľ mesta. */
 export function buildFarm(k) {

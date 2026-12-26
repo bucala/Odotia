@@ -67,7 +67,7 @@ export class Thief {
     const p = this.pos, d = dist2(p, h.pos); if (!this.run) { this.v = 0; if (d < 8.5) { this.run = true; this.v = 6.5; this.yaw = Math.atan2(C.trasa[1][0] - p.x, C.trasa[1][1] - p.z); this.say(C.zbadal, true); g.audio.play('horn', null, 0.5); g.hud.quest(); } return; }
     this.t += dt; if ((this.talkT -= dt) <= 0) { this.talkT = 8; this.say(this.t > 24 && this.line++ % 3 === 0 ? C.pichanie : C.utek[this.line++ % C.utek.length], true); }
     const [x, z] = C.trasa[this.leg], to = { x, z }, want = d > 24 ? 2.6 : Math.max(4.2, 6.7 - this.t * 0.075); if (dist2(p, to) < 1.1) this.leg = this.leg + 1 >= C.trasa.length ? 1 : this.leg + 1;
-    this.v += (want - this.v) * Math.min(1, dt * 4); this.yaw += angDiff(this.yaw, yawTo(p, to)) * (1 - Math.exp(-7 * dt)); p.x += Math.sin(this.yaw) * this.v * dt; p.z += Math.cos(this.yaw) * this.v * dt; g.zoneMap.resolve(p, 0.4); g.zoneMap.ground(p); if ((this.step = (this.step ?? 0) + this.v * dt) > 1.9) { this.step = 0; g.audio.play('step_kamen', p, 0.7); }
+    this.v += (want - this.v) * Math.min(1, dt * 4); this.yaw += angDiff(this.yaw, yawTo(p, to)) * (1 - Math.exp(-7 * dt)); p.x += Math.sin(this.yaw) * this.v * dt; p.z += Math.cos(this.yaw) * this.v * dt; g.zoneMap.resolve(p, 0.4); g.zoneMap.ground(p); if ((this.step = (this.step ?? 0) + this.v * dt) > 1.9) { this.step = 0; g.audio.play(g.surface(p), p, 0.7); }
     if (d < 1.75) this.caught();
   }
   caught() {

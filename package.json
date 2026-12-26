@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "release": "vite build --outDir docs --emptyOutDir false",
+    "release": "node -e \"fs.rmSync('docs/assets',{recursive:true,force:true})\" && vite build --outDir docs --emptyOutDir false",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js"
   },

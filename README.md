@@ -94,13 +94,6 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 
 </details>
 
-<details name="hrat">
-<summary><b>Hrať bez internetu</b></summary>
-
-Otvor [docs/index.html](docs/index.html) a ťukni na ikonu sťahovania (*Download raw file*). Celá hra je tento jeden súbor. Na počítači ho otvoríš dvojklikom, na Androide zo Stiahnutých súborov v Chrome. Na iPhone použi webovú adresu, lebo Súbory ukážu HTML iba ako náhľad. Potrebuješ aktuálny prehliadač s WebGL 2.
-
-</details>
-
 ## Mapa kráľovstva
 
 ```mermaid
@@ -263,6 +256,25 @@ V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenani
 </details>
 
 <details name="ovladanie">
+<summary><b>Ovládač Xbox</b></summary>
+
+Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlačidlo. Hra ho spozná sama a všetky značky na obrazovke zmení na jeho tlačidlá. Keď sa dotkneš klávesnice alebo myši, vrátia sa späť.
+
+| Tlačidlo | Akcia |
+| --- | --- |
+| ľavá páčka / pravá páčka | pohyb / kamera |
+| **RT**, **X**, **Y** | tri klasické útoky |
+| **RB** / **LT** / **LB** | bonusová abilita / obrana / super útok |
+| **A** / **B** | rozhovor a použitie / úskok |
+| stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
+| kríž hore / vpravo / vľavo | vylepšenia / výbava / kôň |
+| **View** / **Menu** | mapa kraja / pauza |
+
+Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
+
+</details>
+
+<details name="ovladanie">
 <summary><b>Dotyk</b></summary>
 
 <img src="docs/obrazky/mobil.jpg" alt="Hra na telefóne na šírku s dotykovými tlačidlami" width="100%">
@@ -313,7 +325,7 @@ Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
 
 Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
 
-Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vytvorila ich počítačová syntéza reči.
+Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
 
 ## Pirrina skúška
 
@@ -431,8 +443,8 @@ Potrebuješ Node.js 22.
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja, príbehu a ukladania
-npm run build    # celá hra v jednom súbore dist/index.html
-npm run release  # to isté do docs/index.html, odkiaľ beží na webe a sťahuje sa
+npm run build    # hotová hra v priečinku dist/ (skontroluješ ju cez npm run preview)
+npm run release  # to isté do docs/, odkiaľ beží na webe
 ```
 
 **Webová adresa:** GitHub Pages po každej zmene vo vetve `main` nasadí https://bucala.github.io/Odotia/. Pred odoslaním preto spusti `npm run release`. Koreňový `index.html` tam iba presmeruje do `docs/`. Odkaz `?hrdina=gadin`, `mussuh` alebo `belle` otvorí výber s daným hrdinom.
@@ -465,7 +477,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
-* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, `vyrob.py` ich nahovorí a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
 * **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
@@ -506,9 +518,10 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | --- | --- | --- |
 | telá, tváre, pokožka, vlasy (`src/assets/humans/`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier; vlasy Elvaerwyn, culturalibre a ďalší), z balíka `ara3d-data` | `python3 -I tools/bake_humans.py <priečinok assets> src/assets/humans` |
 | pohyby (`clips.json`) | Quaternius, z balíka `@netforge/asset-library-files` | `node tools/bake_clips.mjs <priečinok lowpoly>` |
-| dabing (`src/assets/voice/`) | syntéza [Supertonic 3](https://github.com/supertone-inc/supertonic) (kód MIT, model OpenRAIL-M) cez `sherpa-onnx`; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
+| dabing (`src/assets/voice/`) | [ElevenLabs](https://elevenlabs.io), model Eleven v4; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
+| kroky, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Hudba, zvuky boja a prostredia vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Hudba a zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`). Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

@@ -20,5 +20,5 @@ export class Quirks {
   helm(c, r, dt) { if (!r.parts?.helm) return; const g = this.g; if (g.fighting || g.boss || c.anim || c.hitT > 0) c.helmT = 2.5; else c.helmT = Math.max(0, (c.helmT ?? 0) - dt); if (r.mask(c.helmT > 0) && r.maskOnce) g.audio.play('clank', c.pos, 0.5); r.maskOnce = true; }
 
   // ---- Pišta ----------------------------------------------------------------
-  tick(dt) { const g = this.g; if ((this.snoreT -= dt) > 0) return; const n = g.npcs.find((x) => x.pose === 'sleep' && !x.talking); this.snoreT = 4.2; if (n && dist2(n.pos, g.hero.pos) < 15 && !g.fighting) g.audio.play('chrapanie', n.pos, 0.8); }
+  tick(dt) { const g = this.g; if ((this.snoreT -= dt) > 0) return; const n = g.npcs.find((x) => x.pose === 'sleep' && !x.talking); this.snores = (this.snores || 3 + Math.floor(Math.random() * 3)) - 1; this.snoreT = this.snores ? 4.2 + Math.random() * 1.6 : 24 + Math.random() * 30; if (n && dist2(n.pos, g.hero.pos) < 15 && !g.fighting) g.audio.play('chrapanie', n.pos, 0.55); }
 }

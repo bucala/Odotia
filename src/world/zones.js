@@ -5,9 +5,9 @@ import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.j
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
-import { buildFarm, onFarm } from './farm.js';
+import { buildFarm } from './farm.js';
 import { chambers, ironThrone } from './chambers.js';
-import { pathDist, points } from './paths.js';
+import { onFarm, pathDist, points, streetDist } from './paths.js';
 import { life } from '../data/index.js';
 import { GLADES, LES_PATHS, RIM, WILD_PATHS, WITCH_PATH, rimAt } from './forest.js';
 
@@ -33,10 +33,8 @@ function farCastle(k, x, y, z, yaw, s = 1) {
 
 function mesto(def) {
   const map = new CollisionMap({ bounds: { x: 60, z: 64 } }), k = new Kit(map, 11), r = rng(77), W = Math.PI / 2;
-  const S = [[-52, 4, 52, 4], [0, -62, 0, 62], [-24, 40, -24, -36], [25, 40, 25, -36]].map(([a, b, c, d]) => [[a, b], [c, d]]);
-  const street = (x, z) => Math.min(pathDist(x, z, S.slice(0, 2)) - 4.2, pathDist(x, z, S.slice(2)) - 2.4, Math.hypot(x, z - 4) - 15.5);
   const H = (x, z) => (Math.max(Math.abs(x) - 66, Math.abs(z) - 70) > 0 ? -smooth(0, 60, Math.max(Math.abs(x) - 66, Math.abs(z) - 70)) * 10 + fbm(x * 0.03 + 30, z * 0.03 + 30) * 4 * smooth(0, 40, Math.max(Math.abs(x) - 66, Math.abs(z) - 70)) : 0);
-  const ground = terrain({ size: 420, seg: 210, layers: ['grass', 'cobble', 'dirt', 'rock'], height: H, weights: (x, z) => { const inTown = Math.abs(x) < 62 && Math.abs(z) < 66, d = street(x, z) + (fbm(x * 0.4 + 50, z * 0.4 + 50, 2) - 0.5) * 1.6; const c = inTown ? smooth(0.6, -0.5, d) : Math.abs(x) < 4 ? 0.8 : 0, dirt = inTown ? smooth(5, 0, d) * 0.7 + fbm(x * 0.12 + 9, z * 0.12 + 9, 3) * 0.35 + (onFarm(x, z) ? 0.3 : 0) : 0.1; return [Math.max(0, 1 - c - dirt), c, Math.min(dirt, 1 - c), 0]; } });
+  const ground = terrain({ size: 420, seg: 210, layers: ['grass', 'cobble', 'dirt', 'rock'], height: H, weights: (x, z) => { const inTown = Math.abs(x) < 62 && Math.abs(z) < 66, d = streetDist(x, z) + (fbm(x * 0.4 + 50, z * 0.4 + 50, 2) - 0.5) * 1.6; const c = inTown ? smooth(0.6, -0.5, d) : Math.abs(x) < 4 ? 0.8 : 0, dirt = inTown ? smooth(5, 0, d) * 0.7 + fbm(x * 0.12 + 9, z * 0.12 + 9, 3) * 0.35 + (onFarm(x, z) ? 0.3 : 0) : 0.1; return [Math.max(0, 1 - c - dirt), c, Math.min(dirt, 1 - c), 0]; } });
   // hlavná ulica
   const tints = ['#ffffff', '#f4e4c8', '#e8d4c0', '#f8ecd8', '#dcd4c8'], roofs = ['#ffffff', '#e8c8b8', '#d8b8a8', '#ffe0cc'], pick = (a) => a[Math.floor(r() * a.length)];
   const house = (x, z, yaw, w = 7.6, d = 7.4, o = {}) => !homeAt(def, x, z) && k.at(x, 0, z, yaw + (r() - 0.5) * 0.06, () => k.house(w, d, { tint: pick(tints), roof: pick(roofs), floors: r() < 0.3 ? 3 : 2, ...o }));
@@ -63,7 +61,7 @@ function mesto(def) {
   for (const s of [1, -1]) { k.wall(s * 62, -66, s * 62, 66, 8); k.wall(s * 7, 66, s * 62, 66, 8); k.wall(s * 7, -66, s * 62, -66, 8); for (const t of [1, -1]) k.tower(s * 62, t * 66, 3.6, 12); k.tower(s * 62, 0, 3, 11); } k.gate(0, 66, Math.PI); k.gate(0, -66, 0); for (const s of [1, -1]) k.banner(s * 24, 7.4, -65, 0);
   farCastle(k, 46, 52, -250, -0.15, 1.35);
   const list = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 84 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 || (Math.abs(x) < 68 && Math.abs(z) < 72)) continue; list.push([x, H(x, z), z, 0.8 + r() * 0.9, r()]); } for (const [x, z] of [[-41.4, 43], [-40.9, 56], [58.4, 43.4], [44, 57], [56, -46], [-55, -47], [-54, -55], [45, -47]]) { list.push([x, 0, z, 0.75 + r() * 0.3, r()]); k.solid(x, z, 0.4, 4); }
-  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (street(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
+  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (streetDist(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 3, r0: 175, height: 210, snow: 0.42 })] };
 }
 

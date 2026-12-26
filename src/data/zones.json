@@ -660,7 +660,7 @@
       {"id": "alwin", "name": "Kráľ Alwin", "model": "alwin", "pos": [3.4, -12.6, 320], "idle": "alwin_svadba", "when": "neala_volna"},
       {"id": "adela", "name": "Kráľovná Adela", "model": "adela", "pos": [5, -11.6, 310], "idle": "adela_svadba", "when": "neala_volna"},
       {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [8.4, -7, 290], "idle": "ema_svadba"},
-      {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-10.5, 12, 120], "idle": "smilenus_svadba"}
+      {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-14.6, 21.4, 158], "idle": "smilenus_svadba"}
     ],
     "props": [],
     "portals": [],

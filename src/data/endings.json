@@ -12,8 +12,14 @@
     "kind": "Dobrý koniec",
     "title": "Oslobodená Odotia",
     "text": "Štyri údery a Srdce stíchlo. S ním aj hlas, ktorý roky rozprával namiesto iných. Keď štvorica vyšla z podsvetia, svitalo a zvonili všetky zvony.",
-    "high": "Belle otvorila hradné brány všetkým, ktorým ste cestou podali ruku. Vargo vyrezával koníky, Morvan strážil bránu a na slnečnej streche spala Pirri.",
+    "high": "Belle otvorila hradné brány všetkým, ktorým ste cestou podali ruku. Na slnečnej streche spala Pirri.",
     "low": "Belle zasadla na trón v tichej sieni. Kráľovstvo je voľné, no niektorí si ešte dlho budú pamätať, akou cestou ste sem prišli.",
+    "fates": [
+      {"flag": "vargo_zije", "text": "Vargo vyrezával koníky a Lujza ich rozdávala deťom."},
+      {"flag": "vargo_mrtvy", "text": "Vargo si vybral zlú stranu. Belle sa však pri každom drevenom koníkovi pýtala, či ho naozaj bolo treba popraviť."},
+      {"flag": "morvan_zije", "text": "Morvan strážil bránu a tentoraz ju zavrel načas."},
+      {"flag": "morvan_vyhnany", "text": "Gadin po večeroch spomínal na Morvana. „Keď sme spolu slúžili, boli sme veľmi dobrí priatelia. Skoro bratia.“"}
+    ],
     "love": "A keď sa opravila posledná strecha, {partner} pokľakol. Tentoraz nie pred kráľom.",
     "hint": "Srdce zničte spolu a potom poďte domov."
   },

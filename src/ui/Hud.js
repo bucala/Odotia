@@ -4,7 +4,6 @@ import { clamp } from '../core/math.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const SLOT_KEYS = { a1: '1', a2: '2', a3: '3', bonus: 'Q', defense: 'F', super: 'R' };
 const SLOT_KIND = { a1: 'útok', a2: 'útok', a3: 'útok', bonus: 'bonusová abilita', defense: 'obrana', super: 'super útok' };
 const setW = (el, v) => { const s = `scaleX(${clamp(v, 0, 1).toFixed(3)})`; if (el._s !== s) el.style.transform = el._s = s; };
 /** Reaguje hneď na dotyk. Udalosť click telefón neposiela, keď druhý prst drží páčku. */
@@ -14,7 +13,7 @@ const setT = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 export class Hud {
   constructor(game) {
     this.g = game; this.floats = []; this.bars = new Map(); this.barks = []; this.mini = $('mini').getContext('2d'); this.toasts = [];
-    $('b-pause').innerHTML = `<kbd>P</kbd>${ICONS.pause}`; $('b-horse').innerHTML = `<kbd>H</kbd>${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
+    $('b-pause').innerHTML = `${game.pad.key('pause')}${ICONS.pause}`; $('b-horse').innerHTML = `${game.pad.key('horse')}${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
     press($('prompt'), () => game.interact()); press($('b-up'), () => this.later(() => game.openUpgrades())); press($('b-bag'), () => this.later(() => game.openBag())); press($('b-pause'), () => this.later(() => game.pause()));
     press($('sub'), (e) => { if (game.dialogue.active && !e.target.closest('button') && performance.now() - this.lineAt > 180) game.advanceDialogue(); });
     game.input.on('stick', (s) => { const el = $('stick'); el.hidden = !s.on; if (s.on) { el.style.left = `${s.ox}px`; el.style.top = `${s.oy}px`; el.firstElementChild.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } });
@@ -31,7 +30,7 @@ export class Hud {
   }
   buildActions() {
     const h = this.hero, form = h.form; this.formShown = form;
-    $('actions').innerHTML = SLOTS.map((s) => { const a = h.ability(s) ?? h.abilities[s], off = form && !form.abilities[s]; return `<button class="slot ${s}${s === 'a3' || s === 'defense' ? ' gap' : ''}" data-s="${s}" ${off ? 'disabled' : ''} title="${a.name} (${SLOT_KIND[s]}): ${a.desc}" aria-label="${a.name}">${ICONS[a.icon]}<i></i><em></em><kbd>${SLOT_KEYS[s]}</kbd></button>`; }).join('');
+    $('actions').innerHTML = SLOTS.map((s) => { const a = h.ability(s) ?? h.abilities[s], off = form && !form.abilities[s]; return `<button class="slot ${s}${s === 'a3' || s === 'defense' ? ' gap' : ''}" data-s="${s}" ${off ? 'disabled' : ''} title="${a.name} (${SLOT_KIND[s]}): ${a.desc}" aria-label="${a.name}">${ICONS[a.icon]}<i></i><em></em>${this.g.pad.key(s)}</button>`; }).join('');
     this.slots = [...$('actions').children].map((e) => ({ e, s: e.dataset.s, cd: e.querySelector('i'), n: e.querySelector('em') }));
     for (const { e, s } of this.slots) { e.onpointerdown = (ev) => { ev.preventDefault(); this.g.input.press(s); }; for (const n of ['pointerup', 'pointerleave', 'pointercancel']) e.addEventListener(n, () => this.g.input.release(s)); }
     $('h-buff').innerHTML = ICONS[h.abilities.bonus.icon] + '<span></span>';
@@ -71,7 +70,7 @@ export class Hud {
   area(name) { setT($('m-area'), name); }
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }
   runToast() { const [a, b] = this.toasts[0]; $('toast').innerHTML = `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`; setTimeout(() => { this.toasts.shift(); $('toast').innerHTML = ''; if (this.toasts.length) this.runToast(); }, 3400); }
-  prompt(t) { const el = $('prompt'); if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `<kbd>E</kbd>${esc(t)}`; }
+  prompt(t) { const el = $('prompt'); if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `${this.g.pad.key('use')}${esc(t)}`; }
   /** `now` je odpoveď na ťuk hráča: preskočí čakajúce hlášky. */
   bark(who, text, now) { if (now) { this.barks = []; this.barkT = 0; } this.barks.push({ who, text }); if (this.barks.length > 3) this.barks.shift(); if (!(this.barkT > 0) && !this.g.dialogue.active) this.nextBark(); }
   nextBark() { const b = this.barks.shift(); if (!b) return; this.barkWho = b.who; this.speak(b.who, b.text, false); const v = this.g.audio.say(b.who, b.text); if (v && !this.g.look.subs) $('sub').hidden = true; this.barkT = v ? Math.max(1.8, v + 0.5) : 2.4 + b.text.length * 0.052; if (b.who === 'pirri' && !v) this.g.audio.play('meow'); }
@@ -100,4 +99,4 @@ export class Hud {
     x.translate(W / 2, W / 2); x.fillStyle = 'rgba(255,255,255,.16)'; x.save(); x.rotate(Math.PI - g.camYaw); x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 120, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5); x.fill(); x.restore(); x.rotate(Math.PI - h.yaw); x.fillStyle = '#fff'; x.strokeStyle = '#10121a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
   }
 }
-export { esc, SLOT_KEYS, SLOT_KIND };
+export { esc, SLOT_KIND };

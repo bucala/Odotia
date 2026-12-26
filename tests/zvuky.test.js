@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUPS, SFX, groupOf, levelsFrom } from '../src/core/sounds.js';
+import { GROUPS, SAMPLES, SFX, groupOf, levelsFrom } from '../src/core/sounds.js';
 import { characters, items } from '../src/data/index.js';
 
 test('zvuky: každý zvuk patrí do jednej z piatich skupín a žiadna nie je prázdna', () => {
-  const n = Object.fromEntries(GROUPS.map((g) => [g, 0])); for (const k of Object.keys(SFX)) { assert.ok(groupOf(k) in n, k); n[groupOf(k)]++; }
+  const n = Object.fromEntries(GROUPS.map((g) => [g, 0])); for (const k of Object.keys({ ...SFX, ...SAMPLES })) { assert.ok(groupOf(k) in n, k); n[groupOf(k)]++; }
   for (const [k, v] of Object.entries(n)) assert.ok(v > 0 || k === 'amb', k); assert.equal(groupOf('swing'), 'weapon'); assert.equal(groupOf('coin'), 'other');
 });
 test('zvuky: staré nastavenie jedného posúvača sa prenesie do všetkých piatich', () => {

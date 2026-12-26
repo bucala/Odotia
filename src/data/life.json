@@ -371,6 +371,14 @@
       "text": "Elina je voľná! Prvé, čo mi odkázala, bolo, že mám krivo zapnutý kabát. Plakal som od šťastia."
      }
     ]
+   },
+   {
+    "lines": [
+     {
+      "who": "ehtna",
+      "text": "Kráľovnú Adelu som liečil do posledného dňa. Ochorela zo dňa na deň a ja som nevedel prečo. Nevedel to nikto z nás. Dodnes ma to budí."
+     }
+    ]
    }
   ],
   "elina": [
@@ -1701,7 +1709,13 @@
     "speed": 0.8,
     "run": 9,
     "fear": 11,
-    "radius": 0.6
+    "radius": 0.6,
+    "call": [
+     "jelen",
+     90,
+     220,
+     0.6
+    ]
    },
    {
     "model": "srna",
@@ -1727,7 +1741,13 @@
     "speed": 0.8,
     "run": 9,
     "fear": 11,
-    "radius": 0.6
+    "radius": 0.6,
+    "call": [
+     "jelen",
+     90,
+     220,
+     0.6
+    ]
    },
    {
     "model": "srna",
@@ -1754,7 +1774,13 @@
     "run": 6.5,
     "fear": 6,
     "radius": 0.5,
-    "shy": "prasa"
+    "shy": "diviak",
+    "call": [
+     "diviak",
+     30,
+     90,
+     0.6
+    ]
    },
    {
     "model": "liska",
@@ -1953,5 +1979,126 @@
    "who": "belle",
    "text": "Keď jazdíš ty, jazdíme všetci. Kone sú už osedlané!"
   }
- }
+ },
+ "cesta": {
+  "prvy": 100,
+  "dalsi": [
+   210,
+   380
+  ],
+  "belle_verime": [
+   [
+    {
+     "who": "belle",
+     "text": "Gadin, čo ak to pokazím?"
+    },
+    {
+     "who": "gadin",
+     "text": "Tak to spolu opravíme. Mám kladivo aj trpezlivosť."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Mussuh, nie som si istá, či idem správne."
+    },
+    {
+     "who": "mussuh",
+     "text": "Ani rieka si nie je istá. A predsa vždy nájde more."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Pirri, trasú sa mi ruky."
+    },
+    {
+     "who": "pirri",
+     "text": "To nič. Mne sa trasie chvost, a som nesmrteľná."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Bojím sa, Gadin. Vidno to na mne?"
+    },
+    {
+     "who": "gadin",
+     "text": "Vidno, že ideš ďalej. To je odvaha, princezná."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Čo ak nebudem dobrá kráľovná?"
+    },
+    {
+     "who": "mussuh",
+     "text": "Zlá kráľovná by sa na to nikdy nespýtala."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Pirri, povedz mi niečo povzbudivé."
+    },
+    {
+     "who": "pirri",
+     "text": "Ešte si nikdy nespadla do studne. To o sebe každý povedať nemôže."
+    }
+   ]
+  ],
+  "belle_tvrda": [
+   [
+    {
+     "who": "belle",
+     "text": "Idem prvá. A nie, nepýtam sa."
+    },
+    {
+     "who": "gadin",
+     "text": "Rozkaz. Teda, s radosťou."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Keď budem kráľovná, zruším daň z chleba. Hneď prvé ráno."
+    },
+    {
+     "who": "pirri",
+     "text": "A daň z rýb? Pýtam sa pre kamarátku."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Kedysi som sa bála prehovoriť pred dvorom. Dnes by dvor mal počúvať."
+    },
+    {
+     "who": "mussuh",
+     "text": "Aj stromy sa naklonili bližšie."
+    }
+   ],
+   [
+    {
+     "who": "belle",
+     "text": "Tú pieseň, čo ma učila mama, zaspievam na námestí. Nahlas."
+    },
+    {
+     "who": "pirri",
+     "text": "Odvážne. Videla som už menej nebezpečné bitky."
+    }
+   ]
+  ]
+ },
+ "odchod": [
+  {
+   "who": "pirri",
+   "text": "Odišiel. Neobzrel sa."
+  },
+  {
+   "who": "belle",
+   "text": "Ja áno. Raz. A teraz už poďme tancovať."
+  }
+ ]
 }
