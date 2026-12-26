@@ -2,7 +2,7 @@
 const KEYS = { Digit1: 'a1', Digit2: 'a2', Digit3: 'a3', KeyQ: 'bonus', KeyF: 'defense', KeyR: 'super' };
 
 /** Klávesy ponúk fungujú aj vtedy, keď hráč práve potiahol posuvník. */
-const MENU = ['KeyU', 'KeyI', 'KeyP', 'Escape'];
+const MENU = ['KeyU', 'KeyI', 'KeyM', 'KeyP', 'Escape'];
 
 export class Input {
   constructor(canvas) {

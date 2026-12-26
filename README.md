@@ -258,6 +258,7 @@ V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenani
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
+| <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
 
 </details>
 
@@ -276,7 +277,9 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy, na ktorých vidno voľné truhlice kraja. Džafar s kozou Šeherezádou a capom Sultánom predáva dračie korenie na silnejšie útoky. Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy a prechody, truhlice nie. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
+* **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
 * **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
@@ -471,6 +474,7 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
+* **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 

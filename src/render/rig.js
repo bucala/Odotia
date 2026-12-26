@@ -68,7 +68,8 @@ export class RigBuilder {
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
   /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
   part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
-  build() { for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+  /** Vrchol bez normály by v tieňovaní dal neplatné číslo a z neho oslepivú žiaru; dostane smer zvislo nahor. */
+  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
 }
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. */

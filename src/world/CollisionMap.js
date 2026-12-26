@@ -25,7 +25,7 @@ export class CollisionMap {
       for (const c of this.dynamic) if (c.team !== team) push(p, r, c);
     }
     const b = this.bounds;
-    if (b.r) { const d = Math.hypot(p.x, p.z); if (d > b.r - r) { p.x *= (b.r - r) / d; p.z *= (b.r - r) / d; } }
+    if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { p.x *= R / d; p.z *= R / d; } }
     else if (b.walk) this.clampWalk(p, r, b.walk);
     else { p.x = clamp(p.x, -b.x + r, b.x - r); p.z = clamp(p.z, -b.z + r, b.z - r); }
     return p;

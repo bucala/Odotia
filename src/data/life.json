@@ -574,6 +574,228 @@
      }
     ]
    }
+  ],
+  "helena": [
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Čo chceš? Nespala som! Ten kohút začal o druhej v noci a skončil práve teraz. Teda pozor, neskončil."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Mám malú farmu, dve kravy, prasa, štyri sliepky a jeden problém. Ten problém má hrebeň."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "V noci sa mi snívalo, že je ticho. A v tom tichu bublala polievka."
+     },
+     {
+      "who": "pirri",
+      "text": "A kto v nej plával?"
+     },
+     {
+      "who": "helena",
+      "text": "Hádaj. Mal prekvapený výraz a mrkvu pod krídlom."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Vidly nosím stále pri sebe. Na seno. A na ľudí, ktorí sa pýtajú, prečo mám kruhy pod očami."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Dunčo je jediný, kto ma chápe. Kohút zakikiríka, on zavyje a ja idem hľadať hrniec."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Že som sa zaokrúhlila? To je z nervov! Keď nespím, tak jem."
+     },
+     {
+      "who": "pirri",
+      "text": "Rozumiem. Ja keď spím, tak tiež."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "helena",
+      "text": "Kráľ Smilenus chcel z mojej farmy daň. Dala som mu kohúta. Do rána ho vrátili aj s ospravedlnením."
+     }
+    ]
+   }
+  ],
+  "tomas": [
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Som poľovník Tomáš. Raz ma nájdeš v lese, raz doma. Podľa toho, či varí Dollores, alebo dvojčatá."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Parohy na dome? Jelene ich každý rok zhadzujú, ja ich iba zbieram. Dollores už nevie, kam vešať bielizeň. Teda, vie."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Ten Ľubor je pytliak. Ja mám na všetko papier."
+     },
+     {
+      "who": "pirri",
+      "text": "A čo je na tom papieri?"
+     },
+     {
+      "who": "tomas",
+      "text": "Že som to sľúbil Dollores."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Na východe lesa je veľká pláň. Pasie sa tam mustang. Naháňaj ho, kým sa neunaví, a potom sa drž zubami-nechtami."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Ku zveri choď pomaly a potichu. Kto behá, vidí iba zadky."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "tomas",
+      "text": "Diviaka spoznáš podľa zvuku. Znie ako Helena, keď zakikiríka jej kohút."
+     }
+    ]
+   }
+  ],
+  "dollores": [
+   {
+    "lines": [
+     {
+      "who": "dollores",
+      "text": "Volám sa Dollores, s dvoma l. Jedno je za Kubka, druhé za Katku."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "dollores",
+      "text": "Dvojčatá chodia, odkedy im ocko ukázal jeleňa. Odvtedy ich nechytí ani on."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "dollores",
+      "text": "Tomáš povedal, že prinesie niečo na stenu. Čakala som obraz."
+     },
+     {
+      "who": "pirri",
+      "text": "A priniesol?"
+     },
+     {
+      "who": "dollores",
+      "text": "Štrnáste parohy."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "dollores",
+      "text": "Keď je Tomáš v lese, čaká ho večera. Keď je doma, čakajú ho plienky. Hádaj, prečo je stále v lese."
+     }
+    ]
+   }
+  ],
+  "kubko": [
+   {
+    "lines": [
+     {
+      "who": "kubko",
+      "text": "Bu! Ja som dlak! Gllll!"
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "kubko",
+      "text": "Ocko má luk. Ja mám palicu. Kto vyhlá?"
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "kubko",
+      "text": "Mačka! Mačka! Poď sem, mačka!"
+     }
+    ]
+   }
+  ],
+  "katka": [
+   {
+    "lines": [
+     {
+      "who": "katka",
+      "text": "Ja som plvá! Kubko je dluhý! O pol minúty!"
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "katka",
+      "text": "Kohút lobí kikilikí. Teta Helena lobí ách."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "katka",
+      "text": "Koník! Chcem koníka! Hneď!"
+     }
+    ]
+   }
   ]
  },
  "traders": {
@@ -586,11 +808,6 @@
      "Pohladkať somára Matúša"
     ]
    ],
-   "offer": {
-    "text": "Kúpiť mapu tohto kraja (12 mincí)",
-    "price": 12,
-    "do": "mapa"
-   },
    "spots": [
     [
      "mesto",
@@ -676,18 +893,48 @@
      "text": "Balím voz! Nabudúce ma hľadajte inde. A Džafarovi nehovorte kde."
     }
    ],
-   "none": [
-    {
-     "who": "xavier",
-     "text": "Bez mincí bez mapy. Ale pozerať sa môžete zadarmo. Chvíľku."
-    }
-   ],
    "sold": [
     {
      "who": "xavier",
-     "text": "Výborná voľba! Bodky sú truhlice. Tie zamknuté som nekreslil, z tých ma bolí hlava."
+     "text": "Výborná voľba! Nájdeš na nej cesty, brány aj ľudí. Truhlice nie, tie si hľadaj po vlastných."
     }
-   ]
+   ],
+   "head": "Xavierove mapy",
+   "hello": "Každý roh som obišiel vlastnými nohami. Matúš zas svojimi štyrmi.",
+   "maps": [
+    {
+     "zone": "hrad",
+     "name": "Mapa hradu",
+     "price": 23,
+     "text": "Nádvoria, siene aj zadné dvierka, o ktorých stráž mlčí."
+    },
+    {
+     "zone": "baziny",
+     "name": "Mapa bažín",
+     "price": 26,
+     "text": "Suché chodníky a mená tých, čo v bahne bývajú."
+    },
+    {
+     "zone": "mesto",
+     "name": "Mapa mesta",
+     "price": 28,
+     "text": "Dielne, krčma, škola aj farma na okraji."
+    },
+    {
+     "zone": "les",
+     "name": "Mapa Čarovného lesa",
+     "price": 30,
+     "text": "Vrátane nových pastvín, kam sa chodia napásť divé kone."
+    }
+   ],
+   "poor": {
+    "who": "xavier",
+    "text": "Bez mincí bez mapy. Ale pozerať sa môžete zadarmo. Chvíľku."
+   },
+   "all": {
+    "who": "xavier",
+    "text": "Ty už máš všetky moje mapy! Ešte jedna a budem musieť vymyslieť nový kraj."
+   }
   },
   "dzafar": {
    "name": "Džafar, kupec s korením",
@@ -702,11 +949,6 @@
      "Pohladkať capa Sultána"
     ]
    ],
-   "offer": {
-    "text": "Kúpiť dračie korenie (10 mincí)",
-    "price": 10,
-    "do": "korenie"
-   },
    "spots": [
     [
      "mesto",
@@ -793,18 +1035,65 @@
      "text": "Vietor sa obracia, môj voz tiež. Nájdeš ma inde, kde Xavier práve nie je. Hviezdy s tebou!"
     }
    ],
-   "none": [
-    {
-     "who": "dzafar",
-     "text": "Prázdny mešec? Privoňaj zadarmo, priateľstvo sa neváži na mince. Iba všetko ostatné."
-    }
-   ],
    "sold": [
     {
      "who": "dzafar",
-     "text": "Štipka na jazyk a horíš ako drak! Tri minúty. Potom odporúčam mlieko."
+     "text": "Dobrá voľba! Nos na to máš. Ale pamätaj, jedno zrnko, jedno použitie."
     }
-   ]
+   ],
+   "head": "Džafarove koreniny",
+   "hello": "Každé zrnko precestovalo tri púšte. Použije sa iba raz, tak rozmýšľaj nosom.",
+   "spices": [
+    {
+     "id": "vanilka",
+     "name": "Vanilka",
+     "price": 16,
+     "text": "Vylieči teba aj družinu.",
+     "toast": "Celá družina je zdravá",
+     "color": "#fff0b8"
+    },
+    {
+     "id": "bobkovy",
+     "name": "1000-ročný bobkový list",
+     "price": 20,
+     "text": "Na 15 sekúnd ťa nič nezraní.",
+     "toast": "15 sekúnd nezraniteľnosti",
+     "color": "#8ae06a",
+     "buff": {
+      "invulnerable": 1
+     },
+     "time": 15
+    },
+    {
+     "id": "osikovec",
+     "name": "Osikovec",
+     "price": 25,
+     "text": "Na minútu sa krátke útoky nabíjajú dvakrát rýchlejšie.",
+     "toast": "Minúta rýchlejšieho nabíjania",
+     "color": "#6ac8ff",
+     "buff": {
+      "recharge": 2
+     },
+     "time": 60
+    },
+    {
+     "id": "peklo",
+     "name": "Peklo v papuli",
+     "price": 28,
+     "text": "Na 30 sekúnd ti pridá silu aj rýchlosť.",
+     "toast": "30 sekúnd sily a rýchlosti",
+     "color": "#ff5a20",
+     "buff": {
+      "damage": 1.5,
+      "speed": 1.3
+     },
+     "time": 30
+    }
+   ],
+   "poor": {
+    "who": "dzafar",
+    "text": "Prázdny mešec? Privoňaj zadarmo, priateľstvo sa neváži na mince. Iba všetko ostatné."
+   }
   },
   "pet": [
    {
@@ -1397,6 +1686,272 @@
    "chyt": "Chyť zlodeja",
    "boj": "Poraz upíra Kradoša",
    "vrat": "Vráť tovar kupcom"
+  }
+ },
+ "zver": {
+  "stada": [
+   {
+    "model": "jelen",
+    "n": 1,
+    "home": [
+     -77,
+     -85,
+     9
+    ],
+    "speed": 0.8,
+    "run": 9,
+    "fear": 11,
+    "radius": 0.6
+   },
+   {
+    "model": "srna",
+    "n": 3,
+    "home": [
+     -77,
+     -85,
+     10
+    ],
+    "speed": 0.8,
+    "run": 8.5,
+    "fear": 10,
+    "radius": 0.45
+   },
+   {
+    "model": "jelen",
+    "n": 1,
+    "home": [
+     97,
+     -52,
+     14
+    ],
+    "speed": 0.8,
+    "run": 9,
+    "fear": 11,
+    "radius": 0.6
+   },
+   {
+    "model": "srna",
+    "n": 2,
+    "home": [
+     100,
+     -70,
+     13
+    ],
+    "speed": 0.8,
+    "run": 8.5,
+    "fear": 10,
+    "radius": 0.45
+   },
+   {
+    "model": "diviak",
+    "n": 3,
+    "home": [
+     -70,
+     62,
+     9
+    ],
+    "speed": 0.7,
+    "run": 6.5,
+    "fear": 6,
+    "radius": 0.5,
+    "shy": "prasa"
+   },
+   {
+    "model": "liska",
+    "n": 1,
+    "home": [
+     72,
+     -52,
+     12
+    ],
+    "speed": 1.3,
+    "run": 8,
+    "fear": 9,
+    "radius": 0.3
+   },
+   {
+    "model": "zajac",
+    "n": 2,
+    "home": [
+     120,
+     -60,
+     10
+    ],
+    "speed": 0.9,
+    "run": 9,
+    "fear": 7,
+    "radius": 0.2,
+    "far": 45
+   },
+   {
+    "model": "zajac",
+    "n": 2,
+    "home": [
+     2,
+     46,
+     10
+    ],
+    "speed": 0.9,
+    "run": 9,
+    "fear": 7,
+    "radius": 0.2,
+    "far": 45
+   }
+  ],
+  "vidim": {
+   "jelen": {
+    "who": "pirri",
+    "text": "Jeleň! Pozri na tie parohy. Ako sa s tým zmestí do dverí?"
+   },
+   "srna": {
+    "who": "pirri",
+    "text": "Srnky. Vidia ťa skôr než ty ich, tak choď po špičkách."
+   },
+   "diviak": {
+    "who": "pirri",
+    "text": "Diviaky. Nehádž im žalude a neprechádzaj medzi nimi. Najlepšie oboje naraz."
+   },
+   "liska": {
+    "who": "pirri",
+    "text": "Líška! Ryšavá, prefíkaná a určite mi dlhuje rybu."
+   },
+   "zajac": {
+    "who": "pirri",
+    "text": "Zajac. Beží, akoby mu horel chvost. A pritom takmer žiadny nemá."
+   }
+  }
+ },
+ "farma": {
+  "kravy": [
+   "Malinu",
+   "Jahodu"
+  ],
+  "prasa": "Fazuľku",
+  "kikirik": [
+   {
+    "who": "helena",
+    "text": "Zase! Zase ten operený budík! Do polievky pôjde!"
+   },
+   {
+    "who": "helena",
+    "text": "Kikirikí, kikirikí. A ja som už tri noci nezažmúrila oka!"
+   },
+   {
+    "who": "helena",
+    "text": "Počuješ to? Mrkva už je očistená. Chýba iba on!"
+   },
+   {
+    "who": "helena",
+    "text": "Ešte raz otvor zobák a zajtra si vývar s rezancami!"
+   },
+   {
+    "who": "helena",
+    "text": "Slnko je už dávno hore, ty perie na nohách! Komu to hlásiš?!"
+   }
+  ],
+  "hladkanie": {
+   "krava": [
+    {
+     "who": "helena",
+     "text": "Kravu mi nerozmaznávaj! Začne dojiť smotanu a kto to má všetko vypiť?"
+    },
+    {
+     "who": "pirri",
+     "text": "Krava ti olizla rukáv. Teraz si jej majetok."
+    }
+   ],
+   "prasa": [
+    {
+     "who": "pirri",
+     "text": "Prasa je vraj čistotné zviera. Tomuto to ešte nikto nepovedal."
+    },
+    {
+     "who": "helena",
+     "text": "Prasa má dnes lepšiu náladu než ja. To ma uráža."
+    }
+   ],
+   "dunco": [
+    {
+     "who": "helena",
+     "text": "Dunčo je pracovný pes! No dobre. Ešte za uchom."
+    },
+    {
+     "who": "pirri",
+     "text": "Pes. Fuj. Stačí mu jeden dotyk a rozdal by celú farmu."
+    }
+   ]
+  }
+ },
+ "polovnik": {
+  "chance": 0.45,
+  "npc": {
+   "id": "tomas",
+   "name": "Poľovník Tomáš",
+   "model": "tomas"
+  },
+  "mesto": [
+   46.4,
+   51.4,
+   270
+  ],
+  "les": [
+   -85.6,
+   80.4,
+   120
+  ]
+ },
+ "mustang": {
+  "runs": 3,
+  "hold": 9,
+  "vidim": [
+   {
+    "who": "pirri",
+    "text": "Tíško! To je mustang. Divoký kôň, ktorý ešte nikoho neposlúchol. Skoro ako ja."
+   }
+  ],
+  "utek": [
+   {
+    "who": "pirri",
+    "text": "Ušiel! Nevzdávaj sa, každým behom je unavenejší."
+   },
+   {
+    "who": "pirri",
+    "text": "Ešte raz! Už fučí ako Gadin na schodoch."
+   },
+   {
+    "who": "pirri",
+    "text": "Pozri, už sotva dvíha kopytá. Ešte jeden raz!"
+   }
+  ],
+  "unaveny": {
+   "who": "pirri",
+   "text": "Už nevládze! Teraz, skoč mu na chrbát!"
+  },
+  "rodeo": {
+   "who": "pirri",
+   "text": "Drž sa! Vyvažuj doľava a doprava!"
+  },
+  "pad": [
+   {
+    "who": "pirri",
+    "text": "Au. To bolo krásne. Ešte raz!"
+   },
+   {
+    "who": "pirri",
+    "text": "Lietanie ti ide. Teraz trénuj to sedenie."
+   }
+  ],
+  "mam": {
+   "who": "pirri",
+   "text": "Podarilo sa! Mustang je tvoj. Stačí zapískať a pribehne, kamkoľvek vonku pôjdeš."
+  },
+  "druzina": {
+   "who": "gadin",
+   "text": "Keď jazdíš ty, jazdíme všetci. Kone sú už osedlané!"
+  },
+  "druzina2": {
+   "who": "belle",
+   "text": "Keď jazdíš ty, jazdíme všetci. Kone sú už osedlané!"
   }
  }
 }

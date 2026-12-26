@@ -45,6 +45,8 @@
       {"id": "d_28", "kind": "detska", "name": "Dom plný hračiek", "pos": [52, -31, 270], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [0.1, 0.35], "label": "Postaviť vežu z kociek", "effect": {"text": "Veža vydržala celé tri sekundy."}},
       {"id": "d_29", "kind": "ucenec", "name": "Dom učenca", "pos": [-16, -56, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}},
       {"id": "d_30", "kind": "dom", "name": "Mešťanský dom", "pos": [16, -56, 0], "size": [7.6, 7.4], "floors": 3, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [-0.5, -0.05], "label": "Nazrieť pod vankúš", "effect": {"coins": 3, "text": "Zopár mincí na horšie časy."}},
+      {"id": "d_helena", "kind": "kuchyna", "name": "Helenin dom", "pos": [-55.4, 57.6, 90], "size": [7.6, 7.4], "floors": 1, "tint": "#f4e4c8", "roof": "#d8b8a8", "spot": [-0.3, -0.3], "label": "Nazrieť do hrnca", "effect": {"heal": true, "text": "Zatiaľ iba zelenina. Miesto na kohúta je pripravené."}},
+      {"id": "d_polovnik", "kind": "polovnik", "name": "Domček poľovníka Tomáša", "pos": [52.6, 51.6, 270], "size": [7.6, 7.4], "floors": 1, "tint": "#d8c8a8", "roof": "#b8c0a0", "spot": [0.1, 0.1], "label": "Potľapkať medvediu kožu", "effect": {"text": "Zdalo sa ti, že zavrčala."}},
       {"id": "d_31", "kind": "sypka", "name": "Zamknutý dom", "pos": [32, -54, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [0.25, -0.1], "label": "Prehľadať ukryté vrecia", "effect": {"coins": 28, "picks": 1, "text": "Niekto tu schovával daň pred kráľom."}, "locked": 2},
       {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}}
     ],
@@ -67,7 +69,9 @@
       "namestie": {"name": "Námestie", "pos": [0, 4], "r": 15},
       "kovacna": {"name": "Kováčska ulica", "pos": [-40, 4], "r": 13},
       "sypka": {"name": "Sýpka", "pos": [42, 4], "r": 15},
-      "brana_sever": {"name": "Severná brána", "pos": [0, -48], "r": 15}
+      "brana_sever": {"name": "Severná brána", "pos": [0, -48], "r": 15},
+      "farma": {"name": "Farma farmárky Heleny", "pos": [-50, 52], "r": 12},
+      "polovnik": {"name": "U poľovníka Tomáša", "pos": [50, 51], "r": 9}
     },
     "npcs": [
       {"id": "radim", "name": "Kováč Radim", "model": "kovac", "pos": [-38, 6, 90]},
@@ -95,7 +99,11 @@
       {"id": "stamgast4", "name": "Kupec Ambróz", "model": "ynudu", "pos": [-17.75, 9.95, 0], "home": "krcma", "pose": "toast"},
       {"id": "stamgast5", "name": "Pltníčka Magda", "model": "povstalkyna", "pos": [-22.54, 12.15, 40], "home": "krcma", "pose": "drink"},
       {"id": "stamgast6", "name": "Starý Imrich", "model": "oldrich", "pos": [-21.23, 14.62, 0], "home": "krcma", "pose": "drink"},
-      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [-10.2, 44.6, 60], "home": "d_5", "pose": "knit"}
+      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [-10.2, 44.6, 60], "home": "d_5", "pose": "knit"},
+      {"id": "helena", "name": "Farmárka Helena", "model": "helena", "pos": [-46, 53, 90], "path": [[-49.2, 52.6], [-44.6, 53], [-43.4, 48.2], [-48.6, 49.4]], "speed": 0.75},
+      {"id": "dollores", "name": "Dollores, Tomášova žena", "model": "dollores", "pos": [46.8, 55.4, 270]},
+      {"id": "kubko", "name": "Kubko", "model": "kubko", "pos": [45, 47, 90], "scale": 0.44, "path": [[45.6, 46.4], [43.4, 49.2], [47.2, 48.2]], "speed": 1.5},
+      {"id": "katka", "name": "Katka", "model": "katka", "pos": [46, 49, 90], "scale": 0.42, "path": [[47.4, 49.6], [44.2, 47.6], [46.4, 45.6]], "speed": 1.4}
     ],
     "props": [
       {"kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-22, 31]},
@@ -170,7 +178,10 @@
       "osada": {"name": "Povstalecká osada", "pos": [-22, 56], "r": 16},
       "breh": {"name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10},
       "vrchol": {"name": "Sieň obrov", "pos": [-46, -42], "r": 20},
-      "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10}
+      "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10},
+      "plan": {"name": "Mustangova pláň", "pos": [127, -46], "r": 21},
+      "posed": {"name": "Poľovníkov posed", "pos": [-83, 83], "r": 14},
+      "jelene": {"name": "Jelenia čistinka", "pos": [-77, -85], "r": 14}
     },
     "npcs": [
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20]},

@@ -83,6 +83,12 @@ export const SFX = {
   rolnicky: [0.9, 0.4, (s) => s.seq(6, 0.08, (t) => s.metal(t + R() * 0.03, 2300 + R() * 1700, 0.24, 0.24, [1, 1.51, 2.6])), 3],
   strom: [1.9, 0.8, (s) => { s.seq(7, 0.09, (t) => s.n(t + R() * 0.05, 0.05, 2600, 700, 0.6, 'bandpass', 2)); s.n(0.5, 0.7, 900, 300, 0.4, 'bandpass', 0.8, 0.3); s.t(1.15, 0.5, 90, 34, 1); s.n(1.15, 0.5, 700, 120, 0.9); }, 2],
   napoj: [1.1, 0.4, (s) => { s.n(0, 0.75, 700, 1900, 0.4, 'bandpass', 3, 0.1); s.seq(6, 0.11, (t) => s.t(t + R() * 0.04, 0.07, 260 + R() * 120, 480 + R() * 200, 0.35)); s.metal(0.85, 1700, 0.3, 0.22, [1, 1.5, 2.3]); }, 2],
+  kohut: [2.4, 0.6, (s) => { s.v(0, 0.12, 640, 800, 'e', 0.7, 0.5); s.v(0.17, 0.11, 760, 860, 'i', 0.7, 0.5); s.v(0.32, 0.2, 800, 940, 'i', 0.8, 0.6); s.v(0.56, 0.5, 960, 880, 'i', 0.9, 0.7); s.v(1.0, 0.95, 880, 520, 'u', 0.75, 0.9); }, 3],
+  krava: [2.1, 0.7, (s) => { s.v(0, 0.5, 128, 168, 'u', 0.8, 0.5); s.v(0.4, 1.1, 168, 150, 'o', 1, 0.6); s.v(1.4, 0.55, 150, 112, 'u', 0.7, 0.6); }, 3],
+  prasa: [0.9, 0.6, (s) => s.seq(3, 0.24, (t) => { s.v(t, 0.15, 175, 118, 'r', 0.9, 1.4); s.n(t, 0.13, 620, 320, 0.5, 'bandpass', 2.2, 0.02); }), 4],
+  rzanie: [1.7, 0.6, (s) => { s.v(0, 0.22, 620, 980, 'i', 0.7, 0.8); s.seq(12, 0.095, (t, i) => s.v(0.2 + t, 0.09, 980 - i * 48 + (i % 2) * 90, 930 - i * 50, 'i', 0.85 * (1 - i * 0.055), 0.9)); s.n(1.35, 0.25, 520, 260, 0.35, 'bandpass', 1.4, 0.04); }, 3],
+  piskanie: [0.9, 0.35, (s) => { s.t(0, 0.22, 1500, 2300, 0.6); s.t(0.24, 0.5, 2300, 1700, 0.6); }, 2],
+  kopyto: [0.16, 0.5, (s) => { s.t(0, 0.05, 240 + R() * 60, 120, 0.7, 'triangle'); s.n(0, 0.03, 1100, 500, 0.45); s.n(0.02, 0.05, 420, 200, 0.4, 'lowpass'); }, 5],
   somar: [2.3, 0.6, (s) => s.seq(4, 0.52, (t, i) => { s.v(t, 0.2, 500 + i * 12, 430, 'i', 0.55, 1.2); s.v(t + 0.22, 0.27, 210, 175 - i * 8, 'a', 0.85, 1.1); }), 2],
   koza: [1.0, 0.6, (s) => s.seq(11, 0.068, (t, i) => s.v(t, 0.075, 330 - i * 5 + (i % 2) * 26, 312 - i * 5, 'e', 0.75 * (1 - i * 0.05), 0.7)), 3],
   kasel: [1.1, 0.6, (s) => { for (const [t, k] of [[0, 1], [0.34, 0.8], [0.6, 0.95]]) { s.n(t, 0.09, 1500, 700, 0.8 * k, 'bandpass', 1.1, 0.008); s.v(t + 0.03, 0.17, 250 * k + 30, 185, 'a', 0.6 * k, 2.4); s.n(t + 0.1, 0.13, 900, 420, 0.35 * k, 'bandpass', 0.8, 0.02); } }, 3],
@@ -125,9 +131,9 @@ export const BEDS = {
 
 /** Skupina zvuku pre posuvníky v nastaveniach; čo tu nie je, patrí medzi ostatné. */
 const KINDS = {
-  steps: ['step_kamen', 'step_trava', 'step_sneh', 'paw', 'stomp', 'clank'],
+  steps: ['step_kamen', 'step_trava', 'step_sneh', 'paw', 'stomp', 'clank', 'kopyto'],
   amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell'],
-  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza'],
+  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza', 'kohut', 'krava', 'prasa', 'rzanie'],
   weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge'],
 };
 const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((n) => [n, k])));

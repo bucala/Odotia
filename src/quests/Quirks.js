@@ -7,7 +7,7 @@ export class Quirks {
   get cat() { return this.g.party?.find((c) => c.immortal); }
 
   // ---- Pirri ----------------------------------------------------------------
-  near(t) { const g = this.g, h = g.hero, p = this.cat; if (!p?.active || h.form || g.fighting || g.wedding.here || (h.idleT ?? 0) < 0.7) return; const d = dist2(p.pos, h.pos); if (d < 2.4) t(3.05, { at: p, label: 'Pohladkať Pirri', go: () => this.stroke() }); }
+  near(t) { const g = this.g, h = g.hero, p = this.cat; if (!p?.active || h.form || h.ride || g.fighting || g.wedding.here || (h.idleT ?? 0) < 0.7) return; const d = dist2(p.pos, h.pos); if (d < 2.4) t(3.05, { at: p, label: 'Pohladkať Pirri', go: () => this.stroke() }); }
   /** Pradenie vylieči celú partiu. Kým si Pirri oddýchne, dá sa hladkať iba tak, pre radosť. */
   stroke() {
     const g = this.g, h = g.hero, p = this.cat, C = this.cfg.pirri, heal = g.time >= (this.ready ?? 0), n = (g.life.pirri = (g.life.pirri ?? 0) + 1); h.yaw = h.vy = yawTo(h.pos, p.pos); p.yaw = yawTo(p.pos, h.pos); h.poseT2 = 2.4; h.pose2 = 'pet'; p.holdT = 3.2; g.audio.play('purr', p.pos, 1); for (let i = 0; i < 7; i++) g.romance.add({ pos: p.pos }, null, i * 0.16);
