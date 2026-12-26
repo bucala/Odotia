@@ -8,7 +8,7 @@
 
 <a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
 
-[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
+[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Grafika a hudba](#grafika-a-hudba) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
 
 </div>
 
@@ -88,7 +88,7 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 <summary><b>Hrať na telefóne</b></summary>
 
 1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
-2. Hra má okolo 24 MB, prvé načítanie preto chvíľu trvá.
+2. Prvé načítanie má na telefóne asi 8 MB, na počítači asi 15 MB. Ďalšie oblasti, hlasy a hudba sa sťahujú počas hry, preto je lepšia Wi-Fi.
 3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
 4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
 
@@ -323,11 +323,30 @@ Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
 | Grafika | Automaticky, Ultra, Vysoká, Stredná, Nízka alebo Vlastná |
 | Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
 
-Podrobné modely, fotografické materiály a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Na *Nízkej* hra používa jednoduché tvary a malé textúry, *Ultra* pridáva najväčšie textúry a najostrejšie tiene. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie.
-
-Vo *Vlastnej* grafike sa každý efekt vypína alebo znižuje samostatne: rozlíšenie, tiene, žiara, hmla, častice, tráva, svetlá a ďalšie.
-
 Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
+
+## Grafika a hudba
+
+<img src="docs/obrazky/material.jpg" alt="Gadin v rytej zbroji na dláždenej ulici, kvalita Ultra" width="100%">
+
+| Kvalita | Pre koho | Čo uvidíš |
+| --- | --- | --- |
+| Automaticky | pre každého | hra sleduje plynulosť a kvalitu si upraví sama |
+| Ultra | silná grafická karta | najväčšie textúry, najostrejšie tiene, najpodrobnejšie postavy |
+| Vysoká | bežný herný počítač | fotografické materiály s reliéfom, podrobné modely, žiara, hmla a tiene |
+| Stredná | starší počítač, novší telefón | menšie textúry a ľahšie modely, bez tieňov a hmly |
+| Nízka | slabý hardvér | jednoduché tvary, malé textúry a menej trávy |
+
+Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
+
+<details>
+<summary><b>Čo hrá v ktorej časti hry</b></summary>
+
+<img src="docs/obrazky/krcma.jpg" alt="Krčma U deravého štítu pri svetle sviečok" width="100%">
+
+Hra má 18 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, Sieň šepotu a svadba. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
+
+</details>
 
 ## Pirrina skúška
 
@@ -426,7 +445,7 @@ Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup
 * **Exportovať:** stiahne súbor alebo skopíruje kód. Nájdeš to pri hráčovi aj v pauze.
 * **Importovať:** na druhom zariadení vyber súbor alebo vlož kód. Ak tam ten hráč už je, hra sa opýta, či ho má prepísať.
 
-Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export. Webová stránka a stiahnutý súbor majú uloženia oddelené.
+Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
 
 <div align="center">
 
@@ -463,9 +482,9 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
-| `src/core/` | ovládanie, zvuk, dabing, udalosti, hráči a uloženie |
+| `src/core/` | ovládanie, zvuk, hudba, dabing, udalosti, hráči a uloženie |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
-| `src/render/` | modely postáv, animácie, efekty, obloha a svetlo |
+| `src/render/` | modely postáv, animácie, úrovne kvality, textúry a podrobné modely, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
 | `src/Game.js` | spojenie všetkého dohromady |
 | `dev/viewer.html` | prehliadač modelov, napr. `/dev/viewer.html?m=gadin,belle&a=slash&t=0.4` |
@@ -480,6 +499,9 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
 * **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
+* **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
+* **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.
 * **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
 * **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
@@ -507,7 +529,7 @@ Identifikátor pre stránku tejto hry je už nastavený. Ak hru spustíš na ine
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
 
-Prihlásenie je v hlavnom menu a v časti Hráči. Funguje iba na webovej stránke, nie v stiahnutom súbore. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
+Prihlásenie je v hlavnom menu a v časti Hráči. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
 
 </details>
 
@@ -526,6 +548,6 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | kroky, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`), rovnako ako náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, prostredie a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`), rovnako ako náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, stavby a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>
