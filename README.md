@@ -524,7 +524,7 @@ Každý, kto sa prihlási, má svojich hráčov na svojom Disku Google v skrytom
 Identifikátor pre stránku tejto hry je už nastavený. Ak hru spustíš na inej adrese, potrebuješ vlastný:
 
 1. V [Google Cloud Console](https://console.cloud.google.com/) založ projekt a zapni **Google Drive API**.
-2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš. Aby sa mohol prihlásiť každý, klikni na *Publish app*.
+2. Nastav obrazovku súhlasu a pridaj rozsah `https://www.googleapis.com/auth/drive.appdata`. Kým je aplikácia v testovacom režime, prihlásia sa iba účty, ktoré tam pridáš. Aby sa mohol prihlásiť každý, vyplň stránku *Branding* (domovská stránka `https://bucala.github.io/Odotia/docs/`, ochrana súkromia `https://bucala.github.io/Odotia/docs/sukromie.html`) a v časti *Audience* klikni na *Publish app*.
 3. Vytvor **OAuth Client ID** typu **Web application** a medzi povolené pôvody (*Authorized JavaScript origins*) pridaj `https://bucala.github.io`. Medzi *Authorized redirect URIs* pridaj presnú adresu hry `https://bucala.github.io/Odotia/docs/` aj s lomkou na konci. Prihlásenie prebieha v tej istej karte a Google sa vracia práve na ňu.
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
