@@ -453,6 +453,14 @@ Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup,
 
 </div>
 
+### Nová verzia hry
+
+Hra sa sama nikdy neobnoví. Keď je na webe nová verzia, na kraji obrazovky sa ukáže malé tlačidlo **Nová verzia**. Počas hrania otvorí pauzu, kde sa dá aktualizovať hneď alebo pokračovať v hre.
+
+* Pred aktualizáciou sa postup uloží. Prihlásenie cez Google ostáva.
+* Ak nová verzia zrušila úlohu alebo oblasť, kde práve si, pokračuješ ďalšou úlohou. Úroveň, mince, výbava aj rozhodnutia ostávajú.
+* Ak máš na druhom zariadení ešte starú verziu, novší postup na Disku neprepíše a vyzve ťa na aktualizáciu.
+
 ## Pre vývojárov
 
 <details>
@@ -490,6 +498,10 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `dev/viewer.html` | prehliadač modelov, napr. `/dev/viewer.html?m=gadin,belle&a=slash&t=0.4` |
 
 Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto sa dajú testovať bez prehliadača.
+
+### Ako zmeniť hru a nepokaziť rozohrané hry
+
+Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny.json` a rovnaké zoznamy zapíš do `tests/stav.json`. Premenované id tam zapíš ako `"stare": "nove"`, zrušené ako `"stare": null`. Keď na to zabudneš, `npm test` neprejde. Ak sa mení tvar uloženej hry, pridaj úpravu do `STEPS` v `src/core/prenos.js`. Nemeň kľúče v `localStorage` a `sessionStorage` ani Client ID, inak sa hráči odhlásia alebo stratia postup. `npm run release` ponechá aj súbory práve nasadenej verzie, aby otvorená hra bežala ďalej.
 
 ### Ako pridať obsah
 

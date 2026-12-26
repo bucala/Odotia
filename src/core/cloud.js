@@ -39,7 +39,7 @@ export class Cloud {
   sync() { return (this.busy ??= this.run().catch((e) => { this.dirty = true; throw e; }).finally(() => { this.busy = null; })); }
   async run() {
     const q = new URLSearchParams({ spaces: 'appDataFolder', fields: 'files(id)', orderBy: 'modifiedTime desc', pageSize: '1', q: `name='${this.file}'` }), id = (await (await this.call(`${API}?${q}`)).json()).files?.[0]?.id;
-    if (id) { let far = null; try { far = await (await this.call(`${API}/${id}?alt=media`)).json(); } catch (e) { if (!(e instanceof SyntaxError)) throw e; } if (far) this.saves.merge(far); }
+    if (id) { let far = null; try { far = await (await this.call(`${API}/${id}?alt=media`)).json(); } catch (e) { if (!(e instanceof SyntaxError)) throw e; } if (this.saves.newer(far)) throw new Error('Na Disku je postup z novšej verzie hry. Aktualizuj hru, potom sa spojí. Tvoj postup zostal uložený v tomto zariadení.'); if (far) this.saves.merge(far); }
     this.dirty = false; const body = JSON.stringify(this.saves.upload); if (id) await this.call(`${UP}/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
     else { const b = 'odotia-hranica'; await this.call(`${UP}?uploadType=multipart`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body: `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: this.file, parents: ['appDataFolder'] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--` }); }
     this.last = Date.now();

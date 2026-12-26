@@ -1,0 +1,7 @@
+{
+  "_": "Čo sa medzi verziami hry premenovalo alebo zrušilo, aby rozohraná hra pokračovala. Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` a obnov tests/stav.json. Premenované id zapíš ako \"stare\": \"nove\", zrušené ako \"stare\": null.",
+  "verzia": 1,
+  "ulohy": {},
+  "vedlajsie": {},
+  "oblasti": {}
+}
