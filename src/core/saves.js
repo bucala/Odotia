@@ -14,13 +14,15 @@ function plain(o, deep = 0) {
   if (typeof o !== 'object' || deep > 8) return false; const L = Object.entries(o); return L.length < 3000 && L.every(([k, v]) => k !== '__proto__' && k.length < 80 && !BAD.test(k) && plain(v, deep + 1));
 }
 
-/** Je to hra, ktorú vieme otvoriť? `known` = { heroes, zones, quests }. */
-export function validSave(s, known) {
-  if (!obj(s) || !plain(s)) return false; if (!known.heroes.includes(s.hero) || !known.zones.includes(s.zone) || !Number.isInteger(s.step) || s.step < 0) return false;
-  if (s.quest !== undefined && !known.quests.includes(s.quest)) return false; for (const k of ['side', 'flags', 'perks', 'usedProps', 'life', 'triggers', 'prog', 'bag']) if (s[k] !== undefined && !obj(s[k])) return false;
+/** Má to bezpečný tvar uloženej hry? Neznámu úlohu či oblasť zo staršej verzie rieši až `transfer`. */
+export function safeSave(s) {
+  if (!obj(s) || !plain(s) || typeof s.hero !== 'string' || typeof s.zone !== 'string' || !Number.isInteger(s.step) || s.step < 0 || !['undefined', 'string'].includes(typeof s.quest)) return false; if (s.v !== undefined && !Number.isInteger(s.v)) return false; if (s.done !== undefined && !(Array.isArray(s.done) && s.done.every((x) => typeof x === 'string'))) return false;
+  for (const k of ['side', 'flags', 'perks', 'usedProps', 'life', 'triggers', 'prog', 'bag']) if (s[k] !== undefined && !obj(s[k])) return false;
   for (const v of [s.level, s.hope, s.prog?.level, s.prog?.xp, s.prog?.need, s.prog?.points, s.bag?.coins, s.bag?.picks, s.bag?.seed, ...Object.values(s.prog?.up ?? {})]) if (v !== undefined && typeof v !== 'number') return false;
-  return s.back === undefined || s.back === null || (s.back.back === undefined && validSave(s.back, known));
+  return s.back === undefined || s.back === null || (s.back.back === undefined && safeSave(s.back));
 }
+/** Je to hra, ktorú vieme otvoriť? `known` = { heroes, zones, quests, version, transfer }. */
+export const validSave = (s, known) => safeSave(s) && known.heroes.includes(s.hero) && known.zones.includes(s.zone) && (s.quest === undefined || known.quests.includes(s.quest)) && (!s.back || validSave(s.back, known));
 const b64 = (s) => { const b = new TextEncoder().encode(s); let t = ''; for (const c of b) t += String.fromCharCode(c); return btoa(t).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''); };
 const un64 = (s) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)));
 
@@ -79,7 +81,8 @@ export class Saves {
     let o; const t = String(text ?? '').trim(); if (!t) return { error: 'Najprv vlož kód alebo vyber súbor.' }; if (t.length > 3e6) return { error: 'Toto je na uloženú hru priveľké.' };
     try { o = JSON.parse(t.startsWith(MARK) ? un64(t.slice(MARK.length).replace(/\s+/g, '')) : t); } catch { return { error: t.startsWith(MARK) ? 'Kód je neúplný. Skopíruj ho celý, od začiatku po koniec.' : 'Toto nie je uložená hra Odotia.' }; }
     if (!obj(o) || o.hra !== 'Odotia' || !obj(o.hrac)) return { error: 'Toto nie je uložená hra Odotia.' }; if (o.verzia > VERSION) return { error: 'Uložená hra je z novšej verzie. Obnov stránku a skús to znova.' };
-    const { id, name, save, endings, at } = o.hrac; if (sum(JSON.stringify({ id, name, save, endings, at })) !== o.sucet) return { error: 'Uložená hra je poškodená alebo upravená.' };
+    let { id, name, save, endings, at } = o.hrac; if (sum(JSON.stringify({ id, name, save, endings, at })) !== o.sucet) return { error: 'Uložená hra je poškodená alebo upravená.' };
+    if (this.known?.transfer && safeSave(save)) { const t = this.known.transfer(save); if (t?.newer) return { error: 'Uložená hra je z novšej verzie. Obnov stránku a skús to znova.' }; if (t) save = t.save; }
     if (typeof id !== 'string' || !ID.test(id) || (save !== null && !validSave(save, this.known)) || !obj(endings) || !plain(endings) || !Number.isFinite(at)) return { error: 'Uložená hra je poškodená alebo upravená.' };
     return { player: { id, name: cleanName(name) || 'Hráč', save, endings, at: past(at) } };
   }
@@ -90,14 +93,16 @@ export class Saves {
   }
 
   /** Čo patrí na Disk prihláseného účtu: jeho hráči a nič cudzie. */
-  get upload() { return { list: this.list.map(({ id, name, save, endings, at }) => ({ id, name, save, endings, at })), gone: this.s.gone }; }
+  get upload() { return { verzia: this.known?.version ?? 1, list: this.list.map(({ id, name, save, endings, at }) => ({ id, name, save, endings, at })), gone: this.s.gone }; }
 
   // ---- spojenie s kópiou z iného zariadenia -----------------------------------
+  /** Kópiu z novšej verzie hry táto verzia nesmie čítať ani prepísať. */
+  newer(other) { return obj(other) && other.verzia > (this.known?.version ?? 1); }
   /** U každého hráča vyhrá novší postup, konce sa zjednotia a zmazaní ostanú zmazaní. */
   merge(other) {
     if (!obj(other) || !Array.isArray(other.list)) return false; const gone = { ...this.s.gone }; for (const [k, v] of Object.entries(obj(other.gone) ? other.gone : {})) if (ID.test(k) && Number.isFinite(v)) gone[k] = Math.max(gone[k] ?? 0, past(v));
     const mine = (p) => this.lock && p.id === this.s.active; // rozohraného hráča kópia nikdy nezmení ani nezmaže
-    const by = new Map(this.list.map((p) => [p.id, p])); for (const q of other.list) { if (!obj(q) || !ID.test(q.id) || !Number.isFinite(q.at) || !obj(q.endings) || !plain(q.endings) || (q.save && !validSave(q.save, this.known))) continue; const p = by.get(q.id), n = { id: q.id, name: cleanName(q.name) || 'Hráč', save: q.save ?? null, endings: q.endings, at: past(q.at), ...(this.who ? { owner: this.who.id } : {}) }; if (!p) by.set(q.id, n); else { const e = { ...q.endings, ...p.endings }; if (n.at > p.at && !mine(p)) Object.assign(p, n); p.endings = e; } }
+    const by = new Map(this.list.map((p) => [p.id, p])); for (const q of other.list) { if (!obj(q) || !ID.test(q.id) || !Number.isFinite(q.at) || !obj(q.endings) || !plain(q.endings) || (q.save && !safeSave(q.save))) continue; const p = by.get(q.id), n = { id: q.id, name: cleanName(q.name) || 'Hráč', save: q.save ?? null, endings: q.endings, at: past(q.at), ...(this.who ? { owner: this.who.id } : {}) }; if (!p) by.set(q.id, n); else { const e = { ...q.endings, ...p.endings }; if (n.at > p.at && !mine(p)) Object.assign(p, n); p.endings = e; } }
     const own = new Set(this.list), L = [...by.values()].filter((p) => mine(p) || !(gone[p.id] >= p.at)); this.s.gone = gone; this.s.list = [...this.s.list.filter((p) => !own.has(p)), ...L.slice(0, 24)]; this.prune(); this.settle(); this.flush(); return true;
   }
 }
