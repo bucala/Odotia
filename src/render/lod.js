@@ -3,7 +3,7 @@ import { BufferGeometry, BufferAttribute } from 'three';
 /** Veľkosti buniek v metroch. Úroveň sa vyberá tak, aby bola bunka na obrazovke menšia než asi pixel a pol. */
 export const CELLS = [0, 0.013, 0.028, 0.06];
 /** Zjednodušený model: vrcholy v jednej bunke s podobnou farbou, normálou a kosťou zastúpi jeden z nich. Dáta vrcholov sú spoločné, pribudne iba zoznam trojuholníkov. */
-function simplify(g, cell) {
+export function simplify(g, cell) {
   const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color?.array, cs = g.attributes.color?.itemSize ?? 3, m = g.attributes.aMR?.array, si = g.attributes.skinIndex.array, ix = g.index.array, N = p.length / 3, rep = new Uint32Array(N), size = 1 << Math.ceil(Math.log2(N * 2)), head = new Int32Array(size).fill(-1), A = new Int32Array(N), B = new Int32Array(N), k = 1 / cell;
   for (let i = 0; i < N; i++) {
     const a = i * 3, x = Math.floor(p[a] * k) & 2047, y = Math.floor(p[a + 1] * k) & 1023, z = Math.floor(p[a + 2] * k) & 2047; A[i] = x | (y << 11) | ((z & 1023) << 21);

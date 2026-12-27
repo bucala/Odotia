@@ -9,7 +9,8 @@
     "build": "vite build",
     "release": "node tools/release.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:hra": "node tests/prehliadac/hra.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",

@@ -1,5 +1,5 @@
 /** Uložené hry viacerých hráčov na jednom zariadení: každý má vlastný postup a vlastnú zbierku koncov. */
-const KEY = 'odotia-hraci-v1', OLD = 'odotia-save-v1', MARK = 'ODOTIA1.', VERSION = 1;
+export const KEY = 'odotia-hraci-v1'; const OLD = 'odotia-save-v1', MARK = 'ODOTIA1.', VERSION = 1;
 export const MAX_PLAYERS = 8, NAME_LEN = 20;
 
 const uid = () => Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
@@ -28,7 +28,7 @@ const un64 = (s) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.
 
 export class Saves {
   /** `store` je localStorage alebo čokoľvek s getItem/setItem/removeItem; bez neho sa hrá len z pamäte. */
-  constructor(store, known) { this.store = store; this.known = known; this.lock = false; this.onWrite = null; this.load(); }
+  constructor(store, known) { this.store = store; this.known = known; this.lock = false; this.onWrite = null; this.clash = null; this.load(); this.mark(); }
   load() {
     let s = null; try { s = JSON.parse(this.store.getItem(KEY)); } catch { /* prázdne alebo nedostupné úložisko */ }
     if (!obj(s) || !Array.isArray(s.list)) { s = { active: null, list: [], gone: {} }; let old = null; try { old = JSON.parse(this.store.getItem(OLD)); } catch { /* staršia hra nie je */ } s.list.push(this.fresh('Hráč 1', old && obj(old) ? old : null)); }
@@ -54,8 +54,33 @@ export class Saves {
   /** Prázdny „Hráč 1“, ktorého zariadenie vytvorilo samo, nezavadzia medzi skutočnými hráčmi. */
   prune() { const real = (p) => p.save || Object.keys(p.endings).length || p.name !== 'Hráč 1' || (this.lock && p.id === this.s.active); if (this.list.some(real)) { const L = new Set(this.list.filter((p) => !real(p))); this.s.list = this.s.list.filter((p) => !L.has(p)); } }
 
-  /** Vráti false, ak zariadenie zápis odmietlo; hra potom drží postup iba v pamäti. */
-  flush() { this.ok = true; try { this.store.setItem(KEY, JSON.stringify(this.s)); } catch { this.ok = false; } this.onWrite?.(); return this.ok; }
+  // ---- viac otvorených kariet: každá má v pamäti vlastnú kópiu, do zariadenia preto zapisuje iba to, čo sama zmenila ----
+  raw() { try { return this.store.getItem(KEY); } catch { return null; } }
+  /** Zapamätá si, v akom stave je zariadenie po poslednom čítaní alebo zápise tejto karty. */
+  mark(raw = this.raw()) { this.last = raw; let s = null; try { s = JSON.parse(raw); } catch { /* prázdne úložisko */ } this.base = new Map((Array.isArray(s?.list) ? s.list : []).filter(obj).map((p) => [p.id, JSON.stringify(p.save ?? null)])); this.whoWas = s?.who?.id; }
+  /** Čo sa má zapísať, ak medzitým zapisovala iná karta. Jej hráči ostanú; ak obe zmenili toho istého, vyhrá postup, ktorý je už v zariadení, a táto karta to ohlási ako `clash`. */
+  blend() {
+    const raw = this.raw(); if (raw === this.last && !this.clash) return this.s; let d = null; try { d = JSON.parse(raw); } catch { /* zmazané alebo poškodené */ } if (!obj(d) || !Array.isArray(d.list)) return this.s;
+    const L = d.list.filter((p) => obj(p) && ID.test(p.id) && obj(p.endings)), out = []; if (obj(d.gone)) for (const [k, v] of Object.entries(d.gone)) if (ID.test(k) && Number.isFinite(v)) this.s.gone[k] = Math.max(this.s.gone[k] ?? 0, v); this.clash = null;
+    for (const p of this.s.list) {
+      const q = L.find((x) => x.id === p.id); if (!q) { if (!this.base.has(p.id) || (this.lock && p.id === this.s.active)) out.push(p); continue; } // v druhej karte ho zmazali, rozohraný však ostáva
+      const was = this.base.get(p.id), theirs = JSON.stringify(q.save ?? null), mine = JSON.stringify(p.save ?? null); p.endings = { ...q.endings, ...p.endings };
+      if (theirs === was || theirs === mine) { out.push(p); continue; } if (mine === was && !(this.lock && p.id === this.s.active)) { Object.assign(p, { save: q.save, name: cleanName(q.name) || p.name, at: q.at }); out.push(p); continue; }
+      this.clash = p.id; out.push({ ...q, endings: p.endings });
+    }
+    const fresh = L.filter((q) => !this.s.list.some((p) => p.id === q.id) && !(this.s.gone[q.id] >= q.at)); this.s.list.push(...fresh.map((q) => ({ ...this.fresh(cleanName(q.name) || 'Hráč'), ...q, owner: q.owner }))); this.s.list = this.s.list.filter((p) => out.some((x) => x.id === p.id) || fresh.some((x) => x.id === p.id));
+    return { ...this.s, who: this.s.who?.id === this.whoWas && this.whoWas !== d.who?.id ? d.who : this.s.who, list: [...out, ...fresh] };
+  }
+  /** Hráč sa rozhodol nechať postup z tejto karty aj napriek novšiemu v zariadení. */
+  claim() { this.clash = null; this.mark(); return this.touch(this.active); }
+  /** V zariadení zapisovala iná karta. Kým sa tu nehrá, stačí prevziať jej stav; prihlásenie si každá karta drží svoje. */
+  refresh() { if (this.lock || this.raw() === this.last) return false; const { who, active } = this.s; this.load(); this.s.who = who; if (this.list.some((p) => p.id === active)) this.s.active = active; this.settle(); this.clash = null; this.mark(); return true; }
+
+  /** Vráti false, ak sa postup nezapísal: zariadenie ho odmietlo alebo ho medzitým zmenila iná karta. Hra ho potom drží iba v pamäti. */
+  flush() {
+    this.ok = true; const s = this.blend(), text = JSON.stringify(s); try { this.store.setItem(KEY, text); } catch { this.ok = false; }
+    if (this.ok) { const base = this.clash ? this.base : null; this.mark(text); if (base) this.base.set(this.clash, base.get(this.clash)); this.kept = this.clash ? s.list.find((p) => p.id === this.clash) : null; } this.onWrite?.(); return this.ok && !this.clash;
+  }
   get list() { const id = this.s.who?.id; return this.s.list.filter((p) => p.owner === id); }
   get active() { return this.list.find((p) => p.id === this.s.active); }
   get(id) { return this.list.find((p) => p.id === id); }
@@ -93,7 +118,7 @@ export class Saves {
   }
 
   /** Čo patrí na Disk prihláseného účtu: jeho hráči a nič cudzie. */
-  get upload() { return { verzia: this.known?.version ?? 1, list: this.list.map(({ id, name, save, endings, at }) => ({ id, name, save, endings, at })), gone: this.s.gone }; }
+  get upload() { return { verzia: this.known?.version ?? 1, list: this.list.map((p) => (p.id === this.clash && this.kept ? this.kept : p)).map(({ id, name, save, endings, at }) => ({ id, name, save, endings, at })), gone: this.s.gone }; }
 
   // ---- spojenie s kópiou z iného zariadenia -----------------------------------
   /** Kópiu z novšej verzie hry táto verzia nesmie čítať ani prepísať. */

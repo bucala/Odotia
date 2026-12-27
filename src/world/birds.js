@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), R = Math.random, TAU = Math.PI * 2;
 const SONG = [['#3a6ad0', '#f0d040', '#22305a'], ['#7a5a40', '#e8662a', '#6a4c36'], ['#c82a30', '#e84a40', '#2a2226'], ['#1a8ac0', '#f08a30', '#1470a8'], ['#7ab030', '#e0e050', '#5a8424'], ['#d8a020', '#f8e070', '#2a2622'], ['#8a4ac0', '#e8b0e0', '#5a2a90']];
@@ -15,6 +16,12 @@ function wing(len, w, m, tip) {
   for (let i = 0; i < a.count; i++) { const u = a.getX(i) / len; a.setZ(i, a.getZ(i) * (1 - u * u * 0.62) - u * w * 0.42); a.setY(i, Math.sin(u * Math.PI) * 0.018); }
   q.computeVertexNormals(); g.add(new THREE.Mesh(q, m)); if (tip) { const t = new THREE.Mesh(new THREE.PlaneGeometry(len * 0.42, w * 0.5).rotateX(-Math.PI / 2).translate(len * 0.78, 0.004, -w * 0.4), tip); g.add(t); } return g;
 }
+/** Kúsky, ktoré sa hýbu spolu, zlúči do jedného tvaru s farbami vo vrcholoch: vták je potom päť kreslení namiesto štrnástich. */
+const COAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }), C = new THREE.Color();
+function fuse(group, skip = []) {
+  const L = []; group.updateMatrix(); for (const o of [...group.children]) { if (!o.isMesh || skip.includes(o)) continue; o.updateMatrix(); const q = o.geometry.applyMatrix4(o.matrix), n = q.attributes.position.count, c = new Float32Array(n * 3); C.copy(o.material.color); for (let i = 0; i < n; i++) c.set([C.r, C.g, C.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(c, 3)); L.push(q); o.material.dispose(); group.remove(o); }
+  const m = new THREE.Mesh(mergeGeometries(L), COAT); for (const q of L) q.dispose(); group.add(m); return m;
+}
 /** Vták z pár hladkých tvarov: telo, bruško, hlava, zobák, chvost, nožičky a dve krídla. */
 export function makeBird(kind, i = 0) {
   const [body, belly, dark] = kind === 'crow' ? ['#5e5c5b', '#6a6866', '#121216'] : kind === 'pigeon' ? [['#8a92a4', '#a8aeb8', '#e8e6e2', '#6a7082'][i % 4], '#a8b0be', ['#3a4458', '#4a5468', '#c8c4c0', '#2a3040'][i % 4]] : SONG[i % SONG.length];
@@ -27,9 +34,9 @@ export function makeBird(kind, i = 0) {
   const len = kind === 'crow' ? 0.44 : 0.3, ws = [1, -1].map((s) => { const w = wing(len, 0.17, D, kind === 'crow' ? null : kind === 'song' ? L : null); w.position.set(s * 0.05, 0.17, 0.03); if (s < 0) w.scale.x = -1; in_.add(w); return w; });
   // zložené krídlo kopíruje bok tela a končí nad chvostom; pri lete ho vystrieda roztiahnuté
   const rest = [1, -1].map((s) => { const o = add(new THREE.SphereGeometry(0.1, 14, 10).scale(0.32, 0.66, 1.75), kind === 'pigeon' ? L : D, s * 0.068, 0.15, -0.055, 0.12); o.rotation.y = s * 0.16; return o; });
-  g.head = head; g.tail = tail; g.in = in_; g.wings = ws; g.scale.setScalar(KIND[kind].size);
+  for (const w of ws) fuse(w); fuse(head); const both = new THREE.Group(); in_.add(both); for (const o of rest) both.add(o); fuse(both); fuse(in_).castShadow = kind !== 'song'; g.head = head; g.in = in_; g.wings = ws; g.scale.setScalar(KIND[kind].size);
   /** f = 0 zložené krídla, 1 roztiahnuté; a = uhol mávnutia. */
-  g.pose = (f, a) => ws.forEach((w, k) => { w.visible = f > 0.25; rest[k].visible = !w.visible; const s = k ? -1 : 1; w.rotation.set(0, s * (1 - f) * 1.32, s * (a * f - (1 - f) * 0.45), 'YZX'); w.scale.set(s * (0.6 + 0.4 * f), 1, 1); }); g.pose(0, 0); return g;
+  g.pose = (f, a) => ws.forEach((w, k) => { w.visible = f > 0.25; both.visible = !w.visible; const s = k ? -1 : 1; w.rotation.set(0, s * (1 - f) * 1.32, s * (a * f - (1 - f) * 0.45), 'YZX'); w.scale.set(s * (0.6 + 0.4 * f), 1, 1); }); g.pose(0, 0); return g;
 }
 
 export class Birds {
@@ -63,9 +70,9 @@ export class Birds {
         const yaw = Math.atan2(b.vel.x, b.vel.z), turn = Math.atan2(Math.sin(yaw - b.yaw), Math.cos(yaw - b.yaw)); b.yaw += turn * Math.min(1, dt * 6); b.f = Math.min(1, b.f + dt * 6); b.bank = (b.bank ?? 0) + (turn * 1.4 - (b.bank ?? 0)) * Math.min(1, dt * 4); o.rotation.set(-Math.atan2(b.vel.y, k.speed) * 0.7, b.yaw, Math.max(-0.8, Math.min(0.8, -b.bank)), 'YXZ'); o.in.rotation.x = 0; o.head.rotation.y = 0;
         if (Math.hypot(pos.x - h.x, pos.z - h.z) > 60) { this.aim(b, true); if (b.kind !== 'crow') pos.copy(b.to); }
       }
-      const glide = b.kind !== 'song' && b.vel.y < 0.4 && Math.sin(time * 0.7 + b.ph) > 0.1 && !b.land; b.w = (b.w ?? b.ph) + dt * k.flap * (glide ? 0.12 : 1); o.pose(b.f, glide ? 0.14 + Math.sin(time * 2 + b.ph) * 0.06 : 0.15 + Math.sin(b.w) * 0.85); o.visible = pos.distanceTo(cam) < 95;
+      const glide = b.kind !== 'song' && b.vel.y < 0.4 && Math.sin(time * 0.7 + b.ph) > 0.1 && !b.land; b.w = (b.w ?? b.ph) + dt * k.flap * (glide ? 0.12 : 1); o.pose(b.f, glide ? 0.14 + Math.sin(time * 2 + b.ph) * 0.06 : 0.15 + Math.sin(b.w) * 0.85); o.visible = pos.distanceTo(cam) < 70;
     }
     if (this.pet) { const n = (this.keeper ??= this.g.npcs.find((x) => x.id === 'ynudu')), p = this.pet; p.visible = !!n?.rig.group.visible; if (p.visible) { n.rig.b.armL.getWorldPosition(p.position); p.position.y += 0.075; p.position.x -= Math.cos(n.yaw) * 0.035; p.position.z += Math.sin(n.yaw) * 0.035; p.rotation.y = n.yaw + 0.25; p.head.rotation.y = Math.round(Math.sin(time * 0.8) * 1.5) * 0.45; p.in.rotation.x = Math.sin(time * 2.1) * 0.03; const f = Math.max(0, Math.sin(time * 0.37) * 12 - 11.2); p.pose(f, Math.sin(time * 26) * 0.6); } if (n && n.pos.distanceTo(h) < 9 && (this.coo -= dt) < 0) { this.coo = 20 + R() * 35; this.g.audio.play('coo', n.pos, 0.8); } }
   }
-  dispose() { for (const o of [...this.list.map((b) => b.o), this.pet]) if (o) { this.scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); } this.list = []; this.pet = null; }
+  dispose() { for (const o of [...this.list.map((b) => b.o), this.pet]) if (o) { this.scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); }); } this.list = []; this.pet = null; }
 }

@@ -12,7 +12,7 @@ export class Homes {
   reach(n) { return (n.home ?? null) === (this.now?.c.id ?? null); }
   /** Zámok na dverách sa páči rovnako ako komora. */
   door(h) { const g = this.g; g.treasure.pick({ c: { hard: h.c.locked }, x: h.outside.x, z: h.outside.z, onOpen: () => { h.unlock(); g.usedProps[`zamok:${h.c.id}`] = true; g.audio.play('gate', h.outside, 0.4); g.bus.emit('home:unlocked', { home: h.c.id }); g.save(); } }); }
-  solid(p) { for (const h of this.list) if (h.solid(p)) return true; return false; }
+  solid(p) { const L = this.list; for (let i = 0; i < L.length; i++) if (L[i].solid(p)) return true; return false; }
   near(t) {
     const h = this.now, g = this.g; for (const q of this.list) if (q.locked && q.shown) { const d = dist2(g.hero.pos, q.outside); if (d < 2) t(d, { label: `Zamknuté. Odomknúť šperhákom (${g.bag.picks})`, go: () => this.door(q) }); }
     if (!h?.c.label || g.fighting || g.usedProps[`dom:${h.c.id}`]) return; const d = dist2(g.hero.pos, h); if (d < 2.6) t(d * 0.6, { label: h.c.label, go: () => this.act(h) });

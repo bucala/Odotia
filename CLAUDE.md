@@ -84,6 +84,11 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 3. **Podsvetie hradu (10 % hry)**
    * Finálna/tajná oblasť, dungeony, stretnutie s Bistuskom a Smilenusom.
 
+Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presný zoznam je v `src/data/zones.json`:
+* **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
+* **Pivnica Katovho domu** (`pivnica`), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
+* **Sieň šepotu** (`ticho`): súboj s Tmarom. **Kráľovská svadba** (`svadba`): záver príbehu.
+
 ---
 
 ## 4. Požiadavky na UI / HUD
@@ -106,3 +111,25 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 1. Oddeluj dáta postáv (stats, abilities, cooldowns) do konfiguračných súborov (napr. JSON alebo dátové štruktúry), aby sa dali ľahko ladiť.
 2. Vytvor spoločné rozhranie (interface/base class) pre `Character`, kde bude implementovaný systém 3 klasických útokov, 1 bonusovej ability, 1 obrany a 1 super útoku.
 3. Implementuj systém dialógov a questov tak, aby sa dal ľahko napojiť na udalosti (triggers) v jednotlivých zónach mapy.
+4. Texty hry, komentáre a commity sú po slovensky.
+5. **Zmena textu príbehu = zmena dabingu.** Nahrávka patrí ku konkrétnemu zneniu repliky. Postup je v `README.md` (časť Dabing), hlasy v `tools/dabing/obsadenie.json`. `npm test` upozorní na repliku bez nahrávky.
+
+---
+
+## 7. Štruktúra kódu
+* `src/Game.js` spája všetko dokopy: krok hry, kreslenie, prechody medzi oblasťami, ukladanie.
+* `src/data/` údaje (postavy, úlohy, dialógy, oblasti, konce), `src/quests/` príbeh a jednotlivé príhody, `src/combat/` boj, `src/world/` oblasti a kolízie, `src/render/` postavy a grafika, `src/ui/` obrazovky, `src/core/` zvuk, ovládanie, ukladanie, prihlásenie a aktualizácie.
+* Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj.
+* Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
+
+## 8. Testy a vydanie
+* `npm test` skúša údaje, boj, príbeh a ukladanie. `npm run test:hra` spustí hru v prehliadači (asi minúta, potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
+* Web beží z priečinka `docs/` vo vetve `main`. Pred odoslaním spusti `npm run release`; `docs/` ručne neupravuj a `docs/obrazky` nemaž.
+* Kvalitu grafiky (ultra, vysoká, stredná, nízka) určuje `src/render/gfx.js`. Každú zmenu vzhľadu pozri aj na nízkej a na šírke telefónu.
+
+## 9. Pravidlá aktualizácií (rozohratá hra je svätá)
+* Aktualizácia nesmie hráča odhlásiť ani prerušiť. Ohlási sa iba malým tlačidlom.
+* Nemeň kľúče v `localStorage` a `sessionStorage` ani Client ID.
+* Pri zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny.json` a obnov `tests/stav.json`. Zmena tvaru uloženej hry patrí do `STEPS` v `src/core/prenos.js`.
+* Ukladanie počíta s viacerými otvorenými kartami a plným úložiskom (`src/core/saves.js`). Novšieho postupu z inej karty sa hra bez súhlasu hráča nedotkne.
+* Neoslabuj ochranu stránky (CSP v `index.html`): žiadne cudzie skripty, wasm ani tajné údaje v repozitári.

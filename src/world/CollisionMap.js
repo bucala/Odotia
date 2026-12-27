@@ -1,7 +1,8 @@
 import { clamp, dist2 } from '../core/math.js';
 
-const CELL = 8;
+const CELL = 8, NONE = Object.freeze([]), L = [0, 0, 0, 0], Q = { x: 0, z: 0 };
 
+// `L` a `Q` sú spoločné pracovné polia: tieto funkcie bežia tisíckrát za snímku a nemajú vytvárať odpad.
 /** Kolízie v rovine XZ. Kruh: {x,z,r,h}; kváder: {x,z,hx,hz,rot,h}. `team` prepúšťa vlastnú stranu. */
 export class CollisionMap {
   constructor({ bounds, height = () => 0 }) { this.bounds = bounds; this.heightAt = height; this.grid = new Map(); this.statics = []; this.dynamic = []; }
@@ -16,15 +17,15 @@ export class CollisionMap {
     return col;
   }
   removeStatic(col) { this.statics = this.statics.filter((c) => c !== col); for (const [k, l] of this.grid) this.grid.set(k, l.filter((c) => c !== col)); }
-  near(x, z) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? []; }
+  near(x, z) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? NONE; }
   /** Vo veži s točitými schodmi je nad sebou viac výšok, rozhodne tá, na ktorej postava práve stojí. */
   ground(p) { p.y = this.tower?.has(p) ? this.tower.floor(p) : this.heightAt(p.x, p.z); return p; }
 
   resolve(p, r, team) {
     if (this.tower?.resolve(p, r)) return p;
     for (let it = 0; it < 2; it++) {
-      for (const c of this.near(p.x, p.z)) if (!c.veza) push(p, r, c);
-      for (const c of this.dynamic) if (c.team !== team) push(p, r, c);
+      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza) push(p, r, N[i]);
+      for (let i = 0; i < D.length; i++) if (D[i].team !== team) push(p, r, D[i]);
     }
     const b = this.bounds;
     if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { p.x *= R / d; p.z *= R / d; } }
@@ -45,18 +46,18 @@ export class CollisionMap {
   }
 
   solidAt(p, team) {
-    const base = this.heightAt(p.x, p.z);
-    for (const c of this.near(p.x, p.z)) if (p.y - (c.y ?? base) < c.h && inside(p.x, p.z, c, 0)) return true;
+    const base = this.heightAt(p.x, p.z), N = this.near(p.x, p.z);
+    for (let i = 0; i < N.length; i++) { const c = N[i]; if (p.y - (c.y ?? base) < c.h && inside(p.x, p.z, c, 0)) return true; }
     for (const c of this.dynamic) if (c.team !== team && p.y - c.y < c.h && inside(p.x, p.z, c, 0.15)) return true;
     return false;
   }
 
   blocked(p, yaw, dist, r, team) {
-    const s = Math.sin(yaw), k = Math.cos(yaw), q = { x: 0, z: 0 };
+    const s = Math.sin(yaw), k = Math.cos(yaw), q = Q;
     for (let d = 0.6; d <= dist; d += 0.7) {
       q.x = p.x + s * d; q.z = p.z + k * d;
-      for (const c of this.near(q.x, q.z)) if (inside(q.x, q.z, c, r)) return true;
-      for (const c of this.dynamic) if (c.team !== team && inside(q.x, q.z, c, r)) return true;
+      const N = this.near(q.x, q.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (inside(q.x, q.z, N[i], r)) return true;
+      for (let i = 0; i < D.length; i++) if (D[i].team !== team && inside(q.x, q.z, D[i], r)) return true;
       if (this.bounds.walk) { const o = { ...q }; this.clampWalk(o, r, this.bounds.walk); if (Math.abs(o.x - q.x) + Math.abs(o.z - q.z) > 0.01) return true; }
     }
     return false;
@@ -64,19 +65,19 @@ export class CollisionMap {
 
   rayBlocked(a, b) {
     const d = dist2(a, b), n = Math.ceil(d / 0.8);
-    for (let i = 1; i < n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; for (const c of this.near(x, z)) if (c.h > 1.4 && inside(x, z, c, 0)) return true; }
+    for (let i = 1; i < n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; const N = this.near(x, z); for (let j = 0; j < N.length; j++) if (N[j].h > 1.4 && inside(x, z, N[j], 0)) return true; }
     return false;
   }
 }
 
-function local(px, pz, c) { const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = px - c.x, dz = pz - c.z; return [dx * k - dz * s, dx * s + dz * k, s, k]; }
+function local(px, pz, c) { const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = px - c.x, dz = pz - c.z; L[0] = dx * k - dz * s; L[1] = dx * s + dz * k; L[2] = s; L[3] = k; return L; }
 export function inside(px, pz, c, r) {
   if (c.r !== undefined) return Math.hypot(px - c.x, pz - c.z) < c.r + r;
-  const [lx, lz] = local(px, pz, c); return Math.abs(lx) < c.hx + r && Math.abs(lz) < c.hz + r;
+  local(px, pz, c); return Math.abs(L[0]) < c.hx + r && Math.abs(L[1]) < c.hz + r;
 }
 function push(p, r, c) {
   if (c.r !== undefined) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), R = c.r + r; if (d < R) { const k = d > 1e-4 ? R / d : 0; p.x = c.x + (k ? dx * k : R); p.z = c.z + (k ? dz * k : 0); } return; }
-  const [lx, lz, s, k] = local(p.x, p.z, c);
+  local(p.x, p.z, c); const lx = L[0], lz = L[1], s = L[2], k = L[3];
   const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let nx = lx, nz = lz;
   if (qx === lx && qz === lz) { const ex = c.hx - Math.abs(lx), ez = c.hz - Math.abs(lz); if (ex < ez) nx = Math.sign(lx || 1) * (c.hx + r); else nz = Math.sign(lz || 1) * (c.hz + r); }
   else { const dx = lx - qx, dz = lz - qz, d = Math.hypot(dx, dz); if (d >= r) return; nx = qx + dx / d * r; nz = qz + dz / d * r; }

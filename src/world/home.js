@@ -221,6 +221,7 @@ export function makeHome(c, map, scene, lights) {
   let live = null, bar = null, swing = 0, hidden = false; const [ex, ez] = W(dx, d / 2 + 1.7), spot = W(...(c.spot ?? [0, 0]).map((v, i) => v * (i ? Z : X)));
   /** Skutočný dom vznikne, až keď je hrdina blízko; geometriu má spoločnú s ostatnými rovnakými. */
   const build = () => { const g = new THREE.Group(), hat = m.hat.clone(), door = new THREE.Group(); g.add(m.shell.clone(), m.room.clone(), hat, door); door.add(m.door.clone()); door.position.set(m.hinge[0], 0, m.hinge[1]); g.position.set(x, y, z); g.rotation.y = yaw; scene.add(g); scene.dispatchEvent({ type: 'pribudlo', root: g }); return { g, hat, door, skins: hat.children.map((o) => o.material) }; };
+  const [px, pz] = c.pos, sin = Math.sin(c.pos[2] * RAD), cos = Math.cos(c.pos[2] * RAD);
   const home = {
     c, x: spot[0], z: spot[1], x0: x, z0: z, mould: m, matrix, slots: [], outside: { x: ex, z: ez }, inside: false, shown: false, locked: !!c.locked, seat: (i) => { const [a, b] = W(dx + (i - 0.5) * 1.5, d / 2 + 1.9 + (i % 2) * 0.4); return { x: a, z: b }; }, porch: () => { const [a, b] = W(dx, Z - 0.8); return { x: a, z: b }; },
     show(on) { if (on === this.shown) return; this.shown = on; if (on) live ??= build(); if (live) live.g.visible = on; Street.hide(this, on); for (const l of lamps) l.off = !on; },
@@ -232,7 +233,10 @@ export function makeHome(c, map, scene, lights) {
       const hide = this.inside || (!m.tall && hidden && out < 3); if (hide !== hidden) { hidden = hide; live.hat.children.forEach((o, i) => { o.material = hide ? GHOST : live.skins[i]; o.receiveShadow = !hide; }); for (const q of walls) q.h = hide && !m.tall ? H0 : top; } return want === 1 && was < 0.02;
     },
     /** Pre kameru je dom, v ktorom hrdina nie je, plný. */
-    solid(p) { if (hidden && m.tall) { const [lx, lz] = local(c, p.x, p.z), ax = Math.abs(lx); return ax > X - 0.25 || Math.abs(lz) > Z - 0.25 || (lz < 2.3 - Z && ax > X - 0.3 - (2.3 - Z - lz)) || p.y > y + 4.6 + 2.6 * (1 - ax / X); } if (hidden || p.y > y + top + 2) return false; const [lx, lz] = local(c, p.x, p.z); return Math.abs(lx) < w / 2 && Math.abs(lz) < d / 2; },
+    solid(p) {
+      if (hidden && !m.tall) return false; if (!hidden && p.y > y + top + 2) return false; const ox = p.x - px, oz = p.z - pz, lx = ox * cos - oz * sin, lz = ox * sin + oz * cos, ax = Math.abs(lx); // bez pomocných polí, kamera sa pýta stokrát za snímku
+      if (hidden) return ax > X - 0.25 || Math.abs(lz) > Z - 0.25 || (lz < 2.3 - Z && ax > X - 0.3 - (2.3 - Z - lz)) || p.y > y + 4.6 + 2.6 * (1 - ax / X); return ax < w / 2 && Math.abs(lz) < d / 2;
+    },
     remove() { if (live) scene.remove(live.g); },
   };
   if (home.locked) { const [a, b] = W(dx, d / 2 - WALL / 2); bar = map.add({ x: a, z: b, hx: open, hz: WALL / 2 + 0.05, rot: yaw, h: 2.2 }); } return home;

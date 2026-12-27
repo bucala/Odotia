@@ -1,0 +1,46 @@
+/** Skúška v skutočnom prehliadači: `npm run test:hra`. Potrebuje Playwright s Chromiom; ak nie je v projekte, použije ten zo systému. */
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'vite';
+
+// Dve nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet` alebo `… postup`.
+const part = process.argv[2]; if (!part) { const all = ['svet', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
+
+const need = createRequire(import.meta.url), load = () => { try { return need('playwright'); } catch { return need(`${execFileSync('npm', ['root', '-g']).toString().trim()}/playwright`); } };
+const server = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await server.listen(); const url = `http://localhost:${server.httpServer.address().port}/`;
+const browser = await load().chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] }), bad = [], t0 = Date.now();
+const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
+const open = async () => { const p = await ctx.newPage(); p.on('pageerror', (e) => bad.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.odotia?.state === 'menu', null, { timeout: 40000 }); return p; };
+/** Hra bez čakania na efekty: snímky sa púšťajú ručne, aby výsledok nezávisel od rýchlosti stroja. */
+const start = (p, o) => p.evaluate(async (o) => { const g = odotia; g.fast = true; g.setQuality('low'); g.loop = () => {}; g.hud.toast = (a, b) => (window.toasts ??= []).push(b); await g.begin({ side: {}, flags: {}, hero: 'gadin', ...o }); for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); }, o);
+const kept = (p) => p.evaluate(() => JSON.parse(localStorage['odotia-hraci-v1']).list[0].save), hide = (p, on) => p.evaluate((on) => { Object.defineProperty(document, 'hidden', { value: on, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+const check = async (name, fn) => { const t = Date.now(); try { await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.log(`ZLE  ${name}\n     ${e.message}`); } };
+
+/** Skúška oblastí nepotrebuje veľké povrchy; softvérová karta by ich nahrávala minúty. */
+const TINY = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvA8AAAAdQwAL2v/+BiOh/AAA=', 'base64'); if (part === 'svet') await ctx.route(/\.webp$/, (r) => r.fulfill({ contentType: 'image/webp', body: TINY }));
+const p = await open(); await start(p, { zone: 'mesto', step: 20 });
+if (part === 'svet') {
+await p.addStyleTag({ content: 'body { display: none !important; }' }); // bez grafickej karty by skladanie stránky trvalo dlhšie než celá skúška; hra kreslí do pamäte
+await check('každá oblasť sa postaví, vykreslí a chvíľu beží', async () => {
+  const r = {}; for (const z of await p.evaluate(() => Object.keys(odotia.data.zones))) r[z] = await p.evaluate(async (z) => { const g = odotia; g.setZone(z); g.scale = 0.3; g.resize(); for (let i = 0; i < 20; i++) g.advance(1 / 30); g.renderer.info.reset(); g.renderer.render(g.scene, g.camera); const out = [g.renderer.info.render.triangles, Number.isFinite(g.hero.pos.y)]; gc(); await new Promise((r) => setTimeout(r, 50)); return out; }, z); // medzi oblasťami musí prehliadač dostať priestor na upratanie
+  for (const [z, [n, ok]] of Object.entries(r)) assert.ok(n > 1000 && ok, `${z}: ${n} trojuholníkov`);
+});
+await check('opakované prechody nehromadia materiály ani pamäť', async () => {
+  const cdp = await ctx.newCDPSession(p), r = []; for (let i = 0; i < 3; i++) { const n = await p.evaluate(async () => { const g = odotia; for (const z of ['hrad', 'mesto']) { g.setZone(z); gc(); await new Promise((r) => setTimeout(r, 50)); } return [...g.skins.users.values()].reduce((s, u) => s + u.size, 0); }); const m = await cdp.send('Runtime.getHeapUsage'); r.push([n, (m.usedSize + m.backingStorageSize) / 1048576]); }
+  assert.equal(r[0][0], r[2][0], r.join()); assert.ok(r[2][1] - r[0][1] < 25, `pamäť v MB: ${r.map((x) => x[1].toFixed(0))}`);
+});
+await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
+} else {
+await check('odchod z karty uloží aj rozrobený postup', async () => {
+  await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); odotia.bag.coins += 7; odotia.state = 'play'; }); const was = (await kept(p)).bag.coins; await hide(p, true); assert.equal((await kept(p)).bag.coins, was + 7); assert.equal(await p.evaluate(() => odotia.state), 'pause'); await hide(p, false); await p.evaluate(() => odotia.resume());
+});
+await check('počas rozhovoru sa neukladá polovica udalosti', async () => { const r = await p.evaluate(() => { const g = odotia; g.dialogue.play(Object.keys(g.data.dialogues)[0]); const calm = g.calm; for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); return calm; }); assert.equal(r, false); });
+await check('druhá karta neprepíše novší postup a hráč si vyberie', async () => {
+  await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); const q = await open(); await start(q, { zone: 'hrad', step: 30 }); await q.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); assert.equal((await kept(q)).step, 30);
+  await p.evaluate(() => { odotia.toasts = 0; odotia.save(); }); assert.equal((await kept(p)).step, 30, 'staršia karta prepísala novší postup'); await p.evaluate(() => { odotia.state = 'play'; odotia.pause(); }); assert.match(await p.locator('.newver').innerText(), /v inej karte/); await p.locator('[data-a=mine]').click(); assert.equal((await kept(p)).step, 20); assert.equal(await p.locator('.newver').count(), 0); await p.evaluate(() => odotia.resume()); await q.close({ runBeforeUnload: false });
+});
+await check('plné úložisko hráča hneď upozorní', async () => { const r = await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('plné'); }; toasts.length = 0; odotia.save(); odotia.save(); Storage.prototype.setItem = f; const l = [...toasts]; odotia.save(); return [l, odotia.unsaved]; }); assert.deepEqual(r, [['Postup sa nedá uložiť'], null]); });
+}
+await check('v konzole nie je žiadna chyba', async () => assert.deepEqual(bad, []));
+console.log(`Spolu ${((Date.now() - t0) / 1000).toFixed(0)} s`); await browser.close(); await server.close(); process.exit();

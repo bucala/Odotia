@@ -26,7 +26,8 @@ import { Jester } from './quests/Jester.js';
 import { Romance } from './quests/Romance.js';
 import { Shadow } from './quests/Shadow.js';
 import { Wedding } from './quests/Wedding.js';
-import { Saves } from './core/saves.js';
+import { KEY, Saves } from './core/saves.js';
+import { Errors } from './core/chyby.js';
 import { transfer } from './core/prenos.js';
 import { Update } from './core/update.js';
 import { Cloud } from './core/cloud.js';
@@ -36,7 +37,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import * as data from './data/index.js';
 import { EventBus } from './core/EventBus.js';
 import { Input } from './core/Input.js';
@@ -85,21 +85,24 @@ const storage = () => { try { return localStorage; } catch { return null; } };
 const ASIDE = new Set(['baziny', 'mraz']);
 /** Kto pri činnosti sedí, ten sa za hrdinom neotáča ani nevstane. */
 const SEATED = new Set(['sit', 'toast', 'play', 'knit', 'weep', 'sleep']);
-const GRADE = { uniforms: { tDiffuse: { value: null }, uV: { value: 0.32 } }, vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse; uniform float uV; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06); c+=vec3(-.012,.0,.022)*(1.-l)+vec3(.018,.006,-.012)*l; float d=length((vUv-.5)*vec2(1.05,1.)); c*=1.-uV*smoothstep(.32,.8,d); gl_FragColor=vec4(c,1.);}' };
+/** Farebné doladenie a tmavšie okraje: robí ich rovno posledný krok, ktorý prevádza farby pre obrazovku. */
+const GRADE = 'vec3 c=gl_FragColor.rgb; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06); c+=vec3(-.012,.0,.022)*(1.-l)+vec3(.018,.006,-.012)*l; float d=length((vUv-.5)*vec2(1.05,1.)); c*=1.-.32*smoothstep(.32,.8,d); gl_FragColor=vec4(c,1.); }';
+const finish = () => { const p = new OutputPass(), m = p.material, i = m.fragmentShader.lastIndexOf('}'); m.fragmentShader = m.fragmentShader.slice(0, i) + GRADE; return p; };
 
 /** Plynulé sledovanie pohybujúceho sa cieľa. Odstup závisí iba od rýchlosti, nie od dĺžky snímky, takže nerovnaké snímky obrazom nemyknú. */
 function follow(v, from, to, k, dt) { if (dt <= 0) return; const e = Math.exp(-k * dt), q = 1 / (k * dt); for (const a of ['x', 'y', 'z']) { const lag = (to[a] - from[a]) * q; v[a] = to[a] - lag + (v[a] - from[a] + lag) * e; } }
 export class Game {
   constructor(canvas) {
-    this.data = data; this.canvas = canvas; canvas.tabIndex = 0;
+    this.data = data; this.errors = new Errors(); this.canvas = canvas; canvas.tabIndex = 0;
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     this.skins = new Skins(r); this.meshes = new Meshes(); this.scene = new THREE.Scene(); this.scene.addEventListener('pribudlo', (e) => this.adopt(e.root)); this.camera = new THREE.PerspectiveCamera(58, 1, 0.1, 2200); this.input = new Input(canvas); this.env = new Environment(this.scene, r, { shadow: this.input.touch ? 1024 : 2048 }); this.audio = new Audio(); this.bus = new EventBus();
-    this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) t.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(GRADE));
+    this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); const [flat, world] = [this.composer.renderTarget1, this.composer.renderTarget2]; world.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); flat.samples = 0; flat.depthBuffer = false; /* hrany sa vyhladzujú iba tam, kam sa kreslí svet; efekty už hrany nemajú */ this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(finish());
     this.fx = new FX(this.scene, { sound: (n, p) => this.audio.play(n, p), text: (c, t, k) => this.hud.text(c, t, k) });
     this.fx.camera = this.camera; if (this.input.touch) this.fx.density = 0.55; this.lamps = Array.from({ length: this.input.touch ? 3 : 5 }, () => { const l = new THREE.PointLight('#ff9a4a', 0, 17, 1.7); this.scene.add(l); return l; });
-    this.prefs = loadPrefs(); this.quality = this.prefs.quality ?? 'auto'; this.audio.levels = levelsFrom(this.prefs.levels); this.look = { speed: 1, shake: 1, flip: false, subs: true, ...this.prefs.play }; this.gfx = { ...GFX.high }; this.gate = new Gate(r.getContext()); this.tempo = new Tempo(this.prefs.fps ?? 'auto', this.prefs.auto?.cap ?? 120); this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.menuRigs = []; this.menuFocus = null; this.treasure = new Treasure(this); this.witch = new Witch(this); this.traders = new Traders(this); this.quirks = new Quirks(this); this.road = new Road(this); this.unicorn = new Unicorn(this); this.farm = new Farm(this); this.wild = new Wild(this); this.horse = new Horse(this); this.thief = new Thief(this); this.homes = new Homes(this); this.abyss = new Abyss(this); this.yeti = new Yeti(this); this.jester = new Jester(this); this.romance = new Romance(this); this.shadow = new Shadow(this); this.wedding = new Wedding(this); this.band = new Band(this); this.church = new Church(this); this.kat = new Kat(this); this.veza = new Veza(this); this.beggar = new Beggar(this); this.saves = new Saves(storage(), { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: data.quests.main.map((q) => q.id), version: data.zmeny.verzia, transfer: (s) => transfer(s, data) }); this.cloud = new Cloud(data.cloud, this.saves); this.saves.onWrite = () => this.cloud.nudge();
+    this.prefs = loadPrefs(); this.quality = this.prefs.quality ?? 'auto'; this.audio.levels = levelsFrom(this.prefs.levels); this.look = { speed: 1, shake: 1, flip: false, subs: true, ...this.prefs.play }; this.gfx = { ...GFX.high }; this.gate = new Gate(r.getContext()); this.tempo = new Tempo(this.prefs.fps ?? 'auto', this.prefs.auto?.cap ?? 120); this.portraits = {}; this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.dying = []; this.state = 'boot'; this.camYaw = Math.PI; this.camPitch = 0.22; this.camDist = 5; this.zoom = 5.4; this.camPos = new THREE.Vector3(); this.time = 0; this.shot = 0; this.menuRigs = []; this.menuFocus = null; this.treasure = new Treasure(this); this.witch = new Witch(this); this.traders = new Traders(this); this.quirks = new Quirks(this); this.road = new Road(this); this.unicorn = new Unicorn(this); this.farm = new Farm(this); this.wild = new Wild(this); this.horse = new Horse(this); this.thief = new Thief(this); this.homes = new Homes(this); this.abyss = new Abyss(this); this.yeti = new Yeti(this); this.jester = new Jester(this); this.romance = new Romance(this); this.shadow = new Shadow(this); this.wedding = new Wedding(this); this.band = new Band(this); this.church = new Church(this); this.kat = new Kat(this); this.veza = new Veza(this); this.beggar = new Beggar(this); this.saves = new Saves(storage(), { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: data.quests.main.map((q) => q.id), version: data.zmeny.verzia, transfer: (s) => transfer(s, data) }); this.cloud = new Cloud(data.cloud, this.saves); this.saves.onWrite = () => this.cloud.nudge();
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 14, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vY; void main(){vY=position.y/26.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float vY; void main(){ float a=pow(1.-vY,2.)*.34; gl_FragColor=vec4(vec3(1.,.78,.34)*a,a);}' })); this.beam.visible = false; this.scene.add(this.beam);
-    this.reset(); this.pad = new Pad(this); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.setQuality(this.quality); addEventListener('pointerdown', (e) => this.menuPoke(e)); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); });
+    this.reset(); this.pad = new Pad(this); this.hud = new Hud(this); this.bindInput(); addEventListener('resize', () => this.resize()); this.setQuality(this.quality); addEventListener('pointerdown', (e) => this.menuPoke(e)); document.addEventListener('visibilitychange', () => { if (!document.hidden) return; this.keep(); if (this.state === 'play') this.pause(); }, true); addEventListener('pagehide', () => this.keep()); setInterval(() => { if (this.state === 'play') this.keep(); }, 60000);
+    addEventListener('storage', (e) => { if (e.key !== KEY) return; if (this.saves.refresh() && document.querySelector('.titlepage')) Screens.title(this); });
     this.update = new Update({ prepare: () => this.beforeUpdate(), show: () => Screens.updateReady(this) });
     this.renderer.domElement.addEventListener('webglcontextlost', () => { const lower = { ultra: 'high', high: 'medium', custom: 'medium', medium: 'low' }[this.quality]; if (document.hidden) return; if (lower) this.savePrefs({ quality: lower }); else if (this.quality === 'auto') this.savePrefs({ auto: { cap: 60, ...this.prefs.auto, level: 'low', scale: 0.6 } }); }); // grafická karta to neuniesla: po obnovení začne hra na nižšej úrovni
     this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // telefón po uspaní zahodí grafickú pamäť; postup je uložený
@@ -187,7 +190,7 @@ export class Game {
   async settled(max = 7000) { this.waiting = true; try { await Promise.race([this.ready, wait(max)]); } finally { this.waiting = false; this.last = undefined; } }
   /** Preloží shadery pre výstup, do ktorého sa bude naozaj kresliť, vrátane efektov, ktoré ešte nikto nevyvolal. */
   warm() {
-    const R = this.renderer; if (this.usePost) R.setRenderTarget(this.composer.renderTarget1); const go = () => R.compile(this.scene, this.camera); if (this.hero) this.fx.rehearse(go); else go();
+    const R = this.renderer; if (this.usePost) R.setRenderTarget(this.composer.renderTarget2); const go = () => R.compile(this.scene, this.camera); if (this.hero) this.fx.rehearse(go); else go();
     const D = this.hero?.def, f = D?.forms?.[D.abilities.super?.form]?.model; if (f) { const d = makeRig(f), S = this.camera; this.scene.add(d.group); d.group.position.copy(this.hero.pos); d.group.updateMatrixWorld(true); R.compile(d.group, S, this.scene); const rt = (this.tiny ??= new THREE.WebGLRenderTarget(8, 8)); R.setRenderTarget(rt); R.render(this.scene, S); this.scene.remove(d.group); d.dispose(); } R.setRenderTarget(null); this.last = performance.now();
   }
   setZone(id, pos) {
@@ -237,13 +240,19 @@ export class Game {
   askAgain() { const id = data.quests.main[this.quests.step - 1]?.onComplete?.find((a) => a.do === 'dialogue')?.id; if (id && this.zone.id !== this.quests.current?.zone && /"do":"(travel|ending)"/.test(JSON.stringify(data.dialogues[id]))) this.dialogue.play(id); }
   snapshot(zone = this.zone?.id) { return structuredClone({ v: data.zmeny.verzia, done: data.quests.main.slice(0, this.quests.step).map((q) => q.id), hero: this.hero.id, zone, step: this.quests.step, quest: this.quests.current?.id, side: this.quests.side, prog: this.prog, hope: this.hope, flags: this.flags, perks: this.perks, usedProps: this.usedProps, life: this.life, triggers: this.triggers.done, bag: this.bag.save(), level: this.prog.level }); }
   /** Po poslednom súboji sa k uloženej hre pribalí aj stav pred ním, aby sa dal vybrať iný koniec. */
-  save(zone = this.zone?.id) { if (!this.hero || !zone || this.state === 'end') return; const s = this.snapshot(zone); if (this.back && this.quests.step > data.stepOf('f_tmar')) s.back = this.back; this.saves.write(s); }
+  save(zone = this.zone?.id) { if (!this.hero || !zone || this.state === 'end') return; const s = this.snapshot(zone); if (this.back && this.quests.step > data.stepOf('f_tmar')) s.back = this.back; if (this.saves.write(s)) { this.unsaved = null; return; } this.warnSave(); }
+  /** Postup sa nezapísal. Hráč to musí vedieť hneď, nie až po zatvorení hry; v pauze nájde, čo s tým. */
+  warnSave() { const why = this.saves.clash ? 'clash' : 'full'; if (this.unsaved === why) return; this.unsaved = why; this.hud.toast(why === 'clash' ? 'Otvor pauzu a vyber si' : 'Otvor pauzu a hru si exportuj', why === 'clash' ? 'Tohto hráča si hral aj v inej karte' : 'Postup sa nedá uložiť'); }
+  /** Smie sa hra uložiť práve teraz? Uprostred rozhovoru, odmeny za úlohu, presunu, finále ani v priepasti nie: uložila by sa len polovica udalosti. */
+  get calm() { return !!this.hero && ['play', 'pause'].includes(this.state) && !this.dialogue.active && !this.quests.busy && !this.moving && !this.flags.final && !this.abyss.here; }
+  /** Tiché uloženie pri odchode z karty a raz za minútu: telefón môže hru na pozadí kedykoľvek zavrieť. */
+  keep() { if (this.calm && this.unsaved !== 'clash') this.save(); }
   /** Uložená hra daného hráča pripravená na spustenie v tejto verzii. Poradie úloh sa medzi verziami mení, rozhoduje preto ich id. */
   savedGame(s = this.saves.read()) { return transfer(s, data)?.save ?? null; }
   /** Vybraný hráč má postup z novšej verzie, než je táto otvorená stránka. */
   get outdated() { return !!transfer(this.saves.read(), data)?.newer; }
   /** Pred aktualizáciou uloží postup a pošle ho na Disk. Rozbehnuté finále a priepasť sa ukladajú iba na svojich miestach. */
-  async beforeUpdate() { if (this.hero && !this.flags.final && !this.abyss.here) this.save(); if (this.cloud.on && this.cloud.dirty) await this.cloud.sync(); }
+  async beforeUpdate() { this.keep(); if (this.cloud.on && this.cloud.dirty) await this.cloud.sync(); }
   pause() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.settings(this, () => this.resume(), true); } openUpgrades() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); Screens.upgradesScreen(this, () => this.resume()); }
   openBag() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); bagScreen(this, () => this.resume()); }
   openTrader(who) { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); traderScreen(this, who, () => this.resume()); }
@@ -328,7 +337,7 @@ export class Game {
     for (const n of this.npcs) {
       if (!n.path) continue; n.leg ??= 0; n.rest = (n.rest ?? 0) - dt; const [x, z] = n.path[n.leg], dx = x - n.pos.x, dz = z - n.pos.z, d = Math.hypot(dx, dz), near = dist2(n.pos, this.hero.pos); let v = 0;
       if (d < 0.3) { n.leg = (n.leg + 1) % n.path.length; n.rest = n.leg % 2 ? 0 : 2 + Math.random() * 3; } else if (n.rest <= 0 && !n.talking && near > 2.4) { v = n.speed ?? 1.2; n.pos.x += (dx / d) * v * dt; n.pos.z += (dz / d) * v * dt; this.zoneMap.ground(n.pos); n.yaw0 = Math.atan2(dx, dz); }
-      for (const m of this.npcs) { if (m === n) continue; const ax = n.pos.x - m.pos.x, az = n.pos.z - m.pos.z, q = Math.hypot(ax, az); if (q < 0.9 && q > 1e-3) { n.pos.x += (ax / q) * (0.9 - q) * 0.5; n.pos.z += (az / q) * (0.9 - q) * 0.5; this.zoneMap.resolve(n.pos, 0.3); this.zoneMap.ground(n.pos); } }
+      for (const m of this.npcs) { const ax = n.pos.x - m.pos.x, az = n.pos.z - m.pos.z; if (m === n || ax > 0.9 || ax < -0.9 || az > 0.9 || az < -0.9) continue; const q = Math.hypot(ax, az); if (q < 0.9 && q > 1e-3) { n.pos.x += (ax / q) * (0.9 - q) * 0.5; n.pos.z += (az / q) * (0.9 - q) * 0.5; this.zoneMap.resolve(n.pos, 0.3); this.zoneMap.ground(n.pos); } }
       const h = this.hero.pos, hx = h.x - n.pos.x, hz = h.z - n.pos.z, hd = Math.hypot(hx, hz); if (hd < 0.75 && hd > 1e-3) { h.x += (hx / hd) * (0.75 - hd); h.z += (hz / hd) * (0.75 - hd); this.zoneMap.resolve(h, this.hero.radius); }
       n.v = damp(n.v ?? 0, v, 8, dt); n.rig.group.position.copy(n.pos);
     }
@@ -387,7 +396,7 @@ export class Game {
   /** Pohyb prsta prichádza po skokoch, záber ho preto rozloží do niekoľkých snímok. */
   easeLook(L, dt) { const q = (this.lookQ ??= { x: 0, y: 0 }), k = 1 - Math.exp(-(this.input.touch ? 26 : 45) * dt); q.x += L.x; q.y += L.y; const o = { x: q.x * k, y: q.y * k, zoom: L.zoom }; q.x -= o.x; q.y -= o.y; return o; }
   /** Je bod záberu `t` metrov od hrdinu v stene alebo pod zemou? */
-  camHit(look, f, t) { const p = PC.copy(look).addScaledVector(f, t), z = this.zoneMap, g = z.heightAt(p.x, p.z); if (p.y < g + 0.25 || this.homes.solid(p)) return true; const up = this.veza.in; for (const c of z.near(p.x, p.z)) if (c.h > 1.5 && !(up && c.veza) && !(c.r < 0.6) && p.y - g < c.h && inBox(p, c)) return true; for (const c of z.over ?? []) if (p.y - g > c.y0 - 0.2 && p.y - g < c.h && inBox(p, c)) return true; return false; }
+  camHit(look, f, t) { const p = PC.copy(look).addScaledVector(f, t), z = this.zoneMap, g = z.heightAt(p.x, p.z); if (p.y < g + 0.25 || this.homes.solid(p)) return true; const up = this.veza.in; const N = z.near(p.x, p.z), O = z.over; for (let i = 0; i < N.length; i++) { const c = N[i]; if (c.h > 1.5 && !(up && c.veza) && !(c.r < 0.6) && p.y - g < c.h && inBox(p, c)) return true; } if (O) for (let i = 0; i < O.length; i++) { const c = O[i]; if (p.y - g > c.y0 - 0.2 && p.y - g < c.h && inBox(p, c)) return true; } return false; }
   updateCamera(dt) {
     const cam = this.camera, h = this.hero, L = this.easeLook(this.input.takeLook(dt), dt); const dragon = !!h.form; const ls = this.look.speed; this.camYaw -= L.x * 0.0026 * ls; this.camPitch = clamp(this.camPitch + L.y * 0.0022 * ls * (this.look.flip ? -1 : 1), -0.35, 1.15); this.zoom = clamp(this.zoom + L.zoom * 0.5, 3.2, 9);
     let pos, look; const who = this.dialogue.active && this.speaker && (this.npcs.find((n) => n.id === this.speaker) ?? this.combat.chars.find((c) => c.id === this.speaker || c.def.model === this.speaker));
@@ -415,7 +424,7 @@ export class Game {
   cull(who) {
     const cam = this.camera, f = PV.set(0, 0, -1).applyQuaternion(cam.quaternion), fx = f.x, fz = f.z, talk = this.dialogue.active, near = talk ? 1.35 : 0.85; let far = this.gfx.dist;
     const ppm = innerHeight * this.scale / (2 * Math.tan(cam.fov * Math.PI / 360)); const test = (c, g, rig) => { const x = c.pos.x - cam.position.x, z = c.pos.z - cam.position.z, d = Math.hypot(x, z), s = c.scale ?? 1; g.visible = c === who || !((d < near * s && cam.position.y - c.pos.y < 2.4 * s && !c.form && (talk || c !== this.hero || d < 0.6)) || (d > 9 * s && x * fx + z * fz < -4 * s) || d > far); if (g.visible) setLod(rig, talk && d < 5 ? 1e4 : ppm * s / Math.max(0.5, d)); };
-    for (const c of this.combat.chars) if (c.view) { test(c, c.view.group, c.view); if (c.view.kind === 'cat') { const d = c.pos.distanceTo(cam.position), top = this.input.touch && this.quality !== 'custom' ? Math.min(7, this.gfx.fur) : this.gfx.fur; if (!c.view.furs) { c.view.furs = []; c.view.group.traverse((m) => { if (m.geometry?.userData.shells) c.view.furs.push(m.geometry); }); } const n = Math.min(top, d < 2.5 ? 14 : d < 4 ? 8 : d < 7 ? 5 : 3); if (c.view.furN !== n) { c.view.furN = n; for (const g of c.view.furs) { const f = g.userData.shells; g.setDrawRange(0, Math.min(f[0], n) * f[1]); } } } } far = this.gfx.dist * 0.75; for (const n of this.npcs) { test(n, n.rig.group, n.rig); if (!this.homes.sees(n)) n.rig.group.visible = false; } if (this.yeti.on) test(this.yeti.body, this.yeti.rig.group, this.yeti.rig);
+    for (const c of this.combat.chars) if (c.view) { test(c, c.view.group, c.view); if (c.view.kind === 'cat') { const d = c.pos.distanceTo(cam.position), top = this.input.touch && this.quality !== 'custom' ? Math.min(7, this.gfx.fur) : this.gfx.fur; if (!c.view.furs) { c.view.furs = []; c.view.group.traverse((m) => { if (m.geometry?.userData.shells) c.view.furs.push(m.geometry); }); } const n = Math.min(top, d < 2.5 ? 14 : d < 4 ? 8 : d < 7 ? 5 : 3), l = Math.min(3, (d < 2.5 ? 0 : d < 4 ? 1 : d < 7 ? 2 : 3) + (this.gfx.detail ? 0 : 1)), key = n * 4 + l; if (c.view.furN !== key) { c.view.furN = key; for (const g of c.view.furs) { const [N, L] = g.userData.shells; g.setIndex(L[l][0]); g.setDrawRange(0, Math.min(N, n) * L[l][1]); } } } } far = this.gfx.dist * 0.75; for (const n of this.npcs) { test(n, n.rig.group, n.rig); if (!this.homes.sees(n)) n.rig.group.visible = false; } if (this.yeti.on) test(this.yeti.body, this.yeti.rig.group, this.yeti.rig);
   }
   /** Uhol záberu na hovoriaceho, z ktorého nestojí v ceste iná postava ani stena. */
   freeAngle(who, yaw, R) {
@@ -471,10 +480,12 @@ export class Game {
     const ms = clamp(now - (this.last ?? now), 0, 200); this.last = now; const dt = this.tempo.pace(ms) / 1000; if (!this.zone || this.state === 'load') return;
     if (this.hero && this.state !== 'menu') { if (this.state !== 'pause') this.advance(dt); else if (this.show) this.pose(dt); } else this.menuCamera(dt); tickWind(this.time); if (this.noRender) return;
     const sh = this.renderer.shadowMap; sh.autoUpdate = ms > 12 || (this.odd = !this.odd); // nad 80 snímok stačí tiene prekresliť každú druhú
-    if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.composer.render(dt); sh.autoUpdate = true; this.gate.mark(); if (!document.hidden) this.adapt(ms);
+    if (this.usePost === false) this.renderer.render(this.scene, this.camera); else this.compose(dt); sh.autoUpdate = true; if (++this.shot % 3 === 0) this.skins.packer.tick(); this.gate.mark(); if (!document.hidden) this.adapt(ms);
   }
   /** Dlhšia snímka sa dopočíta po menších krokoch, aby hra nestrácala čas a nikto nepreskočil stenu. */
   advance(dt) { const n = Math.ceil(dt / 0.034 - 0.01); for (let i = 0; i < n; i++) { this.step(dt / n); if (!this.hero || !this.zone) return; } this.syncViews(dt); this.updateCamera(dt); this.meshes.update(this.camera.position); this.soundscape(dt); this.fx.listener.copy(this.hero.pos); this.fx.update(dt); this.updateLights(dt, this.hero.pos); this.env.update(dt, this.hero.pos); this.hud.update(dt); }
+  /** Svet sa vždy kreslí do cieľa s vyhladzovaním, preto sa poradie cieľov každú snímku začína odznova. */
+  compose(dt) { const c = this.composer; c.readBuffer = c.renderTarget2; c.writeBuffer = c.renderTarget1; c.render(dt); }
   loop(t) {
     requestAnimationFrame((q) => this.loop(q)); this.pad.poll(Math.min(0.1, (t - (this.lastRaw ?? t)) / 1000)); const T = this.tempo; T.raw(t - (this.lastRaw ?? t)); this.lastRaw = t; if (this.waiting) return;
     if (T.due(t - (this.last ?? 0)) && this.gate.open()) this.frame(t);
