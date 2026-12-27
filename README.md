@@ -331,6 +331,8 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 
 Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá. V pauze na karte *Grafika* je aj meranie plynulosti: ukáže snímky za sekundu z posledných chvíľ hrania a či hru brzdí procesor alebo grafická karta. Výsledok sa dá skopírovať, hra ho nikam neposiela.
 
+V úvodnej ponuke je na karte *Grafika* aj **test výkonu**. Asi za dve minúty prejde mesto, hrad, les a podsvetie s dvadsiatimi nepriateľmi a stálymi výbuchmi, v každej oblasti od najvyššej grafiky po najnižšiu. Podľa výsledku nastaví automatickú kvalitu na najkrajší obraz, ktorý drží 60 snímok za sekundu (alebo toľko, koľko si hráč zvolil), a ukáže tabuľku. *Kopírovať výsledok* dá do schránky podrobné čísla na ladenie hry. Uloženej hry sa test nedotkne a nastavenie sa dá jedným tlačidlom vrátiť.
+
 | Sekcia | Čo nastavíš |
 | --- | --- |
 | Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
@@ -345,7 +347,7 @@ Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v
 
 | Kvalita | Pre koho | Čo uvidíš |
 | --- | --- | --- |
-| Automaticky | pre každého | hra sleduje plynulosť a kvalitu si upraví sama |
+| Automaticky | pre každého | hra začne podľa testu výkonu, ak prebehol, sleduje plynulosť a kvalitu si upraví sama |
 | Ultra | silná grafická karta | najväčšie textúry, najostrejšie tiene, najpodrobnejšie postavy |
 | Vysoká | bežný herný počítač | fotografické materiály s reliéfom, podrobné modely, žiara, hmla a tiene |
 | Stredná | starší počítač, novší telefón | menšie textúry a ľahšie modely, bez tieňov a hmly |

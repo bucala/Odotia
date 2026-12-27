@@ -22,11 +22,11 @@ export class Meter {
     if (g >= 0) this.card[this.cards++ % this.card.length] = g; const i = this.n++ % SIZE; this.ms[i] = ms; this.logic[i] = logic; this.draw[i] = draw; this.held[i] = held;
   }
   /** Súhrn posledných dvadsiatich sekúnd, alebo `null`, kým je meraní málo. `tempo` určuje, koľko snímok sa čakalo. */
-  sum(tempo) {
+  sum(tempo, enough = ENOUGH) {
     const L = []; let t = 0, a = 0, b = 0, h = 0, jam = 0; for (let k = 1; k <= Math.min(this.n, SIZE) && t < SPAN; k++) { const i = (this.n - k) % SIZE; L.push(this.ms[i]); t += this.ms[i]; a += this.logic[i]; b += this.draw[i]; h += this.held[i]; if (this.ms[i] > 50) jam++; }
-    if (L.length < ENOUGH) return null; const n = L.length, c = Math.min(this.cards, this.card.length); L.sort((x, y) => x - y); let g = 0; for (let i = 0; i < c; i++) g += this.card[i];
+    if (L.length < enough) return null; const n = L.length, c = Math.min(this.cards, this.card.length); L.sort((x, y) => x - y); let g = 0; for (let i = 0; i < c; i++) g += this.card[i];
     // keď si hra tempo sama znížila, porovnáva sa s tým, ktoré chcela mať
-    const goal = tempo.hold ? Math.min(tempo.hz, tempo.want === 'auto' ? Math.min(120, tempo.cap) : tempo.want) : tempo.real, r = { fps: (n / t) * 1000, low: 1000 / L[Math.min(n - 1, Math.floor(n * 0.99))], goal, logic: a / n, draw: b / n, gpu: c >= 8 ? g / c : null, held: h / n, jam, sec: t / 1000 };
+    const goal = tempo.hold ? Math.min(tempo.hz, tempo.want === 'auto' ? Math.min(120, tempo.cap) : tempo.want) : tempo.real, r = { fps: (n / t) * 1000, low: 1000 / L[Math.min(n - 1, Math.floor(n * 0.99))], p95: L[Math.min(n - 1, Math.floor(n * 0.95))], goal, logic: a / n, draw: b / n, gpu: c >= 8 ? g / c : null, held: h / n, jam, sec: t / 1000 };
     r.why = verdict(r); return r;
   }
   /** Zapamätá si súhrn oblasti a kvality, aby hlásenie obsahovalo všetky, ktorými hráč prešiel. */
