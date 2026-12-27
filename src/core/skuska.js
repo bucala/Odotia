@@ -65,7 +65,7 @@ export class Bench {
   }
   async measure([zone, spot, kinds], level, scale) {
     const g = this.g; if (this.zone !== zone) await g.fade(() => this.enter(zone, spot, kinds, level), g.data.zones[zone].name); else { g.setQuality(level); } if (scale) { g.scale = scale; g.resize(); }
-    let ready = false; g.ready.then(() => { ready = true; }); await g.settled(15000); if (this.off) return null; this.arrange(); g.warm(); g.meter.clear(this.time.wait); this.t = 0; this.calls = this.tris = this.shots = 0;
+    let ready = false; g.ready.then(() => { ready = true; }); await g.settled(15000, 12000, () => this.off); if (this.off) return null; this.arrange(); g.warm(); g.meter.clear(this.time.wait); this.t = 0; this.calls = this.tris = this.shots = 0;
     await new Promise((ok) => { this.live = ok; if (this.off) ok(); }); this.live = null; if (this.off) return null;
     return { zone, level, scale: g.scale, ...g.meter.sum(g.tempo, this.least), calls: Math.round(this.calls / this.shots), tris: Math.round(this.tris / this.shots), foes: g.combat.chars.length, late: !ready };
   }

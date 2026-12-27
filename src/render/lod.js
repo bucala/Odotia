@@ -19,15 +19,19 @@ export function compact(g, ix) {
   const pick = (a) => { const s = a.itemSize, src = a.data?.array ?? a.array, step = a.data?.stride ?? s, off = a.offset ?? 0, dst = new src.constructor(from.length * s); for (let i = 0; i < from.length; i++) for (let k = 0, o = from[i] * step + off; k < s; k++) dst[i * s + k] = src[o + k]; const b = new BufferAttribute(dst, s, a.normalized); if (a.gpuType) b.gpuType = a.gpuType; return b; };
   const q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, pick(g.attributes[k])); for (const k in g.morphAttributes) q.morphAttributes[k] = g.morphAttributes[k].map((a) => { const b = pick(a); b.name = a.name; return b; }); q.morphTargetsRelative = g.morphTargetsRelative; q.setIndex(new BufferAttribute(from.length < 65535 ? new Uint16Array(out) : out, 1)); return q;
 }
-export function lods(g) {
-  if (g.userData.lods) return g.userData.lods; const L = [g]; g.userData.lods = L; if (!g.index || !g.attributes.skinIndex || g.userData.shells || g.index.count < 900) return L;
-  for (const c of CELLS.slice(1)) { const q = compact(g, simplify(g, c)); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; L.push(q); }
-  return L;
+/** Úroveň `l` geometrie, alebo `null`, ak ju treba vyrobiť a v tejto snímke už nie je kedy. Výroba trvá pár milisekúnd; keby sa všetky robili naraz, hra by v boji zasekávala. */
+const LEFT = { n: 1 };
+export function level(g, l, now) {
+  if (!l || !g.index || !g.attributes.skinIndex || g.userData.shells || g.index.count < 900) return g; const L = (g.userData.lods ??= [g]); if (L[l]) return L[l]; if (!now && LEFT.n <= 0) return null; LEFT.n--;
+  const q = compact(g, simplify(g, CELLS[l])); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; return (L[l] = q);
 }
+/** Úrovne všetkých postáv v oblasti vopred, kým je obrazovka zatmená. */
+export function prepare(rigs) { for (const r of rigs) for (const m of r.group.children) if (m.isSkinnedMesh && !m.geometry.userData.shells) for (let l = 1; l < CELLS.length; l++) level(m.userData.full ?? m.geometry, l, true); }
 /** `ppm` je počet bodov obrazu na meter v mieste postavy. */
 export const FINE = { k: 1, fur: 9 }; // násobok jemnosti a najviac vrstiev srsti podľa kvality obrazu
 /** Postavy z príhod (kapela, kostol, zvieratá): vzdialené a tie za kamerou sa nekreslia, ostatné dostanú toľko detailov, koľko vidno. Boj a dedinčania majú vlastné pravidlá (`own`). */
 export function cullRigs(rigs, cam, fx, fz, ppm, far, talk) {
+  LEFT.n = 1;
   for (const r of rigs) { if (r.own) continue; const e = r.group.matrixWorld.elements, x = e[12] - cam.x, z = e[14] - cam.z, d = Math.hypot(x, z), s = r.group.scale.x * r.big, off = d > far * r.big || (d > 9 * s && x * fx + z * fz < -4 * s); r.hide(off); if (!off) setLod(r, talk && d < 5 ? 1e4 : (ppm * r.group.scale.x) / Math.max(0.5, d)); }
 }
 /** Srsť zvierat: čím ďalej, tým menej vrstiev a redšia sieť, na nízkej kvalite nijaká. Kusy sú spoločné pre všetky zvieratá druhu, preto má každá kombinácia vlastný rozsah. */
@@ -38,8 +42,8 @@ function furs(rig, ppm) {
 }
 export function setLod(rig, ppm) {
   furs(rig, ppm);
-  ppm *= FINE.k; let l = 0; for (let i = CELLS.length - 1; i > 0; i--) if (CELLS[i] * ppm * (rig.lod >= i ? 0.88 : 1) < 1.5) { l = i; break; } if (l === (rig.lod ?? 0)) return; rig.lod = l;
-  for (const m of rig.group.children) if (m.isSkinnedMesh && !m.geometry.userData.shells) { const L = lods(m.userData.full ??= m.geometry); m.geometry = L[Math.min(l, L.length - 1)]; }
+  ppm *= FINE.k; let l = 0; for (let i = CELLS.length - 1; i > 0; i--) if (CELLS[i] * ppm * (rig.lod >= i ? 0.88 : 1) < 1.5) { l = i; break; } if (l === (rig.lod ?? 0)) return; let all = true;
+  for (const m of rig.group.children) if (m.isSkinnedMesh && !m.geometry.userData.shells) { const q = level((m.userData.full ??= m.geometry), l); if (q) m.geometry = q; else all = false; } if (all) rig.lod = l;
 }
 /** Redšia sieť rastliny z listov: vrcholy jedného listu, ktoré sú bližšie než `cell` metrov, sa zlúčia. Listy sa medzi sebou nespájajú, inak by sa stred trsu zlial do hrudky. */
 export function thin(g, cell) {

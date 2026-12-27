@@ -1,7 +1,11 @@
 /** Sťahovanie častí hry podľa potreby. Výpadok siete skúsi preklenúť opakovaním, hra kvôli nemu nikdy nezostane stáť. */
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Názov s odtlačkom obsahu znamená, že súbor sa nikdy nezmení. GitHub mu však po každom vydaní dá nový dátum a prehliadač by ho stiahol celý znova,
+ * preto sa uložená kópia použije bez pýtania. Opakovaný pokus ju obíde, aby sa hra vedela zotaviť aj z poškodenej. */
+const HASHED = /-[\w-]{8}\.\w+$/;
+export const keepCache = (url, i = 0) => (HASHED.test(url) ? { cache: i ? 'reload' : 'force-cache' } : undefined);
 export async function grab(url, tries = 4) {
-  for (let i = 0; ; i++) { try { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status}`); return await r.arrayBuffer(); } catch (e) { if (i >= tries - 1 || e.message === '404') throw e; await wait(400 * 3 ** i); } }
+  for (let i = 0; ; i++) { try { const r = await fetch(url, keepCache(url, i)); if (!r.ok) throw new Error(`${r.status}`); return await r.arrayBuffer(); } catch (e) { if (i >= tries - 1 || e.message === '404') throw e; await wait(400 * 3 ** i); } }
 }
 /** Balíčky súborov s pamäťou na posledné použité; ten istý sa nikdy nesťahuje dvakrát naraz. */
 export class Packs {
