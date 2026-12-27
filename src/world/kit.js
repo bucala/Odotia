@@ -10,9 +10,9 @@ import META from '../assets/modely/modely.json' with { type: 'json' };
 const LITE = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 /** Veľkosť dlaždice v metroch. */
-const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, snow: 4.5, bark: 1.4 };
+const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, trail: 3.4, snow: 4.5, bark: 1.4 };
 /** Hĺbka reliéfu v metroch; iné povrchy sú takmer rovné. */
-export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03 };
+export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03, trail: 0.05 };
 const mats = {}, isStone = (n) => ['stone', 'rock', 'basalt', 'cobble'].includes(n);
 export function material(name) {
   if (mats[name]) return mats[name];
@@ -28,7 +28,7 @@ export const RELIEF = { on: false };
 // Posun obrazu podľa výšky povrchu, aby kamene naozaj vystupovali. `hgt` číta výšku v bode, `d1`, `d2` sú zmeny súradníc na pixel.
 const DIG = `vec2 dig(sampler2D tx,vec2 u0,vec3 V,float dep,vec2 d1,vec2 d2){ float n=mix(18.,8.,V.z); vec2 st=-V.xy/max(V.z,.3)*dep/n; float h=1.,ds=1./n,ph=1.,pt=1.; vec2 u=u0; float t=textureGrad(tx,u,d1,d2).b; for(int i=0;i<18;i++){ if(t>=h||float(i)>=n) break; ph=h; pt=t; h-=ds; u+=st; t=textureGrad(tx,u,d1,d2).b; } float a=t-h,b=ph-pt; return u-st*(a/max(a+b,1e-4)); }`;
 /** Rozbije opakovanie dlaždíc: veľké škvrny, zatečeniny pod hranami, mach pri zemi a lesk vlhkého kameňa. */
-function weathered(m, name) {
+export function weathered(m, name) {
   const stone = isStone(name), low = surface(name), T = { value: 1 / TILE[name] }; m.map = low; m.defines.HRUBE = '';
   m.userData.skin = { names: [name], put(S) { const s = S?.[0]; m.map = s?.c ?? low; m.normalMap = s?.n ?? null; m.roughnessMap = s?.d ?? null; m.normalScale.setScalar(name === 'plaster' ? 0.7 : 1); define(m, { HRUBE: !s?.d, FOTO: !!s?.d, RELIEF: !!s?.d && RELIEF.on && !!DEEP[name] }); if (s) m.needsUpdate = true; } };
   m.onBeforeCompile = (s) => {
@@ -57,7 +57,7 @@ function weathered(m, name) {
 }
 const NOISE = 'float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);} float ff(vec2 p){return nn(p)*.5+nn(p*2.1+3.)*.28+nn(p*4.3+9.)*.15;}';
 /** UV v metroch podľa normály, aby textúry sedeli na každom kvádri. */
-function boxUV(g) { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay > ax && ay > az) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } else if (ax > az) { u[i * 2] = p.getZ(i); u[i * 2 + 1] = p.getY(i); } else { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getY(i); } } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; }
+export function boxUV(g) { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay > ax && ay > az) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } else if (ax > az) { u[i * 2] = p.getZ(i); u[i * 2 + 1] = p.getY(i); } else { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getY(i); } } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; }
 
 const BOULDERS = ['namaqualand_boulder_02', 'namaqualand_boulder_03', 'namaqualand_boulder_04', 'boulder_01'];
 /** Zoznam tvarov delí na polovice podľa stredov, kým má kus viac než `max` trojuholníkov. */
@@ -173,7 +173,7 @@ export function terrain({ size, seg = 160, height, weights, layers = ['grass', '
           #ifdef RELIEF
           ${DEEP[l] ? `if(near>0.&&vW[${i}]>.25) u=dig(tD${i},u,pV,${deep[i]}*near,x1,x2);` : ''}
           #endif
-          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : '0.'}; }`;
+          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : l === 'trail' ? `c=mix(c,textureGrad(tC${i},u*.31+.37,x1*.31,x2*.31).rgb,.25)*mix(.66,1.1,smoothstep(.45,.95,vW[${i}]));` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : l === 'trail' ? 'h*.5' : '0.'}; }`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; varying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=aW; vP=position.xz; vWn=normal; vWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -223,7 +223,7 @@ export function mountains({ r0 = 190, r1 = 820, height = 190, seed = 3, snow = 0
 }
 
 /** Rozdelí inštancie na štvorce, aby karta nekreslila to, čo je mimo záberu alebo mimo tieňov. */
-function chunks(geo, mat, mats, cols, size) {
+export function chunks(geo, mat, mats, cols, size) {
   const by = new Map(); mats.forEach((m, i) => { const k = `${Math.floor(m.elements[12] / size)},${Math.floor(m.elements[14] / size)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
   return [...by.values()].map((l) => { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((i, j) => { m.setMatrixAt(j, mats[i]); if (cols) m.setColorAt(j, cols[i]); }); m.computeBoundingSphere(); m.boundingSphere.radius += 1; return m; });
 }

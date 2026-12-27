@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { T, ball, loft } from './rig.js';
 import { bracer, crest, lame, quiverHip } from './models.js';
-import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, belt, bow, cape, clothes, coif, crossbow, crown, dome, embroider, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, staff, strap, sword, tiara } from './gear.js';
+import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, belt, bow, cape, clothes, coif, crown, dome, embroider, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, strap, sword, tiara } from './gear.js';
+import { crossbow, staff } from './zbrane.js';
 import { rng, smooth } from '../core/math.js';
 
 /** Zbraň v ruke. Bez popisu ostane pôvodná zbraň hrdinu. */

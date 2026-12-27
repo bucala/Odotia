@@ -25,14 +25,21 @@ export function lods(g) {
   return L;
 }
 /** `ppm` je počet bodov obrazu na meter v mieste postavy. */
-export const FINE = { k: 1 }; // násobok jemnosti podľa kvality obrazu
+export const FINE = { k: 1, fur: 9 }; // násobok jemnosti a najviac vrstiev srsti podľa kvality obrazu
 /** Postavy z príhod (kapela, kostol, zvieratá): vzdialené a tie za kamerou sa nekreslia, ostatné dostanú toľko detailov, koľko vidno. Boj a dedinčania majú vlastné pravidlá (`own`). */
 export function cullRigs(rigs, cam, fx, fz, ppm, far, talk) {
   for (const r of rigs) { if (r.own) continue; const e = r.group.matrixWorld.elements, x = e[12] - cam.x, z = e[14] - cam.z, d = Math.hypot(x, z), s = r.group.scale.x * r.big, off = d > far * r.big || (d > 9 * s && x * fx + z * fz < -4 * s); r.hide(off); if (!off) setLod(r, talk && d < 5 ? 1e4 : (ppm * r.group.scale.x) / Math.max(0.5, d)); }
 }
+/** Srsť zvierat: čím ďalej, tým menej vrstiev a redšia sieť, na nízkej kvalite nijaká. Kusy sú spoločné pre všetky zvieratá druhu, preto má každá kombinácia vlastný rozsah. */
+const furCut = (g, l, n) => { const C = (g.userData.cuts ??= {}), k = l * 16 + n; if (C[k]) return C[k]; const q = new BufferGeometry(), [, L] = g.userData.shells; for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(L[l][0]); q.setDrawRange(0, n * L[l][1]); q.userData = { noShadow: true, shells: g.userData.shells }; return (C[k] = q); };
+function furs(rig, ppm) {
+  const F = (rig.coat ??= rig.kind === 'cat' ? [] : rig.group.children.filter((m) => m.geometry?.userData.shells).map((m) => [m, m.geometry])); if (!F.length) return;
+  const l = ppm > 330 ? 0 : ppm > 170 ? 1 : 2, n = Math.min(FINE.fur, F[0][1].userData.shells[0], ppm > 330 ? 9 : ppm > 170 ? 6 : 4), key = ppm < 62 || FINE.fur < 3 ? -1 : l * 16 + n; if (rig.furN === key) return; rig.furN = key; for (const [m, g] of F) { m.visible = key >= 0; if (key >= 0) m.geometry = furCut(g, l, n); }
+}
 export function setLod(rig, ppm) {
+  furs(rig, ppm);
   ppm *= FINE.k; let l = 0; for (let i = CELLS.length - 1; i > 0; i--) if (CELLS[i] * ppm * (rig.lod >= i ? 0.88 : 1) < 1.5) { l = i; break; } if (l === (rig.lod ?? 0)) return; rig.lod = l;
-  for (const m of rig.group.children) if (m.isSkinnedMesh) { const L = lods(m.userData.full ??= m.geometry); m.geometry = L[Math.min(l, L.length - 1)]; }
+  for (const m of rig.group.children) if (m.isSkinnedMesh && !m.geometry.userData.shells) { const L = lods(m.userData.full ??= m.geometry); m.geometry = L[Math.min(l, L.length - 1)]; }
 }
 /** Redšia sieť rastliny z listov: vrcholy jedného listu, ktoré sú bližšie než `cell` metrov, sa zlúčia. Listy sa medzi sebou nespájajú, inak by sa stred trsu zlial do hrudky. */
 export function thin(g, cell) {

@@ -7,7 +7,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, distance_transform_edt, label
 H = os.path.dirname(os.path.abspath(__file__)); S = sys.argv[1]; OUT = os.path.join(H, '../../src/assets/povrch'); C = json.load(open(f'{H}/zdroje.json'))
 # Priemerné farby, na ktoré boli ladené odtiene stavieb v hre (lineárne).
-TON = {"stone":[.1912,.1674,.1412],"wood":[.1035,.0453,.0157],"plaster":[.4797,.4036,.2832],"roof":[.0783,.0239,.012],"slate":[.0336,.042,.0621],"cobble":[.1659,.1377,.1074],"grass":[.0505,.0595,.0099],"dirt":[.1192,.0698,.0319],"rock":[.1754,.1487,.1253],"snow":[.6209,.6714,.7514],"basalt":[.0382,.026,.0325],"bark":[.075,.045,.028]}
+TON = {"stone":[.1912,.1674,.1412],"wood":[.1035,.0453,.0157],"plaster":[.4797,.4036,.2832],"roof":[.0783,.0239,.012],"slate":[.0336,.042,.0621],"cobble":[.1659,.1377,.1074],"grass":[.0505,.0595,.0099],"dirt":[.1192,.0698,.0319],"trail":[.125,.094,.06],"rock":[.1754,.1487,.1253],"snow":[.6209,.6714,.7514],"basalt":[.0382,.026,.0325],"bark":[.075,.045,.028]}
 NEW = '--dopln' in sys.argv; skip = lambda f: NEW and os.path.exists(f)
 lin = lambda a: (a / 255.0) ** 2.2
 srgb = lambda a: (np.clip(a, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
