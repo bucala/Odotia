@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DEPTH, SOFT } from './tiene.js';
 
 /** Nálady zón: slnko, hmla, obloha, svetlo. */
 export const MOODS = {
@@ -39,8 +40,12 @@ export class Environment {
     const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 } });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
-    this.sun = new THREE.DirectionalLight(); this.sun.castShadow = shadow > 0; this.sun.shadow.mapSize.set(shadow || 512, shadow || 512); const c = this.sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 170; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05; this.sun.shadow.radius = 4;
+    this.sun = new THREE.DirectionalLight(); this.sun.castShadow = shadow > 0; this.sun.shadow.mapSize.set(shadow || 512, shadow || 512); const c = this.sun.shadow.camera; c.near = 1; c.far = 1 + DEPTH; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05; this.shade(shadow, false);
     this.hemi = new THREE.HemisphereLight(); scene.add(this.sun, this.sun.target, this.hemi); this.pmrem = new THREE.PMREMGenerator(renderer); this.dir = new THREE.Vector3();
+  }
+  /** Tiene slnka: rozmer mapy (0 vypne) a najvyššia kvalita s mäkkými okrajmi a väčším dosahom. */
+  shade(size, soft) {
+    const s = this.sun.shadow, c = s.camera, r = (this.reach = size > 4096 ? 46 : 34); this.sun.castShadow = size > 0; s.radius = soft ? SOFT.on : SOFT.off; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); if (size && s.mapSize.x !== size) { s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
   }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
@@ -54,7 +59,7 @@ export class Environment {
   update(dt, focus) {
     this.u.uTime.value += dt; this.sky.position.copy(focus);
     // posun po celých texeloch v rovine svetla, aby sa hrany tieňov pri chôdzi nechveli
-    const q = 68 / this.sun.shadow.mapSize.x, R = SX.set(this.dir.z, 0, -this.dir.x).normalize(), U = SY.crossVectors(this.dir, R), a = focus.dot(R), b = focus.dot(U);
+    const q = 2 * this.reach / this.sun.shadow.mapSize.x, R = SX.set(this.dir.z, 0, -this.dir.x).normalize(), U = SY.crossVectors(this.dir, R), a = focus.dot(R), b = focus.dot(U);
     const at = this.sun.target.position.copy(focus).addScaledVector(R, Math.round(a / q) * q - a).addScaledVector(U, Math.round(b / q) * q - b); this.sun.position.copy(at).addScaledVector(this.dir, 85);
   }
 }
