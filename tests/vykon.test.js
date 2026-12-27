@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import { Blesk } from '../src/render/blesk.js';
-import { cullRigs, thin } from '../src/render/lod.js';
+import { compact, cullRigs, thin } from '../src/render/lod.js';
 
 test('blesk aj s vetvami je jeden diel s platnými bodmi, aj keď udrie kolmo', () => {
   const g = new Blesk().bolt(new Vector3(0, 8, 0), new Vector3(0, 0, 0), 0.05, 0.45, 2).bolt(new Vector3(), new Vector3(3, 1, 2), 0.02, 1, 0, 1).geometry(), p = g.attributes.position;
@@ -18,4 +18,9 @@ test('redšia rastlina má menej trojuholníkov a listy nespája', () => {
 test('vzdialené postavy a tie za kamerou sa vynechajú, boj si o svojich rozhoduje sám', () => {
   const rig = (x, z, own = false) => ({ own, big: 1, kind: 'x', off: null, lod: 0, hide(v) { this.off = v; }, group: { scale: { x: 1 }, children: [], matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1] } } }), [near, far, back, mine] = [rig(0, 5), rig(0, 90), rig(0, -20), rig(0, 90, true)];
   cullRigs([near, far, back, mine], { x: 0, z: 0 }, 0, 1, 500, 45, false); assert.deepEqual([near.off, far.off, back.off, mine.off], [false, true, true, null]);
+});
+
+test('kus modelu nesie iba svoje body a vyzerá rovnako', () => {
+  const g = new BufferGeometry(), pos = Float32Array.from({ length: 300 }, (_, i) => i); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('color', new BufferAttribute(new Uint8Array(300).map((_, i) => i), 3, true)); g.morphAttributes.position = [new BufferAttribute(pos.map((v) => -v), 3)]; const ix = [90, 5, 70, 70, 5, 6], q = compact(g, ix), Q = q.attributes.position;
+  assert.equal(Q.count, 4); assert.deepEqual([...q.index.array], [0, 1, 2, 2, 1, 3]); assert.ok(q.attributes.color.normalized); ix.forEach((v, k) => { const w = q.index.array[k]; assert.equal(Q.getY(w), g.attributes.position.getY(v)); assert.equal(q.attributes.color.array[w * 3], g.attributes.color.array[v * 3]); assert.equal(q.morphAttributes.position[0].getZ(w), -Q.getZ(w)); });
 });

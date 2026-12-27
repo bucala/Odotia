@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
+import { compact } from '../render/lod.js';
 import { clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 import META from '../assets/modely/modely.json' with { type: 'json' };
 
@@ -198,7 +199,7 @@ function tiles(g, m, seg) {
     for (let j = z0; j < z1; j += 2) for (let i = x0; i < x1; i += 2) { const e = Math.min(i + 2, x1), f = Math.min(j + 2, z1); if (e - i < 2 || f - j < 2) { for (let y = j; y < f; y++) for (let x = i; x < e; x++) far.push(at(x, y), at(x, y + 1), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1), at(x + 1, y)); continue; }
       const ring = [at(i, j), ...(i === x0 ? [at(i, j + 1)] : []), at(i, f), ...(f === z1 ? [at(i + 1, f)] : []), at(e, f), ...(e === x1 ? [at(e, j + 1)] : []), at(e, j), ...(j === z0 ? [at(i + 1, j)] : [])], c = at(i + 1, j + 1); ring.forEach((v, k) => far.push(c, v, ring[(k + 1) % ring.length])); }
     const box = new THREE.Box3(), v = new THREE.Vector3(); for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) box.expandByPoint(v.fromBufferAttribute(p, at(i, j)));
-    const L = [fine, far].map((ix) => { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(ix); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
+    const L = [fine, far].map((ix) => { const q = compact(g, ix); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
     const t = new THREE.Mesh(L[0], m); t.receiveShadow = true; t.userData.tile = L; root.add(t);
   }
   return root;
@@ -224,9 +225,10 @@ function chunks(geo, mat, mats, cols, size) {
   return [...by.values()].map((l) => { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((i, j) => { m.setMatrixAt(j, mats[i]); if (cols) m.setColorAt(j, cols[i]); }); m.computeBoundingSphere(); m.boundingSphere.radius += 1; return m; });
 }
 let branch, blade;
-const conifer = (lite) => {
+const conifer = (lite, sparse) => {
   const L = [], r = rng(21); const trunk = new THREE.CylinderGeometry(0.05, 0.26, 9, lite ? 5 : 12).translate(0, 4.5, 0), tu = trunk.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 1.4, tu.getY(i) * 9);
-  for (let t = 0; t < 19; t++) { const k = t / 18, y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24), n = k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, lite ? 1 : 2, lite ? 1 : 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
+  const T = sparse ? 10 : 19; // riedky strom do diaľky: menej vetiev, zato širších
+  for (let t = 0; t < T; t++) { const k = t / (T - 1), y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24) * (sparse ? 1.3 : 1), n = sparse ? 4 : k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, lite ? 1 : 2, lite ? 1 : 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
   return { trunk, leaves: mergeGeometries(L) };
 };
 let coniferGeo;
@@ -244,10 +246,10 @@ ${name === 'vetva' ? ' { float z=vViewPosition.z; if(z<6.5 && fract(52.9829*frac
 let bark; /** Kmeň s kôrou v metroch. */
 const trunkMat = () => (bark ??= weathered(new THREE.MeshStandardMaterial({ roughness: 1 }), 'bark'));
 export function trees(items, { snowy = '#dfe8f0', white = false } = {}) {
-  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true)]; const [near, far] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat();
+  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true), conifer(true, true)]; const [near, far, tiny] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat();
   const mats = [], cols = [], c = new THREE.Color(), sn = new THREE.Color(snowy);
   items.forEach(([x, y, z, s, h = 0.5, snow = 0], i) => { M4.compose(V.set(x, y - 0.2, z), Q.setFromEuler(E.set((r() - 0.5) * 0.06, r() * 6.3, (r() - 0.5) * 0.06)), new THREE.Vector3(s * (0.85 + r() * 0.3), s, s * (0.85 + r() * 0.3))); mats.push(M4.clone()); c.setHSL(0.19 + h * 0.14, 0.34, 0.66 + r() * 0.24).multiplyScalar(1.3); if (white) c.set('#ffffff').multiplyScalar(0.92 + r() * 0.2); else if (snow) c.lerp(sn, snow * 0.7).multiplyScalar(1 + snow * 2.2); cols.push(c.clone()); });
-  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); } for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; return g;
+  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves, tiny.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); } for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk, null]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; return g;
 }
 /** Papradie, pne a popadané kmene pri stromoch. Kreslia sa iba s podrobnými modelmi. */
 export function litter(k, list, H, free) {

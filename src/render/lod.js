@@ -2,7 +2,7 @@ import { BufferGeometry, BufferAttribute } from 'three';
 
 /** Veľkosti buniek v metroch. Úroveň sa vyberá tak, aby bola bunka na obrazovke menšia než asi pixel a pol. */
 export const CELLS = [0, 0.013, 0.028, 0.06, 0.12];
-/** Zjednodušený model: vrcholy v jednej bunke s podobnou farbou, normálou a kosťou zastúpi jeden z nich. Dáta vrcholov sú spoločné, pribudne iba zoznam trojuholníkov. */
+/** Zjednodušený model: vrcholy v jednej bunke s podobnou farbou, normálou a kosťou zastúpi jeden z nich. Vráti zoznam trojuholníkov, body k nemu vyberie `compact`. */
 export function simplify(g, cell) {
   const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color?.array, cs = g.attributes.color?.itemSize ?? 3, m = g.attributes.aMR?.array, si = g.attributes.skinIndex.array, ix = g.index.array, N = p.length / 3, rep = new Uint32Array(N), size = 1 << Math.ceil(Math.log2(N * 2)), head = new Int32Array(size).fill(-1), A = new Int32Array(N), B = new Int32Array(N), k = 1 / cell;
   for (let i = 0; i < N; i++) {
@@ -13,9 +13,15 @@ export function simplify(g, cell) {
   const out = new Uint32Array(ix.length); let o = 0; for (let i = 0; i < ix.length; i += 3) { const a = rep[ix[i]], b = rep[ix[i + 1]], d = rep[ix[i + 2]]; if (a !== b && b !== d && a !== d) { out[o++] = a; out[o++] = b; out[o++] = d; } }
   return out.slice(0, o);
 }
+/** Samostatná geometria iba s bodmi, ktoré `ix` naozaj používa, v poradí použitia. Karty v telefónoch pracujú s celým úsekom od najmenšieho po najväčší bod a so štvoricami susedov: kus, ktorý by čítal zo spoločného veľkého zoznamu, by ich zamestnal mnohonásobne viac, než koľko ich vidno. */
+export function compact(g, ix) {
+  const N = g.attributes.position.count, to = new Int32Array(N).fill(-1), from = [], out = new Uint32Array(ix.length); for (let i = 0; i < ix.length; i++) { const v = ix[i]; if (to[v] < 0) { to[v] = from.length; from.push(v); } out[i] = to[v]; }
+  const pick = (a) => { const s = a.itemSize, src = a.data?.array ?? a.array, step = a.data?.stride ?? s, off = a.offset ?? 0, dst = new src.constructor(from.length * s); for (let i = 0; i < from.length; i++) for (let k = 0, o = from[i] * step + off; k < s; k++) dst[i * s + k] = src[o + k]; const b = new BufferAttribute(dst, s, a.normalized); if (a.gpuType) b.gpuType = a.gpuType; return b; };
+  const q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, pick(g.attributes[k])); for (const k in g.morphAttributes) q.morphAttributes[k] = g.morphAttributes[k].map((a) => { const b = pick(a); b.name = a.name; return b; }); q.morphTargetsRelative = g.morphTargetsRelative; q.setIndex(new BufferAttribute(from.length < 65535 ? new Uint16Array(out) : out, 1)); return q;
+}
 export function lods(g) {
   if (g.userData.lods) return g.userData.lods; const L = [g]; g.userData.lods = L; if (!g.index || !g.attributes.skinIndex || g.userData.shells || g.index.count < 900) return L;
-  for (const c of CELLS.slice(1)) { const ix = simplify(g, c), q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.morphAttributes = g.morphAttributes; q.morphTargetsRelative = g.morphTargetsRelative; q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; q.setIndex(new BufferAttribute(ix, 1)); L.push(q); }
+  for (const c of CELLS.slice(1)) { const q = compact(g, simplify(g, c)); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; L.push(q); }
   return L;
 }
 /** `ppm` je počet bodov obrazu na meter v mieste postavy. */
@@ -35,5 +41,5 @@ export function thin(g, cell) {
   for (let i = 0; i < ix.length; i += 3) { up[root(ix[i])] = root(ix[i + 1]); up[root(ix[i + 1])] = root(ix[i + 2]); }
   const rep = Uint32Array.from({ length: N }, (_, i) => { const k = root(i) + ':' + key(i, 1 / cell), o = seen.get(k); if (o !== undefined) return o; seen.set(k, i); return i; });
   for (let i = 0; i < ix.length; i += 3) { const a = rep[ix[i]], b = rep[ix[i + 1]], c = rep[ix[i + 2]]; if (a !== b && b !== c && a !== c) out.push(a, b, c); }
-  const q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.boundingSphere = g.boundingSphere; q.userData.shared = true; q.setIndex(out); return q;
+  const q = compact(g, out); q.boundingSphere = g.boundingSphere; q.userData.shared = true; return q;
 }
