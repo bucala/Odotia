@@ -40,7 +40,7 @@ uvec2 chan(int k){ float lo=255.,hi=0.; for(int i=0;i<16;i++){ lo=min(lo,P[i][k]
 export class Packer {
   /** Počítače majú formáty BC, telefóny ETC. Kto nemá ani jeden, ostane pri nestlačených. */
   constructor(renderer) {
-    this.r = renderer; const gl = (this.gl = renderer.getContext()), x = (n) => gl.getExtension(n), s = x('WEBGL_compressed_texture_s3tc'), ss = x('WEBGL_compressed_texture_s3tc_srgb'), rg = x('EXT_texture_compression_rgtc'), e = x('WEBGL_compressed_texture_etc'); this.queue = []; this.saved = 0; this.prog = {};
+    this.r = renderer; const gl = (this.gl = renderer.getContext()), x = (n) => gl.getExtension(n), s = x('WEBGL_compressed_texture_s3tc'), ss = x('WEBGL_compressed_texture_s3tc_srgb'), rg = x('EXT_texture_compression_rgtc'), e = x('WEBGL_compressed_texture_etc'); this.queue = []; this.saved = 0; this.prog = {}; this.sure = new Set(); this.WRAP = { 1000: gl.REPEAT, 1001: gl.CLAMP_TO_EDGE, 1002: gl.MIRRORED_REPEAT }; this.FILTER = { 1003: gl.NEAREST, 1006: gl.LINEAR, 1007: gl.LINEAR_MIPMAP_NEAREST, 1008: gl.LINEAR_MIPMAP_LINEAR };
     this.F = s && ss && rg ? { col: [BC1, s.COMPRESSED_RGB_S3TC_DXT1_EXT, ss.COMPRESSED_SRGB_S3TC_DXT1_EXT], nor: [BC5, rg.COMPRESSED_RED_GREEN_RGTC2_EXT] } : e ? { col: [ETC, e.COMPRESSED_RGB8_ETC2, e.COMPRESSED_SRGB8_ETC2], nor: [EAC, e.COMPRESSED_RG11_EAC] } : null;
   }
   add(t, kind, srgb, size) { if (this.F && size >= 256 && !(size & (size - 1))) this.queue.push({ t, kind, srgb, size }); }
@@ -52,9 +52,14 @@ export class Packer {
   tick() {
     let j; while ((j = this.queue.shift())) if (this.r.properties.get(j.t).__webglTexture) break; if (!j) return false; try { this.run(j); } catch { this.F = null; this.queue.length = 0; } finally { this.r.resetState(); } return true;
   }
+  /** Vybaví celý rad naraz, kým je obrazovka zatmená: počas hry by stláčanie brzdilo prvé sekundy. Karta dostane ďalší povrch, až keď dokončí predošlý. */
+  async drain(max, gate, off = () => false) {
+    const end = performance.now() + max; while (this.queue.length && performance.now() < end && !off()) { if (gate.open()) { if (!this.tick()) return; gate.mark(); } else await new Promise((r) => setTimeout(r, 1)); }
+  }
+  /** Otázka na chybu alebo vlastnosť zdrží hru, kým karta nedobehne. Preto sa pýta iba pri prvom povrchu každého druhu a veľkosti. */
   run({ t, kind, srgb, size }) {
-    const gl = this.gl, [src, lin, s] = this.F[kind], fmt = srgb ? s : lin, P = this.program(src); if (!P) { this.F = null; this.queue.length = 0; return; } const prop = this.r.properties.get(t), old = prop.__webglTexture, half = kind === 'col' ? 8 : 16, levels = Math.log2(size) + 1, top = size / 4, wide = half === 8 ? top / 2 : top; while (gl.getError());
-    const out = gl.createTexture(), fb = gl.createFramebuffer(), buf = gl.createBuffer(), neu = gl.createTexture(); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, neu); gl.texStorage2D(gl.TEXTURE_2D, levels, fmt, size, size); gl.bindTexture(gl.TEXTURE_2D, old); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) { const v = gl.getTexParameter(gl.TEXTURE_2D, k); gl.bindTexture(gl.TEXTURE_2D, neu); gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindTexture(gl.TEXTURE_2D, old); }
+    const gl = this.gl, [src, lin, s] = this.F[kind], fmt = srgb ? s : lin, P = this.program(src); if (!P) { this.F = null; this.queue.length = 0; return; } const prop = this.r.properties.get(t), old = prop.__webglTexture, half = kind === 'col' ? 8 : 16, levels = Math.log2(size) + 1, top = size / 4, wide = half === 8 ? top / 2 : top, id = `${kind} ${srgb} ${size}`, sure = this.sure.has(id); if (!sure) while (gl.getError());
+    const out = gl.createTexture(), fb = gl.createFramebuffer(), buf = gl.createBuffer(), neu = gl.createTexture(); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, neu); gl.texStorage2D(gl.TEXTURE_2D, levels, fmt, size, size); for (const [k, v] of [[gl.TEXTURE_WRAP_S, this.WRAP[t.wrapS]], [gl.TEXTURE_WRAP_T, this.WRAP[t.wrapT]], [gl.TEXTURE_MIN_FILTER, this.FILTER[t.minFilter]], [gl.TEXTURE_MAG_FILTER, this.FILTER[t.magFilter]]]) gl.texParameteri(gl.TEXTURE_2D, k, v ?? gl.LINEAR);
     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) { gl.bindTexture(gl.TEXTURE_2D, neu); gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, t.anisotropy); }
     gl.bindTexture(gl.TEXTURE_2D, out); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, wide, top); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, wide * top * 16, gl.STREAM_COPY);
     for (const k of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE]) gl.disable(k); gl.colorMask(true, true, true, true); gl.useProgram(P.p); gl.uniform1i(P.u.tx, 0); gl.uniform1i(P.u.srgb, srgb ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, old);
@@ -62,7 +67,7 @@ export class Packer {
       const w = Math.max(1, size >> l), b = Math.max(1, w >> 2), pw = half === 8 ? Math.max(1, b >> 1) : b; gl.uniform1i(P.u.lod, l); gl.viewport(0, 0, pw, b); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, pw, b, gl.RGBA_INTEGER, gl.UNSIGNED_INT, 0);
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, buf); gl.bindTexture(gl.TEXTURE_2D, neu); gl.compressedTexSubImage2D(gl.TEXTURE_2D, l, 0, 0, w, w, fmt, b * b * half, 0); gl.bindTexture(gl.TEXTURE_2D, old);
     }
-    gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(out); gl.deleteBuffer(buf); if (gl.getError()) { gl.deleteTexture(neu); this.F = null; this.queue.length = 0; return; }
-    prop.__webglTexture = neu; gl.deleteTexture(old); t.userData.packed = true; this.saved += size * size * 4 / 3 * (4 - half / 16);
+    gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(out); gl.deleteBuffer(buf); if (!sure && gl.getError()) { gl.deleteTexture(neu); this.F = null; this.queue.length = 0; return; }
+    this.sure.add(id); prop.__webglTexture = neu; gl.deleteTexture(old); t.userData.packed = true; this.saved += size * size * 4 / 3 * (4 - half / 16);
   }
 }
