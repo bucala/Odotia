@@ -35,9 +35,12 @@ def one(l):
 
 
 if __name__ == '__main__':
-    with Pool(4) as pool: done = pool.map(one, lines, 8)
+    # --pridaj: hotové balíčky ostanú bajt po bajte rovnaké, nové repliky idú do ďalších; hráči tak nesťahujú celý dabing znova
+    add = '--pridaj' in sys.argv; old = json.load(open(f'{out}/hlasy.json')) if add else {}; live = {l['k'] for l in lines}; old = {k: v for k, v in old.items() if k in live}
+    with Pool(4) as pool: done = pool.map(one, [l for l in lines if l['k'] not in old], 8)
     # repliky idú v poradí príbehu, takže jeden rozhovor leží v jednom alebo dvoch balíčkoch
-    packs, index, total = [bytearray()], {}, 0
+    keep = [bytearray(open(f, 'rb').read()) for f in sorted(glob.glob(f'{out}/hlasy/[0-9][0-9][0-9].bin'))] if add else []
+    packs, index, total = [*keep, bytearray()], old, sum(v[3] for v in old.values()) / 1000
     for k, b, sec in done:
         if len(packs[-1]) + len(b) > CAP: packs.append(bytearray())
         index[k] = [len(packs) - 1, len(packs[-1]), len(b), round(sec * 1000)]; packs[-1] += b; total += sec

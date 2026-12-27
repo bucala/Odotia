@@ -62,7 +62,7 @@ function mesto(def) {
   for (const s of [1, -1]) { k.wall(s * 62, -66, s * 62, 66, 8); k.wall(s * 7, 66, s * 62, 66, 8); k.wall(s * 7, -66, s * 62, -66, 8); for (const t of [1, -1]) k.tower(s * 62, t * 66, 3.6, 12); k.tower(s * 62, 0, 3, 11); } k.gate(0, 66, Math.PI); k.gate(0, -66, 0); for (const s of [1, -1]) k.banner(s * 24, 7.4, -65, 0);
   farCastle(k, 46, 52, -250, -0.15, 1.35);
   const list = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 84 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 || (Math.abs(x) < 68 && Math.abs(z) < 72)) continue; list.push([x, H(x, z), z, 0.8 + r() * 0.9, r()]); } for (const [x, z] of [[-41.4, 43], [-40.9, 56], [58.4, 43.4], [44, 57], [56, -46], [-55, -47], [-54, -55], [45, -47]]) { list.push([x, 0, z, 0.75 + r() * 0.3, r()]); k.solid(x, z, 0.4, 4); }
-  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (streetDist(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
+  const gr = []; while (gr.length < 2600) { const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (streetDist(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(def.veza && Math.hypot(x - def.veza.pos[0], z - def.veza.pos[1]) < 4.2) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 3, r0: 175, height: 210, snow: 0.42 })] };
 }
 

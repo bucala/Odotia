@@ -16,7 +16,7 @@ export class Bag {
   /** Rozmiestnenie: odomknuté truhlice voľne po mape, zamknuté v komorách. Každá oblasť dostane aspoň jednu z oboch. */
   layout() {
     const c = this.cfg.chests, r = rng(this.seed % 2147483647 || 1), spread = (key, n) => { const by = Object.entries(this.zones).filter(([, z]) => z[key]?.length).map(([zone, z]) => pickN(z[key].map((p, i) => ({ zone, i, x: p[0], z: p[1], yaw: p[2] })), 99, r)); const out = by.map((l) => l.shift()); out.push(...pickN(by.flat(), n - out.length, r)); return out.slice(0, n); };
-    const loot = (t) => pickN(this.all.filter((id) => this.cfg.list[id].tier === t), 99, r), low = loot(1), top = loot(3);
+    const loot = (t) => pickN(this.all.filter((id) => this.cfg.list[id].tier === t && !this.cfg.list[id].gift), 99, r), low = loot(1), top = loot(3);
     const open = spread('chests', c.open).map((p, i) => ({ ...p, id: `${p.zone}:t${p.i}`, item: low[i] ?? null, coins: between(c.coins, r) * (low[i] ? 1 : 2), picks: low[i] ? i % 3 === 0 ? 1 : 0 : 2 }));
     return [...open, ...spread('vaults', c.locked).map((p, i) => ({ ...p, id: `${p.zone}:k${p.i}`, locked: true, hard: i % 3, item: top[i] ?? null, coins: between(c.rich, r), picks: 0 }))];
   }

@@ -14,7 +14,8 @@ export class Combat {
 
   clear() { for (const o of this.objects) o.view?.remove(); this.objects = []; this.chars = this.chars.filter((c) => c.team === 'hero'); }
   add(c) { this.chars.push(c); this.map.ground(c.pos); return c; }
-  foes(c) { return this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal); }
+  /** Kto je hore na veži, na toho zdola nikto nedosiahne a ani on nebojuje. */
+  foes(c) { return c.up ? [] : this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal && !o.up); }
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
   hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty } = {}) {
