@@ -329,7 +329,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 
 ## Nastavenia
 
-Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá.
+Sú v ponuke **Pauza** aj v úvodnej ponuke a hra si ich pamätá. V pauze na karte *Grafika* je aj meranie plynulosti: ukáže snímky za sekundu z posledných chvíľ hrania a či hru brzdí procesor alebo grafická karta. Výsledok sa dá skopírovať, hra ho nikam neposiela.
 
 | Sekcia | Čo nastavíš |
 | --- | --- |

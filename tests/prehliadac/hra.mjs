@@ -40,6 +40,10 @@ await check('druhá karta neprepíše novší postup a hráč si vyberie', async
   await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); const q = await open(); await start(q, { zone: 'hrad', step: 30 }); await q.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); assert.equal((await kept(q)).step, 30);
   await p.evaluate(() => { odotia.toasts = 0; odotia.save(); }); assert.equal((await kept(p)).step, 30, 'staršia karta prepísala novší postup'); await p.evaluate(() => { odotia.state = 'play'; odotia.pause(); }); assert.match(await p.locator('.newver').innerText(), /v inej karte/); await p.locator('[data-a=mine]').click(); assert.equal((await kept(p)).step, 20); assert.equal(await p.locator('.newver').count(), 0); await p.evaluate(() => odotia.resume()); await q.close({ runBeforeUnload: false });
 });
+await check('pauza ukáže meranie plynulosti', async () => {
+  const r = await p.evaluate(() => { const g = odotia, m = g.meter; m.clear(0); g.state = 'play'; let t = g.last ?? 0; for (let i = 0; i < 4; i++) g.frame((t += 17)); const live = m.n; for (let i = 0; i < 200; i++) m.frame(33.4, 20, 9, true); g.pause(); document.querySelector('[data-s=grafika]').click(); const text = document.querySelector('.setbody').innerText; g.resume(); return { live, text, err: g.renderer.getContext().getError() }; });
+  assert.ok(r.live >= 2, `snímok ${r.live}`); assert.match(r.text, /Plynulosť[^]*Brzdí procesor[^]*30 z 60/); assert.equal(r.err, 0);
+});
 await check('plné úložisko hráča hneď upozorní', async () => { const r = await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('plné'); }; toasts.length = 0; odotia.save(); odotia.save(); Storage.prototype.setItem = f; const l = [...toasts]; odotia.save(); return [l, odotia.unsaved]; }); assert.deepEqual(r, [['Postup sa nedá uložiť'], null]); });
 }
 await check('v konzole nie je žiadna chyba', async () => assert.deepEqual(bad, []));
