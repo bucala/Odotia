@@ -151,6 +151,8 @@
     {"who": "bistusk", "text": "Tmar mi jediný povedal pravdu! Povedal mi… povedal… Ticho! Dosť!"}
   ],
   "bistusk_koniec": [
+    {"if": "povod_hotovo", "who": "mussuh", "text": "Učil si ma mená stromov, Bistusk. Tvoje meno som nezabudol."},
+    {"if": "povod_hotovo", "who": "bistusk", "text": "Breza. Dub. Jelša… Mal si ostať doma, chlapče."},
     {"who": "bistusk", "text": "Hlupáci. Ja som to Srdce držal. Kto ho bude držať teraz?"},
     {"who": "smilenus", "text": "Ja."},
     {"who": "gadin", "text": "To bol Smilenusov hlas. Išiel spoza bariéry."},
@@ -295,7 +297,8 @@
     {"who": "pirri", "text": "Niečo hlasné, vysoko nad mestom. Myslíme na to isté? Ja áno. A budem si držať uši."}
   ],
   "ynudu_dakuje": [
-    {"who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
+    {"if": "!zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže to dunenie bolo od vás. Hrášok mi od radosti skoro spadol z pleca."},
+    {"if": "zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
     {"who": "ynudu", "text": "Za to, že si mi prinavrátil zatúlané holuby, ti dám niečo vzácne. Holubia zbroj. Ušila ju moja stará mama z peria, ktoré holuby samy zhodili."},
     {"who": "pirri", "text": "Perie. Všade samé perie. Potrebujem chvíľu pre seba."}
   ],
@@ -330,8 +333,10 @@
     {"who": "stol", "text": "Nie za to. Opýtaj sa ostatných. My stoly počujeme všetko, čo sa na nás podpíše."}
   ],
   "x_stoly_done": [
-    {"who": "mussuh", "text": "Vychoval ma muž, ktorého idem poraziť."},
-    {"who": "pirri", "text": "Vychoval ťa strážca. Poraziť ideš to, čo z neho spravil Tmar."},
+    {"if": "!bistusk_porazeny", "who": "mussuh", "text": "Vychoval ma muž, ktorého idem poraziť."},
+    {"if": "!bistusk_porazeny", "who": "pirri", "text": "Vychoval ťa strážca. Poraziť ideš to, čo z neho spravil Tmar."},
+    {"if": "bistusk_porazeny", "who": "mussuh", "text": "Vychoval ma muž, ktorého som porazil."},
+    {"if": "bistusk_porazeny", "who": "pirri", "text": "Vychoval ťa strážca. Porazil si to, čo z neho spravil Tmar."},
     {"who": "mussuh", "text": "Ema je z mlyna pri jazere. Pirri, tam predsa stál iba jeden mlyn."}
   ],
   "x_mlyn": [
@@ -343,6 +348,8 @@
     {"who": "ema", "text": "Koleso sa točí. A je ticho."},
     {"who": "mussuh", "text": "Ten tanier navyše bol môj."},
     {"who": "ema", "text": "Ideš neskoro na večeru, braček. Asi o tridsať rokov."},
+    {"who": "pirri", "text": "Tridsať? Veď má bradu ako dedko!"},
+    {"who": "mussuh", "text": "Les si za každé kúzlo vezme kúsok mladosti. A ja som čaroval rád."},
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {

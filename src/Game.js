@@ -53,7 +53,7 @@ import { levelsFrom } from './core/sounds.js';
 import { Combat } from './combat/Combat.js';
 import { Character } from './combat/Character.js';
 import { DialogueSystem } from './quests/Dialogue.js';
-import { QuestSystem, resolveEnding } from './quests/Quests.js';
+import { QuestSystem, resolveEnding, storyFlag } from './quests/Quests.js';
 import { Escort } from './quests/Escort.js';
 import { Triggers } from './quests/Triggers.js';
 import { FX } from './render/fx.js';
@@ -145,7 +145,7 @@ export class Game {
   }
 
   /** Podmienka repliky: príznak, jeho opak (!) alebo stav lásky. */
-  flag(f) { if (f[0] === '!') return !this.flag(f.slice(1)); const L = this.romance; return f === 'laska' ? !!L.partner : f === 'par_gadin' ? L.on : f === 'hrdina_mussuh' ? this.hero?.id === 'mussuh' : !!this.flags[f]; }
+  flag(f) { if (f[0] === '!') return !this.flag(f.slice(1)); const L = this.romance; return f === 'laska' ? !!L.partner : f === 'par_gadin' ? L.on : f === 'hrdina_mussuh' ? this.hero?.id === 'mussuh' : storyFlag(f, this.quests) ?? !!this.flags[f]; }
   /** Príznak príbehu. Kto má po ňom zmiznúť, zmizne hneď, a uzavretý mier rozoženie ropušiakov. */
   raise(id) {
     if (this.flags[id]) return; this.flags[id] = true; for (const n of [...this.npcs]) if (n.gone === id) this.dropNpc(n);
@@ -387,7 +387,7 @@ export class Game {
     }
     if ((this.scapeT = (this.scapeT ?? 0) - dt) > 0) return; this.scapeT = 0.4; const z = this.zone, near = (x, zz, r) => clamp(1 - Math.hypot(h.x - x, h.z - zz) / r, 0, 1), at = (id, k = 2.6) => { const q = z.def.areas[id]; return q ? near(q.pos[0], q.pos[1], q.r * k) : 0; }, f = this.lit?.find((l) => l.flame), fire = f ? clamp(1 - f.pos.distanceTo(h) / 11, 0, 1) : 0;
     const inside = z.id === 'hrad' && ['siena', 'hrobka', 'kniznica', 'temnica'].some((k) => this.areaNow?.has(k)), calm = this.fighting ? 0.4 : 1;
-    const hora = this.areaNow?.has('hora') && h.y > 5, home = this.homes.now, water = waterNear(z.id, h.x, h.z), wind = 0.35 + a.nature.gust() * 1.1; a.scene = { speed: this.hero.speedNow ?? 0, fight: this.fighting, water }; a.perch = (n) => this.perch(n); a.setMood({ fight: !!this.fighting, boss: !!(this.boss?.active && this.boss.ai?.awake !== false), home: home?.c.kind ?? null, band: this.band.heard }); a.place(home ? 'dom' : inside ? 'sien' : hora ? 'hora' : z.id);
+    const hora = this.areaNow?.has('hora') && h.y > 5, home = this.homes.now, water = waterNear(z.id, h.x, h.z), wind = 0.35 + a.nature.gust() * 1.1; a.scene = { speed: this.hero.speedNow ?? 0, fight: this.fighting, water, zvony: this.flag('zvony_zvonia') }; a.perch = (n) => this.perch(n); a.setMood({ fight: !!this.fighting, boss: !!(this.boss?.active && this.boss.ai?.awake !== false), home: home?.c.kind ?? null, band: this.band.heard }); a.place(home ? 'dom' : inside ? 'sien' : hora ? 'hora' : z.id);
     const mix = { mesto: { vietor: 0.2 * wind, listie: 0.12 * wind, dav: (0.1 + at('namestie', 3) * 0.6) * calm, voda: water }, les: hora ? { fujavica: 0.75 * wind } : { vietor: 0.2 * wind, listie: 0.65 * wind, voda: water * 0.8 }, hrad: { vietor: (inside ? 0.1 : 0.5) * wind, hlbina: inside ? 0.4 : 0 }, podsvetie: { hlbina: 0.85, lava: 0.6 }, priepast: { hlbina: 1, lava: 0.9, ohen: 0.4 }, komnata: { hlbina: 0.5, vietor: 0.05 }, baziny: { mociar: 0.5 * calm, vietor: 0.15 * wind, voda: water * 0.3 }, mraz: { fujavica: 0.7 * wind }, ticho: { hlbina: 0.6 }, svadba: { listie: 0.35 * wind, dav: 0.35 * calm } }[z.id] ?? {}; if (home) { for (const q in mix) mix[q] *= 0.25; if (home.c.kind === 'krcma') mix.krcma = 0.8 * calm; }
     a.setBeds({ ...mix, ohen: Math.max(mix.ohen ?? 0, fire * 0.75) });
     if (z.id === 'mesto' && calm === 1 && (this.anvilT = (this.anvilT ?? 6) - 0.4) <= 0) { const q = z.def.areas.kovacna.pos, n = (this.anvilN = (this.anvilN || 4 + Math.floor(Math.random() * 4)) - 1); this.anvilT = n ? 0.6 + Math.random() * 0.45 : 22 + Math.random() * 30; a.play('hammer', { x: q[0], z: q[1] }, 0.6 + Math.random() * 0.25); }

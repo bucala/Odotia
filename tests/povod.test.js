@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { endings, life, quests, romance, zones, dialogues, zmeny, characters, upgrades } from '../src/data/index.js';
 import { transfer } from '../src/core/prenos.js';
 import { EventBus } from '../src/core/EventBus.js';
-import { QuestSystem } from '../src/quests/Quests.js';
+import { QuestSystem, resolveEnding, storyFlag } from '../src/quests/Quests.js';
+import { DialogueSystem } from '../src/quests/Dialogue.js';
 import { Romance } from '../src/quests/Romance.js';
 import { Road } from '../src/quests/Road.js';
 import { Church } from '../src/quests/Church.js';
@@ -53,4 +54,15 @@ test('svadba: Lujza príde iba s otcom a žiadna nová úloha nedáva Nádej', (
 });
 test('obchody: ceny máp a korenín sú po úprave', () => {
   assert.deepEqual(life.traders.xavier.maps.map((m) => m.price).sort(), [23, 26, 28, 30]); assert.deepEqual(life.traders.dzafar.spices.map((m) => m.price).sort(), [16, 20, 25, 28]); assert.match(life.traders.xavier.sold[0].text, /Bodky sú truhlice/);
+});
+/** Prehrá dialóg s danými príznakmi v danom kroku príbehu a vráti repliky. */
+const said = (id, at, flags = {}) => { const q = { step: at, data: quests }, out = [], bus = new EventBus(); bus.on('dialogue:line', (l) => out.push([l.who, l.text])); const flag = (f) => (f[0] === '!' ? !flag(f.slice(1)) : storyFlag(f, q) ?? !!flags[f]), d = new DialogueSystem({ data: dialogues, bus, flag }); d.play(id); while (d.active) d.advance(); return out; };
+test('strážca Srdca: s láskou hovorí text o tom druhom, u Mussuha chýba', () => {
+  const T = (hero, partner) => resolveEnding({ won: true, path: 'straz', hero, partner }, endings).text.join(' '); assert.match(T('Belle', 'Gadin'), /Gadin nechal dvere/); assert.doesNotMatch(T('Belle', 'Gadin'), /Belle nechala/); assert.match(T('Gadin', 'Gadin'), /Belle nechala dvere/); assert.doesNotMatch(T('Gadin', 'Gadin'), /Gadin nechal/); assert.doesNotMatch(T('Mussuh', null), /dvere za trónom/); assert.equal(characters.belle.name, 'Belle');
+});
+test('pôvod: stoly, Bistuskov pád a mlyn hovoria podľa toho, čo sa už stalo', () => {
+  for (const [at, a, b] of [[step('h_vespera') + 1, 'idem poraziť', 'Poraziť ideš'], [step('m19'), 'idem poraziť', 'Poraziť ideš'], [step('m19') + 1, 'som porazil', 'Porazil si'], [quests.main.length, 'som porazil', 'Porazil si']]) { const l = said('x_stoly_done', at); assert.equal(l.length, 3); assert.ok(l[0][0] === 'mussuh' && l[0][1].includes(a) && l[1][0] === 'pirri' && l[1][1].includes(b)); }
+  for (const povod_hotovo of [false, true]) { const l = said('bistusk_koniec', step('m19') + 1, { povod_hotovo }), i = l.findIndex(([, t]) => t.endsWith('Kto ho bude držať teraz?')); assert.equal(l.length, povod_hotovo ? 6 : 4); assert.equal(i, povod_hotovo ? 2 : 0); assert.deepEqual(l[i + 1], ['smilenus', 'Ja.']); if (povod_hotovo) assert.deepEqual(l.slice(0, 2).map((x) => x[0]), ['mussuh', 'bistusk']); }
+  const m = said('x_mlyn_done', 0).map(([, t]) => t), i = m.findIndex((t) => /o tridsať rokov/.test(t)); assert.match(m[i + 1], /^Tridsať\? Veď má bradu/); assert.match(m[i + 2], /^Les si za každé kúzlo/); assert.equal(m[i + 3], 'Neplačem. Mám v oku múku.');
+  for (const [at, t] of [[step('t_zvony'), /to dunenie bolo/], [step('t_zvony') + 1, /ten zvon bol/]]) { const l = said('ynudu_dakuje', at); assert.equal(l.length, 3); assert.match(l[0][1], t); }
 });
