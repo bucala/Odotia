@@ -30,6 +30,17 @@ await check('opakované prechody nehromadia materiály ani pamäť', async () =>
   const cdp = await ctx.newCDPSession(p), r = []; for (let i = 0; i < 3; i++) { const n = await p.evaluate(async () => { const g = odotia; for (const z of ['hrad', 'mesto']) { g.setZone(z); gc(); await new Promise((r) => setTimeout(r, 50)); } return [...g.skins.users.values()].reduce((s, u) => s + u.size, 0); }); const m = await cdp.send('Runtime.getHeapUsage'); r.push([n, (m.usedSize + m.backingStorageSize) / 1048576]); }
   assert.equal(r[0][0], r[2][0], r.join()); assert.ok(r[2][1] - r[0][1] < 25, `pamäť v MB: ${r.map((x) => x[1].toFixed(0))}`);
 });
+await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', async () => {
+  const r = await p.evaluate(async () => {
+    const g = odotia, { STAGES } = await import('/src/core/skuska.js'), { benchRun, benchText } = await import('/src/ui/Bench.js'), rest = () => JSON.stringify(Object.entries(localStorage).filter(([k]) => k !== 'odotia-nastavenia')); g.quests.busy = false; g.save(); await g.toMenu(); const was = rest(), old = { ...g.prefs };
+    let t = 0, min = 0; const drive = setInterval(() => { if (!g.waiting && g.bench) { g.frame((t += 17)); min = Math.max(min, g.combat.chars.length); g.save(); } }, 0), opts = { stages: STAGES.slice(2, 3), time: { wait: 0, run: 60, max: 90 }, least: 4 };
+    await benchRun(g, opts); const text = benchText(g), auto = g.prefs.auto, kvalita = [g.quality, g.level], title = document.querySelector('.panel h2').textContent; document.querySelector('[data-a=undo]').click(); const undo = g.prefs.quality === (old.quality ?? 'auto');
+    const p = benchRun(g, opts); await new Promise((r) => setTimeout(r, 30)); document.querySelector('[data-a=stop]').click(); await p; clearInterval(drive); const stop = document.querySelector('.panel h2').textContent;
+    return { text, auto, kvalita, title, undo, stop, min, same: was === rest(), clean: !g.hero && !g.bench && g.state === 'menu' && g.renderer.info.autoReset };
+  });
+  assert.equal(r.title, 'Výsledok testu'); assert.equal(r.kvalita[0], 'auto'); assert.equal(r.kvalita[1], r.auto.level); assert.ok(r.auto.test); assert.ok(r.min >= 24, `postáv ${r.min}`); for (const l of ['ultra', 'high', 'medium', 'low']) assert.match(r.text, new RegExp(`les \\| ${l} `)); assert.ok(r.undo && r.same && r.clean, JSON.stringify([r.undo, r.same, r.clean])); assert.equal(r.stop, 'Test sa nedokončil');
+  await start(p, { zone: 'mesto', step: 20 });
+});
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
 } else {
 await check('odchod z karty uloží aj rozrobený postup', async () => {
@@ -39,6 +50,10 @@ await check('počas rozhovoru sa neukladá polovica udalosti', async () => { con
 await check('druhá karta neprepíše novší postup a hráč si vyberie', async () => {
   await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); const q = await open(); await start(q, { zone: 'hrad', step: 30 }); await q.evaluate(() => { odotia.quests.busy = false; odotia.save(); }); assert.equal((await kept(q)).step, 30);
   await p.evaluate(() => { odotia.toasts = 0; odotia.save(); }); assert.equal((await kept(p)).step, 30, 'staršia karta prepísala novší postup'); await p.evaluate(() => { odotia.state = 'play'; odotia.pause(); }); assert.match(await p.locator('.newver').innerText(), /v inej karte/); await p.locator('[data-a=mine]').click(); assert.equal((await kept(p)).step, 20); assert.equal(await p.locator('.newver').count(), 0); await p.evaluate(() => odotia.resume()); await q.close({ runBeforeUnload: false });
+});
+await check('pauza ukáže meranie plynulosti', async () => {
+  const r = await p.evaluate(() => { const g = odotia, m = g.meter; m.clear(0); g.state = 'play'; let t = g.last ?? 0; for (let i = 0; i < 4; i++) g.frame((t += 17)); const live = m.n; for (let i = 0; i < 200; i++) m.frame(33.4, 20, 9, true); g.pause(); document.querySelector('[data-s=grafika]').click(); const text = document.querySelector('.setbody').innerText; g.resume(); return { live, text, err: g.renderer.getContext().getError() }; });
+  assert.ok(r.live >= 2, `snímok ${r.live}`); assert.match(r.text, /Plynulosť[^]*Brzdí procesor[^]*30 z 60/); assert.equal(r.err, 0);
 });
 await check('plné úložisko hráča hneď upozorní', async () => { const r = await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('plné'); }; toasts.length = 0; odotia.save(); odotia.save(); Storage.prototype.setItem = f; const l = [...toasts]; odotia.save(); return [l, odotia.unsaved]; }); assert.deepEqual(r, [['Postup sa nedá uložiť'], null]); });
 }
