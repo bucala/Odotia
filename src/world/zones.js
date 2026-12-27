@@ -5,6 +5,7 @@ import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from 
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
+import { bare, mlyn, pivnica } from './mlyn.js';
 import { buildFarm } from './farm.js';
 import { chambers, ironThrone } from './chambers.js';
 import { onFarm, pathDist, points, streetDist } from './paths.js';
@@ -44,7 +45,7 @@ function mesto(def) {
   // kováčňa, sýpka, kostol
   k.box('stone', -41.5, 0, 0.6, 1.8, 1.1, 1.5, '#a09488'); k.box('glow', -41.5, 1.05, 0.6, 1.3, 0.12, 1.0, '#ff6a20'); k.light(-41.5, 1.25, 0.6, '#ff7a30', 1.4); k.solidBox(-41.5, 0.6, 0.95, 0.8, 1.2); k.cyl('wood', -39.2, 0, 3.4, 0.35, 0.32, 0.6, '#7a5a3a', 10); k.box('metal', -39.2, 0.6, 3.4, 0.75, 0.28, 0.3, '#5a5c62'); k.solid(-39.2, 3.4, 0.4, 1);
   for (const [x, z] of [[50, -6], [50.8, -5], [50, 15], [49.2, 15.8], [38, 14]]) k.crate(x, z, 0.9 + r() * 0.3, 0, r());
-  k.at(-42.5, 0, -24, W, () => { k.box('stone', 0, -0.5, 0, 9, 8.5, 17, '#f0e8dc', 0, { ao: 0.3 }); k.solidBox(0, 0, 4.6, 8.6, 9); k.roofGable(9, 17, 6, 8, 'slate', '#ffffff'); for (const s of [1, -1]) for (let i = 0; i < 4; i++) { k.box('glow', s * 4.52, 2.6, -6 + i * 4, 0.06, 3.4, 1.1, '#ffb060'); k.box('stone', s * 4.7, -0.5, -8 + i * 4, 0.9, 7.5, 0.8, '#e0d8cc'); } k.tower(0, 9.6, 2.7, 17, { cone: 2.1, seg: 8, color: '#f0e8dc' }); k.box('wood', 0, 0, 12.7, 1.6, 2.6, 0.2, '#5a3c26'); });
+  // kostol stojí medzi domami, do ktorých sa dá vojsť (zones.json)
   // námestie
   k.cyl('stone', 0, 0, 4, 1.5, 1.45, 0.9, '#e0d8d0', 18); k.cyl('metal', 0, 0.8, 4, 1.15, 1.15, 0.12, '#1a2a34', 18); for (const s of [1, -1]) k.box('wood', s * 1.25, 0.8, 4, 0.18, 2.1, 0.18, '#6a4c32'); k.at(0, 0, 4, W, () => k.roofGable(2.2, 3.0, 0.9, 2.9, 'roof', '#ffffff', 0.2)); k.solid(0, 4, 1.6, 3);
   k.at(9.6, 0, 11.6, -2.5, () => { k.box('wood', 0, 0.8, 0, 2.6, 0.09, 1, '#8a6844'); for (const a of [1, -1]) for (const b of [1, -1]) k.box('wood', a * 1.15, 0, b * 0.38, 0.1, 0.8, 0.1, '#7a5a3a'); for (let i = 0; i < 14; i++) k.add('flag', new THREE.SphereGeometry(0.14, 10, 7).scale(1.35, 0.72, 0.9), -1 + (i % 7) * 0.33, 0.97 + (i > 9 ? 0.1 : 0), i < 7 ? -0.2 : 0.18, 0, r() * 0.6, 0, pick(['#c8853a', '#dca050', '#b06a2a'])); k.solidBox(0, 0, 1.3, 0.5, 1); });
@@ -96,15 +97,15 @@ function les(def) {
   const map = new CollisionMap({ bounds: { r: RIM, rim: rimAt }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
   const snow = (x, z) => smooth(4.5, 10, H(x, z) + (fbm(x * 0.15 + 5, z * 0.15 + 5, 3) - 0.5) * 6) * smooth(62, 48, Math.hypot(x - MX, z - MZ));
   const ground = terrain({ size: 470, seg: 326, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, Math.min(pw(x, z), wd(x, z)) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
-  const avoid = [...points({ ...def, npcs: def.npcs.filter((n) => !n.wild) }), ...stops('les')], list = [], cols = [];
+  const { mlyn: _, ...groups } = def.groups, avoid = [...points({ ...def, groups, npcs: def.npcs.filter((n) => !n.wild), props: def.props.filter((p) => !p.wild) }), ...stops('les')], list = [], cols = [];
   for (let i = 0; i < 2600 && list.length < 520; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 138, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 3.6 || Math.hypot(x + 22, z - 56) < 15 || Math.hypot(x - LX, z - LZ) < 28.5 || Math.hypot(x - MX, z - MZ) < 21 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5) || list.some((t) => Math.hypot(t[0] - x, t[2] - z) < 3.1)) continue; const s = snow(x, z); list.push([x, H(x, z), z, 0.85 + r() * 0.95, r(), s]); if (d < 101) cols.push([x, z]); }
-  const open = (l, i) => l.filter((t) => !clear(t[0], t[i])); cols.splice(0, cols.length, ...open(cols, 1)); list.splice(0, list.length, ...open(list, 2)); cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
+  const open = (l, i) => l.filter((t) => !clear(t[0], t[i]) && !bare(t[0], t[i])); cols.splice(0, cols.length, ...open(cols, 1)); list.splice(0, list.length, ...open(list, 2)); cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
   // výbežky: vlastný generátor, aby sa starý les nepohol. Stromy pri nových chodníkoch a na čistinkách zmiznú, ostatné dostanú kmeň, do ktorého sa dá naraziť.
-  const r2 = rng(23), far = [], wild = (x, z) => wd(x, z) < 3.4 || glade(x, z); { const keep = list.filter((t) => !wild(t[0], t[2])); list.splice(0, list.length, ...keep); for (const [x, , z] of keep) { const d = Math.hypot(x, z); if (d >= 101 && d < rimAt(x, z) + 2) map.add({ x, z, r: 0.42, h: 6 }); } }
+  const r2 = rng(23), far = [], wild = (x, z) => wd(x, z) < 3.4 || glade(x, z) || bare(x, z); { const keep = list.filter((t) => !wild(t[0], t[2])); list.splice(0, list.length, ...keep); for (const [x, , z] of keep) { const d = Math.hypot(x, z); if (d >= 101 && d < rimAt(x, z) + 2) map.add({ x, z, r: 0.42, h: 6 }); } }
   for (let i = 0; i < 9000 && far.length < 430; i++) { const a = r2() * TAU, d = Math.sqrt(r2()) * 210, x = Math.cos(a) * d, z = Math.sin(a) * d, e = rimAt(x, z), inn = d < e + 2, s = r2(), t = r2(); if (d < 104 || e < RIM + 6 || d > e + 38 || wild(x, z) || list.some((q) => Math.hypot(q[0] - x, q[2] - z) < 4.2) || far.some((q) => Math.hypot(q[0] - x, q[2] - z) < (inn ? 4.6 : 6)) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5)) continue; far.push([x, H(x, z), z, 0.85 + s * 1.0, t, snow(x, z)]); if (inn) map.add({ x, z, r: 0.42, h: 6 }); }
   litter(k, list.filter((t) => Math.hypot(t[0], t[2]) < 108), H, (x, z) => pd(x, z) > 3 && !avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4));
   const place = (x, z, fn) => k.at(x, H(x, z), z, 0, fn), put = (x, z, s, o) => place(x, z, () => k.rock(0, s * 0.1, 0, s, o));
-  for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; const big = 0.5 + r() * 1.3; if (!clear(x, z)) put(x, z, big, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
+  for (let i = 0; i < 70; i++) { const a = r() * TAU, d = 20 + r() * 78, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 4 || Math.hypot(x - LX, z - LZ) < 25 || Math.hypot(x + 22, z - 56) < 14 || Math.hypot(x - MX, z - MZ) < 20 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; const big = 0.5 + r() * 1.3; if (!clear(x, z) && !bare(x, z)) put(x, z, big, { color: snow(x, z) > 0.4 ? '#f0f4ff' : '#c8d0b8' }); }
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.abs(a - 0.75) < 0.38) continue; put(MX + Math.cos(a) * 21.5, MZ + Math.sin(a) * 21.5, 2 + r() * 1.7, { color: '#dfe8f4', flat: 1.3 }); }
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + 2.4, R = 16.5; place(MX + Math.cos(a) * R, MZ + Math.sin(a) * R, () => { const h = 3 + r() * 3; k.add('snow', new THREE.ConeGeometry(0.7, h, 6), 0, h / 2 - 0.3, 0, 0.12, r() * 6, 0.1, '#8ec8ec'); k.add('snow', new THREE.ConeGeometry(0.4, h * 0.6, 6), 0.6, h * 0.3 - 0.2, 0.3, 0, 0, -0.35, '#a8dcf8'); k.solid(0, 0, 0.7, h); }); }
   // obria sieň: trojkamene
@@ -117,7 +118,7 @@ function les(def) {
   for (const [x, z] of [[-28, 60], [-16, 52.5]]) place(x, z, () => { k.box('wood', 0, 0, 0, 0.12, 4.4, 0.12, '#6a4c30'); k.banner(0, 4.2, 0.12, 0, '#3a5a2a'); k.solid(0, 0, 0.2, 4); }); place(-17, 62, () => { k.crate(0, 0, 0.8); k.crate(0.95, 0.2, 0.7); k.barrel(-0.9, 0.1); });
   // svietiace huby
   const caps = ['#50e0c0', '#60b0ff', '#a080ff']; for (let i = 0; i < 90; i++) { const a = r() * TAU, d = r() * 92, x = Math.cos(a) * d, z = Math.sin(a) * d, q = pd(x, z); if (q < 2 || q > 9 || snow(x, z) > 0.1 || Math.hypot(x - LX, z - LZ) < 26) continue; place(x, z, () => { for (let j = 0; j < 3; j++) { const s = 0.5 + r() * 0.8, ox = (r() - 0.5) * 0.6, oz = (r() - 0.5) * 0.6; k.cyl('flag', ox, -0.05, oz, 0.03 * s, 0.022 * s, 0.24 * s, '#d8d0c0', 6); k.add('glow', new THREE.SphereGeometry(0.1 * s, 9, 5, 0, TAU, 0, 1.7), ox, 0.18 * s, oz, 0, 0, 0, caps[i % 3]); } }); }
-  witchHouse(k, W, H);
+  witchHouse(k, W, H); mlyn(k, H);
   for (let i = 0; i < 46; i++) { const a = r2() * TAU, d = 104 + r2() * 62, x = Math.cos(a) * d, z = Math.sin(a) * d, b = 0.5 + r2() * 1.2; if (d > rimAt(x, z) - 3 || wild(x, z) || wd(x, z) < 4.5 || glade(x, z, 2) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; put(x, z, b, { color: '#c8d0b8' }); }
   // Mustangova pláň: napájadlo, vysoká tráva a padnuté kmene; poľovníkova čistinka má posed a ohnisko
   { const [mx, mz] = GLADES.mustang, [hx, hz] = GLADES.polovnik, [jx, jz] = GLADES.jelene, log = (x, z, yaw, l = 3.4) => place(x, z, () => k.at(0, 0, 0, yaw, () => { k.add('wood', new THREE.CylinderGeometry(0.3, 0.36, l, 11).rotateZ(Math.PI / 2), 0, 0.24, 0, 0, 0, 0, '#7a6248'); for (const s of [1, -1]) k.add('wood', new THREE.CircleGeometry(0.3, 14).rotateY(s * Math.PI / 2), s * (l / 2 + 0.005), 0.24, 0, 0, 0, 0, '#c8a878'); k.solidBox(0, 0, l / 2, 0.3, 0.6); }));
@@ -200,6 +201,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, priepast, baziny, mraz, ticho, svadba };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else o.geometry?.dispose(); }); } }; return z; }
 export { material };

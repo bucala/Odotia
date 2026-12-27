@@ -73,7 +73,7 @@ test('schopnosti premien sú známe a vyvolávané jednotky existujú', () => {
 });
 
 test('každý, kto prehovorí, je postava alebo NPC a každé NPC má čo povedať', () => {
-  const npcs = Object.values(zones).flatMap((z) => z.npcs), known = new Set([...Object.keys(characters), ...Object.keys(enemies), 'smilenus', ...npcs.map((n) => n.id)]);
+  const npcs = Object.values(zones).flatMap((z) => z.npcs), known = new Set([...Object.keys(characters), ...Object.keys(enemies), 'smilenus', 'napis', ...npcs.map((n) => n.id)]);
   for (const [id, d] of Object.entries(dialogues)) if (id !== 'idle') for (const l of d) if (l.who) assert.ok(known.has(l.who), `${id}: ${l.who}`);
   for (const n of npcs) assert.ok(dialogues.idle[n.idle ?? n.id], n.id);
 });

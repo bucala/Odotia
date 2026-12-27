@@ -6,6 +6,7 @@
     "high": "Tancovalo sa tri dni a tri noci. Torta mala sedem poschodí, Pirri zjedla ryby zo všetkých a zvony zvonili tak dlho, že sa k nim pridali aj žaby z bažín.",
     "low": "Tancovalo sa do rána. Niektoré stoličky ostali prázdne, ale nikto o nich nešepkal. Ľudia o nich hovorili nahlas.",
     "end": "A žili šťastne. Hádali sa o prikrývku, smiali sa pri raňajkách a už nikdy sa nebáli ticha.",
+    "only": "Iba pre Belle a Gadina.",
     "hint": "Láska musí prežiť aj Sieň šepotu."
   },
   "GOOD_ENDING": {
@@ -18,7 +19,9 @@
       {"flag": "vargo_zije", "text": "Vargo vyrezával koníky a Lujza ich rozdávala deťom."},
       {"flag": "vargo_mrtvy", "text": "Vargo si vybral zlú stranu. Belle sa však pri každom drevenom koníkovi pýtala, či ho naozaj bolo treba popraviť."},
       {"flag": "morvan_zije", "text": "Morvan strážil bránu a tentoraz ju zavrel načas."},
-      {"flag": "morvan_vyhnany", "text": "Gadin po večeroch spomínal na Morvana. „Keď sme spolu slúžili, boli sme veľmi dobrí priatelia. Skoro bratia.“"}
+      {"flag": "morvan_vyhnany", "text": "Gadin po večeroch spomínal na Morvana. „Keď sme spolu slúžili, boli sme veľmi dobrí priatelia. Skoro bratia.“"},
+      {"flag": "povod_hotovo", "text": "Mlyn pri jazere opäť melie. Ema sa stará o múku a Mussuh o to, aby sa stoly neurazili."},
+      {"flag": "kat_hotovo", "text": "Belle prečítala na námestí Blažejov zoznam. Pri každom mene sa niekto ozval."}
     ],
     "love": "A keď sa opravila posledná strecha, {partner} pokľakol. Tentoraz nie pred kráľom.",
     "hint": "Srdce zničte spolu a potom poďte domov."

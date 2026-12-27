@@ -9,6 +9,7 @@
     "podsvetie": ["podsvetie"],
     "priepast": ["podsvetie"],
     "komnata": ["ticho"],
+    "pivnica": ["ticho"],
     "ticho": ["ticho"],
     "baziny": ["baziny"],
     "mraz": ["mraz"],
@@ -19,6 +20,7 @@
   },
   "fight": { "mesto": "boj1", "hrad": "boj1", "svadba": "boj1", "podsvetie": "boj1", "les": "boj2", "baziny": "boj2", "mraz": "boj2" },
   "boss": "boss",
+  "band": ["kohut", "macka", "zvony"],
   "loop": ["krcma"],
   "endings": { "GOOD_ENDING": "dobry", "WEDDING_ENDING": "laska", "SHADOW_ENDING": "dobry", "SACRIFICE_ENDING": "zly", "DARK_ENDING": "zly", "BAD_ENDING": "zly" }
 }

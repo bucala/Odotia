@@ -14,7 +14,8 @@ test('každá replika má slovenskú nahrávku a v balíku nie je nič navyše',
   assert.ok(size.length > 40 && Math.max(...size) <= 260_000);
   assert.deepEqual([...lines].filter(([k]) => !index[k]).map(([, l]) => `${l.who}: ${l.text}`), []);
   assert.deepEqual(Object.keys(index).filter((k) => !lines.has(k)), []);
-  for (const [k, [f, at, len, ms]] of Object.entries(index)) { assert.ok(at + len <= size[f], k); const cps = lines.get(k).text.length / (ms / 1000); assert.ok(cps > 4 && cps < 26, `${lines.get(k).text}: ${cps.toFixed(1)} znakov za sekundu`); }
+  for (const [k, [f, at, len, ms]] of Object.entries(index)) { // ozvena na konci nahrávky trvá 0,45 s a do reči sa nepočíta
+    assert.ok(at + len <= size[f], k); const n = lines.get(k).text.length, cps = n / (ms / 1000); assert.ok(n / (ms / 1000 - 0.45) > 4 && cps < 26, `${lines.get(k).text}: ${cps.toFixed(1)} znakov za sekundu`); }
 });
 
 test('repliky neradia klávesy, hra beží aj na dotyk', () => {

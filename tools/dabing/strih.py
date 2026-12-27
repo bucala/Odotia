@@ -10,8 +10,9 @@ import numpy as np, soundfile as sf
 RAW, SR = re.compile(r'\[[^\]]*\]\s*'), 44100
 lines, blocks, src, out = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3], sys.argv[4]
 cast = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'obsadenie.json')))
+plain = lambda t: ' '.join(re.sub(r'[Kk]he(, khe)*!', '', RAW.sub('', t)).split())  # „Khe, khe!“ nahrá pokyn [coughs hard], v zadaní bloku preto chýba
 want = {}
-for l in lines: want.setdefault((cast['hlasy'][cast['postavy'][l['who']][0]], l['text']), []).append(l['k'])
+for l in lines: want.setdefault((cast['hlasy'][cast['postavy'][l['who']][0]], plain(l['text'])), []).append(l['k'])
 
 
 def spoken(words):
@@ -36,7 +37,8 @@ def quiet(x, lo, hi):
 
 os.makedirs(out, exist_ok=True); have = set()
 for g, b in blocks.items():
-    text = [t for t in (RAW.sub('', p).strip() for p in b['prompt'].split('\n\n')) if t]; words = list(spoken(b.get('words') or [])); at, i = [], 0
+    text = [t for t in b['prompt'].split('\n\n') if RAW.sub('', t).strip()]; words = [w for w in b.get('words') or [] if w.get('type', 'word') == 'word' and w['text'].strip()]; at, i = [], 0
+    if [w['text'] for w in words] != b['prompt'].split(): text = [RAW.sub('', t).strip() for t in text]; words = list(spoken(words))  # časy bez pokynov; inak patrí kašeľ či smiech z pokynu k replike
     for t in text:
         n = len(t.split()); part = words[i:i + n]; i += n
         if [w['text'] for w in part] != t.split(): print('NESEDIA SLOVÁ', g, t[:60]); at = None; break
@@ -45,8 +47,8 @@ for g, b in blocks.items():
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{src}/{g}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4')
     cut = [0, *(quiet(x, p[1] - .15, q[0] + .12) for p, q in zip(at, at[1:])), len(x)]
     for t, a, z in zip(text, cut, cut[1:]):
-        for k in want.get((b['voice'], t), []):
-            sf.write(f'{out}/{k}.wav', x[a:z], SR); have.add(k); c = len(t) / max(.1, (z - a) / SR)
+        for k in want.get((b['voice'], plain(t)), []):
+            sf.write(f'{out}/{k}.wav', x[a:z], SR); have.add(k); c = len(plain(t)) / max(.1, (z - a) / SR)
             if not 5 < c < 24: print(f'PODOZRIVÉ {c:.1f} znakov za sekundu', k, t[:80])
 for l in lines:
     if l['k'] not in have and not os.path.exists(f"{out}/{l['k']}.wav"): print('CHÝBA', l['who'], l['text'])

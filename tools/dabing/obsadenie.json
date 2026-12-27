@@ -37,7 +37,14 @@
   "Alex": "5TUD5nYN251MvBggIfLu",
   "Ondro": "Gbg7vqyL0sYjsoEqVw0j",
   "AdamD": "2ST3sI2j7fz4A5oXjnbA",
-  "TomasF": "TARkqQ4T7Wpf7iCSArKG"
+  "TomasF": "TARkqQ4T7Wpf7iCSArKG",
+  "Dedusko": "kHD0fMSRevZlhh93e5Ll",
+  "Striga": "UooFyhzu55fdGVH4PjG1",
+  "Marek": "4WjqQTtZXTzFvVK1Leq6",
+  "TomasH": "4t8KB4zQBYNMJ6SS6Wq2",
+  "MatusP": "Y6IUK3gCTk4fxRiN2cGE",
+  "Brian": "8zZZVbHbPmbH2dgRv87g",
+  "Daniel": "Dof3TAuZ495JeVxdyxoQ"
  },
  "postavy": {
   "pirri": ["Pirri", 1.04],
@@ -53,7 +60,7 @@
   "povstalec4": ["Ivana", 1.03],
   "mestan4": ["Jolana", 1.0],
   "gadin": ["MatusI", 1.0],
-  "mussuh": ["Dusan", 1.0],
+  "mussuh": ["Dedusko", 1.0],
   "radim": ["George", 0.95],
   "vargo": ["Rasto", 0.95],
   "oldrich": ["Andrej", 0.97],
@@ -117,8 +124,8 @@
   "adela": ["Suzie", 1.0, "echo"],
   "lujza": ["Dianka", 1.05],
   "ema": ["Ivana", 1.0],
-  "fatamorgana": ["Starena", 1.0],
-  "klon": ["Starena", 1.05, "echo"],
+  "fatamorgana": ["Striga", 1.0],
+  "klon": ["Striga", 1.05, "echo"],
   "wilburga": ["Starena", 0.95],
   "stefan": ["Alex", 1.0],
   "chrabros": ["Ondro", 0.93],
@@ -134,6 +141,21 @@
   "tomas": ["Peter", 0.98],
   "dollores": ["Karolina", 0.94],
   "kubko": ["Dianka", 1.24],
-  "katka": ["Karolina", 1.28]
+  "katka": ["Karolina", 1.28],
+  "istvan": ["Marek", 0.94],
+  "peter": ["TomasH", 0.95],
+  "robko": ["Mia", 1.28],
+  "genoveva": ["Jolana", 0.9],
+  "kornelia": ["Starena", 1.12],
+  "margita": ["IvanaH", 1.12],
+  "ray": ["Daniel", 1.03],
+  "karol": ["MatusP", 0.93],
+  "lucius": ["George", 1.06],
+  "blazej": ["Brian", 0.93],
+  "stol": ["Dusan", 0.85, "echo"],
+  "stol1": ["Dusan", 0.91, "echo"],
+  "stol2": ["Dusan", 0.8, "echo"],
+  "stol3": ["Dusan", 0.96, "echo"],
+  "vojak": ["Jaro", 1.0]
  }
 }

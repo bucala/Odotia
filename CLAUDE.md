@@ -8,9 +8,13 @@ Tento súbor slúži ako hlavný kontext pre vývoj hry **Odotia** v prostredí 
 * **Pohľad kamery:** 3rd-person (pohľad tretej osoby)
 * **Vizuálny štýl:** Realistická 3D grafika (stredoveké kráľovstvo v horách)
 * **Core Loop:** Prieskum sveta -> Dialógy & Questy -> Dynamické boje s tímom -> Vylepšovanie / Postup príbehom.
-* **Konce hry:** 2 možné závery na základe rozhodnutí a výsledku finálneho súboja:
-  1. `GOOD_ENDING`: Výhra a oslobodenie kráľovstva.
-  2. `BAD_ENDING`: Podmanenie sa a krutá prehra.
+* **Konce hry:** 6 možných záverov podľa rozhodnutí, zachránených ľudí a výsledku finálneho súboja (texty v `src/data/endings.json`):
+  1. `WEDDING_ENDING`: Srdce hlasov padlo a Belle s Gadinom majú svadbu (iba za Belle alebo Gadina s naplnenou láskou).
+  2. `GOOD_ENDING`: Výhra a oslobodenie kráľovstva.
+  3. `SACRIFICE_ENDING`: Hrdina ostane dole strážiť Srdce hlasov.
+  4. `SHADOW_ENDING`: Smilenus padol, ale Tmar pod podsvetím ostal.
+  5. `DARK_ENDING`: Prijatie Tmarovej ponuky.
+  6. `BAD_ENDING`: Podmanenie sa a krutá prehra.
 
 ---
 
@@ -61,7 +65,8 @@ Hra sa sústredí na 4-člennú partiu (**Belle, Gadin, Mussuh + Pirri**). Hrá�
 ---
 
 ### Záporné postavy (Bossovia a frakcia)
-* **Kráľ Smilenus (Hlavný antagonista):** Krutý uzurpátor, ktorý zvrhol pôvodného kráľa (otca Belle). Disponuje vlastnou armádou (vojaci, stráže, lukostrelci).
+* **Tmar, Čierny hlas (Hlavný protivník):** Prastarý hlas zo Siene šepotu pod podsvetím. Ľuďom šepká to, čo chceli alebo sa báli počuť, a tak roky ovládal Smilenusa, Bistuska aj ďalších. Finálny boss a Srdce hlasov.
+* **Kráľ Smilenus (Uzurpátor na tróne):** Krutý uzurpátor, ktorý zvrhol pôvodného kráľa (otca Belle). Disponuje vlastnou armádou (vojaci, stráže, lukostrelci).
 * **Bistusk (Spojenec / Druhý boss):** Pekelný mág ovládajúci temnú mágiu a kúzla.
 
 ---
@@ -92,7 +97,7 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 
 ## 5. Príbehový kontext
 * **Backstory:** Pred rokmi krutý kráľ Smilenus zvrhol spravodlivého kráľa (otca Belle) a nastolil absolutistickú vládu.
-* **Cieľ:** Štvorica hrdinov (Belle, Gadin, Mussuh a Pirri) sa vydáva na cestu cez kráľovstvo, čarovný les a podsvetie, aby zvrhla Smilenusa a porazila pekelného mága Bistuska.
+* **Cieľ:** Štvorica hrdinov (Belle, Gadin, Mussuh a Pirri) sa vydáva na cestu cez kráľovstvo, čarovný les a podsvetie, aby zvrhla Smilenusa a porazila pekelného mága Bistuska a napokon odhalila a umlčala Tmara, ktorý stál za nimi.
 
 ---
 

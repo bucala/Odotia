@@ -45,6 +45,6 @@ test('Gadin má prilbu iba v boji: hore ide hneď, dole až po chvíli', () => {
   const g = game({ fighting: false }), Q = new Quirks(g), c = { hitT: 0 }, on = [], r = { parts: { helm: [] }, mask: (v) => on.push(v) }; Q.helm(c, r, 0.1); assert.equal(on.at(-1), false); g.fighting = true; Q.helm(c, r, 0.016); assert.equal(on.at(-1), true); g.fighting = false; Q.helm(c, r, 1); assert.equal(on.at(-1), true); Q.helm(c, r, 2); assert.equal(on.at(-1), false);
 });
 test('Pišta spí pred hradom, škola má učiteľa aj žiakov a každý hrdina svoju zbraň', () => {
-  const p = zones.hrad.npcs.find((n) => n.id === 'pista'); assert.equal(p.pose, 'sleep'); assert.match(life.chat.pista[0].lines.map((l) => l.text).join(' '), /Chrrr.*Mami, nechaj ma spať!/); assert.deepEqual(zones.mesto.npcs.filter((n) => n.home === 'skola').map((n) => n.id).sort(), ['icbon', 'jurko', 'terezka']);
+  const p = zones.hrad.npcs.find((n) => n.id === 'pista'); assert.equal(p.pose, 'sleep'); assert.match(life.chat.pista[0].lines.map((l) => l.text).join(' '), /Chrrr.*Mami, nechaj ma spať!/); assert.deepEqual(zones.mesto.npcs.filter((n) => n.home === 'skola').map((n) => n.id).sort(), ['icbon', 'jurko', 'robko', 'terezka']);
   assert.match(characters.belle.weapon, /[Kk]uša/); assert.match(characters.gadin.weapon, /[Dd]iamantový meč/); assert.match(characters.mussuh.weapon, /[Čč]arovná palica/); assert.equal(JSON.stringify(items).match(/"m_lesna":\{[^}]*"kind":"(\w+)"/)[1], 'palica');
 });

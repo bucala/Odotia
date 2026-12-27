@@ -1,4 +1,4 @@
-/** Mapy krajov od Xaviera: kreslený plán na pergamene. Truhlice na nich nie sú, tie si hráč hľadá sám. */
+/** Mapy krajov od Xaviera: kreslený plán na pergamene. Bodky sú voľne prístupné truhlice, otvorené z mapy zmiznú. Zamknuté komory mapa neukáže, tie nájde iba kompas od Fatamorgany. */
 import { rng } from '../core/math.js';
 import { BOG, POOLS, pathDist } from '../world/paths.js';
 import { GLADES, LES_PATHS, WILD_PATHS, WITCH_PATH, rimAt } from '../world/forest.js';
@@ -8,7 +8,7 @@ const N = 1400, INK = '#4a2f18', FADE = 'rgba(74,47,24,.55)', RED = '#a3241c';
 /** Výrez kraja: stred a polovičná šírka v metroch. */
 const VIEW = { mesto: [0, 0, 74], hrad: [0, 0, 94], les: [16, -2, 156], baziny: [0, 0, 92] };
 const PATHS = { mesto: [[[-52, 4], [52, 4]], [[0, -66], [0, 66]], [[-24, 40], [-24, -36]], [[25, 40], [25, -36]]], les: [...LES_PATHS, ...WITCH_PATH, ...WILD_PATHS], baziny: BOG };
-const SPOTS = { les: [[-22, 56, 'Osada povstalcov'], [-46, -42, 'Hora obrov'], [52, 0, 'Zakliate jazero'], [22, 74, 'Dom Fatamorgany'], [GLADES.mustang[0], GLADES.mustang[1], 'Mustangova pláň'], [GLADES.polovnik[0], GLADES.polovnik[1], 'Poľovníkov posed'], [GLADES.jelene[0], GLADES.jelene[1], 'Jelenia čistinka']], mesto: [[0, 4, 'Námestie'], [-41, -24, 'Kostol'], [-50, 52, 'Helenina farma'], [0, 62, 'Južná brána'], [0, -62, 'Severná brána']] };
+const SPOTS = { les: [[-22, 56, 'Osada povstalcov'], [-46, -42, 'Hora obrov'], [52, 0, 'Zakliate jazero'], [81, 11, 'Zrúcaný mlyn'], [22, 74, 'Dom Fatamorgany'], [GLADES.mustang[0], GLADES.mustang[1], 'Mustangova pláň'], [GLADES.polovnik[0], GLADES.polovnik[1], 'Poľovníkov posed'], [GLADES.jelene[0], GLADES.jelene[1], 'Jelenia čistinka']], mesto: [[0, 4, 'Námestie'], [-41, -24, 'Kostol'], [-50, 52, 'Helenina farma'], [0, 62, 'Južná brána'], [0, -62, 'Severná brána']] };
 
 /** Nakreslí plán kraja a vráti prevod metrov na body plátna. */
 export function drawMap(c, g, id) {
@@ -33,6 +33,7 @@ export function drawMap(c, g, id) {
   for (const p of def.portals) { if (!p.back && !reached(g.quests.step, p.after)) continue; if (p.flag && !g.flags[p.flag]) continue; if (p.guard) continue; const px = X(p.pos[0]), py = Z(p.pos[1]); x.fillStyle = '#3a6ab0'; x.strokeStyle = '#f3e4be'; x.lineWidth = 5; x.beginPath(); x.moveTo(px, py - 17); x.lineTo(px + 13, py); x.lineTo(px, py + 17); x.lineTo(px - 13, py); x.closePath(); x.stroke(); x.fill(); text(`→ ${g.data.zones[p.to].name}`, px, py + (py < N / 2 ? 34 : -34), 25, '#24508f'); }
   for (const [a, b, s] of SPOTS[id] ?? Object.values(def.areas).map((q) => [...q.pos, q.name])) text(s, X(a), Z(b), 29); const PLAIN = /^(Mešťanský dom|Dom s voňavou|Dom plný|Opustený)/; for (const h of plan) if (!PLAIN.test(h.name) && !/^(Zamknut|Cudz)/.test(h.name) && !h.locked) text(h.name, X(h.pos[0]), Z(h.pos[1]) + h.size[1] / 2 * S + 14, 21, '#6a3a1c', 600);
   for (const who of ['xavier', 'dzafar']) { const s = g.life.traders?.[who], q = g.data.life.traders[who].spots[s?.i ?? 0]; if (!s || q[0] !== id) continue; const px = X(q[1]), py = Z(q[2]); x.fillStyle = who === 'xavier' ? '#1f8a68' : '#b03a78'; x.strokeStyle = '#f3e4be'; x.lineWidth = 5; x.beginPath(); x.arc(px, py, 12, 0, 7); x.stroke(); x.fill(); text(who === 'xavier' ? 'Xavierov voz' : 'Džafarov voz', px, py - 28, 23, x.fillStyle); }
+  for (const c of g.bag.in(id)) { if (c.locked || g.bag.opened(c)) continue; const px = X(c.pos[0]), py = Z(c.pos[1]); x.fillStyle = '#c8861a'; x.strokeStyle = '#4a2a0c'; x.lineWidth = 4; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); x.stroke(); }
   // ružica a vlastná poloha
   { const px = N - 105, py = N - 105; x.strokeStyle = INK; x.fillStyle = INK; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 44, 0, 7); x.stroke(); for (let i = 0; i < 4; i++) { x.save(); x.translate(px, py); x.rotate(i * Math.PI / 2); x.beginPath(); x.moveTo(0, -62); x.lineTo(11, 0); x.lineTo(-11, 0); x.closePath(); if (i) x.stroke(); else x.fill(); x.restore(); } x.font = '700 28px Georgia, serif'; x.textAlign = 'center'; x.fillText('S', px, py - 78); }
   if (g.zone.id === id) { const h = g.hero, px = X(h.pos.x), py = Z(h.pos.z), t = g.target; if (t) { x.strokeStyle = '#24508f'; x.lineWidth = 6; x.beginPath(); x.arc(X(t.x), Z(t.z), 19, 0, 7); x.stroke(); } x.save(); x.translate(px, py); x.rotate(Math.PI - h.yaw); x.fillStyle = RED; x.strokeStyle = '#fff6dc'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, -27); x.lineTo(18, 20); x.lineTo(0, 9); x.lineTo(-18, 20); x.closePath(); x.stroke(); x.fill(); x.restore(); return [px / N, py / N]; } return [0.5, 0.5];

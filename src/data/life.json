@@ -494,17 +494,28 @@
       "who": "wilburga",
       "text": "Sľúb, že to nikomu nepovieš. Keď Štefan zvoní, moja palica si sama podupkáva. On o mne ani nevie. A tak je to dobre. Asi."
      }
-    ]
+    ],
+    "after": "t_zvony"
    }
   ],
   "stefan": [
+   {
+    "till": "t_zvony",
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Kráľ mi zakázal zvoniť. Tak zvony aspoň leštím. Pomaly, aby sa niekto na veži usmial."
+     }
+    ]
+   },
    {
     "lines": [
      {
       "who": "stefan",
       "text": "Zvoním ráno, na obed a večer. A raz navyše. Len tak. Aby sa niekto na veži usmial."
      }
-    ]
+    ],
+    "after": "t_zvony"
    },
    {
     "lines": [
@@ -804,6 +815,119 @@
      }
     ]
    }
+  ],
+  "icbon": [
+   {
+    "lines": [
+     {
+      "who": "icbon",
+      "text": "Deti sa pýtajú, prečo z učebníc zmizol kráľ Alwin. Hovorím im, že dobrí králi sa občas vrátia."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "icbon",
+      "text": "Ten pri krčme? Nepoznám ho. Má iba moje oči, môj nos a moje mladé roky."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "icbon",
+      "text": "Predal otcove knihy za sud vína. To sa nepočíta, to sa pamätá."
+     }
+    ]
+   }
+  ],
+  "istvan": [
+   {
+    "lines": [
+     {
+      "who": "istvan",
+      "text": "Do deravého vedra! Kto mi zase naklonil ulicu?"
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "istvan",
+      "text": "Ty hrboľatý kapustný hlávec! Nie ty. Ten stĺp za tebou."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "istvan",
+      "text": "Môj brat učí deti počítať. Ja viem do štyroch. Potom mi dolejú."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "istvan",
+      "text": "Icbon ma nechce vidieť. Hrom do kriedy, veď ani ja seba nie."
+     }
+    ]
+   }
+  ],
+  "robko": [
+   {
+    "lines": [
+     {
+      "who": "robko",
+      "text": "Keď vyrastiem, budem rytier ako Gadin. Meč už mám. Je to pravítko."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "robko",
+      "text": "Učiteľ Icbon vraví, že rytier musí vedieť násobiť. Aby vedel, koľko má nepriateľov."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "robko",
+      "text": "Pán Chrabroš mi poradil držať štít vyššie. Držím tašku."
+     }
+    ]
+   }
+  ],
+  "peter": [
+   {
+    "lines": [
+     {
+      "who": "peter",
+      "text": "Prosím o lepšie časy. A ak sa nedá, tak aspoň o suché drevo."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "peter",
+      "text": "Kráľ zdanil aj sviečky. Modlím sa teda po tme, tam ma tiež počuť."
+     }
+    ]
+   },
+   {
+    "after": "t_zvony",
+    "lines": [
+     {
+      "who": "peter",
+      "text": "Keď zvony zahnali šepot, prvý raz som sa modlil iba poďakovaním."
+     }
+    ]
+   }
   ]
  },
  "traders": {
@@ -904,7 +1028,7 @@
    "sold": [
     {
      "who": "xavier",
-     "text": "Výborná voľba! Nájdeš na nej cesty, brány aj ľudí. Truhlice nie, tie si hľadaj po vlastných."
+     "text": "Výborná voľba! Bodky sú truhlice. Tie zamknuté som nekreslil, z tých ma bolí hlava."
     }
    ],
    "head": "Xavierove mapy",
@@ -1994,7 +2118,7 @@
     },
     {
      "who": "gadin",
-     "text": "Tak to spolu opravíme. Mám kladivo aj trpezlivosť."
+     "text": "Tak to spolu opravíme. Mám meč aj trpezlivosť."
     }
    ],
    [
@@ -2089,7 +2213,116 @@
      "text": "Odvážne. Videla som už menej nebezpečné bitky."
     }
    ]
-  ]
+  ],
+  "mussuh": {
+   "prvy": 60,
+   "dalsi": [
+    120,
+    220
+   ],
+   "start": [
+    [
+     {
+      "who": "pirri",
+      "text": "Mussuh, odkiaľ vlastne si?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Z lesa."
+     },
+     {
+      "who": "pirri",
+      "text": "Z lesa sú huby. Pýtam sa na teba."
+     }
+    ],
+    [
+     {
+      "who": "mussuh",
+      "text": "Ten dub hovorí, že bude pršať."
+     },
+     {
+      "who": "pirri",
+      "text": "Povedz mu, že mačka je proti."
+     }
+    ],
+    [
+     {
+      "who": "pirri",
+      "text": "Raz si vraj desať rokov čakal na žaluď."
+     },
+     {
+      "who": "mussuh",
+      "text": "Oplatilo sa. Bol to veľmi dobrý žaluď."
+     }
+    ]
+   ],
+   "x_koliska": [
+    [
+     {
+      "who": "mussuh",
+      "text": "Celý život sa bojím hlbokej vody. Už viem prečo."
+     },
+     {
+      "who": "pirri",
+      "text": "Vidíš. Ja to viem od narodenia."
+     }
+    ],
+    [
+     {
+      "who": "pirri",
+      "text": "Pamätáš si z kolísky niečo?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Hukot. A potom veľmi teplé ruky."
+     }
+    ]
+   ],
+   "x_stoly": [
+    [
+     {
+      "who": "mussuh",
+      "text": "Učil ma mená stromov. Bistusk. Ako to, že som na to zabudol?"
+     },
+     {
+      "who": "pirri",
+      "text": "Možno ti niekto pošepkal, aby si zabudol."
+     }
+    ],
+    [
+     {
+      "who": "pirri",
+      "text": "Hneváš sa naňho?"
+     },
+     {
+      "who": "mussuh",
+      "text": "Áno. Aj mi chýba. Zmestí sa to vedľa seba."
+     }
+    ]
+   ],
+   "x_mlyn": [
+    [
+     {
+      "who": "pirri",
+      "text": "Už máš sestru. Aj mačku. To je skoro celá rodina."
+     },
+     {
+      "who": "mussuh",
+      "text": "Celá."
+     }
+    ],
+    [
+     {
+      "who": "mussuh",
+      "text": "Ema sa pýtala, či ješ múku."
+     },
+     {
+      "who": "pirri",
+      "text": "Povedz jej, že jem to, čo zje múku."
+     }
+    ]
+   ]
+  }
  },
  "odchod": [
   {
@@ -2100,5 +2333,151 @@
    "who": "belle",
    "text": "Ja áno. Raz. A teraz už poďme tancovať."
   }
- ]
+ ],
+ "zobrak": {
+  "klobuk": [
+   -14.6,
+   8.2
+  ],
+  "minca": [
+   {
+    "who": "istvan",
+    "text": "Nech ti narastú zlaté fúzy, ty jedno dobré teľa!"
+   },
+   {
+    "who": "istvan",
+    "text": "Minca! Dnes večer pijem na tvoje zdravie. A zajtra na svoje."
+   }
+  ]
+ },
+ "kostol": {
+  "kazdych": 360,
+  "sedia": 90,
+  "babky": [
+   "hedviga",
+   "genoveva",
+   "kornelia",
+   "margita"
+  ],
+  "nie": [
+   "t_odveta",
+   "t_noc",
+   "t_zvony"
+  ]
+ },
+ "kapela": {
+  "nehraju": [
+   "t_noc",
+   "t_zvony"
+  ],
+  "clenovia": {
+   "ray": {
+    "name": "Spevák Ray",
+    "model": "ray",
+    "pose": "sing",
+    "at": [
+     0,
+     0.5
+    ]
+   },
+   "karol": {
+    "name": "Gitarista Karol",
+    "model": "karol",
+    "pose": "guitar",
+    "at": [
+     1.25,
+     0
+    ]
+   },
+   "lucius": {
+    "name": "Trubkár Lucius",
+    "model": "lucius",
+    "pose": "trumpet",
+    "at": [
+     -1.25,
+     0
+    ]
+   }
+  },
+  "spots": [
+   [
+    "mesto",
+    -23.35,
+    11.5,
+    90,
+    null,
+    "krcma"
+   ],
+   [
+    "mesto",
+    9.5,
+    0.6,
+    290,
+    null
+   ],
+   [
+    "les",
+    -12,
+    87,
+    60,
+    "t_odveta"
+   ],
+   [
+    "hrad",
+    9,
+    24,
+    235,
+    "m14"
+   ]
+  ],
+  "piesne": [
+   {
+    "id": "kohut",
+    "name": "Kohút do polievky",
+    "sec": 80
+   },
+   {
+    "id": "macka",
+    "name": "Mačka na streche",
+    "sec": 80
+   },
+   {
+    "id": "zvony",
+    "name": "Zvony bez šepotu",
+    "sec": 80,
+    "after": "t_zvony"
+   }
+  ],
+  "helena": {
+   "who": "helena",
+   "text": "Konečne pieseň, ktorej rozumiem!"
+  },
+  "pirri": {
+   "who": "pirri",
+   "text": "Tá je o mne. Honorár prijímam v rybách."
+  }
+ },
+ "kat": {
+  "dom": "d_kat",
+  "skupina": "kat",
+  "padacie": [
+   -23.6,
+   -48.2
+  ],
+  "vojak": {
+   "who": "vojak",
+   "text": "Zoznam! Kde je ten zoznam?"
+  },
+  "ulohy": {
+   "boj": "Vyžeň vojakov z Katovho domu",
+   "dvere": "Preskúmaj padacie dvere",
+   "dole": "Zostúp do pivnice"
+  }
+ },
+ "svadba": {
+  "stolicka": {
+   "who": "pirri",
+   "text": "Tá stolička je prázdna. Iba koník na nej čaká."
+  }
+ }
 }
