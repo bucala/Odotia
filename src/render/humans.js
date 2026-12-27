@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import binUrl from '../assets/humans/humans.bin?url'; import hairUrl from '../assets/humans/hair.webp'; import sf from '../assets/humans/skin_f.webp'; import sm from '../assets/humans/skin_m.webp'; import smm from '../assets/humans/skin_mm.webp'; import smo from '../assets/humans/skin_mo.webp'; import sfo from '../assets/humans/skin_fo.webp';
+import { grab } from '../core/net.js';
 
 /** Ľudské tvary (MakeHuman, CC0) pripravené skriptom tools/bake_humans.py. */
 const SKINS = { f: sf, m: sm, mm: smm, mo: smo, fo: sfo }, TYPES = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array }, tex = {};
 let H = null, buf = null, pending = null;
-async function bytes(url) { if (!url.startsWith('data:')) return new Uint8Array(await (await fetch(url)).arrayBuffer()); const s = atob(url.slice(url.indexOf(',') + 1)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
-const image = (url, srgb = true) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
+async function bytes(url) { if (!url.startsWith('data:')) return new Uint8Array(await grab(url)); const s = atob(url.slice(url.indexOf(',') + 1)), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+const image = async (url, srgb = true) => { const own = url.startsWith('data:') ? null : URL.createObjectURL(new Blob([await grab(url)], { type: 'image/webp' })); try { return await picture(own ?? url, srgb); } finally { if (own) URL.revokeObjectURL(own); } };
+const picture = (url, srgb) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
 export function loadHumans() {
   return (pending ??= (async () => {
     const raw = bytes(binUrl).then((b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());

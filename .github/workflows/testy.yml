@@ -1,10 +1,15 @@
 name: Testy
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
   contents: read
+# nové odoslanie do toho istého pull requestu zruší skúšku predošlého
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   testy:
     runs-on: ubuntu-latest
@@ -18,5 +23,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: npm run test:hra
+      # hra v prehliadači sa skúša už v pull requeste, po zlúčení stačia rýchle testy
+      - if: github.event_name != 'push'
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps --only-shell chromium
+      - if: github.event_name != 'push'
+        run: npm run test:hra
