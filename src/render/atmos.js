@@ -17,7 +17,11 @@ void main(){ vec2 c=sn(vUv); float d=raw(c); float ao=1.,ray=0.;
   float a=hash(gl_FragCoord.xy)*6.283,o=0.; float R=.62; float sr=min(R*uProj/z,.16);
   for(int i=0;i<NAO;i++){ float k=(float(i)+.5)/float(NAO); a+=2.39996; vec2 q=vUv+vec2(cos(a)*uPx.x/uPx.y,sin(a))*sr*k*sqrt(k)*1.2; q=sn(q); vec3 v=vpos(q,raw(q))-p; float vv=dot(v,v); o+=max(0.,dot(v,n)-.012*z*.25-.012)/(vv+.012)*smoothstep(R*R*2.2,0.,vv)*(4.32/float(NAO)); }
   ao=mix(clamp(1.-o*.62,0.,1.),1.,smoothstep(35.,70.,z)); } }
- if(uRay>0.){ vec2 s=(uSun-vUv)/float(NRAY); vec2 q=vUv+s*hash(gl_FragCoord.xy+7.); float w=1.,sum=0.; for(int i=0;i<NRAY;i++){ if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) sum+=step(.99999,raw(q))*w; w*=1.-1./float(NRAY); q+=s; } vec2 e=(vUv-uSun)*vec2(uPx.y/uPx.x,1.); ray=sum/(.65*float(NRAY))*exp(-dot(e,e)*1.9)*uRay; }
+ if(uRay>0.){ vec2 s=(uSun-vUv)/float(NRAY); vec2 q=vUv+s*hash(gl_FragCoord.xy+7.); float w=1.,sum=0.; for(int i=0;i<NRAY;i++){ if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) sum+=step(.99999,raw(q))*w; w*=1.-1./float(NRAY); q+=s; } vec2 e=(vUv-uSun)*vec2(uPx.y/uPx.x,1.); float r=clamp(sum/(.65*float(NRAY)),0.,1.),L=length(e);
+  // Zväzky svetla vznikajú tam, kde slnko niečo čiastočne zakrýva; na voľnej oblohe by z nich bol iba opar.
+  float vis=0.; for(int i=0;i<8;i++){ float a=float(i)*.785; vec2 u=uSun+vec2(cos(a)*uPx.x/uPx.y,sin(a))*.007; if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) vis+=step(.99999,raw(u))*.125; }
+  float an=atan(e.y,e.x),sp=pow(abs(sin(an*3.+.5)),40.)*.6+pow(abs(sin(an*4.+1.7)),70.)*.4+pow(abs(sin(an*7.+.9)),30.)*.18;
+  ray=(r*(1.-r)*1.5+r*.05)*exp(-L*L*3.6)*uRay+sp*exp(-L*8.5)*vis*min(1.,uRay*2.)*.34; }
  gl_FragColor=vec4(ao,ray,0.,1.); }`;
 const MIX = `${COMMON} uniform sampler2D tDiffuse,tAO; uniform vec3 uRayC,uMistC; uniform vec4 uMist; uniform mat4 uCW; uniform vec3 uCam; uniform float uT; uniform vec4 uWave; uniform vec2 uLv;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}

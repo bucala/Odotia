@@ -60,13 +60,27 @@ def grass():
     for i, (x, w, h) in enumerate([(.0, .62, .96), (.42, .58, .88), (.15, .66, .74), (.0, .5, .58), (.5, .5, .6), (.24, .52, .46)]):
         c, a, n = T[i % 5]; sz = (int(w * W), int(h * Hh)); f = lambda m: np.asarray(Image.fromarray(m.astype(np.uint8)).resize(sz, Image.LANCZOS)).astype(np.float32); c, a, n = f(fill(c, a / 255)), f(a) / 255, f(n); D = (slice(Hh - sz[1], Hh), slice(int(x * W), int(x * W) + sz[0])); m = np.clip(a * 1.25, 0, 1)[..., None]; C0[D] = C0[D] * (1 - m) + c * (.8 + i * .06) * m; N0[D] = N0[D] * (1 - m) + n * m; A0[D] = np.maximum(A0[D], m[..., 0])
     A0[:6] = 0; A0[:, :4] = 0; A0[:, -4:] = 0; rgb = lin(fill(C0, A0)); g = np.linspace(1.15, .35, Hh)[:, None, None]; m = rgb[A0 > .5].mean(0); rgb = srgb(rgb * (np.array([.085, .105, .028]) / m) ** .8 * g); save('trava', rgb, A0 * 255, fill(N0, A0), [512, 1024])
+def steel():
+    """Kovaná platňa: plytké stopy kladiva, zrno, jamky a jemné škrabance. Všetko nadväzuje cez okraj."""
+    r = np.random.default_rng(21); G = lambda s: (lambda m: m / m.std())(gaussian_filter(r.standard_normal((512, 512)), s, mode='wrap')); h = G(26) * 9 + G(9) * 5 + G(1.1) * 4; pit = G(2.2); h -= np.clip(pit - 2.1, 0, 1) * 46
+    im = np.zeros((512, 512)); 
+    for _ in range(420):
+        x, y, a, n, k = r.uniform(0, 512), r.uniform(0, 512), r.normal(.5, .5) if r.random() < .7 else r.uniform(0, 3.14), int(r.uniform(12, 110)), r.uniform(6, 26); t = np.arange(n * 2) / 2; im[(y + np.sin(a) * t).astype(int) % 512, (x + np.cos(a) * t).astype(int) % 512] = k * np.sin(np.linspace(0, 3.14, n * 2))
+    h = np.clip(150 + h - gaussian_filter(im, .55, mode='wrap') * 1.6, 0, 255); return np.dstack([h, np.clip(128 + G(14) * 30, 0, 255), h])
+def fur():
+    """Srsť: husté pramene v smere nadol, zvlnené a pozliepané do chumáčov."""
+    r = np.random.default_rng(8); N = 512; Y, X = np.mgrid[0:N, 0:N].astype(np.float32); w = gaussian_filter(r.standard_normal((N, N)), 34, mode='wrap'); w = w / w.std() * 9; base = r.standard_normal((N, N)); s = np.zeros((N, N))
+    for sg, k in ((.7, 1), (1.6, 1.3), (4, 1.2)): q = gaussian_filter(base, (sg * 14, sg), mode='wrap'); s += q / q.std() * k
+    s = s[Y.astype(int), (X + w).astype(int) % N]; s = s / s.std(); h = np.clip(128 + s * 44, 0, 255); return np.dstack([h, h, h])
+OWN = {'steel': steel, 'fur': fur}
 def cloths():
     """Detail výstroje postáv: 6 vrstiev 512 px pod sebou; R výška, G jemné škvrny."""
     out = []
     for k in ('cloth', 'leather', 'steel', 'fur', 'wood', 'wool'):
         d = f"{S}/povrchy/{C['latky'][k]}"; h = img(d + '/Displacement.jpg', 'L') if os.path.exists(d + '/Displacement.jpg') else img(d + '/Diffuse.jpg', 'L'); l = img(d + '/Diffuse.jpg', 'L')
-        def norm(m, z): m = np.asarray(Image.fromarray(np.clip(m, 0, 255).astype(np.uint8)).crop((0, 0, m.shape[0] // z, m.shape[0] // z)).resize((512, 512), Image.LANCZOS)).astype(np.float32); m = m - gaussian_filter(m, 60, mode='wrap'); return np.clip(128 + m / (m.std() * 3 + 1e-3) * 127, 0, 255)
-        H1, L1 = norm(h, 1), norm(l, 1); out.append(np.dstack([H1 * .6 + L1 * .4, L1, H1]))
+        def norm(m): m = np.asarray(Image.fromarray(np.clip(m, 0, 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)).astype(np.float32); m = m - gaussian_filter(m, 60, mode='wrap'); return np.clip(128 + m / (m.std() * 3 + 1e-3) * 127, 0, 255) # celý obrázok, výrez by nenadväzoval
+        if k in OWN: out.append(OWN[k]()); continue
+        H1, L1 = norm(h), norm(l); out.append(np.dstack([H1 * .6 + L1 * .4, L1, H1]))
     Image.fromarray(np.vstack(out).astype(np.uint8)).save(f'{OUT}/latky.webp', quality=88, method=6)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

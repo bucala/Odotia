@@ -18,17 +18,24 @@ export const MOODS = {
 };
 
 const SKY_FRAG = `
-varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb; uniform float uTime,uCover,uNoSun;
+varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb,uHaze; uniform float uTime,uCover,uNoSun;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.52;}return s;}
+// Vzdialené pohoria: štyri hrebene za sebou, každý ďalší vyšší, bledší a s vlastným snehom. Naznačujú, že kráľovstvo za obzorom pokračuje.
+float rg(float x){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*(1.-abs(n(vec2(x,float(i)*7.3))*2.-1.)); x=x*2.13+3.7; a*=.46; } return s; }
+vec3 range(vec3 c,vec3 d){ float el=d.y/max(length(d.xz),.001); if(el>.42||uNoSun>.5) return c; float a=atan(d.z,d.x); vec2 u=vec2(cos(a),sin(a)); float side=dot(u,normalize(uSun.xz+vec2(1e-4)));
+ for(int i=0;i<4;i++){ float k=float(3-i),x=a*(3.8197+k*.9549)+k*11.; /* celý počet vĺn dookola */ float wrap=smoothstep(2.9,3.14159,abs(a)); float r0=rg(x),r1=rg((a>0.?a-6.2831853:a+6.2831853)*(3.8197+k*.9549)+k*11.); float h=(.05+.052*k)+(mix(r0,r1,wrap*.5)-.45)*(.19+.05*k);
+  float e=max(fwidth(el)*1.2,.0006),m=smoothstep(h+e,h-e,el); if(m<=0.) continue; float dp=h-el, rock=rg(x*3.1+el*(9.+k*4.)), lit=clamp(.5+(rg(x*2.+.05+el*6.)-rg(x*2.-.05+el*6.))*3.*side,0.,1.);
+  float snow=smoothstep(.02,.09,h-.07-k*.03)*smoothstep(.075+rock*.05,.0,dp-.03*rock); vec3 far=mix(uHaze,uMid,.12+.1*k), rk=mix(uTop*.55,uMid*.62,.35+.5*lit)*(.72+.4*rock), sn=mix(uMid*.95+.06,uLow*.75+uSunC*.32,lit); vec3 q=mix(mix(rk,sn,snow*.7),far,.42+.13*k); q=mix(q,far,smoothstep(.0,.16,dp)*.55); c=mix(c,q,m); }
+ return c; }
 void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,normalize(uSun)),0.);
  vec3 c=mix(uLow,uMid,smoothstep(0.,.2,y)); c=mix(c,uTop,smoothstep(.12,.62,y));
- c+=uSunC*(pow(s,6.)*.28+pow(s,40.)*.5)*(1.-uNoSun); c+=uSunC*smoothstep(.9990,.9996,s)*14.*(1.-uNoSun);
+ /* malý ostrý kotúč, tesná žiara okolo neho a slabé zlaté zafarbenie oblohy v jeho smere */ float dk=smoothstep(.99982,.99989,s); c+=uSunC*(pow(s,5.)*.10*(1.-y*.6)+pow(s,48.)*.20+pow(s,420.)*.55+pow(s,2600.)*1.6)*(1.-uNoSun); c+=mix(uSunC,vec3(1.,.96,.88),.6)*dk*11.*(1.-uNoSun);
  vec2 p=d.xz/(d.y+.16)*1.25; float t=uTime*.006; float q=fb(p+vec2(t,t*.4)+fb(p*1.7+t)*.9); float m=smoothstep(uCover,uCover+.3,q)*smoothstep(.0,.13,d.y);
  float lit=smoothstep(.0,.3,q-fb(p+uSun.xz*.22+vec2(t,t*.4)+fb(p*1.7+t)*.9)+.12); vec3 cc=mix(uCa,uCb,lit*(.45+.55*pow(s,1.5))); c=mix(c,cc,m*.88);
  float st=step(.9975,h(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.35,.8,y)*(1.-m); c+=st*.5*(1.-uNoSun);
- gl_FragColor=vec4(c,1.);
+ c=range(c,d); gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -37,7 +44,7 @@ const SX = new THREE.Vector3(), SY = new THREE.Vector3();
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
-    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 } });
+    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 }, uHaze: { value: new THREE.Color() } });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
     this.sun = new THREE.DirectionalLight(); this.sun.castShadow = shadow > 0; this.sun.shadow.mapSize.set(shadow || 512, shadow || 512); const c = this.sun.shadow.camera; c.near = 1; c.far = 1 + DEPTH; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05; this.shade(shadow, false);
@@ -49,7 +56,7 @@ export class Environment {
   }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
-    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir; u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uNoSun.value = m.noSun ?? 0;
+    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir; u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0;
     this.sun.color.set(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.set(m.hemi[0]); this.hemi.groundColor.set(m.hemi[1]); this.hemi.intensity = m.hemi[2];
     this.scene.fog = new THREE.FogExp2(m.fog[0], m.fog[1]); this.renderer.toneMappingExposure = m.exposure;
     const s = new THREE.Scene(), k = this.sky.clone(); s.add(k); const gnd = new THREE.Mesh(new THREE.CircleGeometry(800, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: m.hemi[1] })); gnd.position.y = -20; s.add(gnd);

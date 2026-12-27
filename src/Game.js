@@ -1,3 +1,4 @@
+import { RICH } from './render/humans.js';
 import { RIGS, outfit } from './render/rig.js';
 import * as THREE from 'three';
 import { Skins, bitmap } from './render/skins.js';
@@ -459,7 +460,7 @@ export class Game {
   }
   setLevel(l) { this.level = l; this.setGfx({ ...GFX[l], particles: GFX[l].particles * (this.input.touch ? 0.55 : 1), ...(this.input.touch ? { relief: 0, detail: Math.min(1, GFX[l].detail) } : null) }); }
   setGfx(G) {
-    this.gfx = G; FINE.k = [0.45, 0.8, 1, 2][G.detail]; outfit(G.detail > 1, bitmap); this.usePost = G.ao > 0 || G.bloom > 0 || G.mist > 0; this.atmos.level = { ao: Math.min(1, G.ao), mist: G.mist }; this.atmos.enabled = G.ao > 0 || G.mist > 0; this.bloom.enabled = G.bloom > 0; this.bloom.strength = 0.42 * G.bloom;
+    this.gfx = G; FINE.k = [0.45, 0.8, 1, 2][G.detail]; outfit(G.detail > 1, bitmap); RICH.value = +(G.detail > 0); this.usePost = G.ao > 0 || G.bloom > 0 || G.mist > 0; this.atmos.level = { ao: Math.min(1, G.ao), mist: G.mist }; this.atmos.enabled = G.ao > 0 || G.mist > 0; this.bloom.enabled = G.bloom > 0; this.bloom.strength = 0.42 * G.bloom;
     this.env.shade(Math.min(SHADOW[G.shadows], this.renderer.capabilities.maxTextureSize, this.input.touch ? 4096 : 8192), G.shadows > 3); this.atmos.fine(G.ao > 1); this.fx.density = G.particles; this.lamps.forEach((x, i) => { x.visible = i < LAMPS[G.lamps]; }); this.dress();
   }
   /** Oblečie oblasť podľa kvality: textúry, podrobné modely a hustota trávy. */
