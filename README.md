@@ -124,7 +124,7 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
 * **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
-* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije.
+* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Kým sa v príbehu nerozozvučia mestské zvony, má srdce obalené handrami a iba tupo zaduní.
 * **Zatúlané holuby:** päť Ynudovych holubov sedí na okraji zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
 * **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
@@ -248,7 +248,7 @@ Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zac
 
 V druhej polovici príbehu sa zaľúbia Belle a Gadin. Je jedno, za koho z nich hráš. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak láska vydrží až do konca, čaká vás svadba.
 
-Mussuh je starý čarodej a Belle je preňho ako vnučka. Romantiku nemá, namiesto nej má vlastný príbeh o svojom pôvode.
+Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku nemá, namiesto nej má vlastný príbeh o svojom pôvode.
 
 ## Ovládanie
 

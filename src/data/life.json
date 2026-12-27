@@ -509,6 +509,15 @@
     ]
    },
    {
+    "till": "t_zvony",
+    "lines": [
+     {
+      "who": "stefan",
+      "text": "Aj srdce kostolného zvona dali obaliť handrami. Vraj aby kráľa nebudilo svedomie."
+     }
+    ]
+   },
+   {
     "lines": [
      {
       "who": "stefan",
@@ -2498,12 +2507,24 @@
   ],
   "tahaj": [
    {
+    "if": "!zvony_zvonia",
+    "who": "pirri",
+    "text": "Kráľ mu dal srdce obaliť handrami. Aj tak ťahaj, treba ho poriadne rozkývať."
+   },
+   {
+    "if": "zvony_zvonia",
     "who": "pirri",
     "text": "Ešte raz! Je starý a tvrdohlavý, treba ho poriadne rozkývať."
    }
   ],
   "leteli": [
    {
+    "if": "!zvony_zvonia",
+    "who": "pirri",
+    "text": "Iba tupé bum. Ale zachvela sa celá veža. Pozri, holuby letia domov na námestie!"
+   },
+   {
+    "if": "zvony_zvonia",
     "who": "pirri",
     "text": "Moje uši! Pozri, holuby letia rovno na námestie. Domov k svojmu chovateľovi, stavím chvost."
    }
