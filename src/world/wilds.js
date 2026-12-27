@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Kit, grass, liquid, material, mountains, terrain, trees } from './kit.js';
+import { stones } from './teren.js';
 import { CollisionMap } from './CollisionMap.js';
 import { BOG, ICE, POOLS, pathDist, points } from './paths.js';
 import { TAU, fbm, lerp, rng, smooth } from '../core/math.js';
@@ -45,7 +46,7 @@ export function baziny(def) {
   const water = liquid(new THREE.CircleGeometry(120, 48).rotateX(-Math.PI / 2), 'water'); water.position.y = -0.55; water.material.color.set('#1c280e'); water.material.roughness = 0.35; water.material.envMapIntensity = 0.45; water.material.emissive.set('#2a3c10'); water.receiveShadow = true;
   const gr = []; for (let i = 0; i < 9000 && gr.length < 3400; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 84, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.6 || H(x, z) < -0.45 || Math.hypot(x - FX, z - FZ) < FR + 1) continue; gr.push([x, H(x, z), z, 0.8 + r() * 1.2, 0]); }
   const far = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 92 + r() * 38, x = Math.cos(a) * d, z = Math.sin(a) * d; far.push([x, H(x, z), z, 0.9 + r() * 0.8, r() * 0.4]); }
-  return { map, kit: k, meshes: [ground, water, trees(far), grass(gr)], fireflies: '#d8ff80' };
+  return { map, kit: k, meshes: [ground, water, trees(far), stones(BOG, H, { tint: '#8c8a70', free: (x, z) => H(x, z) > -0.4 }), grass(gr)], fireflies: '#d8ff80' };
 }
 
 /** Mrazivý kraj: zamrznuté jazero, zasypaný tábor a brloh snežného obra. */
@@ -70,6 +71,6 @@ export function mraz(def) {
   at(YX, YZ - 9, () => { const g = new THREE.TorusGeometry(5.2, 1.9, 12, 26, Math.PI), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = 0.85 + fbm(p.getX(i) * 0.5 + 40, p.getY(i) * 0.5 + p.getZ(i) * 0.5 + 40, 3) * 0.4; p.setXYZ(i, p.getX(i) * q, p.getY(i) * q, p.getZ(i) * 2.2 * q); } g.computeVertexNormals(); k.add('snow', g, 0, -0.4, 0, 0, 0, 0, '#d8ecff'); k.add('metal', new THREE.CircleGeometry(4.6, 24, 0, Math.PI), 0, 0, -1.4, 0, 0, 0, '#0a1420'); for (let i = 0; i < 11; i++) { const a = (i / 10) * Math.PI, h = 0.9 + (i % 3) * 0.5; k.add('snow', new THREE.ConeGeometry(0.16, h, 6), Math.cos(a) * 3.7, Math.sin(a) * 3.7 - h / 2 + 0.2, 3.4, Math.PI, 0, 0, '#b8e4ff'); } k.solidBox(0, -1.8, 5.5, 1.4, 6); for (const s of [1, -1]) k.solid(s * 5.4, 1.6, 2.1, 5); k.light(0, 2.4, 1.5, '#5ab8ff', 2.2, false); });
   for (const [x, z, y] of [[-22, -46, 0.4], [-1, -43, 2.1]]) at(x, z, () => { k.add('wood', new THREE.CylinderGeometry(0.22, 0.36, 6, 9).rotateX(Math.PI / 2), 0, 0.3, 0, 0.05, 0, 0, '#7a6450'); k.add('snow', new THREE.CylinderGeometry(0.2, 0.3, 5.4, 8).rotateX(Math.PI / 2), 0, 0.42, 0, 0.05, 0, 0, '#f0f6ff'); for (let i = 0; i < 6; i++) { const a = i * 1.05; k.add('wood', new THREE.ConeGeometry(0.1, 1.2, 5), Math.cos(a) * 0.45, 0.35 + Math.sin(a) * 0.45, -3.1, Math.sin(a) * 1.2 - 0.6, 0, -Math.cos(a) * 1.2, '#5a4636'); } k.solidBox(0, 0, 0.4, 3, 0.8); }, y);
   for (let i = 0; i < 9; i++) { const a = r() * TAU, d = 4 + r() * 5; at(YX + Math.cos(a) * d, YZ + 4 + Math.sin(a) * d, () => { k.box('plaster', 0, 0.02, 0, 0.05, 0.04, 0.5, '#efe8d8'); for (let j = 0; j < 4; j++) k.box('plaster', 0, 0.02, -0.16 + j * 0.1, 0.26 - j * 0.04, 0.03, 0.03, '#efe8d8'); k.add('plaster', new THREE.ConeGeometry(0.09, 0.16, 4).rotateX(Math.PI / 2), 0, 0.05, -0.3, 0, 0, 0, '#efe8d8'); }, r() * 6); }
-  return { map, kit: k, meshes: [ground, ice, trees(list, { white: true }), mountains({ seed: 31, r0: 145, height: 250, snow: 0.95, color: '#8a94a8', y: 4 })], fireflies: '#ffffff', snowfall: true };
+  return { map, kit: k, meshes: [ground, ice, trees(list, { white: true }), stones(ICE, H, { tint: '#d4dcea', seed: 72 }), mountains({ seed: 31, r0: 145, height: 250, snow: 0.95, color: '#8a94a8', y: 4 })], fireflies: '#ffffff', snowfall: true };
 }
 export { material };

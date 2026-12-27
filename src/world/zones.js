@@ -5,6 +5,7 @@ import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from 
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
+import { roots, stones } from './teren.js';
 import { bare, mlyn, pivnica } from './mlyn.js';
 import { buildFarm } from './farm.js';
 import { chambers, ironThrone } from './chambers.js';
@@ -96,7 +97,7 @@ function les(def) {
   };
   const map = new CollisionMap({ bounds: { r: RIM, rim: rimAt }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
   const snow = (x, z) => smooth(4.5, 10, H(x, z) + (fbm(x * 0.15 + 5, z * 0.15 + 5, 3) - 0.5) * 6) * smooth(62, 48, Math.hypot(x - MX, z - MZ));
-  const ground = terrain({ size: 470, seg: 326, height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, Math.min(pw(x, z), wd(x, z)) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
+  const ground = terrain({ size: 470, seg: 326, layers: ['grass', 'trail', 'rock', 'snow'], height: H, weights: (x, z, ny) => { const s = snow(x, z), p = smooth(2.6, 1.0, pd(x, z) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.8) * (1 - s * 0.8), c = smooth(12, 7, Math.hypot(x + 22, z - 56)) * 0.7, sh = Math.max(smooth(29, 25, Math.hypot(x - LX, z - LZ)), smooth(2.4, 0.9, Math.min(pw(x, z), wd(x, z)) + (fbm(x * 0.5 + 50, z * 0.5 + 50, 2) - 0.5) * 1.6), smooth(9, 5, Math.hypot(x - AX, z - AZ)) * 0.75), rk = smooth(0.9, 0.76, ny), d = Math.max(p, c, sh) * (1 - rk); return [Math.max(0, 1 - s - d - rk), d * (1 - s * 0.6), rk * (1 - s * 0.6), s]; } });
   const { mlyn: _, ...groups } = def.groups, avoid = [...points({ ...def, groups, npcs: def.npcs.filter((n) => !n.wild), props: def.props.filter((p) => !p.wild) }), ...stops('les')], list = [], cols = [];
   for (let i = 0; i < 2600 && list.length < 520; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 138, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 3.6 || Math.hypot(x + 22, z - 56) < 15 || Math.hypot(x - LX, z - LZ) < 28.5 || Math.hypot(x - MX, z - MZ) < 21 || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4.5) || list.some((t) => Math.hypot(t[0] - x, t[2] - z) < 3.1)) continue; const s = snow(x, z); list.push([x, H(x, z), z, 0.85 + r() * 0.95, r(), s]); if (d < 101) cols.push([x, z]); }
   const open = (l, i) => l.filter((t) => !clear(t[0], t[i]) && !bare(t[0], t[i])); cols.splice(0, cols.length, ...open(cols, 1)); list.splice(0, list.length, ...open(list, 2)); cols.forEach(([x, z]) => map.add({ x, z, r: 0.42, h: 6 }));
@@ -134,7 +135,8 @@ function les(def) {
   k.at(LX - 7, -1.2, LZ + 2, 0.5, () => { k.rock(0, 0, 0, 3, { solid: false, flat: 0.5 }); for (let i = 0; i < 5; i++) { const a = i * 1.26; k.cyl('stone', Math.cos(a) * 1.9, 0.6, Math.sin(a) * 1.9, 0.24, 0.2, 1.5 + (i % 3), '#d8e0e4', 10); } });
   const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; const s = 0.7 + r() * 0.8; if (Math.hypot(x - AX, z - AZ) > 8 && pw(x, z) > 1.7 && !W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'sliz' ? 2.2 : 0.9))) gr.push([x, H(x, z), z, s, 0]); }
   const gw = []; for (let i = 0; i < 16000 && gw.length < 3000; i++) { const a = r2() * TAU, d = 90 + Math.sqrt(r2()) * 80, x = Math.cos(a) * d, z = Math.sin(a) * d, s = r2(); if (d < 96 || d > rimAt(x, z) - 1 || wd(x, z) < 1.7 || snow(x, z) > 0.25 || pd(x, z) < 1.9) continue; const lush = Math.hypot(x - GLADES.mustang[0], z - GLADES.mustang[1]) < GLADES.mustang[2]; gw.push([x, H(x, z), z, (lush ? 0.95 : 0.7) + s * 0.8, 0]); }
-  return { map, kit: k, meshes: [ground, trees(list), trees(far), grass(gr), grass(gw), lake, mountains({ seed: 8, r0: 205, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
+  const shore = Array.from({ length: 150 }, (_, i) => [LX + Math.cos(i * 2.4) * (24.4 + ((i * 7) % 11) * 0.34), LZ + Math.sin(i * 2.4) * (24.4 + ((i * 7) % 11) * 0.34), 0.9 + ((i * 5) % 7) * 0.16]);
+  return { map, kit: k, meshes: [ground, trees(list), trees(far), roots([...list, ...far.filter(([x, , z]) => Math.hypot(x, z) < rimAt(x, z) + 6)], H), stones([...LES_PATHS, ...WILD_PATHS, ...WITCH_PATH], H, { extra: shore, free: (x, z) => snow(x, z) < 0.5 }), grass(gr), grass(gw), lake, mountains({ seed: 8, r0: 205, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
 }
 
 function hrad(def) {

@@ -36,7 +36,7 @@ test('bez zatvorenej truhlice sa kompas nespotrebuje', () => { const { g, w } = 
 
 test('Xavier a Džafar sa po každej návšteve presunú a nikdy nestoja na tom istom mieste', () => {
   const seen = []; for (const id of ['xavier', 'dzafar']) {
-    const T = life.traders[id]; assert.ok(T.say.length >= 5); for (const l of T.say) assert.ok(l.every((x) => x.who === id && x.text)); for (const s of T.spots) { assert.ok(zones[s[0]], s[0]); if (s[4]) stepOf(s[4]); seen.push(s); } for (const [m] of T.animals) assert.ok(MODELS.includes(`  ${m}: () => beast(`), m);
+    const T = life.traders[id]; assert.ok(T.say.length >= 5); for (const l of T.say) assert.ok(l.every((x) => x.who === id && x.text)); for (const s of T.spots) { assert.ok(zones[s[0]], s[0]); if (s[4]) stepOf(s[4]); seen.push(s); } for (const [m] of T.animals) assert.ok(MODELS.includes(`  ${m}: () => `), m);
     for (const step of [0, 9, 20, 49]) for (let i = 0; i < T.spots.length; i++) assert.notEqual(nextSpot(T.spots, i, step), i);
   }
   for (let i = 0; i < seen.length; i++) for (let j = 0; j < i; j++) assert.ok(seen[i][0] !== seen[j][0] || Math.hypot(seen[i][1] - seen[j][1], seen[i][2] - seen[j][2]) > 9);

@@ -72,16 +72,16 @@ export class RigBuilder {
   /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
   part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
   /** Vrchol bez normály by v tieňovaní dal neplatné číslo a z neho oslepivú žiaru; dostane smer zvislo nahor. */
-  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts); occlude(geometry); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts), soft = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) soft.push([at, at + n, g.userData.shade]); at += n; } occlude(geometry, soft); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
 }
 
-/** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. */
-function occlude(g, C = 0.028) {
+/** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. `soft` = časti [od, do, sila], kde by zatienenie prehnalo (vnútro ucha). */
+function occlude(g, soft, C = 0.028) {
   const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, m = g.attributes.aMR, cells = new Set(), key = (x, y, z) => ((x / C + 400) | 0) + ((y / C + 400) | 0) * 1024 + ((z / C + 400) | 0) * 1048576, ix = g.index.array;
   if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox.max.y > 3) return;
   for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], d = ix[i + 2]; for (const [u, v] of [[0.33, 0.33], [0, 0], [1, 0], [0, 1], [0.5, 0.5], [0.5, 0], [0, 0.5]]) { const w = 1 - u - v; cells.add(key(p.getX(a) * w + p.getX(b) * u + p.getX(d) * v, p.getY(a) * w + p.getY(b) * u + p.getY(d) * v, p.getZ(a) * w + p.getZ(b) * u + p.getZ(d) * v)); } }
   const D = [[0, 0, 0], [0.7, 0.3, 0], [-0.7, 0.3, 0], [0, 0.3, 0.7], [0, 0.3, -0.7], [0, 0.8, 0]];
-  for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } const a = 1 - (o / t) * 0.72; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
+  for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const a = 1 - (o / t) * q; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
 }
 
 /** Všetky postavy, ktoré sú práve v nejakej scéne, aj tie, čo patria k príhodám a nie k boju ani dedinčanom. */
@@ -93,7 +93,7 @@ export class Rig {
     this.kind = kind; this.b = {}; const list = [];
     for (const n of proto.order) { const d = proto.bones[n], o = new THREE.Bone(); o.name = n; o.position.copy(d.p); if (d.parent) { o.position.sub(proto.bones[d.parent].p); this.b[d.parent].add(o); } o.userData.rest = o.position.clone(); this.b[n] = o; list.push(o); }
     this.material = instanceMaterial(); this.mesh = new THREE.SkinnedMesh(proto.geometry, this.material); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
-    this.mesh.add(list[0]); this.mesh.bind(new THREE.Skeleton(list)); this.group = new THREE.Group(); this.group.add(this.mesh); this.face = [];
+    this.mesh.add(list[0]); list[0].visible = false; /* kosti sa nekreslia, netreba ich každú snímku prechádzať */ this.mesh.bind(new THREE.Skeleton(list)); this.group = new THREE.Group(); this.group.add(this.mesh); this.face = [];
     for (const e of proto.extra ?? []) { const mat = e.material(); Object.assign(mat.userData.u, { uFlash: this.material.userData.u.uFlash, uGlow: this.material.userData.u.uGlow, uFade: this.material.userData.u.uFade }); const m = new THREE.SkinnedMesh(e.geometry, mat); m.castShadow = !e.geometry.userData.noShadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.mesh.skeleton, this.mesh.bindMatrix); this.group.add(m); if (e.part) (this.parts ??= {})[e.part] = [...(this.parts?.[e.part] ?? []), m]; if (m.morphTargetInfluences) this.face.push(m); }
     this.materials = this.group.children.map((m) => m.material); this.expr = { blink: 0, open: 0, smile: 0, angry: 0, brow: 0 }; this.blinkT = 1 + Math.random() * 3;
     this.phase = Math.random() * 6; this.time = Math.random() * 10; this.pose = {}; for (const n of proto.order) this.pose[n] = [0, 0, 0]; this.lift = 0; this.liftNow = 0; this.lean = 0;

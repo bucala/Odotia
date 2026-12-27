@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
+import { compact } from '../render/lod.js';
+import { eaves, quoins, shutters } from './ozdoby.js';
 import { clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
 import META from '../assets/modely/modely.json' with { type: 'json' };
 
@@ -8,9 +10,9 @@ import META from '../assets/modely/modely.json' with { type: 'json' };
 const LITE = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 /** Veľkosť dlaždice v metroch. */
-const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, snow: 4.5, bark: 1.4 };
+const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, trail: 3.4, snow: 4.5, bark: 1.4 };
 /** Hĺbka reliéfu v metroch; iné povrchy sú takmer rovné. */
-export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03 };
+export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03, trail: 0.05 };
 const mats = {}, isStone = (n) => ['stone', 'rock', 'basalt', 'cobble'].includes(n);
 export function material(name) {
   if (mats[name]) return mats[name];
@@ -26,7 +28,7 @@ export const RELIEF = { on: false };
 // Posun obrazu podľa výšky povrchu, aby kamene naozaj vystupovali. `hgt` číta výšku v bode, `d1`, `d2` sú zmeny súradníc na pixel.
 const DIG = `vec2 dig(sampler2D tx,vec2 u0,vec3 V,float dep,vec2 d1,vec2 d2){ float n=mix(18.,8.,V.z); vec2 st=-V.xy/max(V.z,.3)*dep/n; float h=1.,ds=1./n,ph=1.,pt=1.; vec2 u=u0; float t=textureGrad(tx,u,d1,d2).b; for(int i=0;i<18;i++){ if(t>=h||float(i)>=n) break; ph=h; pt=t; h-=ds; u+=st; t=textureGrad(tx,u,d1,d2).b; } float a=t-h,b=ph-pt; return u-st*(a/max(a+b,1e-4)); }`;
 /** Rozbije opakovanie dlaždíc: veľké škvrny, zatečeniny pod hranami, mach pri zemi a lesk vlhkého kameňa. */
-function weathered(m, name) {
+export function weathered(m, name) {
   const stone = isStone(name), low = surface(name), T = { value: 1 / TILE[name] }; m.map = low; m.defines.HRUBE = '';
   m.userData.skin = { names: [name], put(S) { const s = S?.[0]; m.map = s?.c ?? low; m.normalMap = s?.n ?? null; m.roughnessMap = s?.d ?? null; m.normalScale.setScalar(name === 'plaster' ? 0.7 : 1); define(m, { HRUBE: !s?.d, FOTO: !!s?.d, RELIEF: !!s?.d && RELIEF.on && !!DEEP[name] }); if (s) m.needsUpdate = true; } };
   m.onBeforeCompile = (s) => {
@@ -48,13 +50,14 @@ function weathered(m, name) {
         ${stone ? 'float moss=smoothstep(.5,.72,m2*.5+m1*.5+(.5-dd.b)*.3)*(wall*smoothstep(2.6,.0,vWq.y)*.75+(1.-wall)*.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.135,.05)*(.6+m2),moss*.62);' : ''}
         ${name === 'cobble' ? 'gWet=smoothstep(.50,.66,m1)*.85*smoothstep(.95,.45,dd.b); diffuseColor.rgb*=1.-gWet*.42;' : ''}
         #endif`)
+      .replace('#include <fog_fragment>', '/* vzdialené stavby v hmle celkom nezmiznú, inak by z nich bola plochá škvrna pred horami */\n#ifdef USE_FOG\n float fogFactor=min(.88,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness;\n#ifdef HRUBE\nroughnessFactor=.92;\n#else\nroughnessFactor*=dd.g;\n#endif\nroughnessFactor=mix(roughnessFactor,.16,gWet);');
   };
   m.customProgramCacheKey = () => 'odotia-w-' + (stone ? name : 0) + (DEEP[name] ?? ''); return m;
 }
 const NOISE = 'float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);} float ff(vec2 p){return nn(p)*.5+nn(p*2.1+3.)*.28+nn(p*4.3+9.)*.15;}';
 /** UV v metroch podľa normály, aby textúry sedeli na každom kvádri. */
-function boxUV(g) { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay > ax && ay > az) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } else if (ax > az) { u[i * 2] = p.getZ(i); u[i * 2 + 1] = p.getY(i); } else { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getY(i); } } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; }
+export function boxUV(g) { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay > ax && ay > az) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } else if (ax > az) { u[i * 2] = p.getZ(i); u[i * 2 + 1] = p.getY(i); } else { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getY(i); } } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; }
 
 const BOULDERS = ['namaqualand_boulder_02', 'namaqualand_boulder_03', 'namaqualand_boulder_04', 'boulder_01'];
 /** Zoznam tvarov delí na polovice podľa stredov, kým má kus viac než `max` trojuholníkov. */
@@ -103,7 +106,7 @@ export class Kit {
     const tri = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, h * (w / 2) / hw)]); return tri;
   }
   house(w, d, o = {}) {
-    const { floors = 2, lit = 0.6, sign } = o, beam = '#7a614c'; this.box('stone', 0, -0.6, 0, w, 3.3, d, '#e8dccc', 0, { ao: 0.35 }); this.solidBox(0, 0, w / 2 + 0.15, d / 2 + 0.15, 4.7 + (floors - 1) * 2.5); this.upper(w, d, o);
+    const { floors = 2, lit = 0.6, sign } = o, beam = '#7a614c'; this.box('stone', 0, -0.6, 0, w, 3.3, d, '#e8dccc', 0, { ao: 0.35 }); this.solidBox(0, 0, w / 2 + 0.15, d / 2 + 0.15, 4.7 + (floors - 1) * 2.5); quoins(this, w, d, 2.6); this.upper(w, d, o);
     this.box('wood', w * 0.18, 0, d / 2 + 0.03, 1.15, 2.1, 0.14, '#6b4a30'); this.box('wood', w * 0.18, 2.1, d / 2 + 0.06, 1.45, 0.2, 0.22, beam); for (const s of [1, -1]) this.box('wood', w * 0.18 + s * 0.65, 0, d / 2 + 0.06, 0.16, 2.1, 0.2, beam); this.box('stone', w * 0.18, -0.15, d / 2 + 0.45, 1.6, 0.27, 0.8, '#d8ccc0');
     this.window(-w * 0.24, 0.95, d / 2 + 0.02, 0, this.r() < lit);
     if (sign) { this.box('wood', w * 0.18 + 1.2, 2.5, d / 2 + 0.55, 0.08, 0.08, 1.1, beam); this.box('wood', w * 0.18 + 1.2, 1.75, d / 2 + 0.75, 0.08, 0.65, 0.65, '#a07040'); }
@@ -122,11 +125,11 @@ export class Kit {
         for (let i = 0; i < n; i++) if (i > 0 && i < n - 1 || n < 4) { const on = r() < lit; this.window(-W / 2 + ((i + 0.5) / n) * W, y + 0.75, s * (D / 2 + 0.02), s > 0 ? 0 : Math.PI, on); }
       }
     }
-    const rh = Math.min(w, 9) * 0.52 + 0.4, o = 0.32 * (floors - 1), W = w + o * 2, D = d + o * 2, tri = this.roofGable(W, D, rh, hh, roofMat, roof);
+    const rh = Math.min(w, 9) * 0.52 + 0.4, o = 0.32 * (floors - 1), W = w + o * 2, D = d + o * 2, tri = this.roofGable(W, D, rh, hh, roofMat, roof); eaves(this, W, D, rh, hh);
     for (const s of [1, -1]) { this.add('plaster', new THREE.ExtrudeGeometry(tri, { depth: 0.12, bevelEnabled: false }), 0, hh, s * (D / 2 - 0.06) - 0.06, 0, 0, 0, tint); this.box('wood', 0, hh, s * D / 2, 0.17, rh * 0.86, 0.18, beam); this.window(0, hh + 0.45, s * (D / 2 + 0.07), s > 0 ? 0 : Math.PI, r() < lit * 0.6, 0.5); }
     this.box('stone', w * 0.28, hh, -d * 0.2, 0.75, rh + 0.9, 0.75, '#c0b0a4'); this.box('stone', w * 0.28, hh + rh + 0.9, -d * 0.2, 0.92, 0.16, 0.92, '#a89888');
   }
-  window(x, y, z, ry, lit, s = 0.8) { this.at(x, y, z, ry, () => { this.box(lit ? 'glow' : 'metal', 0, 0, 0, s * 0.8, s * 1.15, 0.05, lit ? '#ff9c3c' : '#2a3038', 0, { vary: lit ? 0.25 : 0.1 }); for (const k of [1, -1]) this.box('wood', k * s * 0.44, -0.06, 0.04, 0.09, s * 1.15 + 0.12, 0.09, '#5a4230'); this.box('wood', 0, s * 1.15, 0.04, s + 0.1, 0.09, 0.1, '#5a4230'); this.box('wood', 0, -0.1, 0.07, s + 0.16, 0.09, 0.16, '#5a4230'); this.box('wood', 0, 0, 0.04, 0.045, s * 1.15, 0.05, '#4a3626'); this.box('wood', 0, s * 0.55, 0.04, s * 0.8, 0.045, 0.05, '#4a3626'); }); }
+  window(x, y, z, ry, lit, s = 0.8) { this.at(x, y, z, ry, () => { this.box(lit ? 'glow' : 'metal', 0, 0, 0, s * 0.8, s * 1.15, 0.05, lit ? '#ff9c3c' : '#2a3038', 0, { vary: lit ? 0.25 : 0.1 }); for (const k of [1, -1]) this.box('wood', k * s * 0.44, -0.06, 0.04, 0.09, s * 1.15 + 0.12, 0.09, '#5a4230'); this.box('wood', 0, s * 1.15, 0.04, s + 0.1, 0.09, 0.1, '#5a4230'); this.box('wood', 0, -0.1, 0.07, s + 0.16, 0.09, 0.16, '#5a4230'); this.box('wood', 0, 0, 0.04, 0.045, s * 1.15, 0.05, '#4a3626'); this.box('wood', 0, s * 0.55, 0.04, s * 0.8, 0.045, 0.05, '#4a3626'); if (s > 0.6) shutters(this, s, x, z, y > 2); }); }
   /** Hradba medzi dvoma bodmi s cimburím. */
   wall(x0, z0, x1, z1, h = 7, t = 1.6, { mat = 'stone', color = '#ffffff', solid = true, crenel = true } = {}) {
     const L = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0); this.at((x0 + x1) / 2, 0, (z0 + z1) / 2, yaw, () => { this.box(mat, 0, -2, 0, t, h + 2, L, color, 0, { ao: 0.3 }); this.box(mat, 0, h - 0.5, 0, t + 0.5, 0.4, L, color); this.box(mat, 0, -1, 0, t + 0.6, 1.8, L, color); if (crenel) { const n = Math.floor(L / 1.8); for (let i = 0; i < n; i++) for (const s of [1, -1]) this.box(mat, s * (t / 2 + 0.05), h - 0.1, -L / 2 + (i + 0.5) * (L / n), 0.4, 1.15, 0.95, color); } if (solid) this.solidBox(0, 0, t / 2 + 0.2, L / 2, h); });
@@ -170,7 +173,7 @@ export function terrain({ size, seg = 160, height, weights, layers = ['grass', '
           #ifdef RELIEF
           ${DEEP[l] ? `if(near>0.&&vW[${i}]>.25) u=dig(tD${i},u,pV,${deep[i]}*near,x1,x2);` : ''}
           #endif
-          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : '0.'}; }`;
+          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : l === 'trail' ? `c=mix(c,textureGrad(tC${i},u*.31+.37,x1*.31,x2*.31).rgb,.25)*mix(.66,1.1,smoothstep(.45,.95,vW[${i}]));` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : l === 'trail' ? 'h*.5' : '0.'}; }`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; varying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=aW; vP=position.xz; vWn=normal; vWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -198,7 +201,7 @@ function tiles(g, m, seg) {
     for (let j = z0; j < z1; j += 2) for (let i = x0; i < x1; i += 2) { const e = Math.min(i + 2, x1), f = Math.min(j + 2, z1); if (e - i < 2 || f - j < 2) { for (let y = j; y < f; y++) for (let x = i; x < e; x++) far.push(at(x, y), at(x, y + 1), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1), at(x + 1, y)); continue; }
       const ring = [at(i, j), ...(i === x0 ? [at(i, j + 1)] : []), at(i, f), ...(f === z1 ? [at(i + 1, f)] : []), at(e, f), ...(e === x1 ? [at(e, j + 1)] : []), at(e, j), ...(j === z0 ? [at(i + 1, j)] : [])], c = at(i + 1, j + 1); ring.forEach((v, k) => far.push(c, v, ring[(k + 1) % ring.length])); }
     const box = new THREE.Box3(), v = new THREE.Vector3(); for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) box.expandByPoint(v.fromBufferAttribute(p, at(i, j)));
-    const L = [fine, far].map((ix) => { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(ix); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
+    const L = [fine, far].map((ix) => { const q = compact(g, ix); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
     const t = new THREE.Mesh(L[0], m); t.receiveShadow = true; t.userData.tile = L; root.add(t);
   }
   return root;
@@ -206,27 +209,29 @@ function tiles(g, m, seg) {
 
 /** Vzdialené pohorie okolo mapy. */
 export function mountains({ r0 = 190, r1 = 820, height = 190, seed = 3, snow = 0.5, color = '#6a6468', y = -14 }) {
-  const A = 180, R = 34, pos = [], col = [], idx = [], a = new THREE.Color(color), b = new THREE.Color('#dfe4ee'), g0 = new THREE.Color('#3e4530'), c = new THREE.Color();
-  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const t = j / R, r = lerp(r0, r1, t ** 1.3), g = (i / A) * Math.PI * 2, x = Math.cos(g) * r, z = Math.sin(g) * r; const n = 1 - Math.abs(fbm(x * 0.0052 + seed * 9 + 50, z * 0.0052 + 50, 6) * 2 - 1), e = smooth(0, 0.3, t) * (1 - smooth(0.75, 1, t) * 0.4); const h = y + (n ** 2.6) * height * e + fbm(x * 0.03 + 50, z * 0.03 + 50, 3) * 16 * e; pos.push(x, h, z); const s = smooth(snow - 0.08, snow + 0.16, (h - y) / height + (noise(x * 0.06 + 90, z * 0.06 + 90) - 0.5) * 0.25); c.copy(g0).lerp(a, smooth(0.04, 0.22, (h - y) / height)).lerp(b, s); col.push(c.r, c.g, c.b); }
+  const A = 360, R = 54, Q = 8, pos = [], col = [], idx = [], a = new THREE.Color(color), b = new THREE.Color('#dfe4ee'), g0 = new THREE.Color('#3e4530'), c = new THREE.Color();
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const t = j / R, r = lerp(r0, r1, t ** 1.3), g = (i / A) * Math.PI * 2, x = Math.cos(g) * r, z = Math.sin(g) * r; const wx = (fbm(x * 0.011 + 70, z * 0.011 + seed + 70, 3) - 0.5) * 46, wz = (fbm(x * 0.011 + 20, z * 0.011 + seed + 90, 3) - 0.5) * 46, n = 1 - Math.abs(fbm((x + wx) * 0.0052 + seed * 9 + 50, (z + wz) * 0.0052 + 50, 6) * 2 - 1), e = smooth(0, 0.3, t) * (1 - smooth(0.75, 1, t) * 0.4); const h = y + (n ** 2.6) * height * e + fbm(x * 0.03 + 50, z * 0.03 + 50, 3) * 16 * e + (0.5 - Math.abs(fbm(x * 0.045 + 30, z * 0.045 + seed + 30, 4) - 0.5) * 2) * 26 * e * n; pos.push(x, h, z); const s = smooth(snow - 0.08, snow + 0.16, (h - y) / height + (noise(x * 0.06 + 90, z * 0.06 + 90) - 0.5) * 0.25); c.copy(g0).lerp(a, smooth(0.04, 0.22, (h - y) / height)).lerp(b, s); col.push(c.r, c.g, c.b); }
   for (let j = 0; j < R; j++) for (let i = 0; i < A; i++) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, q, p + 1, q + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide })); m.material.customProgramCacheKey = () => 'odotia-mountains'; m.material.onBeforeCompile = (s) => {
+  const m = { material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }) }; m.material.customProgramCacheKey = () => 'odotia-mountains'; m.material.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWq=position; vWn=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWq; varying vec3 vWn; ${NOISE} float ridge(vec2 p){ float a=.55,s=0.; for(int i=0;i<5;i++){ s+=a*(1.-abs(nn(p)*2.-1.)); p=p*2.07+vec2(3.1,7.7); a*=.5; } return s; } float cliff(vec3 q){ float a=atan(q.z,q.x)*260.; return ridge(vec2(a*.035,q.y*.018+length(q.xz)*.012)); }`)
-      .replace('#include <color_fragment>', `float ck=cliff(vWq); float ny=normalize(vWn).y; float sn=smoothstep(.45,.62,vColor.b)*smoothstep(.34,.62,ny*.55+ck*.55); float up=smoothstep(.1,.32,vColor.r); vec3 rk=mix(vec3(.13,.12,.14),vec3(.40,.36,.36),pow(ck,1.6)); vec3 wd=mix(vec3(.045,.06,.04),vec3(.10,.11,.06),nn(vWq.xz*.35)); diffuseColor.rgb=mix(mix(wd,rk,up),vec3(.80,.84,.93),sn);`)
+      .replace('#include <color_fragment>', `float ck=cliff(vWq); float ny=normalize(vWn).y; float sn=smoothstep(.45,.62,vColor.b)*smoothstep(.44,.58,ny*.78+ck*.36); float up=smoothstep(.1,.32,vColor.r); vec3 rk=mix(vec3(.10,.09,.105),vec3(.36,.32,.32),pow(ck,1.5))*(.8+.4*nn(vWq.xz*.02+vWq.y*.03)); vec3 wd=mix(vec3(.045,.06,.04),vec3(.10,.11,.06),nn(vWq.xz*.35)); diffuseColor.rgb=mix(mix(wd,rk,up),vec3(.80,.84,.93),sn);`)
       .replace('#include <normal_fragment_maps>', '{ float e=2.2; vec3 q=vWq; float a=cliff(q); vec3 tx=normalize(vec3(-q.z,0.,q.x)); float gx=cliff(q+tx*e)-a, gy=cliff(q+vec3(0.,e,0.))-a; vec3 w=normalize(normalize(vWn)-(tx*gx+vec3(0.,1.,0.)*gy)*2.1); normal=normalize((viewMatrix*vec4(w,0.)).xyz)*faceDirection; }');
-    s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor=clamp(1.-exp(-vFogDepth*fogDensity*.42),0.,.86); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); }; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor=clamp(1.-exp(-vFogDepth*fogDensity*.42),0.,.86); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); };
+  /* výseky: karta spracuje iba hory pred kamerou */ const out = new THREE.Group(), W = A / Q; for (let q = 0; q < Q; q++) { const ix = []; for (let j = 0; j < R; j++) for (let k = (j * A + q * W) * 6; k < (j * A + (q + 1) * W) * 6; k++) ix.push(idx[k]); out.add(new THREE.Mesh(compact(g, ix), m.material)); } return out;
 }
 
 /** Rozdelí inštancie na štvorce, aby karta nekreslila to, čo je mimo záberu alebo mimo tieňov. */
-function chunks(geo, mat, mats, cols, size) {
+export function chunks(geo, mat, mats, cols, size) {
   const by = new Map(); mats.forEach((m, i) => { const k = `${Math.floor(m.elements[12] / size)},${Math.floor(m.elements[14] / size)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
   return [...by.values()].map((l) => { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((i, j) => { m.setMatrixAt(j, mats[i]); if (cols) m.setColorAt(j, cols[i]); }); m.computeBoundingSphere(); m.boundingSphere.radius += 1; return m; });
 }
 let branch, blade;
-const conifer = (lite) => {
+const conifer = (lite, sparse) => {
   const L = [], r = rng(21); const trunk = new THREE.CylinderGeometry(0.05, 0.26, 9, lite ? 5 : 12).translate(0, 4.5, 0), tu = trunk.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 1.4, tu.getY(i) * 9);
-  for (let t = 0; t < 19; t++) { const k = t / 18, y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24), n = k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, lite ? 1 : 2, lite ? 1 : 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
+  const T = sparse ? 10 : 19; // riedky strom do diaľky: menej vetiev, zato širších
+  for (let t = 0; t < T; t++) { const k = t / (T - 1), y = 1.2 + k * 7.9, len = lerp(2.75, 0.5, k ** 0.9) * (0.88 + r() * 0.24) * (sparse ? 1.3 : 1), n = sparse ? 4 : k > 0.8 ? 5 : 7; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(len * 1.05, len, lite ? 1 : 2, lite ? 1 : 2).translate(0, len / 2, 0), p = g.attributes.position; for (let v = 0; v < p.count; v++) { const yy = p.getY(v) / len; p.setZ(v, -yy * yy * len * 0.2 - Math.abs(p.getX(v)) * 0.22); } const a = (i / n) * 6.283 + t * 0.9 + r() * 0.4; g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-Math.PI / 2 - lerp(0.16, -0.7, k) + (r() - 0.5) * 0.22, (r() - 0.5) * 0.5, 0))); g.applyMatrix4(new THREE.Matrix4().makeRotationY(a)); g.translate(0, y + r() * 0.25, 0); const nn = g.attributes.normal, q = g.attributes.position; for (let v = 0; v < nn.count; v++) { const x = q.getX(v), z = q.getZ(v), l = Math.hypot(x, z, 1.3); nn.setXYZ(v, x / l, 1.3 / l * 0.8 + 0.15, z / l); } L.push(g); } }
   return { trunk, leaves: mergeGeometries(L) };
 };
 let coniferGeo;
@@ -244,10 +249,10 @@ ${name === 'vetva' ? ' { float z=vViewPosition.z; if(z<6.5 && fract(52.9829*frac
 let bark; /** Kmeň s kôrou v metroch. */
 const trunkMat = () => (bark ??= weathered(new THREE.MeshStandardMaterial({ roughness: 1 }), 'bark'));
 export function trees(items, { snowy = '#dfe8f0', white = false } = {}) {
-  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true)]; const [near, far] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat();
+  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true), conifer(true, true)]; const [near, far, tiny] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat();
   const mats = [], cols = [], c = new THREE.Color(), sn = new THREE.Color(snowy);
   items.forEach(([x, y, z, s, h = 0.5, snow = 0], i) => { M4.compose(V.set(x, y - 0.2, z), Q.setFromEuler(E.set((r() - 0.5) * 0.06, r() * 6.3, (r() - 0.5) * 0.06)), new THREE.Vector3(s * (0.85 + r() * 0.3), s, s * (0.85 + r() * 0.3))); mats.push(M4.clone()); c.setHSL(0.19 + h * 0.14, 0.34, 0.66 + r() * 0.24).multiplyScalar(1.3); if (white) c.set('#ffffff').multiplyScalar(0.92 + r() * 0.2); else if (snow) c.lerp(sn, snow * 0.7).multiplyScalar(1 + snow * 2.2); cols.push(c.clone()); });
-  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); } for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; return g;
+  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves, tiny.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); } for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk, null]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; return g;
 }
 /** Papradie, pne a popadané kmene pri stromoch. Kreslia sa iba s podrobnými modelmi. */
 export function litter(k, list, H, free) {

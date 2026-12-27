@@ -10,6 +10,8 @@ const BIN = {}; for (const [p, u] of Object.entries(import.meta.glob('../assets/
 const REACH = { 1: [0, 9, 70], 2: [7, 26, 95], 3: [14, 45, 130] };
 /** Odkiaľ stačia jednoduchšie stromy. */
 const WOODS = [0, 20, 62, 110];
+/** Odkiaľ na slabších zariadeniach stačí strom z pár vetiev a bez kmeňa. */
+const THICKET = [45, 75, 1e9, 1e9];
 /** Odkiaľ stačí redšia sieť terénu. */
 const GROUND = [14, 34, 70, 130];
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), SPH = new THREE.Sphere(new THREE.Vector3(), 1e5);
@@ -44,7 +46,7 @@ export class Meshes {
     for (let i = 0; i < at.length / 16; i++) { M.fromArray(at, i * 16); const s = Math.hypot(at[i * 16], at[i * 16 + 1], at[i * 16 + 2]), d = P.setFromMatrixPosition(M).applyMatrix4(h.matrixWorld).distanceTo(eye) / Math.min(3, Math.max(0.3, s * h.userData.big / 1.3)); if (d > R[2]) continue; const m = L[Math.min(L.length - 1, d < R[0] ? 0 : d < R[1] ? 1 : 2)]; m.setMatrixAt(m.count, M); if (tint) m.setColorAt(m.count, c.setHex(tint[i])); m.count++; }
     for (const m of L) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
-  update(eye) { this.last = eye; if (this.eye.distanceToSquared(eye) < 4) return; this.eye.copy(eye); for (const o of this.woods ?? []) { const s = o.boundingSphere, far = P.copy(s.center).distanceTo(eye) - s.radius * 0.7 > WOODS[this.level] ? 1 : 0; o.geometry = o.userData.lod[this.level ? far : 1]; } for (const o of this.tiles ?? []) o.geometry = o.userData.tile[o.geometry.boundingBox.distanceToPoint(eye) > GROUND[this.level] ? 1 : 0]; if (!this.level) return; for (const h of this.list) this.sort(h, eye); }
+  update(eye) { this.last = eye; if (this.eye.distanceToSquared(eye) < 4) return; this.eye.copy(eye); for (const o of this.woods ?? []) { const s = o.boundingSphere, d = P.copy(s.center).distanceTo(eye) - s.radius * 0.7, q = d > (o.userData.reach ?? 1e9) ? null : o.userData.lod[d > THICKET[this.level] ? 2 : !this.level || d > WOODS[this.level] ? 1 : 0]; o.visible = !!q; if (q) o.geometry = q; } for (const o of this.tiles ?? []) o.geometry = o.userData.tile[o.geometry.boundingBox.distanceToPoint(eye) > GROUND[this.level] ? 1 : 0]; if (!this.level) return; for (const h of this.list) this.sort(h, eye); }
 }
 /** Rozmery modelu, aby ho stavebnica vedela natiahnuť na potrebnú veľkosť. */
 export const sizeOf = (n) => META[n].hi.map((v, k) => v - META[n].lo[k]);
