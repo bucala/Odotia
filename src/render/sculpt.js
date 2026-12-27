@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { noise, smooth } from '../core/math.js';
+import { simplify } from './lod.js';
+
+/** Mriežka srsti podľa vzdialenosti: pod vlasom redšiu sieť nevidno. */
+export const FUR = [0, 0.012, 0.018, 0.03];
 
 /** Modelovanie z hladko spojených tvarov. Tvar: { a:[x,y,z], b?, r, r2?, s?:[sx,sy,sz], bone, k? } – elipsoid alebo kužeľová kapsula. */
 const dist = (p, x, y, z) => {
@@ -28,7 +32,8 @@ export function furShells(g, style, layers = 14) {
   const p = g.attributes.position, n = g.attributes.normal, N = p.count, out = new THREE.BufferGeometry(), rep = (a, T) => { const r = new T(a.length * layers); for (let l = 0; l < layers; l++) r.set(a, l * a.length); return r; }, col = new Float32Array(N * 3), comb = new Float32Array(N * 4), sh = new Float32Array(N * layers), idx = new Uint32Array(g.index.count * layers);
   for (let i = 0; i < N; i++) { const s = style(p.getX(i), p.getY(i), p.getZ(i), [n.getX(i), n.getY(i), n.getZ(i)]); col.set([s.c.r, s.c.g, s.c.b], i * 3); comb.set([...s.comb, s.len], i * 4); }
   const order = Array.from({ length: layers }, (_, l) => (l * 9 + layers - 1) % layers); for (let l = 0; l < layers; l++) { sh.fill((order[l] + 1) / layers, l * N, (l + 1) * N); for (let i = 0; i < g.index.count; i++) idx[l * g.index.count + i] = g.index.getX(i) + l * N; }
-  for (const [k, s, T] of [['position', 3, Float32Array], ['normal', 3, Float32Array], ['skinIndex', 4, Uint16Array], ['skinWeight', 4, Float32Array]]) out.setAttribute(k, new THREE.BufferAttribute(rep(g.attributes[k].array, T), s)); out.setAttribute('color', new THREE.BufferAttribute(rep(col, Float32Array), 3)); out.setAttribute('aComb', new THREE.BufferAttribute(rep(comb, Float32Array), 4)); out.setAttribute('aSh', new THREE.BufferAttribute(sh, 1)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.noShadow = true; out.userData.shells = [layers, g.index.count]; // poradie vrstiev je premiešané, takže zďaleka stačí kresliť len prvých pár
+  const sparse = FUR.slice(1).map((c) => { const ix = simplify(g, c), a = new Uint32Array(ix.length * layers); for (let l = 0; l < layers; l++) for (let i = 0; i < ix.length; i++) a[l * ix.length + i] = ix[i] + l * N; return [new THREE.BufferAttribute(a, 1), ix.length]; });
+  for (const [k, s, T] of [['position', 3, Float32Array], ['normal', 3, Float32Array], ['skinIndex', 4, Uint16Array], ['skinWeight', 4, Float32Array]]) out.setAttribute(k, new THREE.BufferAttribute(rep(g.attributes[k].array, T), s)); out.setAttribute('color', new THREE.BufferAttribute(rep(col, Float32Array), 3)); out.setAttribute('aComb', new THREE.BufferAttribute(rep(comb, Float32Array), 4)); out.setAttribute('aSh', new THREE.BufferAttribute(sh, 1)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.userData.noShadow = true; out.userData.shells = [layers, [[out.index, g.index.count], ...sparse]]; // poradie vrstiev je premiešané, takže zďaleka stačí kresliť len prvých pár
   return out;
 }
 export function furMaterial(density = 620) {

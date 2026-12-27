@@ -486,6 +486,7 @@ Potrebuješ Node.js 22.
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja, príbehu a ukladania
+npm run test:hra # skúška celej hry v prehliadači (treba Playwright)
 npm run build    # hotová hra v priečinku dist/ (skontroluješ ju cez npm run preview)
 npm run release  # to isté do docs/, odkiaľ beží na webe
 ```

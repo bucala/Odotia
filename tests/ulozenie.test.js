@@ -73,3 +73,15 @@ test('vo vloženom okne sa hra k prihláseniu nedostane a cudzí kľúč zmizne 
 test('cloud: po odhlásení si ďalší hráč vyberá účet, inak hra výber navyše nepýta', async () => {
   const D = drive(), C = new Cloud({ clientId: 'x', file: 'o.json' }, new Saves(box()), D.env); await login(C); C.go(); assert.equal(D.url.searchParams.get('prompt'), null); assert.ok(D.url.searchParams.get('login_hint')); await C.signOut(); C.go(); assert.equal(D.url.searchParams.get('prompt'), 'select_account'); assert.equal(D.url.searchParams.get('login_hint'), null);
 });
+
+test('dve otvorené karty si navzájom neprepíšu postup', () => {
+  const b = box(), seed = new Saves(b, known); seed.write(game({ step: 5 })); const A = new Saves(b, known), B = new Saves(b, known); A.lock = B.lock = true;
+  assert.equal(B.write(game({ step: 30 })), true); assert.equal(A.write(game({ step: 6 })), false); assert.ok(A.clash); assert.equal(new Saves(b, known).read().step, 30); assert.equal(A.read().step, 6, 'rozohraná hra ostáva v pamäti'); assert.equal(A.upload.list[0].save.step, 30, 'na Disk nejde sporný postup');
+  assert.equal(A.write(game({ step: 7 })), false); assert.equal(B.write(game({ step: 31 })), true); assert.equal(A.claim(), true); assert.equal(new Saves(b, known).read().step, 7); assert.equal(B.write(game({ step: 32 })), false);
+});
+
+test('karty si vymenia hráčov, konce aj zmazanie', () => {
+  const b = box(), seed = new Saves(b, known); seed.write(game()); const A = new Saves(b, known), B = new Saves(b, known); A.lock = true; const id = B.create('Ema').id; assert.equal(A.write(game({ step: 13 })), true); assert.deepEqual(new Saves(b, known).list.map((p) => p.name), ['Hráč 1', 'Ema']);
+  assert.equal(B.refresh(), true); B.select(A.active.id); B.unlock('GOOD_ENDING'); A.unlock('BAD_ENDING'); assert.deepEqual(Object.keys(new Saves(b, known).get(A.active.id).endings).sort(), ['BAD_ENDING', 'GOOD_ENDING']);
+  B.refresh(); B.remove(id); A.write(game({ step: 14 })); assert.equal(new Saves(b, known).list.length, 1); B.refresh(); assert.equal(B.active.save.step, 14); assert.equal(A.refresh(), false, 'počas hry sa stav nemení');
+});

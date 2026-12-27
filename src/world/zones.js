@@ -202,5 +202,5 @@ function menu() {
 }
 
 const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba };
-export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else o.geometry?.dispose(); }); } }; return z; }
+export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene, 9000); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else for (const q of o.userData.tile ?? [o.geometry]) q?.dispose(); }); } }; return z; }
 export { material };

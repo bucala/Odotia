@@ -184,5 +184,5 @@ kbd.pad, .slot kbd.pad, .prompt kbd.pad, .tools kbd.pad { background: none; bord
 /* nová verzia hry */
 #upd { position: fixed; left: calc(8px + env(safe-area-inset-left, 0px)); top: 40%; z-index: 11; min-height: 44px; padding: 0 14px; font: 700 15px/1 var(--body); color: #ffe9bd; background: rgba(12, 16, 26, .86); border: 1px solid #c9964f; border-radius: 22px; cursor: pointer; } #upd:hover, #upd:focus-visible { background: #26334d; outline: none; }
 body:has(.veil, .bag, .pick, .end, #sub.talk:not([hidden])) #upd { display: none; }
-.newver { display: flex; gap: 6px 14px; align-items: center; margin: 4px 0 8px; padding: 6px 12px; border: 1px solid #c9964f; border-radius: 8px; background: rgba(201, 150, 79, .14); } .newver p { flex: 1; margin: 0; } .newver .btn { flex: none; min-height: 46px; }
+.newver { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 4px 0 8px; padding: 6px 12px; border: 1px solid #c9964f; border-radius: 8px; background: rgba(201, 150, 79, .14); } .newver p { flex: 1 1 240px; margin: 0; } .newver .btn { flex: none; min-height: 46px; }
 @media (max-height: 640px) { .newver { padding: 2px 10px; margin: 0 0 4px; } .newver p { font-size: 15px; line-height: 1.2; } .newver .btn { min-height: 40px; font-size: 15px; } .newver + .setbody { max-height: max(80px, calc(100vh - 300px)); } }

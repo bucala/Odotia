@@ -2,7 +2,7 @@
 export class QuestSystem {
   constructor({ data, zones, bus, run }) {
     this.data = data; this.zones = zones; this.bus = bus; this.run = run;
-    this.step = 0; this.progress = 0; this.side = {}; this.zone = null; this.started = false;
+    this.step = 0; this.busy = false; this.progress = 0; this.side = {}; this.zone = null; this.started = false;
     bus.on('enemy:killed', ({ char }) => this.each('kill', (o) => o.groups.includes(char.group)));
     bus.on('area:enter', ({ area }) => this.each('reach', (o) => o.area === area));
     bus.on('prop:used', ({ prop }) => this.each(['collect', 'interact'], (o) => o.tag === prop.tag));
@@ -16,7 +16,7 @@ export class QuestSystem {
   need(o) { return o.type === 'kill' ? o.groups.reduce((n, g) => n + this.groupSize(g), 0) : o.count ?? 1; }
   groupSize(g) { for (const z of Object.values(this.zones)) if (z.groups[g]) return z.groups[g].length; return 0; }
 
-  enterZone(zone) { this.zone = zone; this.begin(); }
+  enterZone(zone) { this.zone = zone; this.busy = false; this.begin(); }
   begin() {
     this.progress = 0; this.started = !!this.here;
     if (this.here) { this.run(this.here.onStart ?? []); this.bus.emit('quest:start', { quest: this.here }); }
@@ -34,13 +34,14 @@ export class QuestSystem {
     this.bus.emit('quest:update', {});
   }
   complete() {
-    const q = this.here; this.started = false; this.step++;
+    const q = this.here; this.started = false; this.step++; this.busy = true;
     this.bus.emit('quest:complete', { quest: q });
-    this.run(q.onComplete ?? [], () => { if (this.current) this.begin(); });
+    this.run(q.onComplete ?? [], () => { this.busy = false; if (this.current) this.begin(); });
   }
   /** Vedľajší quest, ktorý môže NPC práve ponúknuť alebo uzavrieť. */
   sideFor(npc) {
-    return this.data.side.find((q) => q.giver === npc && q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active'
+    const O = (this.offers ??= this.data.side.reduce((m, q) => m.set(q.giver, [...(m.get(q.giver) ?? []), q]), new Map())), L = O.get(npc); if (!L) return undefined; // väčšina ľudí žiadnu úlohu nemá a hra sa pýta na každého v každom kroku
+    return L.find((q) => q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active'
       && (!q.hero || q.hero === this.hero) && (!q.needs || this.side[q.needs]?.state === 'done') && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step));
   }
   startSide(q) { this.side[q.id] = { state: 'active', n: 0, ...(q.objective.type === 'escort' && { free: [], out: [] }) }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
