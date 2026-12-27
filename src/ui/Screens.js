@@ -74,7 +74,7 @@ export function ending(g, e) {
 }
 /** Prehľad koncov: objavené s názvom, ostatné iba s nápovedou. */
 export function gallery(g, done = () => title(g)) {
-  const have = g.saves.active.endings; set(`<div class="veil"><div class="panel settings"><h2>Konce príbehu</h2><div class="setbody">${Object.entries(endings).map(([id, e]) => `<div class="fin ${LOOK[id]} ${have[id] ? '' : 'no'}"><small>${have[id] ? e.kind : 'Neobjavený koniec'}</small><strong>${have[id] ? e.title : '?'}</strong><span>${have[id] ? (e.text ?? e.lost).replace(/[^.]*\{partner\}[^.]*\./, '').replace('{hero}', 'Hrdina') : e.hint}</span></div>`).join('')}</div><div class="menu"><button class="btn main" data-a="ok">Späť</button></div></div></div>`, { '[data-a=ok]': done });
+  const have = g.saves.active.endings; set(`<div class="veil"><div class="panel settings"><h2>Konce príbehu</h2><div class="setbody">${Object.entries(endings).map(([id, e]) => `<div class="fin ${LOOK[id]} ${have[id] ? '' : 'no'}"><small>${have[id] ? e.kind : 'Neobjavený koniec'}</small><strong>${have[id] ? e.title : '?'}</strong><span>${have[id] ? (e.text ?? e.lost).replace(/[^.]*\{partner\}[^.]*\./, '').replace('{hero}', 'Hrdina') : e.hint}</span>${e.only ? `<em>${e.only}</em>` : ''}</div>`).join('')}</div><div class="menu"><button class="btn main" data-a="ok">Späť</button></div></div></div>`, { '[data-a=ok]': done });
 }
 
 // ---- hráči a uložené hry ---------------------------------------------------

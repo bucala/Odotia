@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh, vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
+Hlavný príbeh má 50 úloh a popri ňom je 19 vedľajších. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
 
 ## Prvé rozhodnutie
 
@@ -113,13 +113,19 @@ flowchart LR
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (15 úloh)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh a 4 vedľajšie)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
 Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
 
 Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V mestskej škole so zvoničkou učiteľ Icbon vysvetľuje Jurkovi a Terezke, koľko je sedem krát osem. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
+
+* **Kostol so zvonicou:** kňaz Peter stojí pri oltári a z lavíc vidno farebné okná. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
+* **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
+* **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
+* **Školák Robko** pribudol v Icbonovej triede.
+* **Katov dom:** Icbon hľadá zoznam mien. V dome ťa čakajú vojaci, hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -132,7 +138,7 @@ Keď sa dostaneš hlboko do hradu, mesto ťa zavolá späť. Prídu tiene, treba
 </details>
 
 <details name="zona">
-<summary><b>Čarovný les</b> (6 úloh a 3 vedľajšie)</summary>
+<summary><b>Čarovný les</b> (6 úloh a 4 vedľajšie, Mussuh má ďalšie dve)</summary>
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
@@ -141,6 +147,8 @@ Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spi
 <img src="docs/obrazky/bosorka.jpg" alt="Dom bosorky Fatamorgany a jej klony na metlách" width="100%">
 
 Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
+
+Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov tri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -181,7 +189,7 @@ Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry pr
 </details>
 
 <details name="zona">
-<summary><b>Hrad nad mestom</b> (18 úloh)</summary>
+<summary><b>Hrad nad mestom</b> (18 úloh a 3 vedľajšie, Mussuh má ďalšiu)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
@@ -228,13 +236,15 @@ Pod podsvetím visí v prázdnote sieň kamenných tvárí. Vládne jej Tmar, Č
 
 <img src="docs/obrazky/svadba.jpg" alt="Svadba pred hradom" width="100%">
 
-Ružový oltár, sedemposchodová torta a hostia, ktorých si cestou zachránil.
+Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zachránil.
 
 </details>
 
 ## Láska
 
-V druhej polovici príbehu sa hrdina zaľúbi do princeznej Belle. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak hráš za Belle, jej srdce patrí Gadinovi. Ak láska vydrží až do konca, čaká vás svadba.
+V druhej polovici príbehu sa zaľúbia Belle a Gadin. Je jedno, za koho z nich hráš. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak láska vydrží až do konca, čaká vás svadba.
+
+Mussuh je starý čarodej a Belle je preňho ako vnučka. Romantiku nemá, namiesto nej má vlastný príbeh o svojom pôvode.
 
 ## Ovládanie
 
@@ -289,14 +299,14 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy a prechody, truhlice nie. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy, prechody a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
 * **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
 * **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
 * **Jednorožec:** pri každom príchode do Čarovného lesa je dvadsaťpercentná šanca, že sa ukáže. Za pohladenie ti daruje roh a rodina škriatkov ti zaň dá sto mincí. Ak si ju ešte nezachraňoval, Fusal za tebou pribehne sám.
-* **Domy:** do 46 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
+* **Domy:** do 50 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
 
 <details>
 <summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
@@ -398,7 +408,7 @@ O konci rozhoduje, ako dopadne posledný boj, čo v ňom povieš a ako si sa ces
 <details name="koniec">
 <summary><b>Šťastný koniec: Veľkolepá svadba</b></summary>
 
-Rozbiť Srdce hlasov a mať pri sebe človeka, s ktorým sa máte radi. Belle si vezme Gadina alebo Mussuha, podľa toho, za koho hráš. Svadbu si aj prejdeš.
+Hrať za Belle alebo Gadina, rozbiť Srdce hlasov a mať sa radi až do konca. Belle si vezme Gadina a svadbu si aj prejdeš. Kto na nej bude sedieť, záleží na tom, komu si cestou pomohol. Mussuhov príbeh sa končí iným z koncov.
 
 </details>
 

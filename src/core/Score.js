@@ -1,10 +1,11 @@
 import music from '../data/music.json' with { type: 'json' };
 
-/** Čo má práve hrať: záver, boss, boj, alebo miesto. */
-export function wanted({ zone, home, fight, boss, end }) {
+/** Čo má práve hrať: záver, boss, boj, kapela, alebo miesto. */
+export function wanted({ zone, home, fight, boss, end, band }) {
   if (end) return { list: music.places[music.endings[end]] ?? music.places.zly, kind: 'end' };
   if (boss) return { list: [music.boss], kind: 'fight' };
   if (fight) return { list: [music.fight[zone] ?? 'boj1'], kind: 'fight' };
+  if (band) return { list: [band], kind: 'calm' };
   return { list: music.places[home === 'krcma' ? 'krcma' : zone] ?? music.places.menu, kind: 'calm' };
 }
 const LINGER = 4, SEAM = 2.6, FIERCE = new Set([music.boss, ...Object.values(music.fight)]);
@@ -32,7 +33,7 @@ export class Score {
   /** Plynulý prechod na skladbu; pokojná hudba pokračuje tam, kde ju prerušil boj. */
   play(track, fade) {
     const old = this.now, t = this.c.currentTime; if (old.track) this.spot[old.track] = FIERCE.has(old.track) ? 0 : old.el.currentTime; old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, fade / 3); clearTimeout(old.stop); old.track = null; old.stop = setTimeout(() => { if (!old.track) old.el.pause(); }, fade * 1600);
-    this.at ^= 1; const d = this.now; clearTimeout(d.stop); d.track = track; const from = this.spot[track] ?? 0; d.el.src = this.files[track]; d.el.onloadedmetadata = () => { if (d.track === track && from > 1 && from < d.el.duration - 20) d.el.currentTime = from; }; d.el.onplaying = () => { this.fails = 0; }; d.el.onerror = () => { if (d.track !== track) return; this.fails++; d.track = null; this.rest = 6; };
+    this.at ^= 1; const d = this.now; clearTimeout(d.stop); d.track = track; const from = music.band.includes(track) ? 0 : this.spot[track] ?? 0; d.el.src = this.files[track]; d.el.onloadedmetadata = () => { if (d.track === track && from > 1 && from < d.el.duration - 20) d.el.currentTime = from; }; d.el.onplaying = () => { this.fails = 0; }; d.el.onerror = () => { if (d.track !== track) return; this.fails++; d.track = null; this.rest = 6; };
     d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0, t, 0.01); d.g.gain.setTargetAtTime(1, t + 0.05, fade / 3); d.el.play()?.catch((e) => { if (e.name === 'NotAllowedError' && d.track === track) { d.track = null; this.rest = 2; } });
   }
   /** Skrytá stránka alebo nulová hlasitosť: prehrávače stoja a nič nesťahujú. */

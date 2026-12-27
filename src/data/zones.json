@@ -48,7 +48,9 @@
       {"id": "d_helena", "kind": "kuchyna", "name": "Helenin dom", "pos": [-55.4, 57.6, 90], "size": [7.6, 7.4], "floors": 1, "tint": "#f4e4c8", "roof": "#d8b8a8", "spot": [-0.3, -0.3], "label": "Nazrieť do hrnca", "effect": {"heal": true, "text": "Zatiaľ iba zelenina. Miesto na kohúta je pripravené."}},
       {"id": "d_polovnik", "kind": "polovnik", "name": "Domček poľovníka Tomáša", "pos": [52.6, 51.6, 270], "size": [7.6, 7.4], "floors": 1, "tint": "#d8c8a8", "roof": "#b8c0a0", "spot": [0.1, 0.1], "label": "Potľapkať medvediu kožu", "effect": {"text": "Zdalo sa ti, že zavrčala."}},
       {"id": "d_31", "kind": "sypka", "name": "Zamknutý dom", "pos": [32, -54, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [0.25, -0.1], "label": "Prehľadať ukryté vrecia", "effect": {"coins": 28, "picks": 1, "text": "Niekto tu schovával daň pred kráľom."}, "locked": 2},
-      {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}}
+      {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}},
+      {"id": "kostol", "kind": "kostol", "name": "Kostol", "pos": [-42.5, -24, 90], "size": [9, 17], "floors": 3, "inner": "#efe6d6", "floor": "#b8b0a4", "roofMat": "slate"},
+      {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-22, -45.5, 0], "size": [10, 11], "floors": 2, "tint": "#8a8078", "roof": "#6a6670", "roofMat": "slate", "inner": "#b8aa98", "floor": "#8a7460"}
     ],
     "chests": [
       [-30.5, -63.5, 0],
@@ -97,13 +99,19 @@
       {"id": "stamgast2", "name": "Štamgastka Viera", "model": "mestanka", "pos": [-18.77, 14.09, 180], "home": "krcma", "pose": "drink"},
       {"id": "stamgast3", "name": "Drevorubač Ďuro", "model": "povstalec", "pos": [-16.93, 14.0, 180], "home": "krcma", "pose": "toast"},
       {"id": "stamgast4", "name": "Kupec Ambróz", "model": "ynudu", "pos": [-17.75, 9.95, 0], "home": "krcma", "pose": "toast"},
-      {"id": "stamgast5", "name": "Pltníčka Magda", "model": "povstalkyna", "pos": [-22.54, 12.15, 40], "home": "krcma", "pose": "drink"},
+      {"id": "stamgast5", "name": "Pltníčka Magda", "model": "povstalkyna", "pos": [-23.3, 16.9, 135], "home": "krcma", "pose": "drink"},
       {"id": "stamgast6", "name": "Starý Imrich", "model": "oldrich", "pos": [-21.23, 14.62, 0], "home": "krcma", "pose": "drink"},
       {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [-10.2, 44.6, 60], "home": "d_5", "pose": "knit"},
       {"id": "helena", "name": "Farmárka Helena", "model": "helena", "pos": [-46, 53, 90], "path": [[-49.2, 52.6], [-44.6, 53], [-43.4, 48.2], [-48.6, 49.4]], "speed": 0.75},
       {"id": "dollores", "name": "Dollores, Tomášova žena", "model": "dollores", "pos": [46.8, 55.4, 270]},
       {"id": "kubko", "name": "Kubko", "model": "kubko", "pos": [45, 47, 90], "scale": 0.44, "path": [[45.6, 46.4], [43.4, 49.2], [47.2, 48.2]], "speed": 1.5},
-      {"id": "katka", "name": "Katka", "model": "katka", "pos": [46, 49, 90], "scale": 0.42, "path": [[47.4, 49.6], [44.2, 47.6], [46.4, 45.6]], "speed": 1.4}
+      {"id": "katka", "name": "Katka", "model": "katka", "pos": [46, 49, 90], "scale": 0.42, "path": [[47.4, 49.6], [44.2, 47.6], [46.4, 45.6]], "speed": 1.4},
+      {"id": "istvan", "name": "Žobrák Ištvan", "model": "istvan", "pos": [-15.5, 7.2, 150], "path": [[-15.5, 7.2], [-13.6, 6.4], [-17.2, 6.8], [-14.9, 5.9]], "speed": 0.55, "drunk": true},
+      {"id": "robko", "name": "Školák Robko", "model": "robko", "pos": [37.45, -24.25, 180], "home": "skola", "pose": "sit", "scale": 0.6},
+      {"id": "peter", "name": "Farár Peter", "model": "peter", "pos": [-47.6, -24, 270], "home": "kostol", "pose": "pray"},
+      {"id": "genoveva", "name": "Babka Genovéva", "model": "genoveva", "pos": [-29.6, -28.4, 60]},
+      {"id": "kornelia", "name": "Babka Kornélia", "model": "kornelia", "pos": [-28.3, -27.9, 250]},
+      {"id": "margita", "name": "Babka Margita", "model": "margita", "pos": [-29.2, -26.9, 170]}
     ],
     "props": [
       {"kind": "crate", "tag": "zasoby", "label": "Vziať zásoby", "pos": [-22, 31]},
@@ -131,6 +139,7 @@
       {"id": "chodba_hrad", "to": "hrad", "pos": [-45, -30], "label": "Vojsť do tajnej chodby na hrad", "after": "h_listy", "back": true, "arrive": [-39, -60, 90]}
     ],
     "groups": {
+      "kat": [["vojak", -24.6, -46], ["vojak", -20, -48.4], ["straz", -22, -49], ["vojak", -24.6, -43.4]],
       "trh": [["vojak", -4, -5], ["vojak", 5, -6], ["vojak", 8, 2]],
       "zasoby_a": [["vojak", -22, 25], ["lukostrelec", -26, 29]],
       "zasoby_b": [["vojak", 26, 21], ["vojak", 29, 26]],
@@ -189,7 +198,8 @@
       {"id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250]},
       {"id": "neala", "name": "Neala, duch jazera", "model": "neala", "pos": [27, 15, 270]},
       {"id": "lubor", "name": "Pytliak Ľubor", "model": "lubor", "pos": [3.5, 87.5, 225]},
-      {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pos": [23.4, 73.6, 299], "when": "klony_porazene", "pose": "lean"}
+      {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pos": [23.4, 73.6, 299], "when": "klony_porazene", "pose": "lean"},
+      {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [76.6, 17.6, 215], "out": "x_stoly", "idle": "ema_mlyn", "wild": true}
     ],
     "props": [
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [40, 44]},
@@ -200,7 +210,11 @@
       {"kind": "letter", "tag": "vyhlasky", "label": "Strhnúť vyhlášku", "pos": [17, 17]},
       {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [11, 68]},
       {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [33, 57]},
-      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [41, 80]}
+      {"kind": "herb", "tag": "kasel", "label": "Odtrhnúť medvedí cesnak", "pos": [41, 80]},
+      {"kind": "cradle", "tag": "koliska", "label": "Vziať kus kolísky", "pos": [33.4, -20.6], "wild": true, "part": 0},
+      {"kind": "cradle", "tag": "koliska", "label": "Vziať kus kolísky", "pos": [47.5, 28], "wild": true, "part": 1},
+      {"kind": "cradle", "tag": "koliska", "label": "Vziať kus kolísky", "pos": [67.5, -23.6], "wild": true, "part": 2},
+      {"kind": "millwheel", "tag": "koleso", "label": "Roztočiť mlynské koleso", "pos": [77.2, 9.3], "clear": "mlyn", "wild": true}
     ],
     "portals": [
       {"id": "do_hradu", "to": "hrad", "pos": [12, -92], "label": "Vystúpiť k hradu", "after": "l_cesta"},
@@ -209,6 +223,7 @@
       {"id": "spat_mesto", "to": "mesto", "pos": [-4, 96], "label": "Vrátiť sa do mesta", "back": true, "arrive": [0, -54, 0]}
     ],
     "groups": {
+      "mlyn": [["tien", 83, 17], ["tien", 80, 3.5], ["tien", 87, 11], ["tien", 75, 21]],
       "kamen_a": [["prizrak", 38, 39], ["prizrak", 44, 46]],
       "kamen_b": [["prizrak", 81, -21], ["prizrak", 85, -12], ["vlk", 80, -10]],
       "kamen_c": [["prizrak", 35, -33], ["prizrak", 41, -40]],
@@ -337,7 +352,8 @@
       {"id": "cyril", "name": "Zbrojník Cyril", "model": "mestan", "pos": [23.5, -57, 90], "pose": "stir"},
       {"id": "wilburga", "name": "Wilburga, strážkyňa veže", "model": "wilburga", "pos": [36, 24, 270], "pose": "spy"},
       {"id": "stefan", "name": "Zvonár Štefan", "model": "stefan", "pos": [-28, 47.5, 100], "pose": "lean"},
-      {"id": "chrabros", "name": "Vyslúžilý rytier Chrabroš", "model": "chrabros", "pos": [12.5, 41, 215]}
+      {"id": "chrabros", "name": "Vyslúžilý rytier Chrabroš", "model": "chrabros", "pos": [12.5, 41, 215]},
+      {"id": "stol", "name": "Starý stôl", "thing": "desk", "pos": [70, -9.6, 180], "after": "h_vespera", "when": "hrdina_mussuh"}
     ],
     "props": [
       {"kind": "brazier", "tag": "ohne", "label": "Zapáliť signálny oheň", "pos": [-32, 40]},
@@ -365,13 +381,16 @@
       {"kind": "slave", "tag": "rodina", "who": "ho", "label": "Rozbiť putá: Ho", "pos": [-65, 29], "yaw": 2.6, "scale": 0.44},
       {"kind": "letter", "tag": "listy", "pos": [-40, -40], "label": "Prečítať list", "say": [{"who": "adela", "text": "Alwin, ten hvezdár ťa učí pozerať hore, aby si nevidel, čo robí tu dole."}]},
       {"kind": "letter", "tag": "listy", "pos": [39, -79], "label": "Prečítať list", "say": [{"who": "adela", "text": "Smilenus dnes plakal. Tmar mu povedal, že ste sa mu smiali. Nikto sa nesmial, láska moja."}]},
-      {"kind": "letter", "tag": "listy", "pos": [-24, -66], "label": "Prečítať list", "say": [{"who": "adela", "text": "Ak toto čítaš, Belle, za mojou skriňou je chodba do mesta. Vždy sa vráť k ľuďom."}]}
+      {"kind": "letter", "tag": "listy", "pos": [-24, -66], "label": "Prečítať list", "say": [{"who": "adela", "text": "Ak toto čítaš, Belle, za mojou skriňou je chodba do mesta. Vždy sa vráť k ľuďom."}]},
+      {"kind": "desk", "tag": "stoly", "label": "Pozdraviť stôl", "pos": [78.5, -34], "yaw": -1.2, "say": [{"who": "stol1", "text": "Na mne ťa zapísali. Priviedol ťa strážca lesa Bistusk. Držal ťa za ruku."}]},
+      {"kind": "desk", "tag": "stoly", "label": "Pozdraviť stôl", "pos": [63, -41], "yaw": 0.1, "say": [{"who": "stol2", "text": "Na mne prosil, aby si sa nikdy nedozvedel, že si z mlyna. Bál sa, že odídeš."}]},
+      {"kind": "desk", "tag": "stoly", "label": "Pozdraviť stôl", "pos": [49, -23], "yaw": 1.5, "say": [{"who": "stol3", "text": "Na mne ťa vylúčili. Poradil to dvorný hvezdár. Volal sa Tmar."}]}
     ],
     "portals": [
       {"id": "do_podsvetia", "to": "podsvetie", "pos": [0, -76], "label": "Zostúpiť do podsvetia", "after": "m18"},
       {"id": "spat_les", "to": "les", "pos": [0, 81.5], "label": "Vrátiť sa do Čarovného lesa", "back": true, "arrive": [11, -84, 0]},
       {"id": "do_komnaty", "to": "komnata", "pos": [-66, -78.6], "label": "Vstúpiť do tajnej komnaty", "back": true, "flag": "komnata"},
-      {"id": "chodba_mesto", "to": "mesto", "pos": [-42.2, -60], "yaw": 90, "label": "Zísť tajnou chodbou do mesta", "after": "h_listy", "back": true, "arrive": [-42, -28, 45]}
+      {"id": "chodba_mesto", "to": "mesto", "pos": [-42.2, -60], "yaw": 90, "label": "Zísť tajnou chodbou do mesta", "after": "h_listy", "back": true, "arrive": [-41, -31.6, 45]}
     ],
     "barriers": [
       {"pos": [44, 20], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Kasárne sú zamknuté. Najprv nádvorie."},
@@ -450,6 +469,26 @@
       "bistusk": [["bistusk", 0, 0]],
       "smilenus2": [["smilenus2", 0, -58]]
     },
+    "ambient": []
+  },
+  "pivnica": {
+    "name": "Pivnica Katovho domu",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"x": 4.6, "z": 5.6},
+    "spawn": [2.6, 3.4, 200],
+    "environment": "tomb",
+    "areas": {
+      "pivnica": {"name": "Pivnica Katovho domu", "pos": [0, 0], "r": 20}
+    },
+    "npcs": [
+      {"id": "blazej", "name": "Kat Blažej", "model": "blazej", "pos": [-1.7, -2.3, 35], "pose": "sit", "talk": "kat_blazej", "until": "kat_hotovo", "raise": "kat_hotovo"}
+    ],
+    "props": [],
+    "portals": [
+      {"id": "z_pivnice", "to": "mesto", "pos": [3.4, 4.6], "label": "Vyjsť hore do domu", "back": true, "plain": true, "arrive": [-22, -46.6, 0]}
+    ],
+    "groups": {},
     "ambient": []
   },
   "komnata": {
@@ -651,7 +690,7 @@
       {"id": "anicka", "name": "Anička", "model": "dievca", "pos": [5.6, 0.5, 270], "idle": "anicka_svadba", "pose": "dance", "scale": 0.58},
       {"id": "kvak", "name": "Kvak, žabí prievozník", "model": "kvak", "pos": [5.9, 4.6, 270], "idle": "kvak_svadba", "pose": "clap", "scale": 0.78},
       {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "pos": [-5.9, 4.6, 90], "idle": "fusal_svadba", "pose": "dance", "scale": 0.62},
-      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [4.2, -1.5, 270], "idle": "lujza_svadba", "pose": "clap"},
+      {"id": "lujza", "name": "Lujza, dcéra kapitána Varga", "model": "lujza", "pos": [4.2, -1.5, 270], "idle": "lujza_svadba", "pose": "clap", "when": "vargo_zije"},
       {"id": "vargo", "name": "Kapitán Vargo", "model": "vargo", "pos": [5.9, -3.2, 270], "idle": "vargo_svadba", "when": "vargo_zije"},
       {"id": "morvan", "name": "Rytier Morvan", "model": "morvan", "pos": [-5.9, -3.2, 90], "idle": "morvan_svadba", "when": "morvan_zije"},
       {"id": "oldrich", "name": "Kancelár Oldrich", "model": "oldrich", "pos": [-5.9, 8.4, 90], "idle": "oldrich_svadba", "when": "oldrich_odpustene"},
@@ -660,7 +699,11 @@
       {"id": "alwin", "name": "Kráľ Alwin", "model": "alwin", "pos": [3.4, -12.6, 320], "idle": "alwin_svadba", "when": "neala_volna"},
       {"id": "adela", "name": "Kráľovná Adela", "model": "adela", "pos": [5, -11.6, 310], "idle": "adela_svadba", "when": "neala_volna"},
       {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [8.4, -7, 290], "idle": "ema_svadba"},
-      {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-14.6, 21.4, 158], "idle": "smilenus_svadba"}
+      {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-14.6, 21.4, 158], "idle": "smilenus_svadba"},
+      {"id": "peter", "name": "Farár Peter", "model": "peter", "pos": [-2.6, -14.6, 20], "idle": "peter_svadba", "pose": "clap"},
+      {"id": "ray", "name": "Spevák Ray", "model": "ray", "pos": [-10.2, 3.2, 75], "pose": "sing"},
+      {"id": "karol", "name": "Gitarista Karol", "model": "karol", "pos": [-10.6, 4.6, 80], "pose": "guitar"},
+      {"id": "lucius", "name": "Trubkár Lucius", "model": "lucius", "pos": [-10.6, 1.8, 70], "pose": "trumpet"}
     ],
     "props": [],
     "portals": [],
