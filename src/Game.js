@@ -45,7 +45,8 @@ import { Input } from './core/Input.js';
 import { Pad } from './core/Pad.js';
 import { Gate, Tempo, PROBE } from './core/tempo.js';
 import { Meter } from './core/meranie.js';
-import { FINE, cullRigs, setLod } from './render/lod.js';
+import { FINE, cullRigs, prepare, setLod } from './render/lod.js';
+import { castTogether } from './render/tienpostav.js';
 import { isFull, setFull } from './core/fullscreen.js';
 import { Audio } from './core/Audio.js';
 import { levelsFrom } from './core/sounds.js';
@@ -97,7 +98,7 @@ function follow(v, from, to, k, dt) { if (dt <= 0) return; const e = Math.exp(-k
 export class Game {
   constructor(canvas) {
     this.data = data; this.errors = new Errors(); this.canvas = canvas; canvas.tabIndex = 0;
-    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; castTogether(r);
     this.skins = new Skins(r); this.meshes = new Meshes(); this.scene = new THREE.Scene(); this.scene.addEventListener('pribudlo', (e) => this.adopt(e.root)); this.camera = new THREE.PerspectiveCamera(58, 1, 0.1, 2200); this.input = new Input(canvas); this.env = new Environment(this.scene, r, { shadow: this.input.touch ? 1024 : 2048 }); this.audio = new Audio(); this.mimika = new Mimika(this.audio); this.bus = new EventBus();
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.input.touch ? 2 : 4 })); const [flat, world] = [this.composer.renderTarget1, this.composer.renderTarget2]; world.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); flat.samples = 0; flat.depthBuffer = false; /* hrany sa vyhladzujú iba tam, kam sa kreslí svet; efekty už hrany nemajú */ this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass((this.atmos = new AtmosPass(this.camera))); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.55, 0.92); this.composer.addPass(this.bloom); this.composer.addPass(finish());
     this.fx = new FX(this.scene, { sound: (n, p) => this.audio.play(n, p), text: (c, t, k) => this.hud.text(c, t, k) });
@@ -193,6 +194,7 @@ export class Game {
   async settled(max = 7000) { this.waiting = true; try { await Promise.race([this.ready, wait(max)]); } finally { this.waiting = false; this.last = undefined; } }
   /** Preloží shadery pre výstup, do ktorého sa bude naozaj kresliť, vrátane efektov, ktoré ešte nikto nevyvolal. */
   warm() {
+    prepare(RIGS);
     const R = this.renderer; if (this.usePost) R.setRenderTarget(this.composer.renderTarget2); const go = () => R.compile(this.scene, this.camera); if (this.hero) { this.fx.rehearse(go); /* spoločník pred kamerou spriehľadnie: aj táto podoba sa preloží vopred */ for (const c of this.party) c.view.ghost(true); go(); for (const c of this.party) c.view.ghost(false); } else go();
     const D = this.hero?.def, f = D?.forms?.[D.abilities.super?.form]?.model; if (f) { const d = makeRig(f), S = this.camera; this.scene.add(d.group); d.group.position.copy(this.hero.pos); d.group.updateMatrixWorld(true); R.compile(d.group, S, this.scene); const rt = (this.tiny ??= new THREE.WebGLRenderTarget(8, 8)); R.setRenderTarget(rt); R.render(this.scene, S); this.scene.remove(d.group); d.dispose(); } R.setRenderTarget(null); this.last = performance.now();
   }
@@ -346,8 +348,8 @@ export class Game {
     }
   }
 
-  /** Čas pre animáciu postavy: vzdialeným stačí šesťdesiat póz za sekundu aj na rýchlejšom displeji. */
-  beat(c, dt) { c.poseT = (c.poseT ?? 0) + dt; if (c.poseT < 0.0125 && dist2(c.pos, this.hero.pos) > 14) return 0; const t = c.poseT; c.poseT = 0; return t; }
+  /** Čas pre animáciu postavy: čím ďalej, tým menej póz za sekundu. Obrov vidno z väčšej diaľky. */
+  beat(c, dt) { c.poseT = (c.poseT ?? Math.random() * 0.03) + dt; const d = dist2(c.pos, this.hero.pos) / Math.max(1, c.scale ?? 1), rig = c.view ?? c.rig; if (rig) rig.rests = c.poseT < (d < 14 ? 0 : d < 24 ? 0.0125 : d < 40 ? 0.03 : 0.045); if (rig?.rests) return 0; const t = c.poseT; c.poseT = 0; return t; }
   syncViews(dt) {
     for (const c of this.combat.chars) { const r = c.view; if (!r) continue; const g = r.group; g.position.copy(c.pos); if (c.form?.hover) g.position.y -= 0.6; if (c.def.lift) { c.liftK = damp(c.liftK ?? 0, 0, 1.6, dt); g.position.y += c.active ? c.def.lift + c.liftK + Math.sin(this.time * 2.1 + c.uid) * 0.16 : 0; } { const tiny = c.stat('tiny', 0) ? 0.42 : 1; if ((c.tinyK ?? 1) !== tiny) { c.tinyK = Math.abs(tiny - (c.tinyK ?? 1)) < 0.004 ? tiny : damp(c.tinyK ?? 1, tiny, 9, dt); r.group.scale.setScalar(c.scale * (c.form?.scale ?? 1) * c.tinyK); } } if (c.riseT > 0) { c.riseT -= dt; g.position.y -= Math.max(0, c.riseT / 1.1) * 1.9; } c.vy = c.vy === undefined ? c.yaw : c.vy + angDiff(c.vy, c.yaw) * (1 - Math.exp(-16 * dt)); g.rotation.y = c.vy; const sp = c.dash ? 2 : Math.min(c.speedNow ?? 0, 12); c.idleT = sp > 0.3 ? 0 : (c.idleT ?? 0) + dt; const o = { speed: this.dialogue.active ? 0 : sp, guard: c.team === 'enemy' ? !!c.ai.awake : this.fighting, idle: c.idleT }; if (c.poseT2 > 0) { c.poseT2 -= dt; o.pose = c.pose2 ?? 'hug'; if (c.poseT2 <= 0) c.pose2 = null; } else if (this.wedding.on) o.pose = this.wedding.pose(c); if (c.def.lift) { o.speed = 0; o.ride = true; } if (c.ride || c.pillion) this.horse.sit(c, o); if (c.id === 'gadin') this.quirks.helm(c, r, dt); this.face(c, o, c.vy); const bt = g.visible || c === this.hero ? this.beat(c, dt) : 0; if (bt) (r.kind === 'dragon' ? animateDragon : r.kind === 'cat' || r.kind === 'wolf' ? animateBeast : animateHuman)(r, c, bt, o); if (r.b.weapon) { r.b.weapon.scale.setScalar(this.wedding.here ? 0.001 : c.swordOut || o.pose === 'hug' ? 0.001 : 1); this.weaponTrail(c, r); }
       if (c.corpseT > 2.6) g.position.y -= (c.corpseT - 2.6) * 0.9; const u = r.material.userData.u, f = c.hitT > 0 ? Math.min(0.32, c.hitT * 1.8) : 0; u.uFlash.value.setRGB(f, f * 0.55, f * 0.4); const buff = c.buffs.find((b) => b.color && !b.mods.invisible); if (buff && f <= 0) u.uFlash.value.set(buff.color).multiplyScalar(0.05 + Math.sin(this.time * 9) * 0.02 + (buff.mods.invulnerable ? 0.16 : 0)); u.uGlow.value = c.stat('glow', 0) ? 3.2 : 1; const ghost = c.invisible || this.hides(c); r.ghost(ghost); u.uFade.value = ghost ? 0.18 : 1;
