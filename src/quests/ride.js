@@ -2,7 +2,7 @@ import { roomAt } from '../world/route.js';
 
 const OUT = new Set(['mesto', 'les', 'hrad', 'baziny', 'mraz']), YARD = new Set(['predhradie', 'dolne', 'horne', 'zahrady']);
 /** Smie sem kôň? Pod holé nebo a na nádvoria áno, do domov, siení a nočnej naháňačky nie. */
-export function openAir({ zone: z, homes, thief, hero }) { return !!z?.def && OUT.has(z.id) && !homes.now && !thief.night && (!z.def.rooms || YARD.has(roomAt(z.def.rooms, hero.pos))); }
+export function openAir({ zone: z, homes, thief, hero, veza }) { return !!z?.def && OUT.has(z.id) && !homes.now && !veza?.in && !thief.night && (!z.def.rooms || YARD.has(roomAt(z.def.rooms, hero.pos))); }
 
 /** Rovnováha na divom koni: náklon sa sám zväčšuje, hráč ho vyrovnáva. Vráti -1 pri páde, 1 po vydržaní, inak 0. */
 export function balance(s, input, dt, hold) {

@@ -5,7 +5,7 @@ import { BOG, POOLS, onFarm, pathDist, streetDist } from './paths.js';
 const LAKE = [52, 0, 25], WOODS = [...LES_PATHS, ...WITCH_PATH, ...WILD_PATHS];
 /** Povrch pod nohami podľa toho, čo je na danom mieste naozaj nakreslené. `o`: {height, areas, home}. */
 export function surfaceAt(zone, x, z, { height = 0, areas, home } = {}) {
-  if (home) return 'drevo';
+  if (home) return home.c?.kind === 'kostol' ? 'kamen' : 'drevo';
   switch (zone) {
     case 'mesto': { if (Math.abs(x) >= 62 || Math.abs(z) >= 66) return Math.abs(x) < 4 ? 'kamen' : 'trava'; const d = streetDist(x, z); return d < 0.2 ? 'kamen' : d < 2.6 ? 'hlina' : onFarm(x, z) && (x > -50.6 || z > 51.6) ? 'hlina' : 'trava'; }
     case 'les': return height < -0.85 ? 'voda' : height > 6.5 && Math.hypot(x + 46, z + 42) < 55 ? 'sneh' : pathDist(x, z, WOODS) < 1.9 || Math.hypot(x + 22, z - 56) < 9 || Math.hypot(x - GLADES.polovnik[0], z - GLADES.polovnik[1]) < 4 ? 'hlina' : 'trava';

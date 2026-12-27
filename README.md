@@ -121,7 +121,11 @@ Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa.
 
 Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V mestskej škole so zvoničkou učiteľ Icbon vysvetľuje Jurkovi a Terezke, koľko je sedem krát osem. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
 
-* **Kostol so zvonicou:** kňaz Peter stojí pri oltári a z lavíc vidno farebné okná. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
+<img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
+
+* **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
+* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije.
+* **Zatúlané holuby:** päť Ynudovych holubov sedí na okraji zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
 * **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
@@ -520,7 +524,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
 * **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
 * **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
-* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py` uloží do `src/assets/voice/`. Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py … --pridaj` uloží do `src/assets/voice/` (hotové balíčky nechá tak, takže hráči stiahnu iba nové). Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
 * **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
 * **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
 * **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.

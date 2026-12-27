@@ -17,11 +17,13 @@ export class CollisionMap {
   }
   removeStatic(col) { this.statics = this.statics.filter((c) => c !== col); for (const [k, l] of this.grid) this.grid.set(k, l.filter((c) => c !== col)); }
   near(x, z) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? []; }
-  ground(p) { p.y = this.heightAt(p.x, p.z); return p; }
+  /** Vo veži s točitými schodmi je nad sebou viac výšok, rozhodne tá, na ktorej postava práve stojí. */
+  ground(p) { p.y = this.tower?.has(p) ? this.tower.floor(p) : this.heightAt(p.x, p.z); return p; }
 
   resolve(p, r, team) {
+    if (this.tower?.resolve(p, r)) return p;
     for (let it = 0; it < 2; it++) {
-      for (const c of this.near(p.x, p.z)) push(p, r, c);
+      for (const c of this.near(p.x, p.z)) if (!c.veza) push(p, r, c);
       for (const c of this.dynamic) if (c.team !== team) push(p, r, c);
     }
     const b = this.bounds;

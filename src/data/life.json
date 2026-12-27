@@ -2479,5 +2479,44 @@
    "who": "pirri",
    "text": "Tá stolička je prázdna. Iba koník na nej čaká."
   }
+ },
+ "veza": {
+  "chovatel": "ynudu",
+  "oltar": [
+   -48.9,
+   -24
+  ],
+  "hore": [
+   {
+    "who": "pirri",
+    "text": "Toľko schodov! Ale ten výhľad. Odtiaľto vidno každú rybu na trhu."
+   },
+   {
+    "who": "pirri",
+    "text": "Tie holuby na okraji nie sú divé. Niekomu chýbajú."
+   }
+  ],
+  "tahaj": [
+   {
+    "who": "pirri",
+    "text": "Ešte raz! Je starý a tvrdohlavý, treba ho poriadne rozkývať."
+   }
+  ],
+  "leteli": [
+   {
+    "who": "pirri",
+    "text": "Moje uši! Pozri, holuby letia rovno na námestie. Domov k svojmu chovateľovi, stavím chvost."
+   }
+  ],
+  "vyplasene": [
+   "Holuby sa rozleteli",
+   "Letia domov k chovateľovi na námestie"
+  ],
+  "dar": "Dar od chovateľa holubov",
+  "odmena": {
+   "gadin": "g_holubia",
+   "mussuh": "m_holubia",
+   "belle": "b_holubia"
+  }
  }
 }

@@ -289,6 +289,20 @@
   "icbon_kat_done": [
     {"who": "icbon", "text": "Takže žiadny duch, iba kat, ktorý nikoho nepopravil. To deťom poviem. Tá stávka sa ruší."}
   ],
+  "ynudu_zatulane": [
+    {"who": "ynudu", "text": "Počítam ich už tretí raz a stále mi päť chýba. Zatúlali sa a domov sa im nechce."},
+    {"who": "ynudu", "text": "Vraj sedia hore na kostolnej veži. Na moje pískanie sa ani neotočia. Keby ich tak niečo poriadne vyplašilo, prileteli by samy."},
+    {"who": "pirri", "text": "Niečo hlasné, vysoko nad mestom. Myslíme na to isté? Ja áno. A budem si držať uši."}
+  ],
+  "ynudu_dakuje": [
+    {"who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
+    {"who": "ynudu", "text": "Za to, že si mi prinavrátil zatúlané holuby, ti dám niečo vzácne. Holubia zbroj. Ušila ju moja stará mama z peria, ktoré holuby samy zhodili."},
+    {"who": "pirri", "text": "Perie. Všade samé perie. Potrebujem chvíľu pre seba."}
+  ],
+  "oltar_napis": [
+    {"who": "napis", "text": "Tempore occultus revelabitur."},
+    {"who": "pirri", "text": "Latinčina. Skrytý sa časom ukáže. Skrytý, nie skryté. Nepýtaj sa ma prečo, ale naježil sa mi chvost."}
+  ],
   "kat_hadanka": [
     {"who": "napis", "text": "Čím viac zo mňa berieš, tým som väčšia. Čo som?", "choices": [{"text": "Jama", "set": {"flag": "kat_dvere"}}, {"text": "Daň", "next": [{"who": "pirri", "text": "Pekný pokus. Tie dvere sa smejú. Skús to ešte raz."}]}, {"text": "Kráľova pýcha", "next": [{"who": "pirri", "text": "Pekný pokus. Tie dvere sa smejú. Skús to ešte raz."}]}]}
   ],

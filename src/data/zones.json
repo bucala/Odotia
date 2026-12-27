@@ -9,6 +9,7 @@
     },
     "spawn": [0, 56, 180],
     "environment": "dusk",
+    "veza": {"pos": [-37, -16.4], "top": 15.6, "door": 90},
     "homes": [
       {"id": "kovacna", "kind": "kovac", "name": "Radimova dielňa", "pos": [-48.5, 4, 90], "size": [10, 7], "tint": "#d8c8b0", "inner": "#c8b8a4", "sign": "#6a6c74", "spot": [-0.1, -0.05], "label": "Nabrúsiť zbraň", "effect": {"buff": {"damage": 1.15}, "time": 180, "color": "#ffb060", "sound": "forge", "text": "Tri minúty väčšie poškodenie"}},
       {"id": "krcma", "kind": "krcma", "name": "Krčma U deravého štítu", "pos": [-20, 14, 180], "size": [8.8, 9.4], "sign": "#a07040", "spot": [0.35, 0.2], "label": "Dať si guláš", "effect": {"heal": true, "text": "Celá partia je zdravá a najedená"}, "floors": 2},
@@ -49,7 +50,7 @@
       {"id": "d_polovnik", "kind": "polovnik", "name": "Domček poľovníka Tomáša", "pos": [52.6, 51.6, 270], "size": [7.6, 7.4], "floors": 1, "tint": "#d8c8a8", "roof": "#b8c0a0", "spot": [0.1, 0.1], "label": "Potľapkať medvediu kožu", "effect": {"text": "Zdalo sa ti, že zavrčala."}},
       {"id": "d_31", "kind": "sypka", "name": "Zamknutý dom", "pos": [32, -54, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [0.25, -0.1], "label": "Prehľadať ukryté vrecia", "effect": {"coins": 28, "picks": 1, "text": "Niekto tu schovával daň pred kráľom."}, "locked": 2},
       {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}},
-      {"id": "kostol", "kind": "kostol", "name": "Kostol", "pos": [-42.5, -24, 90], "size": [9, 17], "floors": 3, "inner": "#efe6d6", "floor": "#b8b0a4", "roofMat": "slate"},
+      {"id": "kostol", "kind": "kostol", "name": "Kostol", "pos": [-42.5, -24, 90], "size": [9, 17], "floors": 3, "inner": "#efe6d6", "floor": "#e2d9ca", "roofMat": "slate"},
       {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-22, -45.5, 0], "size": [10, 11], "floors": 2, "tint": "#8a8078", "roof": "#6a6670", "roofMat": "slate", "inner": "#b8aa98", "floor": "#8a7460"}
     ],
     "chests": [
