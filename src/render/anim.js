@@ -72,7 +72,7 @@ const EX = ['clavL', 'clavR', 'weapon'], setE = (q, v, w = 1) => q.setFromEuler(
 /** Pružina 2. rádu: zotrvačnosť plášťov, sukní a sklzu tela. */
 function spring(o, k, to, dt, w = 9, z = 0.45) { let p = o[k] ?? to, v = o[k + '_'] ?? 0; const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (let i = 0; i < n; i++) { v += ((to - p) * w * w - 2 * z * w * v) * h; p += v * h; } o[k] = p; o[k + '_'] = v; return p; }
 
-export function animateHuman(r, c, dt, h) {
+export function animateHuman(r, c, dt, h) { if (r.off) return;
   dt = Math.min(dt, 0.1); r.time += dt; const t = r.time, D = (r.dyn ??= { q: B.map(Q), out: B.map(Q), root: new THREE.Vector3(), w: {}, wq: Q(), first: true }), W = D.w, robe = r.kind === 'robe', sc = c.scale ?? 1;
   const ease = (k, to, sp) => (W[k] = (W[k] ?? to) + (to - (W[k] ?? to)) * (1 - Math.exp(-sp * dt)));
   // ---- skutočná rýchlosť v súradniciach postavy ----
@@ -140,7 +140,7 @@ export function animateHuman(r, c, dt, h) {
   D.first = false;
 }
 
-export function animateBeast(r, c, dt, h) {
+export function animateBeast(r, c, dt, h) { if (r.off) return;
   r.zero(); r.time += dt; const t = r.time, mv = clamp(h.speed / 4, 0, 1.6), a = clamp(mv * 1.8, 0, 1), run = smooth(0.6, 1.2, mv); r.phase += dt * (3 + h.speed * (r.kind === 'cat' ? 3.0 : 1.9)) * (h.speed > 0.15 ? 1 : 0); const p = r.phase, q = 0.55 + run * 0.35, off = run * 1.2;
   r.addPose({ legFL: [-S(p) * q], legBR: [-S(p + 0.3 - off) * q], legFR: [S(p + off * 0.4) * q], legBL: [S(p + 0.3 - off) * q], lowFL: [Math.max(0, S(p + 2)) * 0.9], lowFR: [Math.max(0, -S(p + 2)) * 0.9], lowBL: [-Math.max(0, -S(p + 2)) * 0.8], lowBR: [-Math.max(0, S(p + 2)) * 0.8], hips: [S(p) * 0.08 * run], chest: [-S(p) * 0.1 * run], neck: [0, 0, 0] }, a);
   r.addPose({ neck: [S(t * 1.1) * 0.05, S(t * 0.37) * 0.35 * (1 - a)], tail1: [0.25 + S(t * 1.2) * 0.1, S(t * 1.5) * 0.35], tail2: [0.2, S(t * 1.5 - 0.7) * 0.4], tail3: [0.15, S(t * 1.5 - 1.4) * 0.45] });
@@ -155,7 +155,7 @@ export function animateBeast(r, c, dt, h) {
   r.commit(dt, k);
 }
 
-export function animateDragon(r, c, dt, h) {
+export function animateDragon(r, c, dt, h) { if (r.off) return;
   r.zero(); r.time += dt; const t = r.time, an = c.anim, u = an ? clamp(an.t / an.dur, 0, 1) : 0, flap = an?.name === 'flap', fire = an?.name === 'breath', D = (r.dg ??= { f: 0, lean: 0, bank: 0, yaw: r.group.rotation.y, fire: 0, glide: 0 }), k = 1 - Math.exp(-6 * dt);
   // let: v pokoji hlboké pomalé zábery, v rýchlosti kĺzanie; zákruta nakloní celé telo
   const yaw = r.group.rotation.y, turn = dt > 0 ? clamp(angDiff(D.yaw, yaw) / dt, -3, 3) : 0; D.yaw = yaw; D.lean += (clamp(h.speed * 0.045, 0, 0.42) - D.lean) * k; D.bank += (turn * 0.16 - D.bank) * k * 0.6; D.fire += ((fire ? 1 : 0) - D.fire) * (1 - Math.exp(-14 * dt)); D.glide += ((h.speed > 4 ? 0.5 + 0.5 * S(t * 0.7) : 0) * (flap ? 0 : 1) - D.glide) * k * 0.4;

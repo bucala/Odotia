@@ -1,0 +1,21 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
+import { Blesk } from '../src/render/blesk.js';
+import { cullRigs, thin } from '../src/render/lod.js';
+
+test('blesk aj s vetvami je jeden diel s platnými bodmi, aj keď udrie kolmo', () => {
+  const g = new Blesk().bolt(new Vector3(0, 8, 0), new Vector3(0, 0, 0), 0.05, 0.45, 2).bolt(new Vector3(), new Vector3(3, 1, 2), 0.02, 1, 0, 1).geometry(), p = g.attributes.position;
+  assert.ok(p.array.every(Number.isFinite) && g.attributes.normal.array.every(Number.isFinite)); assert.ok(Math.max(...g.index.array) < p.count); assert.equal(p.count, (5 + 1) * 2 * 15 * 5);
+});
+
+test('redšia rastlina má menej trojuholníkov a listy nespája', () => {
+  const pos = [], ix = []; for (const z of [0, 0.01]) { const b = pos.length / 3; for (let i = 0; i <= 20; i++) pos.push(i * 0.05, 0, z, i * 0.05, 0.3, z); for (let i = 0; i < 20; i++) { const k = b + i * 2; ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setIndex(ix); const q = thin(g, 0.2), out = [...q.index.array];
+  assert.ok(out.length > 0 && out.length < ix.length / 2); for (let i = 0; i < out.length; i += 3) assert.equal(new Set(out.slice(i, i + 3).map((v) => (v < 42 ? 0 : 1))).size, 1);
+});
+
+test('vzdialené postavy a tie za kamerou sa vynechajú, boj si o svojich rozhoduje sám', () => {
+  const rig = (x, z, own = false) => ({ own, big: 1, kind: 'x', off: null, lod: 0, hide(v) { this.off = v; }, group: { scale: { x: 1 }, children: [], matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1] } } }), [near, far, back, mine] = [rig(0, 5), rig(0, 90), rig(0, -20), rig(0, 90, true)];
+  cullRigs([near, far, back, mine], { x: 0, z: 0 }, 0, 1, 500, 45, false); assert.deepEqual([near.off, far.off, back.off, mine.off], [false, true, true, null]);
+});

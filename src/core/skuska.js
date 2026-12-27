@@ -24,7 +24,7 @@ export function shrink(level, s, goal, full) {
 /** Kandidáti od najkrajšieho: čo test overil naživo, má `sure`, ostatné treba ešte preveriť v najťažšej oblasti. */
 export function plan(rows, goal, zones) {
   const out = []; for (const level of LEVELS) { const L = rows.filter((r) => r.level === level); if (L.length < zones) continue; const w = L.reduce(slower); if (L.every((r) => fits(r, goal))) { out.push({ level, scale: w.scale, zone: w.zone, fps: w.fps, sure: true }); break; } const scale = Math.min(...L.map((r) => (fits(r, goal) ? r.scale : shrink(level, r, goal, r.scale)))); if (scale) out.push({ level, scale, zone: w.zone, fps: w.fps, full: w.scale }); }
-  if (!out.at(-1)?.sure) out.push({ level: 'low', scale: LEAST.low[1], sure: true, last: true }); return out;
+  if (!out.at(-1)?.sure) { const L = rows.filter((r) => r.level === 'low'), w = L.length ? L.reduce(slower) : null; out.push({ level: 'low', scale: w && w.why !== 'gpu' ? w.scale : LEAST.low[1], sure: true, last: true }); } /* rozlíšenie sa uberie iba vtedy, keď brzdí karta */; return out;
 }
 
 const n1 = (v) => v.toFixed(1), row = (r) => `${r.zone} | ${r.level} ${Math.round(r.scale * 100)} % | ${n1(r.fps)} | ${n1(1000 / r.p95)} | ${n1(r.low)} | ${n1(r.logic)} | ${n1(r.draw)} | ${r.gpu === null ? '?' : n1(r.gpu)} | ${Math.round(r.held * 100)} | ${r.jam} | ${r.why} | ${r.calls} | ${Math.round(r.tris / 1000)} | ${r.foes}${r.late ? ' | povrchy sa nestihli načítať' : ''}`;
