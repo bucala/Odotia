@@ -84,6 +84,9 @@ function occlude(g, C = 0.028) {
   for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } const a = 1 - (o / t) * 0.72; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
 }
 
+/** Všetky postavy, ktoré sú práve v nejakej scéne, aj tie, čo patria k príhodám a nie k boju ani dedinčanom. */
+export const RIGS = new Set();
+const up = THREE.Object3D.prototype.updateMatrixWorld;
 /** Živá inštancia modelu so skeletom. */
 export class Rig {
   constructor(proto, kind) {
@@ -94,11 +97,17 @@ export class Rig {
     for (const e of proto.extra ?? []) { const mat = e.material(); Object.assign(mat.userData.u, { uFlash: this.material.userData.u.uFlash, uGlow: this.material.userData.u.uGlow, uFade: this.material.userData.u.uFade }); const m = new THREE.SkinnedMesh(e.geometry, mat); m.castShadow = !e.geometry.userData.noShadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.mesh.skeleton, this.mesh.bindMatrix); this.group.add(m); if (e.part) (this.parts ??= {})[e.part] = [...(this.parts?.[e.part] ?? []), m]; if (m.morphTargetInfluences) this.face.push(m); }
     this.materials = this.group.children.map((m) => m.material); this.expr = { blink: 0, open: 0, smile: 0, angry: 0, brow: 0 }; this.blinkT = 1 + Math.random() * 3;
     this.phase = Math.random() * 6; this.time = Math.random() * 10; this.pose = {}; for (const n of proto.order) this.pose[n] = [0, 0, 0]; this.lift = 0; this.liftNow = 0; this.lean = 0;
+    // Kosti sa hýbu, preto má obal rezervu. Všetky časti majú spoločný, hlava ležiaceho je ďaleko od svojho miesta v pokoji.
+    if (!proto.geometry.boundingSphere) proto.geometry.computeBoundingSphere(); const S = proto.geometry.boundingSphere, ball = new THREE.Sphere(S.center.clone(), S.radius * 1.5 + 1); for (const m of this.group.children) { m.boundingSphere = ball; m.frustumCulled = true; }
+    this.off = false; this.own = false; this.big = Math.max(1, S.radius / 1.5); const rig = this, g = this.group; let stale = true; g.addEventListener('added', () => RIGS.add(rig)); g.addEventListener('removed', () => RIGS.delete(rig));
+    /* skrytej postave stačí poloha, desiatky kostí sa dopočítajú, až keď ju bude vidno */ g.updateMatrixWorld = function (force) { if (rig.off || !this.visible) { this.updateWorldMatrix(false, false); stale = true; return; } up.call(this, force || stale); stale = false; };
   }
   /** Prilba na hlave zakryje tvár aj vlasy, dole ich odkryje. Vráti true, keď sa niečo zmenilo. */
   mask(on) { if (!this.parts?.helm || this.masked === on) return false; this.masked = on; for (const m of this.parts.helm) m.visible = on; for (const m of this.parts.head ?? []) m.visible = !on; return true; }
   ghost(on) { if (this.material.transparent === on) return; for (const m of this.materials) { m.transparent = on; m.needsUpdate = true; } }
-  dispose() { for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
+  /** Vynechá postavu z kreslenia aj z animácie. `visible` ostáva príhodám, ktoré ním postavy samy skrývajú. */
+  hide(on) { if (this.off === on) return; this.off = on; this.group.traverse((o) => { if (on) o.layers.disable(0); else o.layers.enable(0); }); }
+  dispose() { RIGS.delete(this); for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
   zero() { for (const n in this.pose) { const p = this.pose[n]; p[0] = p[1] = p[2] = 0; } this.lift = 0; }
   addPose(o, w = 1) { for (const n in o) { const p = this.pose[n]; if (!p) continue; const q = o[n]; p[0] += (q[0] ?? 0) * w; p[1] += (q[1] ?? 0) * w; p[2] += (q[2] ?? 0) * w; } }
   fadePose(names, w) { for (const n of names) { const p = this.pose[n]; if (p) { p[0] *= w; p[1] *= w; p[2] *= w; } } }

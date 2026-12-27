@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { grab } from '../core/net.js';
 import META from '../assets/modely/modely.json' with { type: 'json' };
+import { thin } from './lod.js';
 import { RELIEF, define } from '../world/kit.js';
 
 /** Podrobné modely predmetov a skál (Poly Haven, CC0). Stavebnica si pamätá, kde majú stáť; kým sa nestiahnu alebo pri nízkej kvalite, stojí tam jednoduchý tvar z dosiek. */
@@ -25,7 +26,7 @@ export class Meshes {
   /** Dodatočne pridaná skupina (dom, do ktorého sa práve dá vojsť, predmet úlohy). */
   adopt(root) { const L = []; root.traverse((o) => { if (o.userData.model && !this.list.includes(o)) L.push(o); }); if (!this.level || !L.length) return []; this.list.push(...L); const go = Promise.all(L.map((h) => this.fill(h))); go.then(() => { for (const h of L) if (h.children.length) for (const c of h.parent.children) if (c.userData.simple) c.visible = false; }); return L.map((h) => this.material(h.userData.model)); }
   load(n) {
-    if (!this.geo.has(n)) this.geo.set(n, (async () => { try { const b = await grab(BIN[n]), { lo, hi, lods } = META[n]; return lods.map(([v, nv, i, ni]) => { const B = new THREE.InterleavedBuffer(new Uint16Array(b, v, nv * 8), 8), raw = new Int8Array(b, v, nv * 16), nn = new Float32Array(nv * 3), pos = new Float32Array(nv * 3), g = new THREE.BufferGeometry(); for (let q = 0; q < nv; q++) B.array[q * 8 + 7] = 65535 - B.array[q * 8 + 7]; for (let q = 0; q < nv; q++) for (let k = 0; k < 3; k++) { pos[q * 3 + k] = lo[k] + B.array[q * 8 + k] / 65535 * (hi[k] - lo[k]); nn[q * 3 + k] = raw[q * 16 + 8 + k] / 127; } g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nn.map((x) => x * 127)), 3, true)); g.setAttribute('uv', new THREE.InterleavedBufferAttribute(B, 2, 6, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, i, ni), 1)); g.boundingSphere = SPH; g.userData.shared = true; return g; }); } catch { this.geo.delete(n); return null; } })());
+    if (!this.geo.has(n)) this.geo.set(n, (async () => { try { const b = await grab(BIN[n]), { lo, hi, lods } = META[n]; return lods.map(([v, nv, i, ni]) => { const B = new THREE.InterleavedBuffer(new Uint16Array(b, v, nv * 8), 8), raw = new Int8Array(b, v, nv * 16), nn = new Float32Array(nv * 3), pos = new Float32Array(nv * 3), g = new THREE.BufferGeometry(); for (let q = 0; q < nv; q++) B.array[q * 8 + 7] = 65535 - B.array[q * 8 + 7]; for (let q = 0; q < nv; q++) for (let k = 0; k < 3; k++) { pos[q * 3 + k] = lo[k] + B.array[q * 8 + k] / 65535 * (hi[k] - lo[k]); nn[q * 3 + k] = raw[q * 16 + 8 + k] / 127; } g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nn.map((x) => x * 127)), 3, true)); g.setAttribute('uv', new THREE.InterleavedBufferAttribute(B, 2, 6, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, i, ni), 1)); g.boundingSphere = SPH; g.userData.shared = true; return g; }).flatMap((g, _, L) => (L.length > 1 || !META[n].mask ? [g] : [g, thin(g, 0.08), thin(g, 0.15)])); } catch { this.geo.delete(n); return null; } })());
     return this.geo.get(n);
   }
   material(n) {
