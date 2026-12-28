@@ -257,12 +257,13 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 
 | Kláves | Akcia |
 | --- | --- |
-| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, myš | pohyb, kamera |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, myš | pohyb, kamera a mierenie na všetky strany, aj hore a dole |
 | <kbd>1</kbd> alebo ľavé tlačidlo, <kbd>2</kbd>, <kbd>3</kbd> | klasické útoky |
 | <kbd>Q</kbd> | bonusová abilita |
 | <kbd>F</kbd> alebo pravé tlačidlo | obrana |
 | <kbd>R</kbd> | super útok |
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
+| <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak podržaním stúpaš |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 | <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
@@ -279,9 +280,9 @@ Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlač
 | ľavá páčka / pravá páčka | pohyb / kamera |
 | **RT**, **X**, **Y** | tri klasické útoky |
 | **RB** / **LT** / **LB** | bonusová abilita / obrana / super útok |
-| **A** / **B** | rozhovor a použitie / úskok |
+| **A** / **B** | rozhovor a použitie, inak skok / úskok |
 | stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
-| kríž hore / vpravo / vľavo | vylepšenia / výbava / kôň |
+| kríž hore / vpravo / vľavo / dole | vylepšenia / výbava / kôň / skok |
 | **View** / **Menu** | mapa kraja / pauza |
 
 Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
@@ -531,7 +532,8 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
 * **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
 * **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.
-* **Zvukový efekt:** recept pridaj do `src/core/sounds.js` a v tabuľke pod ním ho zaraď do skupiny pre nastavenia.
+* **Zvukový efekt:** nahrávku opíš v `tools/dabing/zvuky.json`, zabaľ ju cez `tools/dabing/zvuky.py` a v `src/core/sounds.js` ju zaraď do skupiny pre nastavenia.
+* **Vzdialená krajina:** hory na obzore sú jeden obrázok so sklonom, vzdialenosťou a povrchom, ktorý hra nasvieti podľa oblasti. Nový vypočíta `python3 tools/tapeta/krajina.py src/assets/krajina.jpg`.
 * **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
 * **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
 * **Koniec príbehu:** texty sú v `endings.json`, o výbere rozhoduje `resolveEnding` v `src/quests/Quests.js`.
@@ -574,9 +576,10 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | dabing (`src/assets/voice/`) | [ElevenLabs](https://elevenlabs.io), model Eleven v4; zrozumiteľnosť kontroloval Whisper small | `tools/dabing/` |
 | hudba (`src/assets/hudba/`) | [ElevenLabs](https://elevenlabs.io), model Eleven Music | `tools/dabing/hudba.py`, výber skladieb je v `src/data/music.json` |
 | materiály, stromy a predmety (`src/assets/povrch/`, `src/assets/modely/`) | [Poly Haven](https://polyhaven.com), CC0 | `tools/grafika/`, zoznam je v `zdroje.json` |
-| kroky, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
+| kroky, boj, kúzla, predmety, zvony, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
+| vzdialená krajina (`src/assets/krajina.jpg`) | vlastný výpočet terénu s eróziou | `tools/tapeta/krajina.py` (numpy, scipy, numba, pillow) |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
 
-Zvuky boja vznikajú priamo v kóde (`Audio.js`, `sounds.js`), rovnako ako náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, stavby a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
+Priamo v kóde vzniká iba náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, stavby a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 
 </details>

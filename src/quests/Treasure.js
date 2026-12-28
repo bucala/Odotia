@@ -49,7 +49,7 @@ export class Treasure {
   pick(v) { if (!this.bag.picks) { this.g.bus.emit('pick:none', {}); this.g.audio.play('clang', null, 0.4); return; } this.g.openLock(v); }
   unlocked(v) { if (v.onOpen) { v.onOpen(); return; } this.bag.unlock(v.c); v.open(); this.g.audio.play('gate', v, 0.6); this.g.fx.burst(new THREE.Vector3(v.x, this.g.zoneMap.heightAt(v.x, v.z) + 1.2, v.z), '#ffd98a', 26, { up: 4 }); this.g.save(); }
   loot(o) {
-    const g = this.g, c = this.bag.open(o.chest.c); if (!c) return; o.chest.open(); g.audio.play('creak', null, 0.8); g.audio.play('quest', null, 0.6); const p = new THREE.Vector3(o.chest.x, o.chest.y + 0.8, o.chest.z); g.fx.burst(p, '#ffd25e', c.locked ? 70 : 34, { up: 7, life: 1.1 }); if (c.locked) g.fx.pillar(p.clone().setY(o.chest.y), 0.7, '#ffe0a0', 1.6, 8);
+    const g = this.g, c = this.bag.open(o.chest.c); if (!c) return; o.chest.open(); g.audio.play('truhla', null, 0.9); const p = new THREE.Vector3(o.chest.x, o.chest.y + 0.8, o.chest.z); g.fx.burst(p, '#ffd25e', c.locked ? 70 : 34, { up: 7, life: 1.1 }); if (c.locked) g.fx.pillar(p.clone().setY(o.chest.y), 0.7, '#ffe0a0', 1.6, 8);
     g.bus.emit('chest:opened', { chest: c }); g.save(); g.foundLoot(c);
   }
   toss() {

@@ -6,7 +6,7 @@ export async function setFull(on, touch) {
   try {
     if (!on) { if (isFull()) await (D.exitFullscreen ?? D.webkitExitFullscreen).call(D); return; }
     if (!isFull()) await (el().requestFullscreen ?? el().webkitRequestFullscreen)?.call(el(), { navigationUI: 'hide' });
-    if (touch) await screen.orientation?.lock?.('landscape'); else await navigator.keyboard?.lock?.(['Escape']);
+    if (touch) await screen.orientation?.lock?.('landscape'); else await navigator.keyboard?.lock?.(['Escape', 'ControlLeft', 'KeyW', 'KeyS', 'KeyD', 'KeyA', 'KeyR', 'KeyF']);
   } catch { /* prehliadač to nedovolil, hrá sa ďalej v okne */ }
 }
 export const onFull = (f) => { for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, f); };

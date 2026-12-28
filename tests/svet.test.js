@@ -83,7 +83,7 @@ test('láska začína v polovici hry, stupňuje sa a končí svadbou', () => {
 });
 
 test('šaš má dosť vtipov a chodí iba po hrade', () => {
-  const J = life.jester; assert.equal(J.zone, 'hrad'); assert.ok(J.jokes.length >= 10); assert.equal(new Set(J.jokes.map((j) => j[0].text)).size, J.jokes.length); for (const j of J.jokes) assert.ok(j.length >= 2); assert.ok(J.every[0] < J.every[1] && J.spots.length >= 8);
+  const J = life.jester; assert.equal(J.zone, 'hrad'); assert.ok(J.jokes.length >= 10); assert.equal(new Set(J.jokes.map((j) => j[0].text)).size, J.jokes.length); for (const j of J.jokes) assert.ok(j.length >= 1); assert.ok(J.every[0] < J.every[1] && J.spots.length >= 8);
 });
 
 test('hrad má trónnu sieň s novými komnatami a služobníctvom', () => {

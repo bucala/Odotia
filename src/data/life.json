@@ -2,8 +2,8 @@
  "jester": {
   "zone": "hrad",
   "every": [
-   70,
-   150
+   420,
+   780
   ],
   "stay": 26,
   "spots": [
@@ -16,8 +16,8 @@
     30
    ],
    [
-    -24,
-    24
+    -13,
+    36
    ],
    [
     26,
@@ -60,9 +60,249 @@
    {
     "who": "sasko",
     "text": "Dámy, páni a mačky! Šašo Rolnička je späť!"
+   },
+   {
+    "who": "sasko",
+    "text": "Ustúpte, ide umenie! Dnes iba tri loptičky, štvrtú má mačka."
+   },
+   {
+    "who": "sasko",
+    "text": "Počul som, že sa tu niekto dávno poriadne nezasmial."
+   },
+   {
+    "who": "sasko",
+    "text": "Hop, skok a som tu! Dvere sú pre vážnych ľudí."
+   },
+   {
+    "who": "sasko",
+    "text": "Kto má voľné uši? Nesiem čerstvý vtip, ešte teplý!"
    }
   ],
   "jokes": [
+   [
+    {
+     "who": "sasko",
+     "text": "„Mami, môžem cukrovinky?“"
+    },
+    {
+     "who": "sasko",
+     "text": "„Áno, ale najprv si umy ručičky.“"
+    },
+    {
+     "who": "sasko",
+     "text": "„Ale mami, ja nemám ručičky.“"
+    },
+    {
+     "who": "sasko",
+     "text": "„Žiadne ručičky, žiadne cukrovinky!“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "„Šupinu z kapra nosím v mešci každý rok.“"
+    },
+    {
+     "who": "sasko",
+     "text": "„A funguje to?“"
+    },
+    {
+     "who": "sasko",
+     "text": "„Funguje. Je to jediná vec, ktorá v ňom po Vianociach zostane.“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Rozhodol som sa, že zase začnem veriť na Ježiška a nikomu nič nekúpim."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "S alkoholom opatrne. Keď sa človek opije, natára hlúposti…"
+    },
+    {
+     "who": "sasko",
+     "text": "Napríklad pravdu."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Ako znejú najpríjemnejšie slová od kanibala?"
+    },
+    {
+     "who": "sasko",
+     "text": "Fuj."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Po hádke idú manželia bez slov domov, zrazu stretnú na ceste dve prasatá."
+    },
+    {
+     "who": "sasko",
+     "text": "On: „Tvoji príbuzní?“"
+    },
+    {
+     "who": "sasko",
+     "text": "Ona: „Áno, svokor a svokra!“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Viete, ako sa hovorí vyprážanému syru, ktorý sa nepodaril?"
+    },
+    {
+     "who": "sasko",
+     "text": "Snažák."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Pýta sa malý slimák mamičky: „Mami, môžem ísť von na lúku?“"
+    },
+    {
+     "who": "sasko",
+     "text": "Mamička odpovie: „Nie, minule si tam bol týždeň!“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "„Pes, čo hrá karty? To musí byť ale múdry pes.“"
+    },
+    {
+     "who": "sasko",
+     "text": "Hráč: „Ani nie, keď dostane dobrú kartu, tak zavrtí chvostom.“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Ženy na dvore sa začali hádať. Zavolali preto správcu, aby urobil poriadok."
+    },
+    {
+     "who": "sasko",
+     "text": "„Pokoj!“ zakričal. „Nech hovorí najstaršia!“"
+    },
+    {
+     "who": "sasko",
+     "text": "A bolo ticho."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Rozprávajú sa dvaja duchovia:"
+    },
+    {
+     "who": "sasko",
+     "text": "„Mám pocit, že som včera videl človeka!“"
+    },
+    {
+     "who": "sasko",
+     "text": "„To sa ti len snívalo, veď vieš, že ľudia neexistujú.“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Mama mi povedala, že keď pôjdem na návštevu, mám vziať mladším deťom nejaké sladkosti."
+    },
+    {
+     "who": "sasko",
+     "text": "Vzal som im všetky, prečo je teraz naštvaná?"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Mám delenú stravu, pekne som si ju rozdelila."
+    },
+    {
+     "who": "sasko",
+     "text": "Čo nestihnem cez deň, to dojem v noci."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Príde sluha za pánom a hovorí:"
+    },
+    {
+     "who": "sasko",
+     "text": "„Ak mi nepridáte, poviem ostatným, že ste mi pridali…“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Manžel: „Miláčik, keby som zomrel, chodila by si s iným?“"
+    },
+    {
+     "who": "sasko",
+     "text": "Manželka: „Ale zlatko, na to nemusíš umierať.“"
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Viete, aký je rozdiel medzi holubom z nosa a brokolicou?"
+    },
+    {
+     "who": "sasko",
+     "text": "Brokolicu deti nejedia."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Nezabudnite na čiarky vo vete – zachraňujú životy!"
+    },
+    {
+     "who": "sasko",
+     "text": "Poďme jesť, deti."
+    },
+    {
+     "who": "sasko",
+     "text": "Poďme jesť deti."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Moja posteľ je ako čarovná brána."
+    },
+    {
+     "who": "sasko",
+     "text": "Ľahnem si na päť minút a zobudím sa o osem hodín."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Čo sedí na strome a robí „heeeee“?"
+    },
+    {
+     "who": "sasko",
+     "text": "Sova s poruchou reči."
+    }
+   ],
+   [
+    {
+     "who": "sasko",
+     "text": "Dobrá nálada nevyrieši všetky tvoje problémy,"
+    },
+    {
+     "who": "sasko",
+     "text": "ale nahnevá toľko ľudí, že stojí za to si ju udržať."
+    }
+   ],
    [
     {
      "who": "sasko",
@@ -172,6 +412,22 @@
    {
     "who": "sasko",
     "text": "Musím bežať, kráľ si práve sadol na môj ďalší žart!"
+   },
+   {
+    "who": "sasko",
+    "text": "Idem cvičiť. Včera mi spadla loptička aj reč."
+   },
+   {
+    "who": "sasko",
+    "text": "Kto sa zasmial, má to zadarmo. Kto nie, ten tiež!"
+   },
+   {
+    "who": "sasko",
+    "text": "Rolnička odchádza, rolničky zvonia. Dovidenia!"
+   },
+   {
+    "who": "sasko",
+    "text": "Dosť bolo smiechu, ešte by vás to začalo baviť!"
    }
   ],
   "cat": {

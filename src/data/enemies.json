@@ -1,5 +1,6 @@
 {
   "vojak": {
+    "taktika": "clovek",
     "name": "Vojak Smilenusa",
     "model": "vojak",
     "faction": "smilenus",
@@ -18,6 +19,7 @@
     }
   },
   "straz": {
+    "taktika": "clovek",
     "name": "Hradná stráž",
     "model": "straz",
     "faction": "smilenus",
@@ -36,6 +38,7 @@
     }
   },
   "lukostrelec": {
+    "taktika": "strelec",
     "name": "Lukostrelec",
     "model": "lukostrelec",
     "faction": "smilenus",
@@ -55,6 +58,7 @@
     }
   },
   "vlk": {
+    "taktika": "zver",
     "name": "Tieňový vlk",
     "model": "vlk",
     "faction": "les",
@@ -72,6 +76,7 @@
     }
   },
   "prizrak": {
+    "taktika": "strelec",
     "name": "Jazerný prízrak",
     "model": "prizrak",
     "faction": "les",
@@ -108,6 +113,7 @@
     }
   },
   "temnik": {
+    "taktika": "strelec",
     "name": "Temný učeň",
     "model": "temnik",
     "faction": "bistusk",
@@ -233,6 +239,7 @@
     ]
   },
   "padly": {
+    "taktika": "zver",
     "name": "Padlý vojak",
     "model": "padly",
     "faction": "smilenus",
@@ -362,6 +369,7 @@
     }
   },
   "ropusiak": {
+    "taktika": "zver",
     "name": "Ropušiak",
     "model": "ropusiak",
     "faction": "baziny",
@@ -426,6 +434,7 @@
     ]
   },
   "tien": {
+    "taktika": "zver",
     "name": "Našepkaný tieň",
     "model": "tien",
     "faction": "tmar",

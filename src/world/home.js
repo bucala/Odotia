@@ -1,3 +1,4 @@
+import { strecha } from './strecha.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Kit, material } from './kit.js';
@@ -216,7 +217,7 @@ export class Street {
 /** Dom, do ktorého sa dá vojsť: duté prízemie s nábytkom, dvere sa otvoria samy a poschodia sa pri vstupe skryjú. */
 export function makeHome(c, map, scene, lights) {
   const [x, z, deg] = c.pos, [w, d] = c.size, yaw = deg * RAD, y = map.heightAt(x, z), m = mould(c), { dx, X, Z, open, top } = m, sn = Math.sin(yaw), cs = Math.cos(yaw), W = (a, b) => [x + cs * a + sn * b, z - sn * a + cs * b];
-  const matrix = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), walls = m.solids.map((s) => { const [wx, wz] = W(s.x, s.z), o = { ...s, x: wx, z: wz }; if (s.r === undefined) o.rot = (s.rot ?? 0) + yaw; map.add(o); return o; }).slice(0, 5);
+  const vrch = strecha(x, z, yaw, w, d, c.floors); const matrix = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), walls = m.solids.map((s) => { const [wx, wz] = W(s.x, s.z), o = { ...s, x: wx, z: wz }; if (s.r === undefined) o.rot = (s.rot ?? 0) + yaw; if (!m.tall && s.h === top) o.strecha = vrch; map.add(o); return o; }).slice(0, 5);
   const lamps = m.lights.map((l) => { const [a, b] = W(l.pos.x, l.pos.z), o = { ...l, pos: new THREE.Vector3(a, y + l.pos.y, b), off: true }; lights.push(o); return o; });
   let live = null, bar = null, swing = 0, hidden = false; const [ex, ez] = W(dx, d / 2 + 1.7), spot = W(...(c.spot ?? [0, 0]).map((v, i) => v * (i ? Z : X)));
   /** Skutočný dom vznikne, až keď je hrdina blízko; geometriu má spoločnú s ostatnými rovnakými. */
@@ -228,9 +229,9 @@ export function makeHome(c, map, scene, lights) {
     unlock() { this.locked = false; if (bar) map.removeStatic(bar); bar = null; },
     /** Vráti true, keď sa dvere práve pohli zo zatvorenej polohy. */
     update(dt, h) {
-      const [lx, lz] = local(c, h.x, h.z), out = Math.max(Math.abs(lx) - w / 2, Math.abs(lz) - d / 2); this.show(out < (this.shown ? 8 : 6.5)); if (!this.shown) { this.inside = false; return false; }
-      this.inside = Math.abs(lx) < X + 0.1 && Math.abs(lz) < Z + 0.05; const want = !this.locked && (this.inside || Math.hypot(lx - dx, lz - d / 2) < 2.5) ? 1 : 0, was = swing; swing += (want - swing) * (1 - Math.exp(-5 * dt)); live.door.rotation.y = swing * 1.72;
-      const hide = this.inside || (!m.tall && hidden && out < 3); if (hide !== hidden) { hidden = hide; live.hat.children.forEach((o, i) => { o.material = hide ? GHOST : live.skins[i]; o.receiveShadow = !hide; }); for (const q of walls) q.h = hide && !m.tall ? H0 : top; } return want === 1 && was < 0.02;
+      const [lx, lz] = local(c, h.x, h.z), nad = h.y > y + 2.2, out = Math.max(Math.abs(lx) - w / 2, Math.abs(lz) - d / 2); this.show(out < (this.shown ? 8 : 6.5)); if (!this.shown) { this.inside = false; return false; }
+      this.inside = !nad && Math.abs(lx) < X + 0.1 && Math.abs(lz) < Z + 0.05; const want = !this.locked && !nad && (this.inside || Math.hypot(lx - dx, lz - d / 2) < 2.5) ? 1 : 0, was = swing; swing += (want - swing) * (1 - Math.exp(-5 * dt)); live.door.rotation.y = swing * 1.72;
+      const hide = this.inside || (!m.tall && hidden && !nad && out < 3); if (hide !== hidden) { hidden = hide; live.hat.children.forEach((o, i) => { o.material = hide ? GHOST : live.skins[i]; o.receiveShadow = !hide; }); for (const q of walls) q.h = hide && !m.tall ? H0 : top; } return want === 1 && was < 0.02;
     },
     /** Pre kameru je dom, v ktorom hrdina nie je, plný. */
     solid(p) {

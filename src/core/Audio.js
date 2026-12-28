@@ -1,4 +1,4 @@
-/** Efekty bojov si hra vyrobí sama (sounds.js), rovnako ako náhradnú hudbu bez siete; hudba je v assets/hudba, dabing, kroky, zvieratá a zvuky prostredia sú nahrávky v assets/voice a assets/zvuk. */
+/** Zvuky, hudba aj dabing sú nahrávky v assets/zvuk, assets/hudba a assets/voice. Sama si hra vyrobí iba náhradnú hudbu bez siete. */
 import { Ambience } from './ambience.js';
 import { GROUPS, SFX, Synth, groupOf, levelsFrom } from './sounds.js';
 import { voiceKey } from '../data/lines.js';

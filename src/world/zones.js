@@ -1,6 +1,7 @@
 import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
+import { nadvorie } from './nadvorie.js';
 import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from './kit.js';
 import { castleWings, gardenPath } from './castle.js';
 import { CollisionMap } from './CollisionMap.js';
@@ -154,6 +155,7 @@ function hrad(def) {
   for (const s of [1, -1]) for (const z of [48, 36, 20, 10]) { k.box('stone', s * 9, 0, z, 0.7, 1.1, 0.7, S); k.cyl('metal', s * 9, 1.1, z, 0.2, 0.42, 0.4, '#3a3432', 10); k.light(s * 9, 1.7, z, '#ff8a40', 1.4); k.solid(s * 9, z, 0.5, 1.5); }
   // stolička, na ktorej od rána do večera drieme Pišta
   k.at(9.2, 0, 63.15, 0, () => { k.box('wood', 0, 0.44, 0, 0.72, 0.07, 0.62, '#8a6844'); for (const a of [1, -1]) { for (const b of [1, -1]) k.box('wood', a * 0.3, 0, b * 0.25, 0.08, 0.45, 0.08, '#5e4430'); k.box('wood', a * 0.31, 0.5, -0.29, 0.07, 0.75, 0.06, '#5e4430'); } for (const y of [0.75, 1.0, 1.18]) k.box('wood', 0, y, -0.3, 0.68, 0.1, 0.04, '#8a6844'); k.cyl('wood', 0.75, 0, 0.1, 0.09, 0.08, 0.2, '#a07a50', 10); });
+  nadvorie(k, S, slate);
   // horné nádvorie (o 3 m vyššie)
   k.at(0, 3, 0, 0, () => { for (const [x, z, y] of [[38, -14, -W], [-38, -10, W]]) if (!homeAt(def, x, z)) k.at(x, 0, z, y, () => k.house(8.5, 7, slate)); chambers(k, r, S); for (const s of [1, -1]) { for (const z of [-10, -20]) { k.box('stone', s * 8, 0, z, 0.8, 1.2, 0.8, S); k.cyl('metal', s * 8, 1.2, z, 0.2, 0.45, 0.4, '#3a3432', 10); k.light(s * 8, 1.85, z, '#ff8a40', 1.5); k.solid(s * 8, z, 0.5, 1.5); } k.at(s * 17, 0, -14, 0, () => { k.box('stone', 0, 0, 0, 2.4, 1.6, 2.4, S); k.solidBox(0, 0, 1.2, 1.2, 4); k.cyl('stone', 0, 1.6, 0, 0.5, 0.42, 2.0, '#b8b4b8', 10); k.add('stone', new THREE.SphereGeometry(0.34, 12, 9), 0, 4.0, 0, 0, 0, 0, '#b8b4b8'); k.box('stone', 0.45, 2.3, 0.4, 0.2, 0.2, 1.1, '#b8b4b8'); k.box('stone', 0.45, 1.6, 0.95, 0.12, 2.6, 0.12, '#a8a8b0'); }); }
     // trónna sieň

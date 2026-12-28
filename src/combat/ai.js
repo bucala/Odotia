@@ -1,5 +1,7 @@
 import { Vector3 } from 'three';
 import { DEG, angDiff, dist2, yawTo } from '../core/math.js';
+import { rozkaz } from './taktika.js';
+import { minie } from './vyska.js';
 
 const SLOTS = {
   tank: { offset: [1.8, -1.6] }, support: { offset: [-2.6, -2.6] }, ranged: { offset: [2.8, -3.2] }, pet: { offset: [-1.1, -0.7] }, escort: { offset: [0, -2] },
@@ -125,6 +127,8 @@ function enemy(c, dt, w) {
     w.fx.ring(c.pos, 6, '#ff5030'); w.fx.shake(0.4); w.fx.sound(c.def.model === 'vespera' ? 'magic' : 'roar', c.pos);
   }
   const d = dist2(c.pos, t.pos) - t.radius, aim = { yaw: yawTo(c.pos, t.pos), target: t };
+  const plan = rozkaz(c, t, d, w); if (c.busy) { if (!c.dash) c.move.set(0, 0, 0); return; }
+  if (plan) { c.ai.wait = Math.max(c.ai.wait ?? 0, 0.15); if (plan.go) { const tam = steer(c, plan.go, speedOf(c) * plan.v, w, plan.stop); if (plan.tvar || tam) { c.ai.face = true; face(c, t); } } return; }
   c.ai.wait = (c.ai.wait ?? 0.3 + w.random() * 0.8) - dt;
   if (c.ai.wait <= 0 && Math.abs(angDiff(c.yaw, aim.yaw)) < 0.7) {
     const set = c.form?.abilities ?? c.def.abilities;
@@ -133,8 +137,8 @@ function enemy(c, dt, w) {
       if (!c.canUse(s) || (a.max && w.risen(c) >= a.max)) continue;
       const reach = a.type === 'melee' ? a.range * 0.85 : a.type === 'smash' ? a.offset + a.radius * 0.55 : ['nova', 'quake'].includes(a.type) ? a.radius * 0.6 : ['transform', 'raise', 'portals'].includes(a.type) ? 60 : a.range ?? 24;
       if (d > reach || (a.type === 'charge' && d < 5) || (a.look === 'rock' && d < 7)) continue;
-      if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue;
-      c.use(s, aim, w); c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
+      if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue; if (['melee', 'smash', 'charge'].includes(a.type) && t.air && minie(t, c.pos.y + c.height) > 1.6) continue;
+      c.use(s, aim, w); if (a.type === 'projectile' || a.type === 'volley') c.ai.vystrelil = true; c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
       c.move.set(0, 0, 0); return;
     }
   }

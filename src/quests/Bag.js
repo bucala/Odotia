@@ -32,6 +32,10 @@ export class Bag {
   burn() { const base = ['weapon', 'outfit'].map((s) => this.all.find((id) => this.cfg.list[id].slot === s && this.cfg.list[id].tier === 0)), lost = { items: this.items.filter((id) => !base.includes(id)), coins: this.coins, picks: this.picks }; this.items = [...base]; this.on = { weapon: base[0], outfit: base[1] }; this.coins = 0; this.picks = 0; return lost; }
   /** Súčin bonusov z nasadenej výbavy. */
   mod(stat) { return Object.values(this.on).reduce((v, id) => v * (this.get(id).mods[stat] ?? 1), 1); }
+  /** Silnejšia zbraň berie viac many. */
+  get cost() { return 1 + this.get(this.on.weapon).tier * 0.06; }
+  /** Holubia zbroj vie hrdinu uniesť. */
+  get wings() { return this.on.outfit.endsWith('_holubia'); }
   get abilities() { return this.get(this.on.weapon).abilities ?? {}; }
   get look() { return { weapon: this.on.weapon, outfit: this.on.outfit }; }
   drop(def, r = Math.random) { const d = this.cfg.drops, n = def.boss ? d.boss : def.elite ? d.elite : def.xp < 10 ? (r() < 0.4 ? 1 : 0) : between(d.coins, r); this.coins += n; return n; }

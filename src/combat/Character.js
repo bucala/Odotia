@@ -42,6 +42,8 @@ export class Character {
     this.downT = 0;
     this.hitT = 0;
     this.dead = false;
+    this.air = this.fly = this.hore = this.dole = false; this.vup = 0; // skok a let, combat/vyska.js
+    this.restT = 0; this.mieri = null;
     this.queue = [];
     this.anim = null;
     this.view = null;
@@ -79,17 +81,21 @@ export class Character {
   canUse(slot) {
     const a = this.ability(slot);
     if (!a || !this.active || this.stunT > 0 || this.lockT > 0) return false;
-    return this.cooldownOf(slot) <= 0 && this.mana >= (a.cost ?? 0);
+    return this.cooldownOf(slot) <= 0 && (this.mana >= this.cena(slot) || this.slaby(slot));
   }
+  /** Silnejšia zbraň pýta viac many (`mods.cost`). */
+  cena(slot) { const a = this.ability(slot); return a?.cost ? Math.round(a.cost * (this.control === 'player' ? this.mods.cost ?? 1 : 1)) : 0; }
+  /** Bez many sa hrdina ubráni aspoň slabým základným útokom, aby sa boj nezasekol. */
+  slaby(slot) { return slot === 'a1' && this.control === 'player' && this.mana < this.cena(slot); }
 
   /** aim = { yaw, target?, point? } */
   use(slot, aim, world) {
     if (!this.canUse(slot)) return false;
-    const a = this.ability(slot);
+    const slaby = this.slaby(slot), cena = this.cena(slot); let a = this.ability(slot); if (slaby) a = { ...a, damage: a.damage * 0.45 };
     const speed = this.stat('attackSpeed');
     const cd = a.cooldown * this.mods.cooldown / (slot.startsWith('a') ? speed * this.stat('recharge') : 1) * (this.def.elite ? 0.9 : 1);
     this.cooldowns[this.cdKey(slot)] = { t: cd, max: cd };
-    this.mana -= a.cost ?? 0;
+    this.mana = Math.max(0, this.mana - cena); if (cena) this.restT = 1;
     if (aim.yaw !== undefined) this.yaw = aim.yaw;
     const windup = (a.windup ?? 0) / speed;
     this.lockT = (a.lock ?? 0) / speed;
@@ -146,11 +152,14 @@ export class Character {
   }
 
   startForm(form, duration, world) {
-    this.form = form; this.formT = duration; this.formMax = duration;
+    this.form = form; if (form.hover) { this.air = this.fly = true; this.vup = 2; } this.formT = duration; this.formMax = duration;
     this.cooldowns = Object.fromEntries(Object.entries(this.cooldowns).filter(([k]) => !k.startsWith('form:')));
     world.bus.emit('form:start', { char: this, form });
   }
-  endForm(world) { this.form = null; this.formT = 0; world.bus.emit('form:end', { char: this }); }
+  endForm(world) { this.form = null; this.fly = false; this.formT = 0; world.bus.emit('form:end', { char: this }); }
+
+  /** Hrdinovi sa mana po krátkom oddychu doplní celá asi za osem sekúnd, s výbavou najrýchlejšie za päť. */
+  obnova() { return this.control === 'player' ? this.maxMana / Math.max(5, 8 / this.mods.manaRegen) : (this.def.stats.manaRegen ?? 0) * this.mods.manaRegen; }
 
   tick(dt, world) {
     for (const [k, c] of Object.entries(this.cooldowns)) if (c.t > 0) { c.t -= dt; if (c.t <= 0) world.bus.emit('ability:ready', { char: this, slot: k }); }
@@ -162,7 +171,7 @@ export class Character {
       if (this.downT <= 0) { this.hp = this.maxHp * 0.6; this.anim = null; world.fx.burst(this.pos, '#ffe0a0', 24, { up: 3 }); }
       return;
     }
-    this.mana = Math.min(this.maxMana, this.mana + (this.def.stats.manaRegen ?? 0) * this.mods.manaRegen * dt);
+    this.restT = Math.max(0, this.restT - dt); if (this.restT <= 0 || this.control !== 'player') this.mana = Math.min(this.maxMana, this.mana + this.obnova() * dt);
     this.lockT = Math.max(0, this.lockT - dt);
     this.stunT = Math.max(0, this.stunT - dt);
     this.dodgeT = Math.max(0, this.dodgeT - dt);

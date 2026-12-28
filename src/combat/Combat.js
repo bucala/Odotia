@@ -1,6 +1,9 @@
 import { Vector3 } from 'three';
 import { dist2, yawTo, damp, angDiff } from '../core/math.js';
 import { think } from './ai.js';
+import { strela } from './abilities.js';
+import { minie, spodok, stupaj, vrch } from './vyska.js';
+import { kuli, rana, vyskaZony } from './zasah.js';
 
 const tmp = new Vector3();
 
@@ -18,8 +21,8 @@ export class Combat {
   foes(c) { return c.up ? [] : this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal && !o.up); }
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
-  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty } = {}) {
-    if (!dst.active) return 0;
+  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty, y } = {}) {
+    if (!dst.active) return 0; const R = y === undefined ? null : rana(src, dst, y, from ?? src.pos); if (R) base *= R.k;
     let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
     const crit = src.team === 'hero' && this.random() < 0.1;
     if (crit) dmg *= 1.6;
@@ -27,18 +30,20 @@ export class Combat {
     if (mighty) dmg = Math.max(dmg, dst.maxHp * (dst.def.boss ? 0.36 : dst.def.elite || dst.def.stats.hp >= 200 ? 0.55 : 1.05) / (1 - (dst.def.stats.armor ?? 0)));
     const dealt = dst.takeDamage(dmg, src, this, { stun });
     if (dealt <= 0) return 0;
+    if (R?.zona === 'nohy') kuli(dst);
     if (knock && dst.dodgeT <= 0) { tmp.copy(dst.pos).sub(from ?? src.pos).setY(0); if (tmp.lengthSq() < 1e-4) tmp.set(0, 0, 1); dst.push(tmp.normalize(), knock); }
-    const p = dst.pos.clone(); p.y += dst.height * 0.65;
+    const p = dst.pos.clone(); p.y = y ?? vyskaZony(dst, 'telo');
     const d = p.clone().sub(from ?? src.pos).setY(0); this.fx.impact(p, d.lengthSq() > 1e-4 ? d.normalize() : d.set(0, 0, 1), color ?? '#ffd0a0', Math.min(1.6, dealt / 45) + (crit ? 0.5 : 0), src === this.hero);
-    if (src === this.hero || dst === this.hero) this.fx.text(dst, Math.round(dealt), dst === this.hero ? 'hurt' : crit ? 'crit' : 'dmg');
+    if (src === this.hero || dst === this.hero) this.fx.text(dst, `${R?.text ? `${R.text} ` : ''}${Math.round(dealt)}`, dst === this.hero ? 'hurt' : crit || R?.zona === 'hlava' ? 'crit' : 'dmg');
     if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt', dst.pos); }
     const ai = dst.ai; if (dst.team === 'enemy') { ai.threat ??= new Map(); ai.threat.set(src, (ai.threat.get(src) ?? 0) + dealt * (src.def.ai?.taunt ?? 1)); ai.awake = true; }
     return dealt;
   }
 
+  /** Výbuch alebo úder o zem zasiahne aj do výšky, ale kto letí dosť vysoko, tomu neublíži. */
   area(src, p, r, dmg, opts = {}) {
     let n = 0;
-    for (const e of this.foes(src)) if (dist2(p, e.pos) - e.radius < r) { this.hit(src, e, dmg, { ...opts, from: p }); n++; }
+    for (const e of this.foes(src)) if (dist2(p, e.pos) - e.radius < r && minie(e, p.y + 0.4) < Math.max(1.3, r * 0.75)) { this.hit(src, e, dmg, { ...opts, from: p }); n++; }
     return n;
   }
 
@@ -47,10 +52,10 @@ export class Combat {
 
   addProjectile(c, a, pos, dir) {
     const view = this.fx.projectile(a.look, a.size ?? 1, a.color);
-    let left = a.range;
+    let left = a.range; const src = pos.clone();
     const boom = (o, p, target) => {
       if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom', p); }
-      else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color });
+      else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color, y: p.y, from: src });
       o.done = true;
     };
     this.spawnObject({
@@ -65,7 +70,7 @@ export class Combat {
         const step = a.speed * dt; const n = Math.max(1, Math.ceil(step / 0.5));
         for (let i = 0; i < n && !o.done && !o.stuck; i++) {
           pos.addScaledVector(dir, step / n); left -= step / n;
-          const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && pos.y > f.pos.y - 0.3 && pos.y < f.pos.y + f.height * 1.35 + (f.hover ? 4 : 0.3));
+          const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && minie(f, pos.y) < 0.12 + 0.2 * (a.size ?? 1));
           const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
           if (e || wall || left <= 0) {
             if (a.fuse) { o.stuck = e ?? { active: false }; o.fuse = a.fuse; this.fx.sound('hit', pos); }
@@ -77,14 +82,16 @@ export class Combat {
     });
   }
 
+  strela(c, a, t) { strela(c, a, t, this); }
+
   addBoomerang(c, a, pos, dir) {
     const view = this.fx.projectile('sword', 1, a.color); let gone = 0, back = false; const hits = new Set();
     c.swordOut = true;
     this.spawnObject({
       view, end: () => { c.swordOut = false; }, tick: (dt, o) => {
-        if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
+        if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || pos.y < this.map.heightAt(pos.x, pos.z) + 0.1 || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
         else { tmp.copy(c.pos).setY(c.pos.y + 1.2).sub(pos); const d = tmp.length(); if (d < a.speed * dt + 0.6) { o.done = true; } pos.addScaledVector(tmp.normalize(), a.speed * 1.15 * dt); }
-        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color }); this.fx.sound('hit', pos); }
+        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius && minie(e, pos.y) < 0.5) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color, y: Math.min(vrch(e), Math.max(spodok(e), pos.y)) }); this.fx.sound('hit', pos); }
         view.set(pos, dir);
       },
     });
@@ -154,7 +161,7 @@ export class Combat {
     let t = -wait; const hit = new Set(), D = a.radius / a.speed;
     this.spawnObject({ tick: (dt, o) => {
       const before = t; t += dt; if (t < 0) return; if (before <= 0) { this.fx.quake(pos, a.radius, D, a.color); this.fx.sound('quake', pos); this.fx.shake(0.6, pos); }
-      const R = t * a.speed; for (const e of this.foes(c)) if (!hit.has(e) && dist2(pos, e.pos) - e.radius < R) { hit.add(e); if (R - dist2(pos, e.pos) < 2.4) this.hit(c, e, a.damage, { knock: a.knock, stun: a.stun, color: a.color, from: pos }); }
+      const R = t * a.speed; for (const e of this.foes(c)) if (!hit.has(e) && dist2(pos, e.pos) - e.radius < R) { hit.add(e); if (e.air && e.pos.y - this.map.heightAt(e.pos.x, e.pos.z) > 0.45) { this.fx.text(e, 'Preskok', 'info'); continue; } if (R - dist2(pos, e.pos) < 2.4) this.hit(c, e, a.damage, { knock: a.knock, stun: a.stun, color: a.color, from: pos }); }
       if (t >= D) o.done = true;
     } });
   }
@@ -204,11 +211,11 @@ export class Combat {
   }
 
   moveChar(c, dt) {
-    const p = c.pos, ox = p.x, oz = p.z;
+    const p = c.pos, ox = p.x, oz = p.z, oy = p.y, skace = c === this.hero && !c.up;
     if (c.active) {
       if (c.dash) {
         p.addScaledVector(c.dash.dir, c.dash.speed * dt); c.dash.t -= dt;
-        if (c.dash.ram) for (const e of this.foes(c)) if (!c.dash.hit.has(e) && dist2(e.pos, p) < c.dash.ram.radius + e.radius) { c.dash.hit.add(e); this.hit(c, e, c.dash.ram.damage, { knock: c.dash.ram.knock }); }
+        if (c.dash.ram) for (const e of this.foes(c)) if (!c.dash.hit.has(e) && Math.abs(e.pos.y - p.y) < 1.5 + c.height && dist2(e.pos, p) < c.dash.ram.radius + e.radius) { c.dash.hit.add(e); this.hit(c, e, c.dash.ram.damage, { knock: c.dash.ram.knock }); }
         if (c.dash.t <= 0) c.dash = null;
       } else if (c.stunT <= 0) {
         const slow = c.lockT > 0 ? (c === this.hero ? 0.35 : 0) : 1;
@@ -218,8 +225,8 @@ export class Combat {
     }
     p.x += c.knock.x * dt; p.z += c.knock.z * dt;
     c.knock.x = damp(c.knock.x, 0, 5, dt); c.knock.z = damp(c.knock.z, 0, 5, dt);
-    this.map.resolve(p, c.radius, c.team);
-    this.map.ground(p);
+    this.map.resolve(p, c.radius, c.team, skace ? oy : undefined);
+    if (skace) stupaj(c, dt, this, oy); else this.map.ground(p);
     c.speedNow = Math.hypot(p.x - ox, p.z - oz) / dt;
   }
 
