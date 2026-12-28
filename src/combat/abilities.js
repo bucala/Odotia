@@ -9,7 +9,7 @@ const hand = (c) => { const p = ahead(c, 0.6 * c.scale); p.y += (c.form ? (c.hov
 
 /** Zasiahne nepriateľov v kuželi pred postavou. */
 function cone(c, a, w, aim, { damage = a.damage, knock = a.knock } = {}) {
-  let n = 0;
+  let n = 0; if (c.team === 'hero') w.rozbi?.zasah(c.pos, a.range, c.yaw, a.arc * DEG);
   for (const e of w.foes(c)) {
     if (dist2(c.pos, e.pos) - e.radius > a.range || minie(e, c.pos.y + 1.1 * c.scale + (c.def.lift ?? 0)) > Math.max(1.4, a.range * 0.45)) continue;
     if (Math.abs(angDiff(c.yaw, yawTo(c.pos, e.pos))) > (a.arc / 2) * DEG && dist2(c.pos, e.pos) > e.radius + 0.7) continue;

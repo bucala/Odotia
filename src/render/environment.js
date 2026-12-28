@@ -62,9 +62,13 @@ export class Environment {
   }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
-    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir; u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
+    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
     this.sun.color.set(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.set(m.hemi[0]); this.hemi.groundColor.set(m.hemi[1]); this.hemi.intensity = m.hemi[2];
     this.scene.fog = new THREE.FogExp2(m.fog[0], m.fog[1]); this.renderer.toneMappingExposure = m.exposure; this.odlesky(m);
+  }
+  /** Zmiešaná nálada (počasie a denný čas). Odrazy sa neprepočítajú, iba zoslabnú. */
+  mixed(m) {
+    const u = this.u; u.uTop.value.copy(m.top); u.uMid.value.copy(m.mid); u.uLow.value.copy(m.low); u.uSun.value.copy(this.disc); u.uSunC.value.copy(m.sunColor); u.uCa.value.copy(m.cloudA); u.uCb.value.copy(m.cloudB); u.uCover.value = m.cover; u.uHaze.value.copy(m.fog); this.sun.color.copy(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.copy(m.hemiA); this.hemi.groundColor.copy(m.hemiB); this.hemi.intensity = m.hemiI; this.scene.fog.color.copy(m.fog); this.scene.fog.density = m.fogD; this.renderer.toneMappingExposure = m.exposure; this.scene.environmentIntensity = m.env;
   }
   /** Odrazy oblohy na kove a vode; po načítaní krajiny sa prepočítajú aj s ňou. */
   odlesky(m) {

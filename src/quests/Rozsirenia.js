@@ -3,16 +3,20 @@ import { ROZKAZY, dalsiRozkaz } from '../combat/rozkazy.js';
 import { nasob, preco, uprav, vratit, cestyPre } from '../combat/cesty.js';
 import spolu from '../data/spolu.json' with { type: 'json' };
 import { dennikScreen } from '../ui/Dennik.js';
+import { Pocasie } from '../render/pocasie.js';
+import { Stopy } from '../render/stopy.js';
+import { Film } from '../render/Film.js';
+import { Rozbitne } from '../world/rozbitne.js';
 import { ICONS } from '../ui/icons.js';
 import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.diely = []; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.diely = [this.pocasie, this.stopy, this.film, this.rozbitne]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {
-    const g = this.g; b.on('spolu', ({ id }) => { const L = (g.life.spolu ??= {}); if (!Object.keys(L).length) for (const l of spolu.prvy) g.tell('bark', l); L[id] = (L[id] ?? 0) + 1; g.hud.toast('Spoločný útok', Object.values(spolu.dvojice).find((d) => d.id === id).nazov); g.pad.buzz(220, 0.8); });
+    const g = this.g; g.combat.rozbi = this.rozbitne; b.on('spolu', ({ id }) => { const L = (g.life.spolu ??= {}); if (!Object.keys(L).length) for (const l of spolu.prvy) g.tell('bark', l); L[id] = (L[id] ?? 0) + 1; g.hud.toast('Spoločný útok', Object.values(spolu.dvojice).find((d) => d.id === id).nazov); g.pad.buzz(220, 0.8); });
     b.on('enemy:killed', ({ char }) => { if (!char.master) this.najdi(korist(char.def, char.id), char.pos); }); for (const d of this.diely) d.bind?.(b);
   }
   clear() { for (const d of this.diely) d.clear?.(); }

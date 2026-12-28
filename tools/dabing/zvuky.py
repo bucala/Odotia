@@ -5,6 +5,7 @@ import json, os, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 
 raw, out = sys.argv[1], sys.argv[2]
+new = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else None  # iba tieto zvuky sa pridajú na koniec balíka, ostatné ostanú, ako sú
 plan = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zvuky.json')))
 SR = 32000
 
@@ -26,6 +27,9 @@ def mp3(x, flt, rate):
 
 
 blob, index = bytearray(), {'zvuky': {}, 'slucky': {}}
+if new:
+    blob, index = bytearray(open(f'{out}/zvuky.bin', 'rb').read()), json.load(open(f'{out}/zvuky.json')); assert not new & (set(index['zvuky']) | set(index['slucky'])), 'zvuk už v balíku je'
+    plan = {k: {n: v for n, v in plan[k].items() if n in new} for k in ('zvuky', 'slucky')}
 for name, p in plan['zvuky'].items():
     step = name.startswith('step') or name == 'kopyto'
     for f, a, b in p['z']:

@@ -23,9 +23,9 @@ export const SFX = {
 /** Skupina zvuku pre posuvníky v nastaveniach; čo tu nie je, patrí medzi ostatné. */
 const KINDS = {
   steps: ['step_kamen', 'step_trava', 'step_hlina', 'step_sneh', 'step_blato', 'step_voda', 'step_drevo', 'paw', 'stomp', 'clank', 'kopyto', 'skok', 'dopad'],
-  amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell', 'krik'],
-  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza', 'kohut', 'krava', 'prasa', 'rzanie', 'frkanie', 'diviak', 'jelen', 'kvak', 'vrana', 'sykorka', 'drozd', 'pinka', 'cervienka', 'kukucka'],
-  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge', 'kridla'],
+  amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell', 'krik', 'hrom'],
+  animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza', 'kohut', 'krava', 'prasa', 'rzanie', 'frkanie', 'diviak', 'jelen', 'kvak', 'vrana', 'sykorka', 'drozd', 'pinka', 'cervienka', 'kukucka', 'cajka'],
+  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge', 'kridla', 'rozbi', 'crepy'],
 };
 const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((n) => [n, k])));
 export const groupOf = (name) => KIND[name] ?? 'other';

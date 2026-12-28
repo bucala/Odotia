@@ -2,6 +2,7 @@ import { strecha } from './strecha.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
+import { MOKRO, DAZD, NOHY, N_NOH } from './ziva.js';
 import { compact } from '../render/lod.js';
 import { eaves, quoins, shutters } from './ozdoby.js';
 import { clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
@@ -33,8 +34,8 @@ export function weathered(m, name) {
   const stone = isStone(name), low = surface(name), T = { value: 1 / TILE[name] }; m.map = low; m.defines.HRUBE = '';
   const kopia = (m) => (S) => { const s = S?.[0]; m.map = s?.c ?? low; m.normalMap = s?.n ?? null; m.roughnessMap = s?.d ?? null; m.normalScale.setScalar(name === 'plaster' ? 0.7 : 1); define(m, { HRUBE: !s?.d, FOTO: !!s?.d, RELIEF: !!s?.d && RELIEF.on && !!DEEP[name] }); if (s) m.needsUpdate = true; }; m.userData.skin = { names: [name], put: kopia(m), kopia };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uTile = T; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vWn; varying vec2 vRaw; uniform float uTile;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq4=vec4(position,1.);\n#ifdef USE_INSTANCING\nwq4=instanceMatrix*wq4;\n#endif\nvWq=(modelMatrix*wq4).xyz; vWn=mat3(modelMatrix)*normal; vRaw=uv*uTile;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWq; varying vec3 vWn; varying vec2 vRaw; vec2 pUv; float gWet; ${NOISE}\n#define vMapUv pUv\n#define vNormalMapUv pUv\n#define vRoughnessMapUv pUv`)
+    s.uniforms.uTile = T; s.uniforms.uMok = MOKRO; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vWn; varying vec2 vRaw; uniform float uTile;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq4=vec4(position,1.);\n#ifdef USE_INSTANCING\nwq4=instanceMatrix*wq4;\n#endif\nvWq=(modelMatrix*wq4).xyz; vWn=mat3(modelMatrix)*normal; vRaw=uv*uTile;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWq; varying vec3 vWn; varying vec2 vRaw; vec2 pUv; float gWet; uniform float uMok; ${NOISE}\n#define vMapUv pUv\n#define vNormalMapUv pUv\n#define vRoughnessMapUv pUv`)
       .replace('#include <uv_pars_fragment>', '').replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replaceAll('vNormalMapUv', 'vRaw')).replace('void main() {', `${DIG}\nvoid main() {`)
       .replace('#include <map_fragment>', `pUv=vRaw;
         #ifdef RELIEF
@@ -50,7 +51,8 @@ export function weathered(m, name) {
         float wall=1.-smoothstep(.3,.7,abs(vWn.y)); float drip=smoothstep(.52,.78,nn(vec2(wq.x*2.6,wq.y*.17)))*wall; diffuseColor.rgb*=1.-drip*.3;
         ${stone ? 'float moss=smoothstep(.5,.72,m2*.5+m1*.5+(.5-dd.b)*.3)*(wall*smoothstep(2.6,.0,vWq.y)*.75+(1.-wall)*.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.135,.05)*(.6+m2),moss*.62);' : ''}
         ${name === 'cobble' ? 'gWet=smoothstep(.50,.66,m1)*.85*smoothstep(.95,.45,dd.b); diffuseColor.rgb*=1.-gWet*.42;' : ''}
-        #endif`)
+        #endif
+        if(uMok>.01){ float hore=smoothstep(.1,.8,vWn.y); float mk=uMok*mix(.28,${stone ? '.62' : '.4'}+.38*smoothstep(.45,.62,m1),hore); diffuseColor.rgb*=1.-mk*.34; gWet=max(gWet,mk*.92); }`)
       .replace('#include <fog_fragment>', '/* vzdialené stavby v hmle celkom nezmiznú, inak by z nich bola plochá škvrna pred horami */\n#ifdef USE_FOG\n float fogFactor=min(.88,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness;\n#ifdef HRUBE\nroughnessFactor=.92;\n#else\nroughnessFactor*=dd.g;\n#endif\nroughnessFactor=mix(roughnessFactor,.16,gWet);');
   };
@@ -176,21 +178,22 @@ export function terrain({ size, seg = 160, height, weights, layers = ['grass', '
           #endif
           vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : l === 'trail' ? `c=mix(c,textureGrad(tC${i},u*.31+.37,x1*.31,x2*.31).rgb,.25)*mix(.66,1.1,smoothstep(.45,.95,vW[${i}]));` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : l === 'trail' ? 'h*.5' : '0.'}; }`;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, { uMok: MOKRO, uDazd: DAZD, uT: wind });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; varying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=aW; vP=position.xz; vWn=normal; vWp=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp; uniform sampler2D tC0,tC1,tC2,tC3;\n#ifndef HRUBE\nuniform sampler2D tN0,tN1,tN2,tN3,tD0,tD1,tD2,tD3;\n#endif\nuniform vec4 uTile; float gWet,gR; vec3 gN; vec3 nz(vec2 q){ q=q*2.-1.; return vec3(q,sqrt(max(0.,1.-dot(q,q)))); } ${NOISE}\n${DIG}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp; uniform sampler2D tC0,tC1,tC2,tC3;\n#ifndef HRUBE\nuniform sampler2D tN0,tN1,tN2,tN3,tD0,tD1,tD2,tD3;\n#endif\nuniform vec4 uTile; uniform float uMok,uDazd,uT; float gWet,gR; vec3 gN; vec3 nz(vec2 q){ q=q*2.-1.; return vec3(q,sqrt(max(0.,1.-dot(q,q)))); } ${NOISE}\n${DIG}`)
       .replace('#include <map_fragment>', `
         #ifdef HRUBE
           vec4 w=vW*vW; w/=dot(w,vec4(1.)); vec3 cc=vec3(0.); ${[0, 1, 2, 3].map((i) => `if(w[${i}]>.03) cc+=texture2D(tC${i},vP*uTile[${i}]).rgb*w[${i}];`).join(' ')}
-          diffuseColor.rgb*=cc*(.78+nn(vP*.16+5.)*.4); gWet=0.; gR=.95; gN=vec3(0.,0.,1.);
+          diffuseColor.rgb*=cc*(.78+nn(vP*.16+5.)*.4); gWet=0.; gR=.95; gN=vec3(0.,0.,1.); float tm=uMok>.01?nn(vP*.3+5.):0.;
         #else
           vec3 cc=vec3(0.),nr=vec3(0.); float sw=1e-5,ro=0.,gH=0.,mudd=0.; vec3 pV=normalize(cameraPosition-vWp).xzy; float near=1.-smoothstep(10.,22.,vViewPosition.z);
           ${layers.map((l, i) => lay(i, l)).join('\n          ')}
           cc/=sw; ro/=sw; gH/=sw; mudd/=sw; gN=normalize(nr+vec3(0.,0.,1e-4)); diffuseColor.rgb*=cc;
           float tm=ff(vP*.16+5.),tn=ff(vP*.8); diffuseColor.rgb*=.7+tm*.55; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.82,1.02,.7),smoothstep(.5,.75,tn)*.5); gWet=smoothstep(.5,.68,tm)*mudd*.9*smoothstep(.7,.3,gH); diffuseColor.rgb*=1.-gWet*.45; gR=ro;
-        #endif`)
+        #endif
+        /* dážď: zem stmavne a v priehlbinách sa spoja mláky, v ktorých robia kvapky kruhy */ if(uMok>.01){ float sn=${layers.includes('snow') ? `vW[${layers.indexOf('snow')}]` : '0.'}, mlaka=smoothstep(.64-.12*uMok,.70-.12*uMok,tm)*smoothstep(.93,.985,normalize(vWn).y)*uMok*(1.-sn), mk=uMok*(1.-sn); diffuseColor.rgb*=1.-mk*.30-mlaka*.28; gWet=max(gWet,max(mk*.34,mlaka*.8)); if(uDazd>.05&&mlaka>.3&&vViewPosition.z<22.){ vec2 q=vP*2.6,c=floor(q),f=fract(q)-.5; float h=hh(c),t=fract(uT*1.7+h*7.); float d=length(f-(vec2(hh(c+3.),hh(c+9.))-.5)*.5); float o=sin((d-t*.42)*46.)*exp(-pow((d-t*.42)*13.,2.))*(1.-t); gN.xy+=normalize(f+1e-4)*o*1.6*uDazd; } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gR,.1,gWet);')
-      .replace('#include <normal_fragment_maps>', '{ vec3 N=normalize(vWn); vec3 q=gN; q.xy*=(1.-gWet*.8)*mix(1.,.45,smoothstep(8.,30.,vViewPosition.z)); normal=normalize((viewMatrix*vec4(normalize(vec3(q.x,0.,q.y)+N*max(q.z,.2)),0.)).xyz); }');
+      .replace('#include <normal_fragment_maps>', '{ vec3 N=normalize(vWn); vec3 q=gN; q.xy*=(uDazd>.05?1.-gWet*.35:1.-gWet*.8)*mix(1.,.45,smoothstep(8.,30.,vViewPosition.z)); normal=normalize((viewMatrix*vec4(normalize(vec3(q.x,0.,q.y)+N*max(q.z,.2)),0.)).xyz); }');
   };
   m.customProgramCacheKey = () => 'odotia-ground-' + layers.join(); return tiles(g, m, seg);
 }
@@ -247,7 +250,7 @@ const sway = (m, amt, name, snowy) => {
 ${name === 'vetva' ? ' { float z=vViewPosition.z; if(z<6.5 && fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(3.,6.5,z)) discard; } // konáre tesne pred kamerou nezakrývajú hrdinu' : ' #ifdef FOTO\n diffuseColor.rgb*=vec3(1.75,2.05,1.35);\n #endif'}
  #ifdef SNEH
  { float g=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=mix(diffuseColor.rgb*1.2,vec3(.80,.87,.97),smoothstep(.0,.09,g)*.72); }
- #endif`); s.uniforms.uT = wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.); float w=sin(uT*1.6+ip.x*.4+ip.z*.3+position.y*.35)*.6+sin(uT*3.3+ip.x+position.x)*.25; transformed.x+=w*${amt}*position.y; transformed.z+=w*${amt * 0.6}*position.y; }`); }; return m; };
+ #endif`); s.uniforms.uT = wind; s.uniforms.uNohy = NOHY; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT; uniform vec4 uNohy[${N_NOH}];`).replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.); float w=sin(uT*1.6+ip.x*.4+ip.z*.3+position.y*.35)*.6+sin(uT*3.3+ip.x+position.x)*.25; transformed.x+=w*${amt}*position.y; transformed.z+=w*${amt * 0.6}*position.y;${name === 'trava' ? ` vec2 od=vec2(0.); for(int i=0;i<${N_NOH};i++){ vec4 n=uNohy[i]; vec2 d=ip.xz-n.xz; float L=length(d); if(L<1.25&&abs(ip.y-n.y)<1.) od+=d/max(L,.08)*(1.-L/1.25)*(.55+.75*n.w); } if(dot(od,od)>0.){ mat3 im=mat3(instanceMatrix); vec3 o=vec3(od.x,-length(od)*.55,od.y)*position.y*1.15; transformed+=transpose(im)*o/dot(im[0],im[0]); }` : ''} }`); }; return m; };
 /** items: [x, y, z, mierka, odtieň 0..1, sneh 0..1] */
 let bark; /** Kmeň s kôrou v metroch. */
 const trunkMat = () => (bark ??= weathered(new THREE.MeshStandardMaterial({ roughness: 1 }), 'bark'));
@@ -271,13 +274,13 @@ export function grass(list) {
 
 /** Voda alebo láva s animovaným povrchom. */
 export function liquid(geo, kind) {
-  const u = { uT: wind }, lava = kind === 'lava'; const m = lava ? new THREE.MeshBasicMaterial({ color: '#ffffff' }) : new THREE.MeshStandardMaterial({ color: '#0f3c46', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.88, emissive: '#0a4a58', emissiveIntensity: 0.55 });
+  const u = { uT: wind, uNohy: NOHY, uDazd: DAZD }, lava = kind === 'lava'; const m = lava ? new THREE.MeshBasicMaterial({ color: '#ffffff' }) : new THREE.MeshStandardMaterial({ color: '#0f3c46', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.88, emissive: '#0a4a58', emissiveIntensity: 0.55 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
-    const N = 'uniform float uT; varying vec3 vWp; float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);} float ff(vec2 p){return nn(p)*.5+nn(p*2.1+3.)*.28+nn(p*4.3+9.)*.15;}';
+    const N = `uniform float uDazd; uniform vec4 uNohy[${N_NOH}];` + 'uniform float uT; varying vec3 vWp; float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);} float ff(vec2 p){return nn(p)*.5+nn(p*2.1+3.)*.28+nn(p*4.3+9.)*.15;}';
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + N);
     if (lava) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'vec2 p=vWp.xz*.16; float q=ff(p+vec2(uT*.05,uT*.03)+ff(p*1.8-uT*.04)*1.6); float v=smoothstep(.30,.52,q); float cr=1.-smoothstep(.0,.09,abs(q-.44)); diffuseColor.rgb=mix(vec3(1.25,.24,.02),vec3(.07,.02,.02),v)+vec3(1.3,.45,.05)*cr*.8;');
-    else s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '{ vec2 p=vWp.xz*.55; float e=.12; vec2 o=vec2(uT*.25,uT*.13); float a=ff(p+o)+ff(p*1.7-o*1.2),b=ff(p+o+vec2(e,0.))+ff((p+vec2(e,0.))*1.7-o*1.2),c=ff(p+o+vec2(0.,e))+ff((p+vec2(0.,e))*1.7-o*1.2); vec3 wn=normalize(vec3((a-b)*.55,1.*e*4.,(a-c)*.55)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); }').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=.35+pow(ff(vWp.xz*.3+uT*.08),2.)*3.2;');
+    else s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p=vWp.xz*.55; float e=.12; vec2 o=vec2(uT*.25,uT*.13); float a=ff(p+o)+ff(p*1.7-o*1.2),b=ff(p+o+vec2(e,0.))+ff((p+vec2(e,0.))*1.7-o*1.2),c=ff(p+o+vec2(0.,e))+ff((p+vec2(0.,e))*1.7-o*1.2); vec3 wn=normalize(vec3((a-b)*.55,1.*e*4.,(a-c)*.55)); for(int i=0;i<${N_NOH};i++){ vec4 n=uNohy[i]; vec2 d=vWp.xz-n.xz; float L=length(d); if(L<3.6&&abs(vWp.y-n.y)<1.3) wn.xz+=d/max(L,.05)*sin(L*9.-uT*8.)*exp(-L*1.1)*n.w*.55; } if(uDazd>.05){ vec2 q=vWp.xz*2.2,k=floor(q),f=fract(q)-.5; float t=fract(uT*1.6+hh(k)*7.),L=length(f),r=(L-t*.45)*14.; wn.xz+=f/max(L,.05)*sin(r*3.)*exp(-r*r)*(1.-t)*uDazd*.5; } wn=normalize(wn); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); }`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=.35+pow(ff(vWp.xz*.3+uT*.08),2.)*3.2;');
   };
   m.customProgramCacheKey = () => 'odotia-' + kind; return new THREE.Mesh(geo, m);
 }

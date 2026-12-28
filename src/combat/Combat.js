@@ -45,7 +45,7 @@ export class Combat {
 
   /** Výbuch alebo úder o zem zasiahne aj do výšky, ale kto letí dosť vysoko, tomu neublíži. */
   area(src, p, r, dmg, opts = {}) {
-    let n = 0;
+    let n = 0; if (src.team === 'hero') this.rozbi?.zasah(p, r);
     for (const e of this.foes(src)) if (dist2(p, e.pos) - e.radius < r && minie(e, p.y + 0.4) < Math.max(1.3, r * 0.75)) { this.hit(src, e, dmg, { ...opts, from: p }); n++; }
     return n;
   }
@@ -74,7 +74,7 @@ export class Combat {
         for (let i = 0; i < n && !o.done && !o.stuck; i++) {
           pos.addScaledVector(dir, step / n); left -= step / n;
           const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && minie(f, pos.y) < 0.12 + 0.2 * (a.size ?? 1));
-          const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
+          if (c.team === 'hero') this.rozbi?.bod(pos); const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
           if (e || wall || left <= 0) {
             if (a.fuse) { o.stuck = e ?? { active: false }; o.fuse = a.fuse; this.fx.sound('hit', pos); }
             else { boom(o, pos, e); if (!e && !a.splash) this.fx.burst(pos, a.color, 5, { speed: 2 }); }
@@ -94,7 +94,7 @@ export class Combat {
       view, end: () => { c.swordOut = false; }, tick: (dt, o) => {
         if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || pos.y < this.map.heightAt(pos.x, pos.z) + 0.1 || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
         else { tmp.copy(c.pos).setY(c.pos.y + 1.2).sub(pos); const d = tmp.length(); if (d < a.speed * dt + 0.6) { o.done = true; } pos.addScaledVector(tmp.normalize(), a.speed * 1.15 * dt); }
-        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius && minie(e, pos.y) < 0.5) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color, a, y: Math.min(vrch(e), Math.max(spodok(e), pos.y)) }); this.fx.sound('hit', pos); }
+        this.rozbi?.zasah(pos, a.radius * 0.6); for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius && minie(e, pos.y) < 0.5) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color, a, y: Math.min(vrch(e), Math.max(spodok(e), pos.y)) }); this.fx.sound('hit', pos); }
         view.set(pos, dir);
       },
     });
