@@ -2,6 +2,7 @@ import { strecha } from './strecha.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Kit, material } from './kit.js';
+import { IZBY, okruhly } from './pribytky.js';
 
 const dummy = { add() {} }, WALL = 0.3, H0 = 2.7, NAVE = 7.7, RAD = Math.PI / 180;
 /** Poschodia a strecha sa po vstupe prestanú kresliť, tieň však vrhajú ďalej, aby v dome neostalo slnko. */
@@ -54,8 +55,9 @@ const ROOM = {
     for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) k.add('flag', new THREE.ConeGeometry(0.045, 0.34, 5), -X * 0.8 + i * 0.42 + (j - 2) * 0.03, 2.2, -Z + 0.5, Math.PI, 0, (j - 2) * 0.16, ['#6a8a4a', '#8a6a8a', '#a89a4a'][i % 3]); rug(k, 0, Z * 0.5, 2, 1.2, '#4a5a3a', '#8a8a5a');
   },
   sypka(k, X, Z) {
+    const S = X < 4.6 ? 0.78 : 1, sx = X - 1.6 * S, sz = X < 4.6 ? -Z * 0.06 : Z * 0.5; // v malej sýpke by kopa zrna zahradila dvere
     for (let i = 0; i < 5; i++) sacks(k, -X + 0.7 + i * 2.7, -Z + 0.6, 6); for (const [x, z, s] of [[-X + 1, Z - 0.9, 1.1], [-X + 2.3, Z - 0.8, 0.9], [-X * 0.45, Z - 0.9, 1], [X - 1, -Z + 1, 1.1]]) k.crate(x, z, s, 0, 0.1); k.crate(-X + 1.05, Z - 0.85, 0.8, 1.1, 0.4);
-    for (const x of [-X * 0.5, 0]) { k.box('wood', x, 0, 0, 0.24, H0, 0.24, DARK); k.solidBox(x, 0, 0.14, 0.14, 1.4); } k.add('flag', new THREE.SphereGeometry(1, 20, 12, 0, 6.3, 0, Math.PI / 2).scale(1.4, 0.75, 1), X - 1.6, 0, Z * 0.5, 0, 0, 0, '#c8a850'); k.solid(X - 1.6, Z * 0.5, 1.05, 0.9); for (let i = 0; i < 40; i++) k.add('flag', new THREE.BoxGeometry(0.02, 0.4, 0.02), X - 1.6 + (k.r() - 0.5) * 2.4, 0.3 + k.r() * 0.35, Z * 0.5 + (k.r() - 0.5) * 1.6, k.r() * 3, 0, k.r() * 3, '#e0c468');
+    for (const x of [-X * 0.5, 0]) { k.box('wood', x, 0, 0, 0.24, H0, 0.24, DARK); k.solidBox(x, 0, 0.14, 0.14, 1.4); } k.add('flag', new THREE.SphereGeometry(1, 20, 12, 0, 6.3, 0, Math.PI / 2).scale(1.4 * S, 0.75, S), sx, 0, sz, 0, 0, 0, '#c8a850'); k.solid(sx, sz, 1.05 * S, 0.9); for (let i = 0; i < 40; i++) k.add('flag', new THREE.BoxGeometry(0.02, 0.4, 0.02), sx + (k.r() - 0.5) * 2.4 * S, 0.3 + k.r() * 0.35, sz + (k.r() - 0.5) * 1.6 * S, k.r() * 3, 0, k.r() * 3, '#e0c468');
     table(k, X * 0.25, -Z * 0.1, 1.3, 0.8); candle(k, X * 0.25, 0.84, -Z * 0.1, 1); for (const x of [-X * 0.7, X * 0.7]) k.light(x, 1.9, 0, '#ffb060', 0.8, false);
   },
   dom(k, X, Z) {
@@ -190,7 +192,7 @@ function gloom(k, w, d) {
   k.at(-w * 0.3, 0, d / 2 + 1.25, 0.5, () => { k.cyl('wood', 0, -0.05, 0, 0.36, 0.32, 0.66, '#5a4632', 14); k.add('wood', new THREE.CylinderGeometry(0.025, 0.028, 1.05, 8), 0.28, 0.98, 0, 0, 0, -0.65, '#6a4a2c'); k.add('metal', new THREE.CylinderGeometry(0.24, 0.24, 0.035, 18, 1, false, 0.5, 2.1).rotateX(Math.PI / 2), 0, 0.72, 0, 0, 0, -0.65, '#8a8e98'); });
 }
 function mould(c) {
-  const [w, d] = c.size, { kind, floors = 2, tint = '#ffffff', roof = '#ffffff', roofMat = 'roof', inner = '#e8dcc4', floor = '#c0a888', sign } = c, id = [kind, w, d, floors, tint, roof, roofMat, inner, floor, sign].join('|'); if (moulds.has(id)) return moulds.get(id);
+  const [w, d] = c.size, { kind, floors = 2, tint = '#ffffff', roof = '#ffffff', roofMat = 'roof', inner = '#e8dcc4', floor = '#c0a888', sign } = c, id = [kind, w, d, floors, tint, roof, roofMat, inner, floor, sign].join('|'); if (moulds.has(id)) return moulds.get(id); if (c.okruhly) { const m = okruhly(c, WALL); for (const g of [m.shell, m.room, m.hat, m.door]) still(g); moulds.set(id, m); return m; }
   const seed = kind.length * 7 + Math.round(w * 10) + floors, solids = [], rec = { add: (s) => solids.push(s) }, dx = w * 0.18, X = w / 2 - WALL, Z = d / 2 - WALL, open = 0.72, top = H0 + (floors - 1) * 2.5 + 2, STONE = '#e8dccc', beam = '#7a614c', scene = new THREE.Group();
   const k = new Kit(rec, seed); k.box('stone', 0, -0.6, 0, w, 0.61, d, STONE);
   const wall = (a, b, hw, hd, h = H0, y0 = 0) => { k.box('stone', a, y0, b, hw * 2, h, hd * 2, STONE, 0, { ao: y0 ? 0 : 0.35 }); if (!y0) k.solidBox(a, b, hw + (hw < hd ? 0.02 : 0), hd + (hd < hw ? 0.02 : 0), top); };
@@ -200,7 +202,7 @@ function mould(c) {
   // vnútorná omietka, trámy a okná
   const q = new Kit(rec, seed + 5); q.box(holy ? 'stone' : 'wood', 0, 0.01, 0, w - WALL * 2, 0.035, d - WALL * 2, floor); const t = 0.03, p = (a, b, ww, dd, h = H0, y0 = 0) => q.box(holy ? 'flag' : 'plaster', a, y0, b, ww, h, dd, holy ? '#e6dfd2' : inner, 0, { ao: y0 || holy ? 0 : 0.25, vary: holy ? 0.02 : 0.12 }); p(0, -Z + t / 2, X * 2, t); for (const s of [1, -1]) p(s * (X - t / 2), 0, t, Z * 2); p(-w / 2 + L / 2 + WALL / 2, Z - t / 2, L - WALL, t); p(w / 2 - R / 2 - WALL / 2, Z - t / 2, R - WALL, t); p(dx, Z - t / 2, open * 2, t, H0 - 2.15, 2.15);
   if (!holy) { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) q.box('wood', a * (X - 0.09), 0, b * (Z - 0.09), 0.18, H0, 0.18, beam); for (const s of [1, -1]) { q.box('wood', 0, H0 - 0.16, s * (Z - 0.05), X * 2, 0.16, 0.1, beam); q.box('wood', s * (X - 0.05), H0 - 0.16, 0, 0.1, 0.16, Z * 2, beam); } q.box('wood', 0, 0, -Z + 0.05, X * 2, 0.14, 0.05, beam);
-  if (!kat) q.window(-w * 0.24, 0.95, Z - 0.05, Math.PI, true); if (!kat) for (const s of [1, -1]) q.window(s * (X - 0.05), 1.1, Z * 0.05, -s * Math.PI / 2, kind !== 'krcma' && kind !== 'bylinky' || s < 0); } ROOM[kind](q, X, Z);
+  if (!kat) q.window(-w * 0.24, 0.95, Z - 0.05, Math.PI, true); if (!kat) for (const s of [1, -1]) q.window(s * (X - 0.05), 1.1, Z * 0.05, -s * Math.PI / 2, kind !== 'krcma' && kind !== 'bylinky' || s < 0); } (ROOM[kind] ?? IZBY[kind])(q, X, Z);
   const u = new Kit(dummy, 12); if (kind === 'kostol') spire(u, w, d); else u.upper(w, d, { floors, tint, roof, roofMat, lit: kat ? 0 : 0.6 }); if (kind === 'polovnik') { // parohy nad dverami, na štíte aj po bokoch
     trophy(u, dx, 2.62, d / 2 + 0.38, 0, 1.25); trophy(u, 0, H0 + (floors - 1) * 2.5 + 1.0, d / 2 + 0.3 * floors, 0, 2.1); for (const [a, s] of [[-w * 0.38, 1], [-w * 0.1, 1]]) trophy(u, a, 2.3, d / 2 + 0.34, 0, 0.9 * s); for (const s of [1, -1]) for (const b of [-0.25, 0.2]) trophy(u, s * (w / 2 + 0.34), 1.9, d * b, s * Math.PI / 2, 1.1); }
   if (kind === 'skola') { // zvonička nad vchodom, aby školu bolo vidno z diaľky
@@ -223,25 +225,25 @@ export class Street {
 /** Dom, do ktorého sa dá vojsť: duté prízemie s nábytkom, dvere sa otvoria samy a poschodia sa pri vstupe skryjú. */
 export function makeHome(c, map, scene, lights) {
   const [x, z, deg] = c.pos, [w, d] = c.size, yaw = deg * RAD, y = map.heightAt(x, z), m = mould(c), { dx, X, Z, open, top } = m, sn = Math.sin(yaw), cs = Math.cos(yaw), W = (a, b) => [x + cs * a + sn * b, z - sn * a + cs * b];
-  const vrch = strecha(x, z, yaw, w, d, c.floors); const matrix = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), walls = m.solids.map((s) => { const [wx, wz] = W(s.x, s.z), o = { ...s, x: wx, z: wz }; if (s.r === undefined) o.rot = (s.rot ?? 0) + yaw; if (!m.tall && s.h === top) o.strecha = vrch; map.add(o); return o; }).slice(0, 5);
+  const vrch = strecha(x, z, yaw, w, d, c.floors); const matrix = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), walls = m.solids.map((s) => { const [wx, wz] = W(s.x, s.z), o = { ...s, x: wx, z: wz }; if (s.r === undefined) o.rot = (s.rot ?? 0) + yaw; if (!m.tall && !m.kruh && s.h === top) o.strecha = vrch; map.add(o); return o; }).slice(0, 5);
   const lamps = m.lights.map((l) => { const [a, b] = W(l.pos.x, l.pos.z), o = { ...l, pos: new THREE.Vector3(a, y + l.pos.y, b), off: true }; lights.push(o); return o; });
   let live = null, bar = null, swing = 0, hidden = false; const [ex, ez] = W(dx, d / 2 + 1.7), spot = W(...(c.spot ?? [0, 0]).map((v, i) => v * (i ? Z : X)));
   /** Skutočný dom vznikne, až keď je hrdina blízko; geometriu má spoločnú s ostatnými rovnakými. */
   const build = () => { const g = new THREE.Group(), hat = m.hat.clone(), door = new THREE.Group(); g.add(m.shell.clone(), m.room.clone(), hat, door); door.add(m.door.clone()); door.position.set(m.hinge[0], 0, m.hinge[1]); g.position.set(x, y, z); g.rotation.y = yaw; scene.add(g); scene.dispatchEvent({ type: 'pribudlo', root: g }); return { g, hat, door, skins: hat.children.map((o) => o.material) }; };
   const [px, pz] = c.pos, sin = Math.sin(c.pos[2] * RAD), cos = Math.cos(c.pos[2] * RAD);
   const home = {
-    c, x: spot[0], z: spot[1], x0: x, z0: z, mould: m, matrix, slots: [], outside: { x: ex, z: ez }, inside: false, shown: false, locked: !!c.locked, seat: (i) => { const [a, b] = W(dx + (i - 0.5) * 1.5, d / 2 + 1.9 + (i % 2) * 0.4); return { x: a, z: b }; }, porch: () => { const [a, b] = W(dx, Z - 0.8); return { x: a, z: b }; },
+    c, x: spot[0], z: spot[1], x0: x, z0: z, mould: m, matrix, slots: [], outside: { x: ex, z: ez }, inside: false, shown: false, locked: !!(c.locked || c.kuzlo), seat: (i) => { const [a, b] = W(dx + (i - 0.5) * 1.5, d / 2 + 1.9 + (i % 2) * 0.4); return { x: a, z: b }; }, porch: () => { const [a, b] = W(dx, Z - 0.8); return { x: a, z: b }; },
     show(on) { if (on === this.shown) return; this.shown = on; if (on) live ??= build(); if (live) live.g.visible = on; Street.hide(this, on); for (const l of lamps) l.off = !on; },
     unlock() { this.locked = false; if (bar) map.removeStatic(bar); bar = null; },
     /** Vráti true, keď sa dvere práve pohli zo zatvorenej polohy. */
     update(dt, h) {
-      const [lx, lz] = local(c, h.x, h.z), nad = h.y > y + 2.2, out = Math.max(Math.abs(lx) - w / 2, Math.abs(lz) - d / 2); this.show(out < (this.shown ? 8 : 6.5)); if (!this.shown) { this.inside = false; return false; }
-      this.inside = !nad && Math.abs(lx) < X + 0.1 && Math.abs(lz) < Z + 0.05; const want = !this.locked && !nad && (this.inside || Math.hypot(lx - dx, lz - d / 2) < 2.5) ? 1 : 0, was = swing; swing += (want - swing) * (1 - Math.exp(-5 * dt)); live.door.rotation.y = swing * 1.72;
-      const hide = this.inside || (!m.tall && hidden && !nad && out < 3); if (hide !== hidden) { hidden = hide; live.hat.children.forEach((o, i) => { o.material = hide ? GHOST : live.skins[i]; o.receiveShadow = !hide; }); for (const q of walls) q.h = hide && !m.tall ? H0 : top; } return want === 1 && was < 0.02;
+      const [lx, lz] = local(c, h.x, h.z), nad = h.y > y + 2.2, out = m.kruh ? Math.hypot(lx, lz) - m.kruh : Math.max(Math.abs(lx) - w / 2, Math.abs(lz) - d / 2); this.show(out < (this.shown ? 8 : 6.5)); if (!this.shown) { this.inside = false; return false; }
+      this.inside = !nad && (m.kruh ? out < -0.25 : Math.abs(lx) < X + 0.1 && Math.abs(lz) < Z + 0.05); const want = !this.locked && !nad && (this.inside || Math.hypot(lx - dx, lz - d / 2) < 2.5) ? 1 : 0, was = swing; swing += (want - swing) * (1 - Math.exp(-5 * dt)); live.door.rotation.y = swing * 1.72;
+      const hide = this.inside || (!m.tall && hidden && !nad && out < 3); if (hide !== hidden) { hidden = hide; live.hat.children.forEach((o, i) => { o.material = hide ? GHOST : live.skins[i]; o.receiveShadow = !hide; }); for (const q of walls) q.h = hide && !m.tall && !m.kruh ? H0 : top; } return want === 1 && was < 0.02;
     },
     /** Pre kameru je dom, v ktorom hrdina nie je, plný. */
     solid(p) {
-      if (hidden && !m.tall) return false; if (!hidden && p.y > y + top + 2) return false; const ox = p.x - px, oz = p.z - pz, lx = ox * cos - oz * sin, lz = ox * sin + oz * cos, ax = Math.abs(lx); // bez pomocných polí, kamera sa pýta stokrát za snímku
+      if (hidden && !m.tall) return false; if (!hidden && p.y > y + top + 2) return false; const ox = p.x - px, oz = p.z - pz, lx = ox * cos - oz * sin, lz = ox * sin + oz * cos, ax = Math.abs(lx); if (m.kruh) { const q = Math.hypot(lx, lz); return hidden ? q > X - 0.2 || p.y > y + 4.4 : q < m.kruh; } // bez pomocných polí, kamera sa pýta stokrát za snímku
       if (hidden) return ax > X - 0.25 || Math.abs(lz) > Z - 0.25 || (lz < 2.3 - Z && ax > X - 0.3 - (2.3 - Z - lz)) || p.y > y + 4.6 + 2.6 * (1 - ax / X); return ax < w / 2 && Math.abs(lz) < d / 2;
     },
     remove() { if (live) scene.remove(live.g); },

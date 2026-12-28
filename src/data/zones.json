@@ -203,6 +203,9 @@
       {"id": "osada", "name": "Povstalecká osada", "from": 77.4, "to": 163.8, "share": 0.24},
       {"id": "hora", "name": "Zasnežená hora obrov", "from": 163.8, "to": 282.6, "share": 0.33}
     ],
+    "homes": [
+      {"id": "bosorka", "kind": "bosorka", "name": "Dom bosorky Fatamorgany", "pos": [30, 70, 299], "size": [7, 6.4], "floors": 2, "tint": "#cbb8c8", "roof": "#7a6a9a", "inner": "#6a5c74", "floor": "#6a5648", "rovno": true, "kuzlo": "klony_porazene"}
+    ],
     "areas": {
       "osada": {"name": "Povstalecká osada", "pos": [-22, 56], "r": 16},
       "breh": {"name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10},
@@ -282,6 +285,9 @@
     "spawn": [0, 76, 180],
     "environment": "castle",
     "homes": [
+      {"id": "h_pred1", "kind": "dom", "name": "Dom pri barbakane", "pos": [31, 73, 270], "size": [10, 7], "floors": 2, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "h_pred2", "kind": "dielna", "name": "Dom povozníka", "pos": [-31, 73, 90], "size": [10, 7], "floors": 2, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "h_sypka", "kind": "sypka", "name": "Hradná sýpka", "pos": [-21, 29, 90], "size": [8.5, 7], "floors": 3, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "straznica", "kind": "straznica", "name": "Strážnica", "pos": [37, 50, 270], "size": [8.5, 7], "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078", "sign": "#7a1a1c", "spot": [-0.35, 0.4], "label": "Zobrať výhru zo stola", "effect": {"coins": 12, "picks": 1, "text": "Stráže hrali kocky. Vyhral si ty."}},
       {"id": "h_prac", "kind": "kuchyna", "name": "Dom hradnej práčky", "pos": [-37, 50, 90], "size": [8.5, 7], "spot": [-0.3, -0.3], "label": "Ochutnať z hrnca", "effect": {"heal": true, "text": "Polievka ako od mamy. Partia je zdravá."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "h_kona", "kind": "dom", "name": "Dom koniarov", "pos": [38, 11, 270], "size": [8.5, 7], "spot": [-0.5, -0.05], "label": "Nazrieť pod vankúš", "effect": {"coins": 3, "text": "Zopár mincí na horšie časy."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
@@ -596,6 +602,10 @@
     },
     "spawn": [0, 74, 180],
     "environment": "swamp",
+    "homes": [
+      {"id": "vodnik", "kind": "vodnik", "okruhly": true, "name": "Čľupkova chalúpka", "pos": [-49, 31, 95], "size": [6.4, 6.4], "rovno": true},
+      {"id": "hrib", "kind": "hrib", "okruhly": true, "name": "Rosničkina kuchyňa", "pos": [50, 40, 270], "size": [6, 6], "rovno": true}
+    ],
     "areas": {
       "pristav": {"name": "Žabí prístav", "pos": [2, 64], "r": 12},
       "tona": {"name": "Čľupkova tôňa", "pos": [-44, 28], "r": 13},
@@ -660,6 +670,9 @@
     },
     "spawn": [0, 74, 180],
     "environment": "frost",
+    "homes": [
+      {"id": "iglu", "kind": "iglu", "okruhly": true, "name": "Snežkino iglu", "pos": [-33, 45, 123], "size": [6.4, 6.4], "rovno": true}
+    ],
     "areas": {
       "zavej": {"name": "Snežkin závej", "pos": [-28, 42], "r": 12},
       "lad": {"name": "Spiace jazero", "pos": [24, 4], "r": 19},
@@ -854,6 +867,16 @@
     "bounds": {"x": 50, "z": 47},
     "spawn": [0, 41, 180],
     "environment": "harbor",
+    "homes": [
+      {"id": "p_johana", "kind": "johana", "name": "Dom Johany a Samka", "pos": [-30, 20, 0], "size": [8, 7], "floors": 2, "tint": "#e8e0cc", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom2", "kind": "rybar", "name": "Domček sieťarky", "pos": [-17, 22, 3], "size": [7, 7], "floors": 1, "tint": "#c8d8dc", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom3", "kind": "rybar", "name": "Domček pri lodenici", "pos": [-41, 12, 90], "size": [7, 7], "floors": 2, "tint": "#e4c8a8", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom4", "kind": "rybar", "name": "Dom rybárskeho cechu", "pos": [16, 22, 0], "size": [9, 7], "floors": 2, "tint": "#d8e0d0", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom5", "kind": "rybar", "name": "Domček pri zátoke", "pos": [30, 21, 355], "size": [7, 7], "floors": 1, "tint": "#e8d4c0", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom6", "kind": "rybar", "name": "Domček pod majákom", "pos": [42, 11, 270], "size": [7, 8], "floors": 2, "tint": "#c4d0d8", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom7", "kind": "rybar", "name": "Horný rybársky dom", "pos": [-13, 36, 90], "size": [8, 7], "floors": 1, "tint": "#e8dcc4", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom8", "kind": "rybar", "name": "Dom starého kormidelníka", "pos": [14, 37, 270], "size": [8, 7], "floors": 2, "tint": "#d0c8bc", "roof": "#c8b8b0", "rovno": true}
+    ],
     "areas": {"breh": {"name": "Rybárska osada", "pos": [0, 14], "r": 20}, "zapadne": {"name": "Západné mólo", "pos": [-14, -18], "r": 14}, "vychodne": {"name": "Východné mólo", "pos": [8, -18], "r": 14}, "majak": {"name": "Eliánov maják", "pos": [36, -9], "r": 12}, "lodenica": {"name": "Samkova lodenica", "pos": [-38, 2], "r": 10}},
     "npcs": [
       {"id": "marina", "name": "Sieťarka Marína", "model": "margita", "pos": [-5, 7.6, 200]},

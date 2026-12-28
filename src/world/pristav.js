@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Kit, grass, liquid, mountains, terrain, trees } from './kit.js';
+import { mimoDomov, srovnaj } from './pribytky.js';
+import zony from '../data/zones.json' with { type: 'json' };
 import { CollisionMap } from './CollisionMap.js';
 import { TAU, fbm, lerp, rng, smooth } from '../core/math.js';
 
@@ -7,10 +9,11 @@ import { TAU, fbm, lerp, rng, smooth } from '../core/math.js';
 export const MOLA = [[-14, 3, -34, 1.9], [8, 3, -34, 1.9]], MAJAK = [38, -14], HLADINA = -0.6, PALUBA = 0.42;
 const DREVO = '#8a7256', TMAVE = '#5c4632';
 /** Breh sa zvažuje do mora, maják stojí na skalnatom výbežku. */
-export function breh(x, z) {
+const holy = (x, z) => {
   const s = -5 + (fbm(x * 0.06 + 12, 4, 2) - 0.5) * 6, m = Math.hypot(x - MAJAK[0], z - MAJAK[1]), kraj = smooth(50, 84, Math.max(Math.abs(x), z)) * smooth(-8, 14, z);
   let h = lerp(-4.6, 0.2, smooth(s - 12, s + 3, z)) + (fbm(x * 0.08 + 3, z * 0.08 + 3, 2) - 0.5) * 0.5 * smooth(-4, 6, z); h = lerp(h, 1.5 + (fbm(x * 0.3, z * 0.3, 2) - 0.5) * 0.5, smooth(12.5, 7.5, m)); return h + kraj * (9 + fbm(x * 0.03 + 5, z * 0.03, 3) * 16);
-}
+};
+export const breh = srovnaj(zony.pristav, holy);
 export function vyska(x, z) { const h = breh(x, z); for (const [a, b, c, w] of MOLA) if (Math.abs(x - a) < w + 0.1 && z < b && z > c - 0.2) return Math.max(h, PALUBA * smooth(b, b - 2.4, z) + 0.2 * (1 - smooth(b, b - 2.4, z))); return h; }
 
 /** Trup lode: polovica valca zúžená k prove a zdvihnutá na koncoch. */
@@ -41,8 +44,7 @@ export function pristav(def) {
   for (const [x0, x1, z0, z1] of [[-60, -16, -50, -13], [-12, 6, -50, -13], [10, 28, -50, -13], [28, 60, -50, -24.5], [48.5, 60, -26, -8], [-16.2, -11.8, -50, -34.4], [5.8, 10.2, -50, -34.4]]) map.add({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, rot: 0, h: 60 });
   for (const [x, z0, z1, w] of MOLA) { const n = Math.floor((z0 - z1) / 0.46); for (let i = 0; i < n; i++) { const z = z0 - 0.3 - i * 0.46; k.box('wood', x + (r() - 0.5) * 0.08, vyska(x, z) - 0.1, z, w * 2 + r() * 0.2, 0.1, 0.42, ['#94806a', '#867058', '#a08c72'][i % 3], (r() - 0.5) * 0.02); } for (const s of [1, -1]) for (let z = z0 - 2; z > z1 - 1; z -= 5) { k.cyl('wood', x + s * (w + 0.08), -5, z, 0.17, 0.15, 6.1 + r() * 0.3, TMAVE, 9); k.add('wood', new THREE.TorusGeometry(0.19, 0.035, 6, 12), x + s * (w + 0.08), 0.85, z, Math.PI / 2, 0, 0, '#b8a478'); } k.at(x, PALUBA, z1 + 1, 0, () => { k.cyl('wood', -1.4, 0, 0, 0.07, 0.06, 2.6, TMAVE, 7); k.box('metal', -1.4, 2.5, 0, 0.3, 0.4, 0.3, '#3a3430'); k.light(-1.4, 2.7, 0, '#ffc060', 1.4, false); }); }
   clnok(k, -18.2, -16, 0.15, '#3a6a80'); clnok(k, -18.4, -23, -0.1, '#8a3a34', { plach: '#e4d8bc' }); clnok(k, -10, -19, 0.2, '#6a8a4a'); clnok(k, -9.8, -27, 0.05, '#c89a4a', { plach: '#d8c0a0' }); clnok(k, 4, -22, 0.1, '#5a5a7a'); clnok(k, -26, 0.4, 1.2, '#7a6248', { y: 0.1 }); clnok(k, 22, 2, 2.2, '#4a7a78', { y: 0.05 }); lod(k, 15.6, -24, 0);
-  // osada: domčeky rybárov, krčmička, sklad a lodenica
-  for (const [x, z, w, d, yaw, tint, floors] of [[-30, 20, 8, 7, 0, '#e8e0cc', 2], [-17, 22, 7, 7, 0.06, '#c8d8dc', 1], [-41, 12, 7, 7, 1.57, '#e4c8a8', 2], [16, 22, 9, 7, 0, '#d8e0d0', 2], [30, 21, 7, 7, -0.08, '#e8d4c0', 1], [42, 11, 7, 8, -1.57, '#c4d0d8', 2], [-13, 36, 8, 7, 1.57, '#e8dcc4', 1], [14, 37, 8, 7, -1.57, '#d0c8bc', 2]]) at(x, z, () => k.house(w, d, { floors, lit: 0.7, tint, roof: '#c8b8b0' }), yaw);
+  // osada: lodenica; domčeky rybárov sú v zones.json (homes)
   at(-38, -1, () => { for (const s of [1, -1]) for (let i = 0; i < 4; i++) { k.box('wood', s * 3.2, 0, -4 + i * 2.7, 0.25, 4, 0.25, TMAVE); k.solid(s * 3.2, -4 + i * 2.7, 0.25, 4); } k.at(0, 0, 0, 0, () => k.roofGable(6.6, 9.4, 2.4, 4, 'roof', '#b0a498')); k.at(0, 0.9, 0, 0, () => { k.add('wood', trup(6.6, 1.3, 1), 0, 0.5, 0, 0, 0, 0, '#c0a070'); for (const a of [-1.8, 1.8]) k.box('wood', 0, -0.9, a, 1.6, 0.5, 0.25, TMAVE); }); k.solidBox(0, 0, 1.3, 3.2, 1.4); });
   for (const [x, z, y] of [[-24, 6.4, 0.1], [-4, 4.6, -0.1], [27, 6, 0.2]]) sietky(k, x, z, y); for (const [x, z, y, c] of [[-6, 15.5, Math.PI, '#2a6a7a'], [6.5, 15.8, Math.PI, '#a8443a']]) k.at(0, breh(x, z), 0, 0, () => k.stall(x, z, y, c));
   for (const [x, z, n] of [[-20.5, 11.5, 4], [11.5, 6, 3], [36, 16, 3], [-34, 6, 3]]) at(x, z, () => { for (let i = 0; i < n; i++) (i % 2 ? k.crate(Math.cos(i * 2) * 0.9, Math.sin(i * 2) * 0.9, 0.7, 0, i) : k.barrel(Math.cos(i * 2) * 0.9, Math.sin(i * 2) * 0.9)); });
@@ -57,7 +59,7 @@ export function pristav(def) {
   const more = liquid(new THREE.PlaneGeometry(2600, 1420, 1, 1).rotateX(-Math.PI / 2), 'water'); more.position.set(0, HLADINA, -690); more.material.color.set('#12505e'); more.material.emissiveIntensity = 0.32; more.material.opacity = 0.93; more.receiveShadow = true;
   const luc = new THREE.Mesh(new THREE.ConeGeometry(5.5, 60, 24, 1, true).translate(0, -30, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vD; void main(){ vD=length(position)/60.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vD; void main(){ gl_FragColor=vec4(vec3(1.,.86,.55)*.34*pow(1.-clamp(vD,0.,1.),1.6),1.); }' })); luc.position.set(MAJAK[0], breh(MAJAK[0], MAJAK[1] - 2) + 16.6, MAJAK[1] - 2); luc.visible = false; luc.frustumCulled = false;
   const plamen = new THREE.Mesh(new THREE.SphereGeometry(0.6, 18, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.9) })); plamen.position.copy(luc.position); plamen.visible = false;
-  return { map, kit: k, meshes: [ground, more, trees(L), grass(G), luc, plamen, mountains({ seed: 44, r0: 330, height: 90, snow: 0.2, y: -30, more: true })], majak: [luc, plamen] };
+  return { map, kit: k, meshes: [ground, more, trees(mimoDomov(def, L, 1)), grass(mimoDomov(def, G)), luc, plamen, mountains({ seed: 44, r0: 330, height: 90, snow: 0.2, y: -30, more: true })], majak: [luc, plamen] };
 }
 
 /** Aréna pamäti: kruh piesku, tribúny a na nich spomienky tých, čo tu bojovali pred nami. */

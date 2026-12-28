@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
+import { domy } from './domy.mjs';
 
 // Dve nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet` alebo `… postup`.
 const part = process.argv[2]; if (!part) { const all = ['svet', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
@@ -48,6 +49,7 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
 } else {
+await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 66, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
 await check('odchod z karty uloží aj rozrobený postup', async () => {
   await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); odotia.bag.coins += 7; odotia.state = 'play'; }); const was = (await kept(p)).bag.coins; await hide(p, true); assert.equal((await kept(p)).bag.coins, was + 7); assert.equal(await p.evaluate(() => odotia.state), 'pause'); await hide(p, false); await p.evaluate(() => odotia.resume());
 });

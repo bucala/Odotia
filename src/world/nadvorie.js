@@ -1,3 +1,4 @@
+import { lozko } from './pribytky.js';
 import * as THREE from 'three';
 
 const W = Math.PI / 2, OAK = '#7a5a3a', DARK = '#5a4230', HAY = ['#c8a850', '#b8963e', '#d4b864'], GREEN = ['#3e5a2c', '#4c6a34', '#34502a'], RED = '#8a1a1e', CREAM = '#e4d6b8';
@@ -77,8 +78,8 @@ function trebuset(k, [x, z]) {
 }
 /** Pruhovaný rytiersky stan. */
 function stan(k, x, z, c) {
-  k.at(x, 0, z, 0, () => { const n = 14; for (let i = 0; i < n; i++) { const a = i * 6.2832 / n, l = 6.2832 / n, col = i % 2 ? CREAM : c, door = i === 0; k.add('flag', new THREE.CylinderGeometry(1.95, 2.1, 2.0, 2, 3, true, a, l), 0, 1.0, 0, 0, 0, 0, door ? '#2a2018' : col, { vary: 0.05 }); k.add('flag', new THREE.CylinderGeometry(0.06, 2.3, 1.7, 2, 4, true, a, l), 0, 2.82, 0, 0, 0, 0, col, { vary: 0.05 }); k.add('flag', new THREE.CylinderGeometry(2.3, 2.26, 0.26, 2, 1, true, a, l), 0, 1.87, 0, 0, 0, 0, i % 2 ? c : CREAM, { vary: 0.05 }); }
-    k.cyl('wood', 0, 3.5, 0, 0.05, 0.04, 0.9, DARK, 8); k.add('metal', new THREE.SphereGeometry(0.1, 10, 8), 0, 4.42, 0, 0, 0, 0, '#d8b050'); k.add('flag', new THREE.PlaneGeometry(0.9, 0.36, 4, 1).translate(0.45, 0, 0), 0, 4.15, 0, 0, 0.6, 0, c); for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.45; k.add('flag', new THREE.CylinderGeometry(0.012, 0.012, 2.2, 4), Math.sin(a) * 2.68, 0.95, Math.cos(a) * 2.68, -0.44 * Math.cos(a), 0, 0.44 * Math.sin(a), '#c8b890'); } k.solid(0, 0, 2.15, 3); });
+  k.at(x, 0, z, 0, () => { const n = 14; for (let i = 0; i < n; i++) { const a = i * 6.2832 / n, l = 6.2832 / n, col = i % 2 ? CREAM : c, door = i === 0 || i === n - 1; if (!door) k.add('flag', new THREE.CylinderGeometry(1.95, 2.1, 2.0, 2, 3, true, a, l), 0, 1.0, 0, 0, 0, 0, col, { vary: 0.05 }); k.add('flag', new THREE.CylinderGeometry(0.06, 2.3, 1.7, 2, 4, true, a, l), 0, 2.82, 0, 0, 0, 0, col, { vary: 0.05 }); k.add('flag', new THREE.CylinderGeometry(2.3, 2.26, 0.26, 2, 1, true, a, l), 0, 1.87, 0, 0, 0, 0, i % 2 ? c : CREAM, { vary: 0.05 }); }
+    k.cyl('wood', 0, 3.5, 0, 0.05, 0.04, 0.9, DARK, 8); k.add('metal', new THREE.SphereGeometry(0.1, 10, 8), 0, 4.42, 0, 0, 0, 0, '#d8b050'); k.add('flag', new THREE.PlaneGeometry(0.9, 0.36, 4, 1).translate(0.45, 0, 0), 0, 4.15, 0, 0, 0.6, 0, c); for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.45; k.add('flag', new THREE.CylinderGeometry(0.012, 0.012, 2.2, 4), Math.sin(a) * 2.68, 0.95, Math.cos(a) * 2.68, -0.44 * Math.cos(a), 0, 0.44 * Math.sin(a), '#c8b890'); } lozko(k, 2, x > 22 ? 1 : 2); });
 }
 /** Drevená pavlač pod hradbou s rebríkom. */
 function ochodza(k, x, z0, z1, side) {
@@ -92,10 +93,10 @@ const drevo = (k, x, z, ry) => k.at(x, 0, z, ry, () => { for (let y = 0; y < 4; 
 export function nadvorie(k, S, house) {
   const keep = k.r, B = STAVBY; let s = 77; k.r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   // predhradie: dva domy, vozy a tovar pred kontrolou
-  for (const [x, z, y] of B.domy) k.at(x, 0, z, y, () => k.house(10, 7, house)); voz(k, 18.5, 77, 0.5, 'seno'); voz(k, -21, 64.6, 1.9, 'sudy'); seno(k, 22.5, 78.4, 1.1); vrecia(k, -17.6, 64.2); drevo(k, 26.6, 66.8, 0.1); for (const [x, z] of [[-24.4, 66.2], [24.6, 80.4]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); } for (const e of [1, -1]) lampas(k, e * 5.6, 72, e > 0 ? 1 : 0);
+  voz(k, 18.5, 77, 0.5, 'seno'); voz(k, -21, 64.6, 1.9, 'sudy'); seno(k, 22.5, 78.4, 1.1); vrecia(k, -17.6, 64.2); drevo(k, 26.6, 66.8, 0.1); for (const [x, z] of [[-24.4, 66.2], [24.6, 80.4]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); } for (const e of [1, -1]) lampas(k, e * 5.6, 72, e > 0 ? 1 : 0);
   // dolné nádvorie
-  fontana(k, B.fontana, S); k.at(B.sypka[0], 0, B.sypka[1], W, () => { k.house(8.5, 7, { ...house, floors: 3 }); k.box('wood', 0, 6.6, 3.9, 0.18, 0.18, 1.9, DARK); k.add('metal', new THREE.TorusGeometry(0.16, 0.03, 6, 14), 0, 6.4, 4.7, 0, W, 0, '#4a4642'); k.add('flag', new THREE.CylinderGeometry(0.015, 0.015, 3.4, 5), 0, 4.65, 4.7, 0, 0, 0, '#c8b080'); k.crate(0, 4.7, 0.6, 2.4, 0.3); });
-  vrecia(k, -16.2, 25.4, 3); vrecia(k, -16.4, 26.4, 2); voz(k, -14.6, 31.6, 0.25, 'vrecia'); vyhna(k, B.vyhna, S); mastal(k, B.mastal, S); trebuset(k, B.trebuset); for (const [x, z, r, h] of B.veze) k.tower(x, z, r, h, { color: S, cone: 1.5 }); for (const [x, z, c] of B.stanky) k.stall(x, z, 0, c);
+  fontana(k, B.fontana, S); k.at(B.sypka[0], 0, B.sypka[1], W, () => { k.box('wood', 0, 6.6, 3.9, 0.18, 0.18, 1.9, DARK); k.add('metal', new THREE.TorusGeometry(0.16, 0.03, 6, 14), 0, 6.4, 4.7, 0, W, 0, '#4a4642'); k.add('flag', new THREE.CylinderGeometry(0.015, 0.015, 3.4, 5), 0, 4.65, 4.7, 0, 0, 0, '#c8b080'); k.crate(0, 4.7, 0.6, 2.4, 0.3); });
+  vrecia(k, -15.9, 32.9, 3); vrecia(k, -16.2, 24.2, 2); voz(k, -14.6, 31.6, 0.25, 'vrecia'); vyhna(k, B.vyhna, S); mastal(k, B.mastal, S); trebuset(k, B.trebuset); for (const [x, z, r, h] of B.veze) k.tower(x, z, r, h, { color: S, cone: 1.5 }); for (const [x, z, c] of B.stanky) k.stall(x, z, 0, c);
   ochodza(k, 42, 26, 36, 1); ochodza(k, -42, 20, 36, -1); for (const [x, z, p] of [[-10.5, 41.5, 1], [6.5, 23, 0], [-6.5, 23, 1], [-27.5, 22, 0], [28.5, 17.5, 1]]) lampas(k, x, z, p); lavica(k, -3.6, 33.8, 0.75); lavica(k, 3.6, 33.8, -0.75); lavica(k, 3.6, 26.2, 0.75 + W * 2); lavica(k, -3.6, 26.2, -0.75 + W * 2); stojan(k, -26.4, 42.6, 1.2); drevo(k, 29.4, 25.4, W); drevo(k, -34.2, 23.2, 0.3); voz(k, 32.6, 41.2, 2.4, 'sudy'); zahon(k, -12.4, 50.2, 2.6, 1.3, '#d04858'); zahon(k, 12.8, 50.2, 2.6, 1.3, '#d04858');
   for (const [x, z] of [[27, 31.4], [-25.8, 23.4], [36, 39.2]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); k.crate(x + 0.9, z + 0.2, 0.7, 0, 0.4); k.solidBox(x + 0.9, z + 0.2, 0.36, 0.36, 0.75); }
   // horné nádvorie je o 3 m vyššie

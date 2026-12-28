@@ -11,6 +11,7 @@ import { Arena } from './Arena.js';
 import { Nasledky } from './Nasledky.js';
 import { Pristav } from './Pristav.js';
 import { Hrbol } from './Hrbol.js';
+import { DomBosorky } from './DomBosorky.js';
 import { Prieskum } from './Prieskum.js';
 import { Ukazovatele } from './Ukazovatele.js';
 import { Znacky } from '../render/Znacky.js';
@@ -21,7 +22,7 @@ import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game)]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game)]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {

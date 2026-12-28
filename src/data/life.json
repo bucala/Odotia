@@ -1652,6 +1652,26 @@
   "dust": {
    "who": "pirri",
    "text": "A kompas je prach. Dúfam, že to za to stálo."
+  },
+  "dom": {
+   "zamok": {
+    "who": "pirri",
+    "text": "Kľučka na mňa práve zavrčala. Skúsime to neskôr."
+   },
+   "vstup": {
+    "who": "pirri",
+    "text": "Vonia to tu po žabách a po škorici. Neviem, čo z toho ma desí viac."
+   },
+   "list": [
+    {
+     "who": "list",
+     "text": "Milá Fatamorgana. Rád sa zíde, až keď bude po všetkom. Stolička po strážcovi lesa je stále prázdna. Foloktó."
+    },
+    {
+     "who": "pirri",
+     "text": "Strážca lesa. Toho predsa poznáme. A radšej by sme nepoznali."
+    }
+   ]
   }
  },
  "pirri": {

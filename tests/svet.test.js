@@ -8,6 +8,7 @@ import { DialogueSystem } from '../src/quests/Dialogue.js';
 import { PINT } from '../src/core/tab.js';
 import { BOG, ICE, POOLS, pathDist } from '../src/world/paths.js';
 import { readFileSync } from 'node:fs';
+import plany from '../src/data/mapa/plany.json' with { type: 'json' };
 import endings from '../src/data/endings.json' with { type: 'json' };
 
 const homes = ['mesto', 'hrad'].flatMap((z) => zones[z].homes.map((h) => ({ ...h, zone: z })));
@@ -21,6 +22,12 @@ test('do domov sa dá vojsť a zamknutá je desatina', () => {
 
 test('domy sa neprekrývajú', () => {
   for (const [i, a] of homes.entries()) for (const b of homes.slice(i + 1)) if (a.zone === b.zone) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 6, `${a.id} a ${b.id}`);
+});
+
+test('domy majú vnútro aj za hradbami a žiadny plný dom nestojí v dosahu hráča', () => {
+  for (const [z, n] of [['pristav', 8], ['les', 1], ['baziny', 2], ['mraz', 1]]) { const L = zones[z].homes; assert.equal(L.length, n, z); for (const h of L) assert.ok(!h.locked && h.name && h.rovno, h.id); for (const [i, a] of L.entries()) for (const b of L.slice(i + 1)) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 8, `${a.id} a ${b.id}`); }
+  for (const [z, L] of Object.entries(plany)) assert.deepEqual(L.filter((k) => k[7]), [], `${z}: dom bez vnútra (homes v zones.json, potom npm run mapa)`);
+  const b = zones.les.homes[0]; assert.equal(b.kuzlo, 'klony_porazene'); assert.deepEqual(b.pos, zones.les.witch.house); assert.match(life.witch.dom.list[0].text, /Foloktó\.$/);
 });
 
 test('obyvatelia stoja vo svojom dome a nikto nebýva za zámkom', () => {
