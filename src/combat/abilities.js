@@ -118,6 +118,19 @@ export const ABILITY_TYPES = {
     start(c, a, w, ctx) { if (a.telegraph) w.fx.telegraphLine(c.pos, c.yaw, a.range, a.radius, ctx.windup, a.color); },
     fire(c, a, w) { c.dash = { dir: dirOf(c.yaw), speed: a.speed, t: a.range / a.speed, ram: a, hit: new Set() }; w.fx.sound('swing', c.pos); },
   },
+  /** Skok na označené miesto: postava preletí oblúkom ponad prekážky a dopadom odhodí okolie. */
+  leap: {
+    start(c, a, w, ctx) { const p = (c.skokNa = (ctx.aim.target ?? c).pos.clone()); w.map.resolve(p, c.radius, c.team); w.map.ground(p); w.fx.telegraph(p, a.radius, ctx.windup + a.time, a.color); w.fx.sound('growl', c.pos); },
+    fire(c, a, w) {
+      const A = c.pos.clone(), B = c.skokNa, f = c.form; let t = 0; c.lockT = Math.max(c.lockT, a.time + 0.35);
+      w.spawnObject({ tick: (dt, o) => { if (!c.active || c.form !== f) { o.done = true; return; } t = Math.min(1, t + dt / a.time); c.pos.lerpVectors(A, B, t); c.pos.y = w.map.heightAt(c.pos.x, c.pos.z) + Math.sin(t * Math.PI) * a.height; if (t < 1) return; o.done = true; w.area(c, B, a.radius, a.damage, { knock: a.knock, color: a.color, a }); w.fx.smash(B.clone(), a.radius, a.color); w.fx.shake(0.45, B); w.fx.sound('smash', B); } });
+    },
+  },
+  /** Vejár striel dozadu a do strán. Čiary na zemi vopred ukážu, kade poletia; vpredu je bezpečne. */
+  vejar: {
+    start(c, a, w, ctx) { for (let i = 0; i < a.count; i++) w.fx.telegraphLine(c.pos, c.yaw + smer(a, i), a.range * 0.6, 0.45, ctx.windup, a.color); },
+    fire(c, a, w) { for (let i = 0; i < a.count; i++) { const d = dirOf(c.yaw + smer(a, i)), p = c.pos.clone().addScaledVector(d, c.radius + 0.5); p.y += 1.1; w.addProjectile(c, a, p, d); } w.fx.sound('hands', c.pos); },
+  },
   meteors: {
     start(c, a, w, ctx) { w.fx.rune(c.pos.clone(), 3, a.color, ctx.windup + 1.4, { spin: 2 }); },
     fire(c, a, w, ctx) {
@@ -174,6 +187,7 @@ export const ABILITY_TYPES = {
   },
 };
 
+const smer = (a, i) => Math.PI + (i - (a.count - 1) / 2) * a.spread * DEG;
 /** Miesta okolo cieľa: prvé priamo pod ním, ostatné do kruhu. */
 function spread(at, a, w) {
   return Array.from({ length: a.count }, (_, i) => { const p = at.clone(), g = (i / Math.max(1, a.count - 1)) * Math.PI * 2 + w.random(); if (i) { p.x += Math.cos(g) * a.spread * (0.5 + w.random() * 0.5); p.z += Math.sin(g) * a.spread * (0.5 + w.random() * 0.5); } return w.map.ground(p); });

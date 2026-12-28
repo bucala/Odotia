@@ -7,6 +7,7 @@ export { C, E };
 /** Stavba tela podľa druhu. Trup sú tri elipsoidy [šírka, výška, dĺžka, stred y], krk tri polomery, `lg` hrúbka holení, `arm` sila stehien a pliec. Miery sú pred zväčšením. */
 export const BUILD = {
   pes: { chest: [0.1, 0.142, 0.17, 0.65], belly: [0.086, 0.108, 0.24, 0.682], hips: [0.088, 0.112, 0.14, 0.675], neck: [0.118, 0.106, 0.08], back: 0.768, lg: 1.12, arm: 0.95 },
+  lev: { chest: [0.142, 0.178, 0.2, 0.638], belly: [0.118, 0.136, 0.26, 0.655], hips: [0.12, 0.14, 0.16, 0.655], neck: [0.15, 0.138, 0.112], back: 0.79, lg: 1.75, arm: 1.45 },
   kon: { chest: [0.122, 0.158, 0.2, 0.65], belly: [0.132, 0.15, 0.25, 0.645], hips: [0.122, 0.142, 0.17, 0.668], neck: [0.128, 0.09, 0.064], back: 0.775, lg: 0.98, arm: 1.1 },
   krava: { chest: [0.15, 0.172, 0.21, 0.64], belly: [0.182, 0.176, 0.28, 0.618], hips: [0.152, 0.142, 0.16, 0.67], neck: [0.13, 0.1, 0.076], back: 0.79, lg: 1.22, arm: 1.12, square: 1 },
   jelen: { chest: [0.096, 0.14, 0.18, 0.655], belly: [0.098, 0.118, 0.24, 0.668], hips: [0.092, 0.118, 0.145, 0.678], neck: [0.098, 0.068, 0.048], back: 0.768, lg: 0.8, arm: 0.88 },

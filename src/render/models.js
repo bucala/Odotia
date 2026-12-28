@@ -3,7 +3,7 @@ import { RigBuilder, Rig, loft, ball, box, tube, T } from './rig.js';
 import { hairGeometry, hairMaterial, skinGeometry, skinMaterial, surfaceZ } from './humans.js';
 import { CLOTH, HX, HY, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, WOOD, belt, bow, cape, clothes, club, coif, crown, fork, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, strap, surf, sword, tiara, dome, embroider, over } from './gear.js';
 import { crossbow, staff } from './zbrane.js';
-import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; export { antler } from './fauna.js';
+import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
 import { dragon } from './dragon.js';
 import { ballrok } from './ballrok.js';
@@ -148,7 +148,7 @@ const CATALOG = {
   gadin: (look) => hero('gadin', look), mussuh: (look) => hero('mussuh', look), belle: (look) => hero('belle', look),
   pirri,
   vlk: () => FAUNA.vlk(),
-  temny_vlk: () => FAUNA.temny_vlk(),
+  temny_vlk: () => FAUNA.temny_vlk(), cerveny_lev: lev,
   dragon,
   ballrok: () => ballrok(HUMAN_BONES),
   strazca: () => human('vargo', (b) => { const c = '#3c3438', o = { ...DARKSTEEL, rough: 0.5 }; clothes(b, { top: '#2c2226', topOpt: MAIL, pants: '#1a1416', boot: '#2a2428', bootOpt: DARKSTEEL, bootT: 0.003 }); plate(b, c, { opt: o, big: 1.34, trim: '#b0441c' }); skirt(b, '#3a1214', [[0.99, 0.186, 0.155], [0.4, 0.25, 0.225]], { folds: 7, jag: 0.35, open: 0.4 }); panel(b, '#4a1414', { z: 0.165, trim: '#b0441c', emblem: 1, jag: 0.25 }); belt(b, '#1c1214', { rx: 0.194, rz: 0.164, buckle: '#d0581c' }); cape(b, '#260e10', { width: 0.32, len: 1.35, tatter: 0.5 }); helmGreat(b, c, o, { trim: '#b0441c' }); horns(b, '#5a4434', 0.8); for (const s of [1, -1]) b.add(T(ball(0.012, 1.5, 0.5, 0.6, 10), s * 0.034, 1.69, 0.135), 'head', '#ff6a1c', { rough: 0.1, glow: 4, vary: 0 }); spear(b, { blade: '#c86a3a', wood: '#241a1c', tassel: '#7a1a12', glow: 0.5 }); }, { bare: false, hands: false }),
@@ -323,7 +323,7 @@ const POLE = new Set(['mussuh', 'ubrantal', 'bistusk', 'temnik', 'tmar', 'vesper
 const CHILD = new Set(['robko', 'chlapec', 'dievca', 'kubko', 'katka']);
 const GOBLIN = new Set(['fusal', 'quv', 'nolkin', 'tukta', 'ho']);
 const protos = new Map();
-const KIND = { peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
+const KIND = { peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', cerveny_lev: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
 /** look = { key, outfit, weapon }: prototypy hrdinov sa držia podľa kľúča výbavy, najviac osem naraz. */
 export function makeRig(model, look) {
   if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); const key = look ? `${model}|${look.key}` : model;

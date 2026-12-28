@@ -14,7 +14,7 @@ export function allLines() {
   walk(triggers); walk(quests); walk(secrets); walk(tajomstva); walk(dielna); walk(spolu); walk(dalej); walk(romance); walk(life); for (const t of life.tavern.say) add(life.tavern.npc, t);
   for (const z of Object.values(zones)) { for (const n of z.npcs) add(n.id, dialogues.idle[n.idle ?? n.id]); walk(z.props); for (const b of z.barriers ?? []) add('pirri', b.hint); }
   for (const s of quests.side) { for (const [who, text] of Object.entries(s.objective.lines ?? {})) add(who, text); for (const t of s.objective.warn ?? []) add('pirri', t); }
-  for (const [id, e] of Object.entries(enemies)) { const who = e.model === 'smilenus' ? 'smilenus' : id; for (const p of e.phases ?? []) add(who, p.bark); for (const a of Object.values(e.abilities)) add(who, a.bark); }
+  for (const [id, e] of Object.entries(enemies)) { const who = e.model === 'smilenus' ? 'smilenus' : id; for (const p of e.phases ?? []) add(who, p.bark); for (const l of [...(e.premena?.repliky ?? []), ...(e.premena?.spat ?? [])]) add(l.who, l.text); for (const a of Object.values(e.abilities)) add(who, a.bark); }
   for (const s of shadow.sightings) add('sepot', s.text); for (const v of shadow.voices) add(v.who, v.text); for (const l of shadow.lost) add('tmar', l.text);
   return out;
 }
