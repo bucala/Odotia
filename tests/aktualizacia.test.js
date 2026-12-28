@@ -9,7 +9,7 @@ import { Cloud } from '../src/core/cloud.js';
 
 const main = data.quests.main, ids = main.map((q) => q.id), stav = JSON.parse(readFileSync(new URL('./stav.json', import.meta.url)));
 const box = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
-const at = (id, o = {}) => { const i = ids.indexOf(id); return { v: 2, hero: 'belle', zone: main[i].zone, step: i, quest: id, done: ids.slice(0, i), side: {}, prog: { level: 5, xp: 1, need: 200, points: 0, up: {} }, flags: { vargo_zije: true }, bag: { seed: 5, coins: 40, picks: 2 }, life: { kon: 1 }, level: 5, ...o }; };
+const V = data.zmeny.verzia, at = (id, o = {}) => { const i = ids.indexOf(id); return { v: V, hero: 'belle', zone: main[i].zone, step: i, quest: id, done: ids.slice(0, i), side: {}, prog: { level: 5, xp: 1, need: 200, points: 0, up: {} }, flags: { vargo_zije: true }, bag: { seed: 5, coins: 40, picks: 2 }, life: { kon: 1 }, level: 5, ...o }; };
 /** Tá istá hra po vymyslenej aktualizácii. */
 const next = ({ drop = [], add, zmeny = {}, side, zones } = {}) => { const list = main.filter((q) => !drop.includes(q.id)); if (add) list.splice(add[0], 0, add[1]); return { characters: data.characters, upgrades: data.upgrades, zones: zones ?? data.zones, quests: { main: list, side: side ?? data.quests.side }, zmeny: { verzia: 3, ulohy: {}, vedlajsie: {}, oblasti: {}, ...zmeny } }; };
 
@@ -43,14 +43,14 @@ test('po dohranom príbehu sa pokračuje stavom pred finále alebo novou kapitol
 });
 
 test('postup z novšej verzie stará stránka neotvorí, neprepíše ani neodošle', async () => {
-  assert.deepEqual(transfer(at('m12', { v: 3 }), data), { newer: true }); const known = { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: ids, version: 2, transfer: (s) => transfer(s, data) };
-  const N = new Saves(box(), { ...known, version: 3 }); N.write(at('m12', { v: 3, quest: 'buduca' })); const S = new Saves(box(), known); assert.match(S.parse(N.code()).error, /novšej verzie/);
+  assert.deepEqual(transfer(at('m12', { v: V + 1 }), data), { newer: true }); const known = { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: ids, version: V, transfer: (s) => transfer(s, data) };
+  const N = new Saves(box(), { ...known, version: V + 1 }); N.write(at('m12', { v: V + 1, quest: 'buduca' })); const S = new Saves(box(), known); assert.match(S.parse(N.code()).error, /novšej verzie/);
   let sent = 0; const C = new Cloud({ clientId: 'x', file: 'o.json' }, S, { location: { protocol: 'https:', hash: '' }, sessionStorage: box(), fetch: async (u, o) => { if (o.method) sent++; return { ok: true, status: 200, json: async () => (String(u).includes('alt=media') ? N.upload : { files: [{ id: 'f' }] }) }; } }); C.token = 't'; C.until = Date.now() + 1e6;
   await assert.rejects(C.sync(), /novšej verzie/); assert.equal(sent, 0); assert.equal(S.list.length, 1); assert.ok(C.dirty);
 });
 
 test('postup zo staršej verzie prejde importom aj z Disku, hoci úloha už neexistuje', () => {
-  const D = next({ drop: ['m12'] }), known = { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: D.quests.main.map((q) => q.id), version: 3, transfer: (s) => transfer(s, D) }, A = new Saves(box(), { ...known, version: 2 }), B = new Saves(box(), known); A.rename(A.active.id, 'Ema'); A.write(at('m12'));
+  const D = next({ drop: ['m12'] }), known = { heroes: data.PLAYABLE, zones: Object.keys(data.zones), quests: D.quests.main.map((q) => q.id), version: V + 1, transfer: (s) => transfer(s, D) }, A = new Saves(box(), { ...known, version: V }), B = new Saves(box(), known); A.rename(A.active.id, 'Ema'); A.write(at('m12'));
   assert.equal(B.parse(A.code()).player.save.quest, ids[ids.indexOf('m12') + 1]); B.merge(A.upload); assert.equal(transfer(B.list.find((p) => p.name === 'Ema').save, D).save.quest, ids[ids.indexOf('m12') + 1]);
 });
 

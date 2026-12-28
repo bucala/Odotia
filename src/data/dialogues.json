@@ -296,6 +296,26 @@
     {"who": "ynudu", "text": "Vraj sedia hore na kostolnej veži. Na moje pískanie sa ani neotočia. Keby ich tak niečo poriadne vyplašilo, prileteli by samy."},
     {"who": "pirri", "text": "Niečo hlasné, vysoko nad mestom. Myslíme na to isté? Ja áno. A budem si držať uši."}
   ],
+  "n_hviezdar": [
+    {"who": "vendelin", "text": "Už cítim aj uši, tak som si spomenul. Keď som sem padal, všade lietali listy. Samé hviezdy a čmáranice."},
+    {"who": "pirri", "text": "Čmáranice v snehu? To znie ako moja robota."},
+    {"who": "vendelin", "text": "Býval tu učeň dvorného hvezdára. Sám, v najväčšej zime. Niečo tu strážil. Tri jeho listy sú ešte niekde pod snehom."}
+  ],
+  "n_hviezdar_done": [
+    {"who": "vendelin", "text": "Ukáž. Píše o kameňoch, ktoré sa budia v tom poradí, v akom vychádzajú hviezdy."},
+    {"who": "vendelin", "text": "Jeleň beží vždy tesne pred vlkom. A had sa nikdy nedotkne člna."},
+    {"who": "pirri", "text": "A ďalej? Veď je to polovica básničky."},
+    {"who": "vendelin", "text": "Druhú polovicu vraj odniesli do mesta. Skús študenta Filipa. Ten číta aj to, čo sa nesmie."}
+  ],
+  "n_dejiny": [
+    {"who": "filip", "text": "Učeň dvorného hvezdára? O tom sa nás na skúške nepýtajú. Smilenus ho dal z dejín vymazať."},
+    {"who": "filip", "text": "Stráž vytrhla z učebnice tri strany a hodila ich do ulice. Ak ich nájdeš, prečítam ti ich. Potichu."}
+  ],
+  "n_dejiny_done": [
+    {"who": "filip", "text": "Tu to je. Had ide až za vlkom. A koruna vychádza posledná, keď už všetci spia."},
+    {"who": "pirri", "text": "Vlk, čln, koruna, had a jeleň. Päť hviezd a ani jedna ryba."},
+    {"who": "filip", "text": "Kruh kameňov stojí v Mrazivom kraji, na východ od Spiaceho jazera. Učeň napísal, že kto ich zobudí správne, tomu sa otvorí obloha. Pod zemou."}
+  ],
   "ynudu_dakuje": [
     {"if": "!zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže to dunenie bolo od vás. Hrášok mi od radosti skoro spadol z pleca."},
     {"if": "zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},

@@ -133,11 +133,22 @@
       {"kind": "whisper", "tag": "sepoty", "pos": [17, 38], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Princezná vás opustila. Prečo by ste na ňu mali čakať?"}]},
       {"kind": "bell", "tag": "zvony", "pos": [-8, 2], "label": "Rozozvučať zvon"},
       {"kind": "bell", "tag": "zvony", "pos": [44, -14], "label": "Rozozvučať zvon"},
-      {"kind": "bell", "tag": "zvony", "pos": [-42, -14], "label": "Rozozvučať zvon"}
+      {"kind": "bell", "tag": "zvony", "pos": [-42, -14], "label": "Rozozvučať zvon"},
+      {"kind": "letter", "tag": "listy_dejin", "label": "Zdvihnúť vytrhnutú stranu", "pos": [-29, -21]},
+      {"kind": "letter", "tag": "listy_dejin", "label": "Zdvihnúť vytrhnutú stranu", "pos": [31, 14]},
+      {"kind": "letter", "tag": "listy_dejin", "label": "Zdvihnúť vytrhnutú stranu", "pos": [5, 51]}
+    ],
+    "taj": [
+      {"kind": "nakova", "id": "nakova", "pos": [-47, -50.5], "yaw": 40},
+      {"kind": "tabula", "id": "kral", "pos": [-43.6, -51.4], "yaw": 0},
+      {"kind": "znacka", "id": "rano", "n": 2, "pos": [58.6, 14.5], "yaw": 270},
+      {"kind": "znacka", "id": "poludnie", "n": 5, "pos": [21, 62], "yaw": 180},
+      {"kind": "znacka", "id": "vecer", "n": 3, "pos": [-58.6, 17], "yaw": 90}
     ],
     "portals": [
       {"id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "t_odveta"},
-      {"id": "chodba_hrad", "to": "hrad", "pos": [-45, -30], "label": "Vojsť do tajnej chodby na hrad", "after": "h_listy", "back": true, "arrive": [-39, -60, 90]}
+      {"id": "chodba_hrad", "to": "hrad", "pos": [-45, -30], "label": "Vojsť do tajnej chodby na hrad", "after": "h_listy", "back": true, "arrive": [-39, -60, 90]},
+      {"id": "do_vyhne", "to": "vyhna", "pos": [-50.6, -54.5], "yaw": 30, "label": "Vojsť do Vyhne prvého kráľa", "back": true, "flag": "taj_vyhna"}
     ],
     "groups": {
       "kat": [["vojak", -24.6, -46], ["vojak", -20, -48.4], ["straz", -22, -49], ["vojak", -24.6, -43.4]],
@@ -216,6 +227,9 @@
       {"kind": "cradle", "tag": "koliska", "label": "Vziať kus kolísky", "pos": [47.5, 28], "wild": true, "part": 1},
       {"kind": "cradle", "tag": "koliska", "label": "Vziať kus kolísky", "pos": [67.5, -23.6], "wild": true, "part": 2},
       {"kind": "millwheel", "tag": "koleso", "label": "Roztočiť mlynské koleso", "pos": [77.2, 9.3], "clear": "mlyn", "wild": true}
+    ],
+    "taj": [
+      {"kind": "tabula", "id": "pribeh", "pos": [33, 24], "yaw": 200}
     ],
     "portals": [
       {"id": "do_hradu", "to": "hrad", "pos": [12, -92], "label": "Vystúpiť k hradu", "after": "l_cesta"},
@@ -570,8 +584,16 @@
       {"kind": "whisper", "tag": "pramene", "pos": [28, 30], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Les na teba zabudol, strážca. Oheň si ťa pamätá."}]},
       {"kind": "whisper", "tag": "pramene", "pos": [38, -10], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Pi. V každom dúšku je niekto, kto ťa má rád."}]}
     ],
+    "taj": [
+      {"kind": "socha", "id": "mniska", "pos": [52.4, -53.6]},
+      {"kind": "socha", "id": "rybar", "pos": [59.6, -53.6]},
+      {"kind": "socha", "id": "kral", "pos": [59.6, -46.4]},
+      {"kind": "socha", "id": "vojak", "pos": [52.4, -46.4]},
+      {"kind": "tabula", "id": "strazia", "pos": [56, -42.6], "yaw": 0}
+    ],
     "portals": [
-      {"id": "spat_les_b", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [56, 57, 220]}
+      {"id": "spat_les_b", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [56, 57, 220]},
+      {"id": "do_kaplnky", "to": "kaplnka", "pos": [56, -50], "label": "Zostúpiť do utopenej kaplnky", "back": true, "flag": "taj_kaplnka"}
     ],
     "groups": {
       "bazo": [["bazo", 0, -45], ["ropusiak", -7, -38], ["ropusiak", 7, -38], ["bahniak", 0, -32]],
@@ -616,10 +638,21 @@
       {"kind": "brazier", "tag": "ohniska", "label": "Zapáliť ohnisko", "pos": [53, 42]},
       {"kind": "echo", "tag": "ozveny", "pos": [-40, 24], "label": "Zohriať ozvenu v dlani", "say": [{"who": "smilenus", "text": "Alwin sa mi smial? Pred celým dvorom?"}]},
       {"kind": "echo", "tag": "ozveny", "pos": [38, 24], "label": "Zohriať ozvenu v dlani", "say": [{"who": "hrungar", "text": "Vezmú mi horu. Povedal to hlas."}]},
-      {"kind": "echo", "tag": "ozveny", "pos": [50, -12], "label": "Zohriať ozvenu v dlani", "say": [{"who": "sepot", "text": "Nie som nikto, chlapče. Volaj ma Tmar."}]}
+      {"kind": "echo", "tag": "ozveny", "pos": [50, -12], "label": "Zohriať ozvenu v dlani", "say": [{"who": "sepot", "text": "Nie som nikto, chlapče. Volaj ma Tmar."}]},
+      {"kind": "letter", "tag": "listy_hviezd", "label": "Vyhrabať list spod snehu", "pos": [-38, -6]},
+      {"kind": "letter", "tag": "listy_hviezd", "label": "Vyhrabať list spod snehu", "pos": [30, -42]},
+      {"kind": "letter", "tag": "listy_hviezd", "label": "Vyhrabať list spod snehu", "pos": [58, 24]}
+    ],
+    "taj": [
+      {"kind": "kamen", "id": "vlk", "pos": [65.95, 12.04], "yaw": 216},
+      {"kind": "kamen", "id": "cln", "pos": [67.75, 6.45], "yaw": 288},
+      {"kind": "kamen", "id": "koruna", "pos": [62.99, 3.0], "yaw": 0},
+      {"kind": "kamen", "id": "had", "pos": [58.24, 6.46], "yaw": 72},
+      {"kind": "kamen", "id": "jelen", "pos": [60.07, 12.05], "yaw": 144}
     ],
     "portals": [
-      {"id": "spat_les_m", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [-79, 2, 90]}
+      {"id": "spat_les_m", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [-79, 2, 90]},
+      {"id": "do_hviezd", "to": "hviezdy", "pos": [63, 8], "label": "Zostúpiť medzi hviezdy", "back": true, "flag": "taj_hviezdy"}
     ],
     "groups": {
       "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]]
@@ -709,6 +742,48 @@
     "props": [],
     "portals": [],
     "groups": {},
+    "ambient": []
+  },
+  "hviezdy": {
+    "name": "Hviezdna komora",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"r": 13},
+    "spawn": [0, 9.4, 180],
+    "environment": "stars",
+    "areas": {"vnutri": {"name": "Hviezdna komora", "pos": [0, 0], "r": 40}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_hviezdy", "to": "mraz", "pos": [0, 11.600000000000001], "label": "Vrátiť sa do snehu", "back": true, "arrive": [63, 16, 0]}],
+    "groups": {"straz_hviezdy": [["tien", -5, -1], ["tien", 5, -1], ["tien", -3, -6], ["tien", 3, -6], ["prizrak", 0, -3]]},
+    "ambient": []
+  },
+  "kaplnka": {
+    "name": "Utopená kaplnka",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"x": 7.6, "z": 14.5},
+    "spawn": [0, 11.5, 180],
+    "environment": "deep",
+    "areas": {"vnutri": {"name": "Utopená kaplnka", "pos": [0, 0], "r": 40}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_kaplnka", "to": "baziny", "pos": [0, 13.7], "label": "Vyplávať do bažín", "back": true, "arrive": [56, -40, 0]}],
+    "groups": {"straz_kaplnka": [["prizrak", -3, 0], ["prizrak", 3, 0], ["bahniak", -3, -6], ["bahniak", 3, -6]]},
+    "ambient": []
+  },
+  "vyhna": {
+    "name": "Vyhňa prvého kráľa",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"x": 10.2, "z": 13.5},
+    "spawn": [0, 10.6, 180],
+    "environment": "forge",
+    "areas": {"vnutri": {"name": "Vyhňa prvého kráľa", "pos": [0, 0], "r": 40}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_vyhna", "to": "mesto", "pos": [0, 12.8], "label": "Vrátiť sa do mesta", "back": true, "arrive": [-47, -46, 40]}],
+    "groups": {"straz_vyhna": [["padly", -4, -2], ["padly", 4, -2], ["temnik", 0, -5]]},
     "ambient": []
   }
 }

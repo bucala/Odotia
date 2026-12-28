@@ -87,6 +87,7 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presný zoznam je v `src/data/zones.json`:
 * **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
 * **Pivnica Katovho domu** (`pivnica`), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
+* **Hviezdna komora** (`hviezdy`), **Utopená kaplnka** (`kaplnka`), **Vyhňa prvého kráľa** (`vyhna`): supertajné miesta za hádankami (`src/data/tajomstva.json`). Riešenia hráčom nikde v hre ani v README neprezrádzaj.
 * **Sieň šepotu** (`ticho`): súboj s Tmarom. **Kráľovská svadba** (`svadba`): záver príbehu.
 
 ---

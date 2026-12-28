@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh a popri ňom je 19 vedľajších. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
+Hlavný príbeh má 50 úloh a popri ňom je 21 vedľajších. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
 
 ## Prvé rozhodnutie
 
@@ -113,7 +113,7 @@ flowchart LR
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (15 úloh a 4 vedľajšie)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh a 5 vedľajších)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
@@ -178,7 +178,7 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 </details>
 
 <details name="zona">
-<summary><b>Mrazivý kraj</b> (2 úlohy a 2 vedľajšie)</summary>
+<summary><b>Mrazivý kraj</b> (2 úlohy a 3 vedľajšie)</summary>
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
@@ -325,6 +325,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * V lese stojí náhrobok, ktorý sa oplatí prečítať.
 * Skús v úvodnej ponuke viackrát ťuknúť na Pirri.
 * Za bránou z kostí čaká Ohnivý Ballrok. Súboj s ním sa nedá vyhrať a zhorí pri ňom celá výbava, mince aj šperháky. Príbeh, úroveň a vylepšenia ostanú.
+* Vo svete sú tri supertajné hádanky: kruh kameňov, štyri sochy a nákova bez kováča. Mapa ich neukáže. Za každou je miesto so strážcami a darom pre tvojho hrdinu: zbraň, odev alebo kúzlo namiesto super útoku. Naučené kúzlo nezhorí ani pri Ballrokovi.
 
 </details>
 
@@ -542,6 +543,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
+* **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 

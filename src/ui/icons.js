@@ -3,6 +3,7 @@ const c = (col, s) => s.replace('<svg ', `<svg style="color:${col}" `);
 const B = '#a9d4ff', F = '#ffa25e', G = '#9be8b0', Y = '#ffdf96', V = '#bcc4ff';
 export const ICONS = {
   thrust: c(B, p('M3 21l4-4M5 15l4 4M8 16L20 4M20 4l-1 5M20 4l-5 1M8 16l-1-1L18.5 4.5M8 16l1 1L19.500 5.500')),
+  hammer: c(F, p('M4 21l9-10M11 5l7 6-3 3.500L8 8.500zM16 9l4-4M3 5l2 1M5 1l1 3M21 14l-2-1M20 18l-2-2M9 2v2')),
   cleave: c(B, p('M12 2l2 3v9h-4V5zM8 14h8M12 14v5M10.500 19h3M3 20c3-1 4-3 4-3M21 20c-3-1-4-3-4-3M2 12c2 0 3 1 3 1M22 12c-2 0-3 1-3 1')),
   swordthrow: c(B, p('M7 17L16 8l1.500-3.500L14 6l-9 9M4 14l6 6M5 19l2-2M20 9a9 9 0 0 1-8 12M12 21l2.500-2M12 21l1.500 2')),
   speed: c(B, p('M13 2L5 13h6l-2 9 10-13h-7zM2 7h4M1 11h3M2 17h3')),

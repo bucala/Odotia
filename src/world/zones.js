@@ -1,6 +1,7 @@
 import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
+import { hviezdy, kaplnka, vyhna } from './taje.js';
 import { nadvorie } from './nadvorie.js';
 import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from './kit.js';
 import { castleWings, gardenPath } from './castle.js';
@@ -187,9 +188,9 @@ function podsvetie(def) {
   const dome = new THREE.SphereGeometry(1, 80, 44, 0, TAU, 0, 1.75), p = dome.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = 0.72 + fbm(x * 3.2 + 40, z * 3.2 + y * 3 + 40, 5) * 0.6; p.setXYZ(i, x * 74 * q, y * 48 * q - 6, z * 118 * q); } dome.computeVertexNormals(); { const n = dome.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); dome.index.array.reverse(); } k.add('basalt', dome, 0, 0, 0, 0, 0, 0, '#a08a98', { vary: 0 });
   for (let i = 0; i < 130; i++) { const a = r() * TAU, d = 26 + r() * 24, x = Math.cos(a) * d, z = -4 + Math.sin(a) * d * 1.9, up = r() < 0.5, h = 5 + r() * 15; if (def.bounds.walk.some((q) => q.c && Math.hypot(x - q.c[0], z - q.c[1]) < q.r + 4) || Math.abs(x) < 8 || (x < -16 && x > -48 && Math.abs(z - 8) < 9)) continue; const g = new THREE.ConeGeometry(0.8 + r() * 2.2, h, 9, 5), P = g.attributes.position; for (let j = 0; j < P.count; j++) { P.setX(j, P.getX(j) + (noise(P.getY(j) + i * 7, j) - 0.5) * 0.6); } g.computeVertexNormals(); k.add('basalt', g, x, up ? h / 2 - 8 : 27 - h / 2, z, up ? 0 : Math.PI, 0, 0, G); }
   for (let i = 0; i < 44; i++) { const a = r() * TAU, c = r() < 0.5 ? def.bounds.walk[2] : def.bounds.walk[4], x = c.c[0] + Math.cos(a) * (c.r - 0.3), z = c.c[1] + Math.sin(a) * (c.r - 0.3); if (Math.abs(x) < 6 || (x < -15 && Math.abs(z - 8) < 6)) continue; for (let j = 0; j < 3; j++) k.add('glow', new THREE.ConeGeometry(0.16 + r() * 0.14, 0.9 + r() * 1.5, 5), x + (r() - 0.5) * 0.9, 0.4, z + (r() - 0.5) * 0.9, (r() - 0.5) * 0.9, 0, (r() - 0.5) * 0.9, c === def.bounds.walk[2] ? '#7a30c8' : '#c83c18'); }
-  gateOfDoom(k);
+  const doom = gateOfDoom(k);
   const lava = liquid(new THREE.PlaneGeometry(260, 300, 1, 1).rotateX(-Math.PI / 2), 'lava'); lava.position.y = -7;
-  return { map, kit: k, meshes: [lava], embers: '#ff7a30' };
+  return { map, kit: k, meshes: [lava, ...doom], embers: '#ff7a30' };
 }
 
 /** Kamenná terasa z obálky hry: pozadie hlavného menu. */
@@ -205,6 +206,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene, 9000); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else for (const q of o.userData.tile ?? [o.geometry]) q?.dispose(); }); } }; return z; }
 export { material };

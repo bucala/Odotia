@@ -497,6 +497,14 @@
   }
  },
  "wait": {
+  "n_hviezdar": {
+   "who": "vendelin",
+   "text": "Listy sú pod snehom. Hľadaj tam, kde fúka najmenej."
+  },
+  "n_dejiny": {
+   "who": "filip",
+   "text": "Tri strany. Papier letí za vetrom a zachytí sa pri stenách."
+  },
   "bohus": {
    "who": "bohus",
    "text": "Ešte ti niečo chýba. Skús to doriešiť, pena počká."

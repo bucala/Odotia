@@ -67,7 +67,7 @@ test('Bažov spor sa dá skončiť bojom aj mincami', () => {
 });
 
 test('vedľajšie úlohy nových krajov sa dajú splniť', () => {
-  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); for (let i = 0; i < (o.count ?? 1); i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit(o.tag ? 'prop:used' : 'flag:set', { prop: { tag: o.tag }, flag: o.flag }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
+  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); if (s.needs) q.side[s.needs] = { state: 'done', n: 0 }; assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); for (let i = 0; i < (o.count ?? 1); i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit(o.tag ? 'prop:used' : 'flag:set', { prop: { tag: o.tag }, flag: o.flag }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
 });
 
 test('Yetoslav je pokojný, kým ho niekto nepodpichne, a potom naháňa dlho', () => {

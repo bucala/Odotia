@@ -8,8 +8,8 @@ export class Bag {
   constructor(items, zones, hero, saved) {
     this.cfg = items; this.zones = zones; this.hero = hero; const all = Object.keys(items.list).filter((id) => items.list[id].hero === hero), first = (slot) => all.find((id) => items.list[id].slot === slot && items.list[id].tier === 0);
     this.all = all; this.seed = saved?.seed ?? Math.floor(Math.random() * 1e9); this.coins = saved?.coins ?? items.start.coins; this.picks = saved?.picks ?? items.start.picks; this.done = saved?.done ?? {};
-    this.on = { weapon: first('weapon'), outfit: first('outfit') }; for (const s in this.on) if (this.valid(saved?.on?.[s], s)) this.on[s] = saved.on[s];
-    this.items = [...new Set([...Object.values(this.on), first('weapon'), first('outfit'), ...(saved?.items ?? []).filter((id) => all.includes(id))])]; this.chests = this.layout();
+    this.on = { weapon: first('weapon'), outfit: first('outfit'), spell: first('spell') }; for (const s in this.on) if (this.valid(saved?.on?.[s], s)) this.on[s] = saved.on[s];
+    this.items = [...new Set([...Object.values(this.on), first('weapon'), first('outfit'), first('spell'), ...(saved?.items ?? []).filter((id) => all.includes(id))])]; this.chests = this.layout();
   }
   valid(id, slot) { return this.all.includes(id) && this.cfg.list[id].slot === slot; }
   get(id) { return this.cfg.list[id]; }
@@ -28,15 +28,15 @@ export class Bag {
   add(id) { if (!this.items.includes(id)) this.items.push(id); }
   equip(id) { const it = this.get(id); if (!it || !this.items.includes(id) || !this.valid(id, it.slot)) return false; this.on[it.slot] = id; return true; }
   buyPick() { const p = this.cfg.shop.pick; if (this.coins < p) return false; this.coins -= p; this.picks++; return true; }
-  /** Všetko zhorí: ostane len základná výbava a prázdny mešec. Otvorené truhlice ostanú otvorené. Vráti zoznam strát. */
-  burn() { const base = ['weapon', 'outfit'].map((s) => this.all.find((id) => this.cfg.list[id].slot === s && this.cfg.list[id].tier === 0)), lost = { items: this.items.filter((id) => !base.includes(id)), coins: this.coins, picks: this.picks }; this.items = [...base]; this.on = { weapon: base[0], outfit: base[1] }; this.coins = 0; this.picks = 0; return lost; }
+  /** Všetko zhorí: ostane len základná výbava, naučené kúzla a prázdny mešec. Otvorené truhlice ostanú otvorené. Vráti zoznam strát. */
+  burn() { const base = this.all.filter((id) => this.cfg.list[id].tier === 0 || this.cfg.list[id].slot === 'spell' && this.items.includes(id)), at = (s) => base.find((id) => this.cfg.list[id].slot === s), lost = { items: this.items.filter((id) => !base.includes(id)), coins: this.coins, picks: this.picks }; this.items = [...base]; this.on = { ...this.on, weapon: at('weapon'), outfit: at('outfit') }; this.coins = 0; this.picks = 0; return lost; }
   /** Súčin bonusov z nasadenej výbavy. */
   mod(stat) { return Object.values(this.on).reduce((v, id) => v * (this.get(id).mods[stat] ?? 1), 1); }
   /** Silnejšia zbraň berie viac many. */
   get cost() { return 1 + this.get(this.on.weapon).tier * 0.06; }
   /** Holubia zbroj vie hrdinu uniesť. */
   get wings() { return this.on.outfit.endsWith('_holubia'); }
-  get abilities() { return this.get(this.on.weapon).abilities ?? {}; }
+  get abilities() { return { ...this.get(this.on.weapon).abilities, ...this.get(this.on.spell).abilities }; }
   get look() { return { weapon: this.on.weapon, outfit: this.on.outfit }; }
   drop(def, r = Math.random) { const d = this.cfg.drops, n = def.boss ? d.boss : def.elite ? d.elite : def.xp < 10 ? (r() < 0.4 ? 1 : 0) : between(d.coins, r); this.coins += n; return n; }
   save() { return { seed: this.seed, coins: this.coins, picks: this.picks, items: this.items, on: this.on, done: this.done }; }
