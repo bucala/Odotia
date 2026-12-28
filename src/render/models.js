@@ -5,6 +5,7 @@ import { CLOTH, HX, HY, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL,
 import { crossbow, staff } from './zbrane.js';
 import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
+import { CARODEJNICI } from './carodejnici.js';
 import { dragon } from './dragon.js';
 import { ballrok } from './ballrok.js';
 import { mudman, toad, yeti } from './creatures.js';
@@ -19,7 +20,7 @@ const HUMAN_BONES = [
   ['skF', 'hips', 0, 0.96, 0.08], ['skB', 'hips', 0, 0.96, -0.08], ['skL', 'hips', 0.1, 0.96, 0], ['skR', 'hips', -0.1, 0.96, 0], ['rod', 'handL', 0.212, 0.832, 0.004],
 ];
 /** Človek: `id` určuje tvar tela a tváre (tools/bake_humans.py), `fn` ho oblečie. */
-const human = (id, fn, head = {}) => {
+export const human = (id, fn, head = {}) => {
   const b = new RigBuilder(HUMAN_BONES); b.id = id; const { skin = 'm', tint, hands = true, bare = true, skinOpt, makeup, mask, fat = 0, ...h } = head, part = mask && 'head';
   fn(b); if (bare || hands) b.extra.push({ geometry: skinGeometry(id, b.bones, { hands, head: bare, makeup, beard: h.beard }), material: () => skinMaterial(skin, tint, h.beard ? { stub: h.beard.color ?? h.hair, ...skinOpt } : skinOpt), part }); if (bare) b.extra.push({ geometry: hairGeometry(id, b.bones, h), material: hairMaterial, part }); const p = b.build(); return fat ? fatten(p, fat) : p;
 };
@@ -72,7 +73,7 @@ const soldier = (b, { cloth = '#7a1e1c', steel = '#8b909a', hat = 'kettle' } = {
   b.both((s, L) => { for (let i = 1; i >= 0; i--) b.add(T(dome(0.09 - i * 0.004, 0.062, { sz: 1.1 }), s * (0.212 + i * 0.022), 1.442 - i * 0.042, 0, 0, 0, -s * (0.6 + i * 0.25)), i ? 'arm' + L : 'clav' + L, steel, DARKSTEEL); b.add(loft([[0.93, 0.047, 0.045, s * 0.236, 0.006], [1.05, 0.056, 0.055, s * 0.231], [1.09, 0.059, 0.058, s * 0.23]], 18, { capTop: false, capBottom: false }), 'fore' + L, '#4a3322', LEATHER); b.add(T(dome(0.058, 0.036, { ridge: 0.008 }), s * 0.105, 0.51, 0.05, Math.PI / 2), 'shin' + L, steel, DARKSTEEL); }); gloves(b, '#46301f');
   if (hat === 'none') scarf(b, cloth, { r: 0.105, n: 2, y: 1.468, thick: 0.03 }); else if (hat === 'kettle') { coif(b, '#8d929b'); helmKettle(b, steel); } else { mantle(b, hat, { r: 0.23, y0: 1.32, jag: 0.12 }); hoodUp(b, hat); }
 };
-const villager = (b, { top, bottom, female, apron, big = 0, hat, cloak, robeC, vest, trim }) => {
+export const villager = (b, { top, bottom, female, apron, big = 0, hat, cloak, robeC, vest, trim }) => {
   clothes(b, { top, pants: bottom, boot: '#46301f', cuff: '#573c28', puff: 0.018, slack: 0.012 });
   if (female || robeC) { gown(b, robeC ?? bottom, { r: 0.28, trim: trim ?? '#8a7450' }); if (vest) overTorso(b, 0.018, vest, LEATHER, { y0: 0.95, y1: 1.36 }); for (let i = 0; i < 9; i++) for (const s of [1, -1]) embroider(b, [[-s * 0.014, 1.0 + i * 0.034], [s * 0.014, 1.034 + i * 0.034]], 0.0025, '#d8ccb0', CLOTH); }
   else { skirt(b, top, [[1.0, 0.16, 0.13], [0.72, 0.195, 0.17]], { folds: 7, jag: 0.03 }); if (vest) { overTorso(b, 0.02, vest, LEATHER, { y0: 0.95, y1: 1.45 }); skirt(b, vest, [[1.0, 0.168, 0.138], [0.8, 0.196, 0.168]], { opt: LEATHER, folds: 5, depth: 0.03, open: 0.35 }); } }
@@ -322,8 +323,9 @@ const BLADE = { gadin: 1.2, morvan: 1.3, vojak: 0.9, padly: 0.9, vargo: 1.25, sm
 const POLE = new Set(['mussuh', 'ubrantal', 'bistusk', 'temnik', 'tmar', 'vespera', 'straz', 'povstalec', 'lukostrelec', 'povstalkyna', 'strazca', 'bazo', 'ropusiak', 'rosnicka', 'bosorka', 'wilburga', 'stefan', 'chrabros', 'lubor', 'helena', 'tomas']);
 const CHILD = new Set(['robko', 'chlapec', 'dievca', 'kubko', 'katka']);
 const GOBLIN = new Set(['fusal', 'quv', 'nolkin', 'tukta', 'ho']);
+for (const k in CARODEJNICI) CATALOG[k] = CARODEJNICI[k];
 const protos = new Map();
-const KIND = { peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', cerveny_lev: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
+const KIND = { ...Object.fromEntries(['folokto', 'majster_to', 'damagnusa', 'epolea', 'caltik', 'bistusk_duch'].map((k) => [k, 'robe'])), peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', cerveny_lev: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
 /** look = { key, outfit, weapon }: prototypy hrdinov sa držia podľa kľúča výbavy, najviac osem naraz. */
 export function makeRig(model, look) {
   if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); const key = look ? `${model}|${look.key}` : model;

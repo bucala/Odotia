@@ -760,6 +760,23 @@
     },
     "ambient": []
   },
+  "rad": {
+    "name": "Sieň Najvyššieho rádu",
+    "group": "les",
+    "share": 0,
+    "bounds": {"r": 10},
+    "spawn": [0, 1.1, 180],
+    "environment": "order",
+    "areas": {
+      "kruh": {"name": "Kruh deviatich stoličiek", "pos": [0, 0], "r": 8}
+    },
+    "npcs": [],
+    "portals": [],
+    "groups": {},
+    "ambient": [],
+    "props": [],
+    "barriers": []
+  },
   "svadba": {
     "name": "Kráľovská svadba",
     "group": "kralovstvo",

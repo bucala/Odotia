@@ -70,7 +70,7 @@ export class Pad {
   dir(dt, L) { const H = this.held, x = (H.RIGHT ? 1 : 0) - (H.LEFT ? 1 : 0) || (Math.abs(L.x) > 0.55 && Math.abs(L.x) > Math.abs(L.y) ? Math.sign(L.x) : 0), y = (H.DOWN ? 1 : 0) - (H.UP ? 1 : 0) || (Math.abs(L.y) > 0.55 && Math.abs(L.y) >= Math.abs(L.x) ? Math.sign(L.y) : 0); if (!x && !y) { this.rep = 0; this.first = true; return null; } if ((this.rep -= dt) > 0) return null; this.rep = this.first ? 0.36 : 0.11; this.first = false; return { x, y }; }
   talk(dt, hit, L) {
     const box = document.getElementById('s-choices'), list = [...box.children]; if (list.length) { const d = this.dir(dt, L); let k = list.findIndex((e) => e.classList.contains('padfocus')); if (k < 0) { k = 0; this.focus(list[0]); } if (d) this.focus(list[(k + (d.y || d.x) + list.length) % list.length]); if (hit.A) { this.g.choose(Math.max(0, list.findIndex((e) => e.classList.contains('padfocus')))); } return; }
-    if (hit.A || hit.B || hit[this.cfg.map.use]) this.g.advanceDialogue();
+    if (hit.MENU && this.g.ext.rad.tu) return this.g.ext.rad.preskoc(); if (hit.A || hit.B || hit[this.cfg.map.use]) this.g.advanceDialogue();
   }
   focus(e) { document.querySelector('.padfocus')?.classList.remove('padfocus'); if (!e) return; e.classList.add('padfocus'); e.focus?.({ preventScroll: true }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
   hold(on) { if (this.tense === on) return; this.tense = on; dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'Space' })); }

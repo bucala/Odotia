@@ -1,0 +1,14 @@
+{
+  "_": "Kto sedí v Najvyššom ráde čarodejníkov. Miesto v kruhu určuje MIESTA v src/world/rad.js, repliky sú v dialogues.json (rad_uvod).",
+  "clenovia": [
+    {"id": "folokto", "name": "Grófka Foloktó", "model": "folokto", "pose": "sit"},
+    {"id": "ubrantal", "name": "Čarodej Ubrantal", "model": "ubrantal", "scale": 0.56},
+    {"id": "majster_to", "name": "Majster To", "model": "majster_to", "pose": "sit"},
+    {"id": "damagnusa", "name": "Damagnusa", "model": "damagnusa", "pose": "sit"},
+    {"id": "epolea", "name": "Epolea", "model": "epolea", "pose": "sit"},
+    {"id": "jagan", "name": "Jagan", "model": "jagan", "pose": "sit", "scale": 1.08},
+    {"id": "caltik", "name": "Caltik", "model": "caltik", "pose": "sit"},
+    {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pose": "sit"},
+    {"id": "bistusk_duch", "name": "Duch Bistuska", "model": "bistusk_duch"}
+  ]
+}

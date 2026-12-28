@@ -13,9 +13,9 @@ export const STEPS = {
     if (wed && back) { for (const k of Object.keys(s)) if (k !== 'v') delete s[k]; Object.assign(s, back); delete s.back; } else if (wed) Object.assign(s, { zone: 'ticho', quest: 'f_tmar', pos: [0, 14, 180] });
     for (const q of [s, s.back]) { if (q?.life) delete q.life.love; for (const f of ['pusa', 'usmev', 'ano', 'ano_torta']) if (q?.flags) delete q.flags[f]; } return wed ? 'Svadba je iba pre Belle a Gadina, pokračuješ pred finále' : null;
   },
-  /** Kapela má sedem zastávok namiesto štyroch. Katov dom sa presťahoval na hrad: kto je v pivnici a na hrad ešte nesmie, počká na námestí. Stav pred finále si drží vlastnú verziu a prenesie sa, až keď sa z neho pokračuje. */
+  /** Kapela má sedem zastávok namiesto štyroch. Katov dom sa presťahoval na hrad: kto je v pivnici a na hrad ešte nesmie, počká na námestí. Zachránená rodina škriatkov už býva vo Fusalovom hrbole. Stav pred finále si drží vlastnú verziu a prenesie sa, až keď sa z neho pokračuje. */
   4(s, { quests }) {
-    const K = s.life?.kapela, at = (id) => quests.main.findIndex((q) => q.id === id), i = at(s.quest); if (K) K.i = [0, 1, 3, 6][K.i] ?? 0;
+    const K = s.life?.kapela, at = (id) => quests.main.findIndex((q) => q.id === id), i = at(s.quest); if (K) K.i = [0, 1, 3, 6][K.i] ?? 0; if (s.side?.s_fusal?.state === 'done') s.flags = { ...s.flags, fusal_doma: true };
     if (s.zone !== 'pivnica' || (i < 0 ? s.done ?? [] : quests.main.slice(0, i).map((q) => q.id)).includes('l_cesta')) return null; Object.assign(s, { zone: 'mesto', pos: [0, 4, 180] }); return 'Katov dom sa presťahoval na hrad, úloha ostala otvorená';
   },
 };

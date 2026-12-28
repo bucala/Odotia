@@ -13,7 +13,7 @@ export function miesta(zones, q) {
   return z.props.filter((p) => p.tag === o.tag).map((p) => [p.pos[0], p.pos[1]]);
 }
 /** Kraje, ktoré by prezradili záver. Ich úlohy čakajú bez mena pri vchode do podsvetia, kým sa k nim príbeh nedostane. */
-export const ZAHALENE = new Set(['ticho', 'svadba']);
+export const ZAHALENE = new Set(['ticho', 'svadba', 'rad']);
 /** Hlavné úlohy pre mapu: { q, i, stav: 'hotova' | 'teraz' | 'buduca', tajna }. */
 export const hlavne = (Q) => Q.data.main.map((q, i) => ({ q, i, stav: i < Q.step ? 'hotova' : i === Q.step ? 'teraz' : 'buduca', tajna: i > Q.step && ZAHALENE.has(q.zone) }));
 /** Znak úlohy: rozhovor, boj, zbieranie, použitie, cesta. Kto má hotovo, vracia sa po odmenu. */
