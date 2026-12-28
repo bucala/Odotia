@@ -44,7 +44,9 @@
   "TomasH": "4t8KB4zQBYNMJ6SS6Wq2",
   "MatusP": "Y6IUK3gCTk4fxRiN2cGE",
   "Brian": "8zZZVbHbPmbH2dgRv87g",
-  "Daniel": "Dof3TAuZ495JeVxdyxoQ"
+  "Ray": "lNXfWS7Js6tDjzCsNkz9",
+  "Folokto": "TYKkxcYEUz6JNOGhbdpx",
+  "Ubrantal": "L8J3r72dR5tnW2JS1xzJ"
  },
  "postavy": {
   "pirri": ["Pirri", 1.04],
@@ -148,7 +150,7 @@
   "genoveva": ["Jolana", 0.9],
   "kornelia": ["Starena", 1.12],
   "margita": ["IvanaH", 1.12],
-  "ray": ["Daniel", 1.03],
+  "ray": ["Ray", 1.0],
   "karol": ["MatusP", 0.93],
   "lucius": ["George", 1.06],
   "blazej": ["Brian", 0.93],
@@ -165,6 +167,15 @@
   "stol1": ["Dusan", 0.91, "echo"],
   "stol2": ["Dusan", 0.8, "echo"],
   "stol3": ["Dusan", 0.96, "echo"],
-  "vojak": ["Jaro", 1.0]
+  "vojak": ["Jaro", 1.0],
+  "ubrantal": ["Ubrantal", 1.05],
+  "folokto": ["Folokto", 0.91],
+  "list": ["Folokto", 0.91, "echo"],
+  "majster_to": ["Tibor", 0.92],
+  "damagnusa": ["IvanaH", 0.88],
+  "epolea": ["Ingrida", 1.02],
+  "jagan": ["Rasto", 0.87],
+  "caltik": ["Dusko", 1.09],
+  "bistusk_duch": ["Demon", 1.0]
  }
 }

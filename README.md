@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh a popri ňom je 31 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 50 úloh a popri ňom je 33 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -120,7 +120,7 @@ flowchart LR
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (15 úloh a 5 vedľajších, Gadin a Belle majú po jednej navyše)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh a 4 vedľajšie, Gadin a Belle majú po jednej navyše)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
@@ -137,7 +137,6 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
 * **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
-* **Katov dom:** v malom čiernom dome na dolnom nádvorí hradu sa v noci svieti a páža Kubo by rado vedelo prečo. Pred domom ťa čakajú vojaci, vnútri hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -161,6 +160,8 @@ Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spi
 Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
 
 Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov štyri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
+
+Na samom okraji lesa trčí zo svahu **hrbol lesného škriatka Fusala** s dvierkami po kolená. Kým nepomôžeš jeho rodine, je v ňom tma. Potom sa z neho dymí a malý Ho ťa kýchacím práškom zmenší, aby si sa dnu zmestil. Hrbol má tri poschodia a každé je nakrivo.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -186,11 +187,14 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 </details>
 
 <details name="zona">
-<summary><b>Mrazivý kraj</b> (2 úlohy a 4 vedľajšie)</summary>
+<summary><b>Mrazivý kraj</b> (2 úlohy a 6 vedľajších)</summary>
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
 Zamrznuté ozveny si pamätajú, čo sa v kráľovstve stalo pred rokmi. Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
+
+* **Uspávanka pre Yetoslava:** obor nespí a Snežka vie prečo. Treba nájsť tri spievajúce cencúle a zavesiť ich nad jeho brloh.
+* **Palica v záveji:** zo snehu trčí čarodejnícka palica a volá o pomoc. Pod ňou je Ubrantal, ktorý sa ponáhľal na dôležité zasadnutie.
 
 <details>
 <summary>Čo sa stane, keď ho nahneváš</summary>
@@ -201,11 +205,13 @@ Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry pr
 </details>
 
 <details name="zona">
-<summary><b>Hrad nad mestom</b> (18 úloh a 3 vedľajšie, každý hrdina má ďalšiu)</summary>
+<summary><b>Hrad nad mestom</b> (18 úloh a 4 vedľajšie, každý hrdina má ďalšiu)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
 Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň so železným trónom zváraným z mečov. Z horného nádvoria vedú dvere do hodovnej siene, kráľovninej komnaty, kúpeľov, kuchyne, zbrojnice a hudobného salóna. Po hrade pracujú komorník, slúžky, páža a kuchári. Občas sa pred tebou zjaví šašo Rolnička, žongluje a rozpráva vtipy.
+
+* **Katov dom:** v malom čiernom dome na dolnom nádvorí hradu sa v noci svieti a páža Kubo by rado vedelo prečo. Pred domom ťa čakajú vojaci, vnútri hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -229,7 +235,7 @@ Zabudnuté schody, láva a duše v reťaziach. Zo svätyne odbočuje most z kost
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia sa druhý raz postavíš Smilenusovi. Potom môžeš ísť domov, alebo nasledovať hlas ešte hlbšie.
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi a uprostred súboja sa premení na ohnivého leva, a v srdci podsvetia sa druhý raz postavíš Smilenusovi. Potom môžeš ísť domov, alebo nasledovať hlas ešte hlbšie.
 
 </details>
 </details>
@@ -249,6 +255,13 @@ Pod podsvetím visí v prázdnote sieň kamenných tvárí. Vládne jej Tmar, Č
 <img src="docs/obrazky/svadba.jpg" alt="Svadba pred hradom" width="100%">
 
 Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zachránil.
+
+</details>
+
+<details name="zona">
+<summary><b>Sieň Najvyššieho rádu</b> (iba za Mussuha, prezrádza koniec)</summary>
+
+Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu Najvyšší rád čarodejníkov. V kruhu deviatich kamenných stoličiek pod otvoreným nebom sedí grófka Foloktó, Majster To, Ubrantal a ďalší. Jedna stolička je prázdna. Čo zaznie, závisí od tvojich rozhodnutí. Scéna sa dá preskočiť.
 
 </details>
 

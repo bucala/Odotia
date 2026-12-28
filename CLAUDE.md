@@ -86,9 +86,10 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 
 Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presný zoznam je v `src/data/zones.json`:
 * **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
-* **Pivnica Katovho domu** (`pivnica`), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
+* **Pivnica Katovho domu** (`pivnica`, dom stojí na dolnom nádvorí hradu), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
 * **Hviezdna komora** (`hviezdy`), **Utopená kaplnka** (`kaplnka`), **Vyhňa prvého kráľa** (`vyhna`): supertajné miesta za hádankami (`src/data/tajomstva.json`). Riešenia hráčom nikde v hre ani v README neprezrádzaj.
 * **Aréna pamäti** (`arena`): vlny súperov z mesta. **Prístav Tichá zátoka** (`pristav`): iba po konci príbehu (`src/core/epilog.js`), hlavná úloha tam už nie je a `life.epilog` nesie id konca.
+* **Fusalov hrbol** (`hrbol`): domček škriatkov v lese, vojde sa doň až po ich záchrane (`src/quests/Hrbol.js`). **Sieň Najvyššieho rádu** (`rad`): scéna po konci príbehu, iba za Mussuha a iba pri `GOOD_ENDING` a `SHADOW_ENDING` (`src/quests/Rad.js`); nie je to hlavná úloha a neukladá sa.
 * **Sieň šepotu** (`ticho`): súboj s Tmarom. **Kráľovská svadba** (`svadba`): záver príbehu.
 
 ---
