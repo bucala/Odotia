@@ -19,6 +19,7 @@ import { Tajnosti } from './quests/Tajnosti.js';
 import { Church } from './quests/Church.js';
 import { Kat } from './quests/Kat.js';
 import { Veza } from './quests/Veza.js';
+import { LIST } from './ui/list.js';
 import { Quirks } from './quests/Quirks.js';
 import { Road } from './quests/Road.js';
 import { Unicorn } from './quests/Unicorn.js';
@@ -83,7 +84,7 @@ import pirri from './assets/pirri.jpg';
 
 const LAKE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><radialGradient id="a" cy=".35"><stop stop-color="#8fe0f0"/><stop offset=".6" stop-color="#1f6f95"/><stop offset="1" stop-color="#0a2238"/></radialGradient><rect width="160" height="160" fill="url(#a)"/><g fill="none" stroke="#d8f8ff" stroke-width="3"><ellipse cx="80" cy="98" rx="18" ry="6"/><ellipse cx="80" cy="98" rx="40" ry="14" opacity=".7"/><ellipse cx="80" cy="98" rx="64" ry="24" opacity=".4"/></g><path d="M80 34c12 20 18 28 18 38a18 18 0 0 1-36 0c0-10 6-18 18-38z" fill="#e8fcff"/></svg>')}`;
 const SLAB = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><radialGradient id="a" cy=".9"><stop stop-color="#a02c0c"/><stop offset="1" stop-color="#160a0c"/></radialGradient><rect width="160" height="160" fill="url(#a)"/><path d="M34 160 40 34 78 20l42 12 8 128z" fill="#3a2e32" stroke="#1a1216" stroke-width="4"/><g stroke="#ff7a2c" stroke-width="6" stroke-linecap="round"><path d="M56 56h14m10 0h26M54 76h30m10 0h12M54 96h10m10 0h32M52 116h24m10 0h22M52 136h16m10 0h30"/></g></svg>')}`;
-const ART = { gadin, mussuh, belle, pirri, jazero: LAKE, napis: SLAB }, { reached, stepOf } = data;
+const ART = { gadin, mussuh, belle, pirri, jazero: LAKE, napis: SLAB, list: LIST }, { reached, stepOf } = data;
 const PREFS = 'odotia-nastavenia', loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PREFS)) ?? {}; } catch { return {}; } };
 const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povstalec1: 'povstalec', povstalec2: 'povstalkyna', povstalec3: 'povstalec', povstalec4: 'povstalkyna', smilenus1: 'smilenus', yetoslav: 'yeti', sepot: 'tmar', klon: 'bosorka_klon', zlodej: 'upir', rohan: 'chrabros', pasak: 'povstalec', pasak_kusa: 'povstalkyna' };
 /** Kam sa vracia hráč, ktorý si chce vybrať iný koniec: úloha a miesto. */
@@ -182,7 +183,7 @@ export class Game {
     const c = new Character(type, def, { team: 'enemy', mods: m, scale }); c.group = group; c.pos.set(x, 0, z); this.zoneMap.resolve(c.pos, c.radius, 'enemy'); c.yaw = yawTo(c.pos, this.hero.pos); this.view(c, def.model); this.combat.add(c); if (vet) { c.addBuff('elite', {}, 1e9, '#ffb030'); this.bus.emit('elite:spawned', { char: c }); } return c;
   }
   spawnGroup(g) { for (const [t, x, z] of this.zone.def.groups[g]) this.spawnEnemy(t, x, z, g); }
-  nameOf(who) { return data.characters[who]?.name ?? data.enemies[who]?.name ?? { smilenus: 'Kráľ Smilenus', napis: 'Nápis v kameni', sasko: 'Šašo Rolnička', yetoslav: 'Yetoslav', sepot: 'Neznámy šepot', zlodej: 'Zlodej v maske', stol1: 'Zápisný stôl', stol2: 'Tichý stôl', stol3: 'Podpisový stôl' }[who] ?? data.life.traders[who]?.name ?? data.life.kapela.clenovia[who]?.name ?? this.npcDef(who)?.name ?? who; }
+  nameOf(who) { return data.characters[who]?.name ?? data.enemies[who]?.name ?? { smilenus: 'Kráľ Smilenus', napis: 'Nápis v kameni', list: 'List', sasko: 'Šašo Rolnička', yetoslav: 'Yetoslav', sepot: 'Neznámy šepot', zlodej: 'Zlodej v maske', stol1: 'Zápisný stôl', stol2: 'Tichý stôl', stol3: 'Podpisový stôl' }[who] ?? data.life.traders[who]?.name ?? data.life.kapela.clenovia[who]?.name ?? this.npcDef(who)?.name ?? who; }
   npcDef(who) { return who === 'tomas' ? data.life.polovnik.npc : Object.values(data.zones).flatMap((z) => z.npcs).concat(data.rad.clenovia).find((n) => n.id === who); }
   /** Hrdinovia majú portrét z obálky, ostatným sa odfotí 3D model. */
   portrait(who) {
