@@ -8,6 +8,7 @@ export function miesta(zones, q) {
   if (o.type === 'reach') return xz(z.areas[o.area]?.pos); if (o.type === 'talk') return xz(z.npcs.find((n) => n.id === o.npc)?.pos);
   if (o.type === 'kill') { const L = o.groups.flatMap((g) => z.groups[g] ?? []); if (!L.length) return xz(z.areas[o.area]?.pos); const [x, y] = L.reduce(([a, b], e) => [a + e[1], b + e[2]], [0, 0]); return [[x / L.length, y / L.length]]; }
   if (o.type === 'escort') return z.props.filter((p) => p.tag === o.tag).map((p) => [p.pos[0], p.pos[1]]);
+  if (o.type === 'flag' && o.tag) return z.props.filter((p) => p.tag === o.tag).map((p) => [p.pos[0], p.pos[1]]);
   if (o.type === 'flag') return xz(z.npcs.find((n) => n.until === o.flag || n.raise === o.flag)?.pos ?? (o.flag === 'kompas_dany' ? z.areas.bosorka?.pos : null) ?? Object.entries(z.groups).find(([g]) => o.flag.startsWith(`${g}_`))?.[1][0].slice(1));
   return z.props.filter((p) => p.tag === o.tag).map((p) => [p.pos[0], p.pos[1]]);
 }
@@ -27,6 +28,7 @@ export class Ukazovatele {
   /** Zostávajúce miesta úlohy: v tomto kraji podľa skutočného stavu, inde podľa údajov. */
   zostava(q) {
     const g = this.g, s = g.quests.side[q.id], o = q.objective; if (s?.state === 'return') return this.zadavatel(q);
+    const m = g.ext?.mraz.kde(q); if (m) return m;
     if (q.zone === g.zone?.id) { if (o.type === 'collect' || o.type === 'interact') return g.props.filter((p) => p.tag === o.tag && !p.used).map((p) => [p.x, p.z]); if (o.type === 'kill') { const L = g.combat.chars.filter((c) => c.active && o.groups.includes(c.group)); if (L.length) return [[L.reduce((n, c) => n + c.pos.x, 0) / L.length, L.reduce((n, c) => n + c.pos.z, 0) / L.length]]; } if (o.type === 'escort' && s?.free?.length) { const a = g.zone.def.areas[o.area]; return [[a.pos[0], a.pos[1]]]; } if (o.type === 'talk') { const n = g.npcs.find((x) => x.id === o.npc); if (n) return [[n.pos.x, n.pos.z]]; } }
     else if (s && (o.type === 'collect' || o.type === 'interact')) { const z = g.data.zones[q.zone], L = z.props.filter((p, i) => p.tag === o.tag && !g.usedProps[`${q.zone}:${i}`]); if (L.length) return L.map((p) => [p.pos[0], p.pos[1]]); }
     return miesta(g.data.zones, q);

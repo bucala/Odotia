@@ -321,7 +321,7 @@ export class Game {
   /** V kraji mimo hlavnej trasy ukazuje lúč na rozrobenú vedľajšiu úlohu, inak na cestu späť. */
   asideTarget() {
     if (!ASIDE.has(this.zone.id)) return null; const q = this.quests.activeSide[0]; if (!q) return null; const o = q.objective, at = (n) => n && { x: n.pos.x, z: n.pos.z, h: 2.5, beam: 1 }; if (this.quests.side[q.id].state === 'return') return at(this.npcs.find((n) => n.id === q.giver));
-    if (o.type === 'flag') return at(this.combat.chars.find((c) => c.id === 'bazo' && c.active) ?? this.npcs.find((n) => n.until === o.flag)); const p = this.props.filter((x) => x.tag === o.tag && !x.used).sort((a, b) => dist2(this.hero.pos, a) - dist2(this.hero.pos, b))[0]; return p ? { x: p.x, z: p.z, h: p.h, beam: 1 } : null;
+    if (o.type === 'flag') return this.ext.mraz.ciel(q) ?? at(this.combat.chars.find((c) => c.id === 'bazo' && c.active) ?? this.npcs.find((n) => n.until === o.flag)); const p = this.props.filter((x) => x.tag === o.tag && !x.used).sort((a, b) => dist2(this.hero.pos, a) - dist2(this.hero.pos, b))[0]; return p ? { x: p.x, z: p.z, h: p.h, beam: 1 } : null;
   }
   isOpen(p) { return !(this.life.epilog && p.to === 'ticho') && reached(this.quests.step, p.after) && (!p.flag || !!this.flags[p.flag]); }
   /** Ak medzi hrdinom a cieľom stojí múr s bránou, ukazovateľ najprv vedie k bráne. */

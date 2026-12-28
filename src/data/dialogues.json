@@ -280,6 +280,28 @@
   "snezka_done": [
     {"who": "snezka", "text": "Ani jeden zlomený. Jar ti raz osobne poďakuje."}
   ],
+  "n_uspavanka": [
+    {"who": "snezka", "text": "Yetoslav nespí. Tri noci počíta vločky a vždy sa pomýli pri milióne. Potom začne odznova a nahlas."},
+    {"who": "pirri", "text": "Mne stačí počítať ryby. Zaspím pri druhej."},
+    {"who": "snezka", "text": "Kedysi mu spievali cencúle nad brlohom. Vietor ich rozniesol. Nájdite tri, ktoré ešte znejú, a zaveste ich. Ale potichu."}
+  ],
+  "n_uspavanka_done": [
+    {"who": "snezka", "text": "Počuješ? Chrápe. To je najkrajší zvuk zimy."},
+    {"who": "pirri", "text": "Spadla z toho lavína."},
+    {"who": "snezka", "text": "Malá. Z lásky."}
+  ],
+  "n_palica": [
+    {"who": "ubrantal", "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"},
+    {"who": "pirri", "text": "Hovoriaca palica. Už ma neprekvapí nič."},
+    {"who": "ubrantal", "text": "Šiel som na dôležité zasadnutie a spadol do záveja. Prízraky ma strážia, akoby som bol poklad. Som, ale to nevedia."},
+    {"who": "mussuh", "text": "Ten hlas poznám. Ubrantal? Ty si zase išiel skratkou?"}
+  ],
+  "n_palica_done": [
+    {"who": "ubrantal", "text": "Mussuh! Naposledy som ťa videl pod dubom. Čakal si na žaluď. Dočkal si sa?"},
+    {"who": "mussuh", "text": "Dočkal. Bol to veľmi dobrý žaluď."},
+    {"who": "ubrantal", "text": "Vedel som to! Foloktó mi dlhuje tri mince. Keď sa toto všetko skončí, ešte sa uvidíme. A priveď aj tú mačku."},
+    {"who": "pirri", "text": "Tá mačka má meno. A vyberá si pozvania."}
+  ],
   "vendelin": [
     {"who": "vendelin", "text": "D-d-dobrý deň. Išiel som na p-p-púť. Mapa bola hore nohami."},
     {"who": "vendelin", "text": "Sú tu dve ohniská, ale mrzne mi aj iskra. Z-z-zapálil by ich niekto, prosím?"}
@@ -452,6 +474,8 @@
     "iskra": "Svietime správne! Už nikoho nezavedieme do bahna. Teda, okrem tých s vidlami.",
     "hlbo": "Hlbo dobrý. Hlbo dá obklad. Bahno lieči. Bahno chráni. Bahno nehovorí veľa.",
     "bazo_pan": "Kvrrk. Mýto si zaplatil, mier platí. Bažo je ropucha, ale slovo má čisté.",
+    "snezka_spi": "Počuješ? Chrápe. To je najkrajší zvuk zimy.",
+    "ubrantal": "Palicu mám dlhú preto, aby ma bolo v snehu kde hľadať. Funguje to.",
     "snezka": "Yetoslav dnes počíta vločky. Prejdi potichu a nič sa nestane.",
     "vendelin": "Cítim prsty! Všetkých deväť. Desiaty bol od začiatku v rukavici.",
     "lubor": "Nikoho nevidím, nikoho nepočujem. A tie zajace na opasku sa mi zamotali do šnúrky samy.",

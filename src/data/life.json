@@ -497,6 +497,14 @@
   }
  },
  "wait": {
+  "ubrantal": {
+   "who": "ubrantal",
+   "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"
+  },
+  "n_uspavanka": {
+   "who": "snezka",
+   "text": "Kedysi mu spievali cencúle nad brlohom. Vietor ich rozniesol. Nájdite tri, ktoré ešte znejú, a zaveste ich. Ale potichu."
+  },
   "n_hviezdar": {
    "who": "vendelin",
    "text": "Listy sú pod snehom. Hľadaj tam, kde fúka najmenej."
@@ -565,6 +573,24 @@
   ]
  },
  "chat": {
+  "ubrantal": [
+   {
+    "lines": [
+     {
+      "who": "ubrantal",
+      "text": "Palicu mám dlhú preto, aby ma bolo v snehu kde hľadať. Funguje to."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "ubrantal",
+      "text": "Kam idem? Na zasadnutie. Kde je? To je tajné. Kedy bude? To neviem ani ja."
+     }
+    ]
+   }
+  ],
   "neala": [
    {
     "lines": [
@@ -2967,5 +2993,10 @@
    "Detská izba"
   ],
   "oddych": "Družina si oddýchla"
+ },
+ "mraz": {
+  "zaves": [-12, -55.4],
+  "vyska": 3.1,
+  "ubrantal": [-54, -34]
  }
 }

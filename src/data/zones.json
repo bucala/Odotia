@@ -681,7 +681,8 @@
     },
     "npcs": [
       {"id": "snezka", "name": "Snežka, strážkyňa závejov", "model": "snezka", "pos": [-28, 41, 60]},
-      {"id": "vendelin", "name": "Pútnik Vendelín", "model": "mestan", "pos": [48.5, 45, 200], "pose": "tremble"}
+      {"id": "vendelin", "name": "Pútnik Vendelín", "model": "mestan", "pos": [48.5, 45, 200], "pose": "tremble"},
+      {"id": "ubrantal", "name": "Čarodej Ubrantal", "model": "ubrantal", "scale": 0.56, "pos": [-54, -34, 60]}
     ],
     "props": [
       {"kind": "iceflower", "tag": "ladove", "label": "Odtrhnúť ľadový kvet", "pos": [24, 4]},
@@ -697,7 +698,13 @@
       {"kind": "letter", "tag": "listy_hviezd", "label": "Vyhrabať list spod snehu", "pos": [58, 24]},
       {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [10, 38]},
       {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [-48, 10]},
-      {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [24, -26]}
+      {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [24, -26]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [-62, 30]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [37, -60]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [-13, 12]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-53.1, -33.2]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-54.9, -33.5]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-53.9, -35.2]}
     ],
     "taj": [
       {"kind": "kamen", "id": "vlk", "pos": [65.95, 12.04], "yaw": 216},
@@ -711,7 +718,7 @@
       {"id": "do_hviezd", "to": "hviezdy", "pos": [63, 8], "label": "Zostúpiť medzi hviezdy", "back": true, "flag": "taj_hviezdy"}
     ],
     "groups": {
-      "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]]
+      "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]], "ubrantal": [["prizrak", -50, -29], ["prizrak", -59, -31], ["prizrak", -55, -40], ["prizrak", -48, -37]]
     },
     "ambient": [
       ["vlk", 30, 28],
