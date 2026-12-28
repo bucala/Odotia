@@ -67,6 +67,8 @@ export class Audio {
   /** Náhodná obmena zvuku, nikdy nie tá istá dvakrát po sebe. */
   pick(name) { const l = this.bank[name]; if (!l?.length) return null; let b; do b = l[Math.floor(Math.random() * l.length)]; while (l.length > 1 && b === this.was?.[name]); (this.was ??= {})[name] = b; return b; }
 
+  /** Za koľko sekúnd sa zvuk naozaj ozve z reproduktora (na telefóne to býva citeľné). */
+  get oneskorenie() { const c = this.ctx; return c ? Math.min(0.18, (c.baseLatency || 0) + (c.outputLatency || 0)) : 0; }
   /** Prehrá efekt. `pos` je miesto vo svete: podľa neho sa určí hlasitosť aj strana. `kind` je skupina z nastavení. Zvon, na ktorý niekto zazvoní, nepatrí k tichému okoliu, inak by ho nebolo počuť. */
   play(name, pos = null, v = 1, pan = 0, rate = 1, kind = name === 'bell' ? 'other' : groupOf(name)) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.bank[name]?.length || !(this.levels[kind] > 0)) return; const t = c.currentTime; if (t - (this.last[name] ?? -1) < 0.045) return;

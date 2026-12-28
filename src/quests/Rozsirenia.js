@@ -10,6 +10,13 @@ import { Rozbitne } from '../world/rozbitne.js';
 import { Arena } from './Arena.js';
 import { Nasledky } from './Nasledky.js';
 import { Pristav } from './Pristav.js';
+import { Hrbol } from './Hrbol.js';
+import { DomBosorky } from './DomBosorky.js';
+import { Mraz } from './Mraz.js';
+import { Rad } from './Rad.js';
+import { Prieskum } from './Prieskum.js';
+import { Ukazovatele } from './Ukazovatele.js';
+import { Znacky } from '../render/Znacky.js';
 import { zosilni } from '../combat/plus.js';
 import dalej from '../data/dalej.json' with { type: 'json' };
 import { ICONS } from '../ui/icons.js';
@@ -17,7 +24,7 @@ import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.diely = [this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game)]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {
@@ -30,8 +37,12 @@ export class Rozsirenia {
   tick(dt) { for (const d of this.diely) d.tick?.(dt); }
   view(dt) { for (const d of this.diely) d.view?.(dt); }
   target() { for (const d of this.diely) { const t = d.target?.(); if (t) return t; } return null; }
+  /** Krok viacdielnej vedľajšej úlohy pre zoznam úloh aj mapu. */
+  text(id) { return id === 's_kat' ? this.g.kat.text : this.mraz.text(id); }
   /** Čo stojí v denníku, keď už hlavná úloha nie je. */
   epilog() { return this.pristav.text(); }
+  /** Pevný záber kamery: film s bossom alebo zasadnutie Rádu. */
+  get oko() { return this.film.on ? this.film.eye : this.rad.eye; }
   ciel() { return this.target() ?? this.pristav.ciel(); }
   /** Postava smie v oblasti padnúť bez následkov (aréna). */
   smrt() { for (const d of this.diely) if (d.smrt?.()) return true; return false; }

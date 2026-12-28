@@ -57,7 +57,7 @@ export class Character {
   get invisible() { return this.stat('invisible', 0) > 0; }
   /** Premena, ktorá lieta (drak); vlk behá po zemi. */
   get hover() { return this.form?.hover ?? 0; }
-  get height() { return this.form && !this.hover ? 1.05 * this.scale : (this.def.model === 'pirri' || this.def.model === 'vlk' ? 0.6 : 1.5) * this.scale; }
+  get height() { return this.form && !this.hover ? (this.form.height ?? 1.05) * this.scale : (this.def.model === 'pirri' || this.def.model === 'vlk' ? 0.6 : 1.5) * this.scale; }
 
   /** Súčin číselných buffov (speed, damage, …) alebo príznak s východiskom 0. */
   stat(key, base = 1) {
@@ -152,11 +152,11 @@ export class Character {
   }
 
   startForm(form, duration, world) {
-    this.form = form; if (form.hover) { this.air = this.fly = true; this.vup = 2; } this.formT = duration; this.formMax = duration;
+    this.form = form; if (form.hover) { this.air = this.fly = true; this.vup = 2; } this.formT = duration; this.formMax = duration; this.radius = form.radius ?? this.radius;
     this.cooldowns = Object.fromEntries(Object.entries(this.cooldowns).filter(([k]) => !k.startsWith('form:')));
     world.bus.emit('form:start', { char: this, form });
   }
-  endForm(world) { this.form = null; this.fly = false; this.formT = 0; world.bus.emit('form:end', { char: this }); }
+  endForm(world) { this.form = null; this.radius = this.def.stats.radius; this.fly = false; this.formT = 0; world.bus.emit('form:end', { char: this }); }
 
   /** Hrdinovi sa mana po krátkom oddychu doplní celá asi za osem sekúnd, s výbavou najrýchlejšie za päť. */
   obnova() { return this.control === 'player' ? this.maxMana / Math.max(5, 8 / this.mods.manaRegen) : (this.def.stats.manaRegen ?? 0) * this.mods.manaRegen; }

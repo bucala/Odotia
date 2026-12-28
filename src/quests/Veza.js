@@ -3,9 +3,10 @@ import { angDiff, dist2 } from '../core/math.js';
 import { DIM, KOLESO, buildVeza, srdce } from '../world/veza.js';
 
 const OMEGA = 2.7, HIT = 0.5, NEAR = 14;
-/** Jeden krok kyvadla. Vráti silu úderu, keď zvon v krajnej polohe narazí na srdce, inak 0. */
-export function sway(s, dt) {
-  const was = s.v; s.v += (-OMEGA * OMEGA * Math.sin(s.a) - s.v * 0.16) * dt; s.a += s.v * dt; const turn = was * s.v < 0; if (turn && Math.abs(s.a) < 0.012) { s.a = 0; s.v = 0; } return turn && Math.abs(s.a) > HIT ? Math.min(1, Math.abs(s.a)) : 0;
+/** Jeden krok kyvadla. Srdce narazí na plášť, keď sa zvon vykloní cez HIT; vtedy vráti silu úderu podľa celého rozkyvu, inak 0. `skor` je oneskorenie zvuku v zariadení: o toľko skôr sa úder ohlási, aby ho bolo počuť presne pri náraze. */
+export function sway(s, dt, skor = 0) {
+  const w = s.v; s.v += (-OMEGA * OMEGA * Math.sin(s.a) - s.v * 0.16) * dt; s.a += s.v * dt; if (w * s.v < 0 && Math.abs(s.a) < 0.012) { s.a = 0; s.v = 0; }
+  const k = Math.sign(s.v), von = k * (s.a + s.v * skor); if (von < HIT) { if (s.k === k) s.k = 0; return 0; } if (s.k === k || k * s.a < 0) return 0; const A = Math.acos(Math.max(-1, Math.cos(s.a) - (s.v / OMEGA) ** 2 / 2)); if (A <= HIT + 0.01) return 0; s.k = k; return Math.min(1, A);
 }
 /** Potiahnutie lana vždy pridá v smere, ktorým sa zvon práve hýbe, najviac však po bezpečný rozkyv. */
 export function pull(s) { s.v += (s.v < 0 ? -1 : 1) * 1.05; const max = OMEGA * 1.0; s.v = Math.max(-max, Math.min(max, s.v)); }
@@ -33,7 +34,7 @@ export class Veza {
   get perches() { return this.v && !this.g.flags.holuby_doma ? this.v.sills : []; }
   /** Kamera vo veži: bližšia polovica múru sa nekreslí, prekáža iba kostol a okolité domy. */
   tick(dt) {
-    if (!this.v) return; const g = this.g, h = g.hero, v = this.v, inn = this.in, y = h.pos.y, top = v.sp.top; v.show(inn ? y : null, inn ? h.pos : null); v.rags.visible = !g.flag('zvony_zvonia'); h.up = inn && y > 1.8;
+    if (!this.v) return; const g = this.g, h = g.hero, v = this.v, inn = this.in, y = h.pos.y, top = v.sp.top; v.show(inn ? y : null, inn ? h.pos : null); h.up = inn && y > 1.8;
     const cat = this.cat; if (cat) { cat.up = h.up; if (inn) { const l = this.trail.at(-1); if (!l || Math.hypot(l.x - h.pos.x, l.y - h.pos.y, l.z - h.pos.z) > 0.25) this.trail.push(h.pos.clone()); if (this.trail.length > 7) this.trail.shift(); } }
     if (cat) { if (inn && y > 0.3) { const q = this.trail[0]; if (q) { const d = Math.hypot(q.x - cat.pos.x, q.z - cat.pos.z), far = d > 4 || Math.abs(q.y - cat.pos.y) > 1.2; v.sp.in.add(cat.pos); if (far) cat.pos.copy(q); else if (this.trail.length > 6) { const k = Math.min(1, dt * 5); if (d > 0.12) cat.yaw = Math.atan2(q.x - cat.pos.x, q.z - cat.pos.z); cat.pos.lerp(q, k); } cat.move.set(0, 0, 0); cat.goal = cat.pos.clone(); cat.tower = true; } } else if (cat.tower) { cat.tower = false; cat.goal = null; if (!inn) { v.sp.in.delete(cat.pos); this.trail = []; const o = v.sp.at(DIM.RO + 1.4, DIM.DOOR); cat.pos.set(o.x, 0, o.z); g.zoneMap.ground(cat.pos); } } }
     // ostatní počkajú pri dverách
@@ -42,15 +43,16 @@ export class Veza {
     this.swing(dt);
   }
   swing(dt) {
-    const s = this.s, v = this.v; if (!s.a && !s.v) return; const n = Math.max(1, Math.ceil(dt / 0.012)); for (let i = 0; i < n; i++) { const f = sway(s, dt / n); if (f) this.toll(f); }
+    const s = this.s, v = this.v; if (!s.a && !s.v) return; const n = Math.max(1, Math.ceil(dt / 0.012)); for (let i = 0; i < n; i++) { const f = sway(s, dt / n, this.g.audio.oneskorenie ?? 0); if (f) this.toll(f); }
     v.swing.rotation.x = s.a; v.tongue.rotation.x = srdce(s.a); v.rope.position.y = v.sp.top + 3.32 - Math.sin(s.a) * KOLESO;
   }
-  /** Kým mestské zvony mlčia, je srdce zvona obalené handrami: iba zaduní a počuť ho len vo veži a tesne pri kostole. Potom zvoní po celom meste. Holuby na okraji nevydržia ani jedno. */
+  /** Kostolný zvon znie naplno od začiatku hry, aj keď kráľ zvoniť zakázal. Medzi tri zvony úlohy sa nepočíta. Holuby na okraji nevydržia ani jeden úder. */
   toll(f) {
-    const g = this.g, inn = this.in, at = inn ? null : this.v.bell, loud = g.flag('zvony_zvonia'); if (loud) g.audio.play('bell', at, 1.3 + f * 0.9, 0, 0.62); else if (inn || dist2(g.hero.pos, at) < NEAR) g.audio.play('dunenie', at, 0.6 + f * 0.4); g.fx.shake?.(0.05 * f); if (inn && loud) g.fx.ring(this.v.bell.clone(), 3.2, '#ffe6a0', 0.7);
+    const g = this.g, B = this.v.bell, d = this.in ? 0 : dist2(g.hero.pos, B); g.audio.play('bell', null, (1.3 + f * 0.9) / (1 + (d / 45) ** 2), 0, 0.62); g.fx.shake?.(d < NEAR ? 0.05 * f : 0); g.fx.ring(B.clone(), 3.2, '#ffe6a0', 0.7);
+    if (!g.flags.zvon_prvy) { g.raise('zvon_prvy'); if (!g.flag('zvony_zvonia')) this.say(this.cfg.prvy); }
     if (g.flags.holuby_doma) return; g.raise('holuby_doma'); g.birds?.release(); g.audio.play('flutter', this.v.bell, 1); g.hud.toast(...this.cfg.vyplasene); this.say(this.cfg.leteli); g.save();
   }
-  say(l) { for (const q of l) if (!q.if || this.g.flag(q.if)) this.g.bus.emit('bark', q); }
+  say(l) { for (const q of l) this.g.bus.emit('bark', q); }
   ring() { pull(this.s); this.t = 0.45; this.g.audio.play('creak', null, 0.6, 0, 1.3); if (!this.g.flags.zvon_tahal) { this.g.raise('zvon_tahal'); this.say(this.cfg.tahaj); } }
   near(t) {
     const g = this.g, h = g.hero.pos; if (!this.v || g.fighting) return; if (this.in && h.y > this.v.sp.top - 0.5 && !this.t) { const d = dist2(h, this.v.hemp); if (d < 2.6) t(d * 0.5, { label: Math.abs(this.s.a) + Math.abs(this.s.v) > 0.05 ? 'Potiahnuť lano znova' : 'Potiahnuť lano zvona', go: () => this.ring() }); }

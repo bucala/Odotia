@@ -35,7 +35,7 @@ export class Unicorn {
   // ---- predaj ---------------------------------------------------------------
   /** Škriatok zo zachránenej rodiny odkúpi roh. Vráti true, keď rozhovor prebral on. */
   offer(n) {
-    const g = this.g, l = this.cfg.kupa[n.id]; if (!l || !this.horn || g.zone.id !== 'hrad' || this.fusal !== 'done') return false; n.talking = true;
+    const g = this.g, l = this.cfg.kupa[n.id]; if (!l || !this.horn || g.zone.id === 'svadba' || this.fusal !== 'done') return false; n.talking = true;
     g.dialogue.play('roh', () => { n.talking = false; g.save(); }, [{ who: n.id, text: l, choices: [{ text: `Predať roh (${this.cfg.price} mincí)`, actions: [{ do: 'roh' }], next: [{ who: n.id, text: this.cfg.dakujem[n.id] }] }, { text: 'Roh si nechám' }] }]); return true;
   }
   sell() { const g = this.g; if (!this.horn) return; g.life.roh = 0; g.bag.coins += this.cfg.price; g.coins(this.cfg.price, g.hero); g.hud.toast(`${this.cfg.price} mincí`, 'Roh predaný'); }

@@ -497,6 +497,14 @@
   }
  },
  "wait": {
+  "ubrantal": {
+   "who": "ubrantal",
+   "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"
+  },
+  "n_uspavanka": {
+   "who": "snezka",
+   "text": "Kedysi mu spievali cencúle nad brlohom. Vietor ich rozniesol. Nájdite tri, ktoré ešte znejú, a zaveste ich. Ale potichu."
+  },
   "n_hviezdar": {
    "who": "vendelin",
    "text": "Listy sú pod snehom. Hľadaj tam, kde fúka najmenej."
@@ -565,10 +573,118 @@
   ]
  },
  "chat": {
-    "neala": [{"lines": [{"who": "neala", "text": "Voda si pamätá všetko, čo do nej spadlo."}]}, {"after": "m10", "lines": [{"who": "neala", "text": "Vaša mačka sa mojej vode vyhýba. Kedysi ju milovala."}, {"who": "pirri", "text": "Pletieš si ma s inou. Všetky mačky sú si v tme podobné."}]}, {"after": "m10", "lines": [{"who": "neala", "text": "Raz ma niekto prosil o sľub. Nevedela som, že ľudia sľubujú aj to, čo nemajú v rukách."}, {"who": "pirri", "text": "Poďme odtiaľto. Mokro mi robí zle na srsť."}]}],
-    "elian": [{"lines": [{"who": "elian", "text": "Pozor na schody. Je ich sto dvanásť a každý ma pozná po mene."}]}, {"lines": [{"who": "elian", "text": "Celý život som sa bál, že ma niekto nájde. Teraz svietim tak, že ma vidia aj z druhého brehu. Zvláštne, ako dobre sa mi spí."}]}],
-    "johana": [{"lines": [{"who": "johana", "text": "Samko chce loď a Gadin chce svet. A ja chcem, aby si aspoň raz obaja umyli ruky."}]}, {"lines": [{"who": "johana", "text": "Otec by na teba bol hrdý, Gadinko. Povedal by to nahlas iba raz, ale povedal by to."}, {"who": "gadin", "text": "Raz stačí, mama."}]}],
-    "marina": [{"lines": [{"who": "marina", "text": "More dnes dýcha pokojne. To znamená, že niečo chystá."}]}, {"lines": [{"who": "marina", "text": "Tamten kamenný rybár pri brehu? Stojí tu dlhšie než prístav. Stále sa díva domov."}]}],
+  "ubrantal": [
+   {
+    "lines": [
+     {
+      "who": "ubrantal",
+      "text": "Palicu mám dlhú preto, aby ma bolo v snehu kde hľadať. Funguje to."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "ubrantal",
+      "text": "Kam idem? Na zasadnutie. Kde je? To je tajné. Kedy bude? To neviem ani ja."
+     }
+    ]
+   }
+  ],
+  "neala": [
+   {
+    "lines": [
+     {
+      "who": "neala",
+      "text": "Voda si pamätá všetko, čo do nej spadlo."
+     }
+    ]
+   },
+   {
+    "after": "m10",
+    "lines": [
+     {
+      "who": "neala",
+      "text": "Vaša mačka sa mojej vode vyhýba. Kedysi ju milovala."
+     },
+     {
+      "who": "pirri",
+      "text": "Pletieš si ma s inou. Všetky mačky sú si v tme podobné."
+     }
+    ]
+   },
+   {
+    "after": "m10",
+    "lines": [
+     {
+      "who": "neala",
+      "text": "Raz ma niekto prosil o sľub. Nevedela som, že ľudia sľubujú aj to, čo nemajú v rukách."
+     },
+     {
+      "who": "pirri",
+      "text": "Poďme odtiaľto. Mokro mi robí zle na srsť."
+     }
+    ]
+   }
+  ],
+  "elian": [
+   {
+    "lines": [
+     {
+      "who": "elian",
+      "text": "Pozor na schody. Je ich sto dvanásť a každý ma pozná po mene."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "elian",
+      "text": "Celý život som sa bál, že ma niekto nájde. Teraz svietim tak, že ma vidia aj z druhého brehu. Zvláštne, ako dobre sa mi spí."
+     }
+    ]
+   }
+  ],
+  "johana": [
+   {
+    "lines": [
+     {
+      "who": "johana",
+      "text": "Samko chce loď a Gadin chce svet. A ja chcem, aby si aspoň raz obaja umyli ruky."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "johana",
+      "text": "Otec by na teba bol hrdý, Gadinko. Povedal by to nahlas iba raz, ale povedal by to."
+     },
+     {
+      "who": "gadin",
+      "text": "Raz stačí, mama."
+     }
+    ]
+   }
+  ],
+  "marina": [
+   {
+    "lines": [
+     {
+      "who": "marina",
+      "text": "More dnes dýcha pokojne. To znamená, že niečo chystá."
+     }
+    ]
+   },
+   {
+    "lines": [
+     {
+      "who": "marina",
+      "text": "Tamten kamenný rybár pri brehu? Stojí tu dlhšie než prístav. Stále sa díva domov."
+     }
+    ]
+   }
+  ],
   "radim": [
    {
     "lines": [
@@ -773,15 +889,6 @@
      {
       "who": "stefan",
       "text": "Kráľ mi zakázal zvoniť. Tak zvony aspoň leštím. Pomaly, aby sa niekto na veži usmial."
-     }
-    ]
-   },
-   {
-    "till": "t_zvony",
-    "lines": [
-     {
-      "who": "stefan",
-      "text": "Aj srdce kostolného zvona dali obaliť handrami. Vraj aby kráľa nebudilo svedomie."
      }
     ]
    },
@@ -1571,6 +1678,26 @@
   "dust": {
    "who": "pirri",
    "text": "A kompas je prach. Dúfam, že to za to stálo."
+  },
+  "dom": {
+   "zamok": {
+    "who": "pirri",
+    "text": "Kľučka na mňa práve zavrčala. Skúsime to neskôr."
+   },
+   "vstup": {
+    "who": "pirri",
+    "text": "Vonia to tu po žabách a po škorici. Neviem, čo z toho ma desí viac."
+   },
+   "list": [
+    {
+     "who": "list",
+     "text": "Milá Fatamorgana. Rád sa zíde, až keď bude po všetkom. Stolička po strážcovi lesa je stále prázdna. Foloktó."
+    },
+    {
+     "who": "pirri",
+     "text": "Strážca lesa. Toho predsa poznáme. A radšej by sme nepoznali."
+    }
+   ]
   }
  },
  "pirri": {
@@ -1656,7 +1783,7 @@
   },
   "rada": {
    "who": "pirri",
-   "text": "Fusalova rodina pred hradom za taký roh vraj dobre platí."
+   "text": "Fusalova rodina za taký roh vraj dobre platí."
   },
   "bezi": {
    "who": "pirri",
@@ -2649,7 +2776,7 @@
   ],
   "clenovia": {
    "ray": {
-    "name": "Spevák Ray",
+    "name": "Speváčka Ray",
     "model": "ray",
     "pose": "sing",
     "at": [
@@ -2693,11 +2820,33 @@
     null
    ],
    [
+    "mesto",
+    8.5,
+    60.5,
+    245,
+    null
+   ],
+   [
     "les",
     -12,
     87,
     60,
     "t_odveta"
+   ],
+   [
+    "mesto",
+    -23.35,
+    11.5,
+    90,
+    null,
+    "krcma"
+   ],
+   [
+    "mesto",
+    9.5,
+    0.6,
+    290,
+    null
    ],
    [
     "hrad",
@@ -2737,16 +2886,25 @@
  "kat": {
   "dom": "d_kat",
   "skupina": "kat",
+  "zona": "hrad",
+  "miesto": [
+   -33,
+   36.4
+  ],
+  "navrat": [
+   -24,
+   34
+  ],
   "padacie": [
-   -23.6,
-   -48.2
+   -36.85,
+   37.75
   ],
   "vojak": {
    "who": "vojak",
    "text": "Zoznam! Kde je ten zoznam?"
   },
   "ulohy": {
-   "boj": "Vyžeň vojakov z Katovho domu",
+   "boj": "Vyžeň vojakov od Katovho domu",
    "dvere": "Preskúmaj padacie dvere",
    "dole": "Zostúp do pivnice"
   }
@@ -2775,24 +2933,12 @@
   ],
   "tahaj": [
    {
-    "if": "!zvony_zvonia",
-    "who": "pirri",
-    "text": "Kráľ mu dal srdce obaliť handrami. Aj tak ťahaj, treba ho poriadne rozkývať."
-   },
-   {
-    "if": "zvony_zvonia",
     "who": "pirri",
     "text": "Ešte raz! Je starý a tvrdohlavý, treba ho poriadne rozkývať."
    }
   ],
   "leteli": [
    {
-    "if": "!zvony_zvonia",
-    "who": "pirri",
-    "text": "Iba tupé bum. Ale zachvela sa celá veža. Pozri, holuby letia domov na námestie!"
-   },
-   {
-    "if": "zvony_zvonia",
     "who": "pirri",
     "text": "Moje uši! Pozri, holuby letia rovno na námestie. Domov k svojmu chovateľovi, stavím chvost."
    }
@@ -2806,6 +2952,51 @@
    "gadin": "g_holubia",
    "mussuh": "m_holubia",
    "belle": "b_holubia"
-  }
+  },
+  "prvy": [
+   {
+    "who": "pirri",
+    "text": "Kráľ zakázal zvoniť. Mačkám to nikto nepovedal."
+   }
+  ]
+ },
+ "hrbol": {
+  "prazdny": [
+   {
+    "who": "pirri",
+    "text": "Dvierka po kolená, tri poschodia a nikto doma. Niekto tu nechal na stole päť misiek."
+   }
+  ],
+  "navsteva": [
+   {
+    "who": "fusal",
+    "text": "Vitaj doma! Teda, u nás doma. Pozor na strop. A na druhý strop. A na tretí."
+   },
+   {
+    "who": "pirri",
+    "text": "Konečne dom, v ktorom som ja tá veľká."
+   }
+  ],
+  "vstup": [
+   {
+    "who": "ho",
+    "text": "Zavri oči a kýchni! Teraz si malý ako ja!"
+   },
+   {
+    "who": "pirri",
+    "text": "Na mňa ten prášok nesype nikto."
+   }
+  ],
+  "izby": [
+   "Kuchyňa",
+   "Izba rodičov",
+   "Detská izba"
+  ],
+  "oddych": "Družina si oddýchla"
+ },
+ "mraz": {
+  "zaves": [-12, -55.4],
+  "vyska": 3.1,
+  "ubrantal": [-54, -34]
  }
 }

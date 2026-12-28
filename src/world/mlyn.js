@@ -6,7 +6,7 @@ import { CollisionMap } from './CollisionMap.js';
 
 /** Stred mlyna a miesta, okolo ktorých nesmú rásť stromy. */
 export const MLYN = [80.2, 10.4];
-const BARE = [[...MLYN, 9.5], [76.6, 17.6, 4], [33.4, -20.6, 3], [47.5, 28, 3], [67.5, -23.6, 3], [-12, 87, 4]];
+const BARE = [[...MLYN, 9.5], [76.6, 17.6, 4], [33.4, -20.6, 3], [47.5, 28, 3], [67.5, -23.6, 3], [-12, 87, 4], [70, -56, 9]];
 export const bare = (x, z) => BARE.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
 
 /** Zrúcaný mlyn pri Zakliatom jazere: múry bez kusa strechy, mlynské kamene a kúsok hrádze. Koleso je predmet úlohy, preto stojí zvlášť. */

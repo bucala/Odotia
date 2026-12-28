@@ -8,6 +8,7 @@ import { DialogueSystem } from '../src/quests/Dialogue.js';
 import { PINT } from '../src/core/tab.js';
 import { BOG, ICE, POOLS, pathDist } from '../src/world/paths.js';
 import { readFileSync } from 'node:fs';
+import plany from '../src/data/mapa/plany.json' with { type: 'json' };
 import endings from '../src/data/endings.json' with { type: 'json' };
 
 const homes = ['mesto', 'hrad'].flatMap((z) => zones[z].homes.map((h) => ({ ...h, zone: z })));
@@ -21,6 +22,12 @@ test('do domov sa dá vojsť a zamknutá je desatina', () => {
 
 test('domy sa neprekrývajú', () => {
   for (const [i, a] of homes.entries()) for (const b of homes.slice(i + 1)) if (a.zone === b.zone) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 6, `${a.id} a ${b.id}`);
+});
+
+test('domy majú vnútro aj za hradbami a žiadny plný dom nestojí v dosahu hráča', () => {
+  for (const [z, n] of [['pristav', 8], ['les', 1], ['baziny', 2], ['mraz', 1]]) { const L = zones[z].homes; assert.equal(L.length, n, z); for (const h of L) assert.ok(!h.locked && h.name && h.rovno, h.id); for (const [i, a] of L.entries()) for (const b of L.slice(i + 1)) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 8, `${a.id} a ${b.id}`); }
+  for (const [z, L] of Object.entries(plany)) assert.deepEqual(L.filter((k) => k[7]), [], `${z}: dom bez vnútra (homes v zones.json, potom npm run mapa)`);
+  const b = zones.les.homes[0]; assert.equal(b.kuzlo, 'klony_porazene'); assert.deepEqual(b.pos, zones.les.witch.house); assert.match(life.witch.dom.list[0].text, /Foloktó\.$/);
 });
 
 test('obyvatelia stoja vo svojom dome a nikto nebýva za zámkom', () => {
@@ -54,7 +61,7 @@ test('nič potrebné v bažinách neleží v kaluži', () => {
   for (const p of BOG) for (let i = 0; i < p.length - 1; i++) for (let t = 0; t <= 1; t += 0.05) { const x = p[i][0] + (p[i + 1][0] - p[i][0]) * t, z = p[i][1] + (p[i + 1][1] - p[i][1]) * t; for (const [a, b, r] of POOLS) assert.ok(Math.hypot(a - x, b - z) > r, `chodník vedie cez kaluž ${a}, ${b}`); }
 });
 
-test('postavy nových krajov stoja pri chodníku', () => { for (const [id, P] of [['baziny', BOG], ['mraz', ICE]]) for (const n of zones[id].npcs) assert.ok(pathDist(n.pos[0], n.pos[1], P) < 14, n.id); });
+test('postavy nových krajov stoja pri chodníku', () => { for (const [id, P] of [['baziny', BOG], ['mraz', ICE]]) for (const n of zones[id].npcs.filter((x) => x.id !== 'ubrantal')) assert.ok(pathDist(n.pos[0], n.pos[1], P) < 14, n.id); });
 
 test('v bažinách sú nebezpeční aj dobrí a niektorí potrebujú pomoc', () => {
   const Z = zones.baziny; assert.ok(Z.ambient.length > Z.npcs.length, 'väčšina má byť nebezpečná'); assert.ok(Z.npcs.filter((n) => n.helps && life.gifts[n.id]).length >= 2); assert.ok(quests.side.filter((q) => q.zone === 'baziny').length >= 3); assert.ok(enemies.bazo.boss);
@@ -67,7 +74,7 @@ test('Bažov spor sa dá skončiť bojom aj mincami', () => {
 });
 
 test('vedľajšie úlohy nových krajov sa dajú splniť', () => {
-  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); for (const x of quests.side) if (x.id === s.needs || (s.needs && x.giver === s.giver && quests.side.indexOf(x) < quests.side.indexOf(s))) q.side[x.id] = { state: 'done', n: 0 }; assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); for (let i = 0; i < (o.count ?? 1); i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit(o.tag ? 'prop:used' : 'flag:set', { prop: { tag: o.tag }, flag: o.flag }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
+  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); for (const x of quests.side) if (x.id === s.needs || (s.needs && x.giver === s.giver && quests.side.indexOf(x) < quests.side.indexOf(s))) q.side[x.id] = { state: 'done', n: 0 }; assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); if (o.type === 'flag') { assert.equal(q.side[s.id].state, 'active'); q.side[s.id].n = (o.count ?? 1) - 1; bus.emit('flag:set', { flag: o.flag }); } else for (let i = 0; i < o.count; i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit('prop:used', { prop: { tag: o.tag } }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
 });
 
 test('Yetoslav je pokojný, kým ho niekto nepodpichne, a potom naháňa dlho', () => {

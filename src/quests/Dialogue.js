@@ -4,11 +4,13 @@ export class DialogueSystem {
   get active() { return !!this.lines; }
   get current() { return this.lines?.[this.i] ?? null; }
 
+  /** Podmienka repliky; pole znamená, že musia platiť všetky. */
+  plati(l) { return !l.if || [].concat(l.if).every((f) => this.flag(f)); }
   /** `lines` dovolí prehrať aj krátku repliku mimo hlavných dialógov, napríklad pozdrav mešťana. */
   play(id, onEnd, lines) {
     if (!lines && !this.data[id]) throw new Error(`Neznámy dialóg: ${id}`);
     if (this.active) { this.waiting.push([id, onEnd, lines]); return; }
-    this.id = id; this.lines = (lines ?? this.data[id]).filter((l) => !l.if || this.flag(l.if)); this.i = 0; this.onEnd = onEnd;
+    this.id = id; this.lines = (lines ?? this.data[id]).filter((l) => this.plati(l)); this.i = 0; this.onEnd = onEnd;
     this.bus.emit('dialogue:start', { id }); this.show();
   }
   /** Voľba, na ktorú hrdina nemá (napríklad mince), sa vôbec neponúkne. */
@@ -24,7 +26,7 @@ export class DialogueSystem {
   choose(n) {
     const c = this.current?.choices?.[n]; if (!c) return;
     this.lines[this.i] = { ...this.current, choices: null };
-    this.lines.splice(this.i + 1, 0, ...(c.next ?? []).filter((l) => !l.if || this.flag(l.if)));
+    this.lines.splice(this.i + 1, 0, ...(c.next ?? []).filter((l) => this.plati(l)));
     if (c.set) this.run([{ do: 'flag', id: c.set.flag }]);
     // Koniec hry aj odchod do inej oblasti musia počkať, kým dobehnú posledné repliky.
     const wait = (a) => a.do === 'ending' || a.do === 'travel', late = (c.actions ?? []).filter(wait);

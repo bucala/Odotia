@@ -21,7 +21,8 @@
       {"flag": "morvan_zije", "text": "Morvan strážil bránu a tentoraz ju zavrel načas."},
       {"flag": "morvan_vyhnany", "text": "Gadin po večeroch spomínal na Morvana. „Keď sme spolu slúžili, boli sme veľmi dobrí priatelia. Skoro bratia.“"},
       {"flag": "povod_hotovo", "text": "Mlyn pri jazere opäť melie. Ema sa stará o múku a Mussuh o to, aby sa stoly neurazili."},
-      {"flag": "kat_hotovo", "text": "Belle prečítala na námestí Blažejov zoznam. Pri každom mene sa niekto ozval."}
+      {"flag": "kat_hotovo", "text": "Belle prečítala na námestí Blažejov zoznam. Pri každom mene sa niekto ozval."},
+      {"flag": "rad_vstup", "text": "Mussuh zasadol v Najvyššom ráde čarodejníkov. Na každé zasadnutie nosí vo vrecku žaluď. Pre istotu."}
     ],
     "love": "A keď sa opravila posledná strecha, {partner} pokľakol. Tentoraz nie pred kráľom.",
     "hint": "Srdce zničte spolu a potom poďte domov."
@@ -32,6 +33,9 @@
     "text": "Smilenus padol a Odotia oslavovala. Na trón zasadla Belle a chlieb bol opäť pre všetkých. O hlase pod Srdcom ste povedali iba Pirri.",
     "high": "Boli to dobré roky. Potom v jednu zimu prišiel do krčmy hosť, ktorý si zaplatil vopred a za celý večer nevypil ani kvapku.",
     "low": "O rok neskôr sa susedia prestali zdraviť. Vraj každý z nich počul, čo o ňom ten druhý hovorí. Nikto to nikdy nepovedal.",
+    "fates": [
+      {"flag": "rad_vstup", "text": "Mussuh zasadol v Najvyššom ráde čarodejníkov. Na každé zasadnutie nosí vo vrecku žaluď. Pre istotu."}
+    ],
     "hint": "Po páde kráľa sa dá odísť aj bez poslednej odpovede."
   },
   "SACRIFICE_ENDING": {

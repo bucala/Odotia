@@ -33,8 +33,8 @@
     <div class="buff" id="h-buff"></div>
   </section>
   <section class="side">
-    <div class="map"><canvas id="mini" width="336" height="336" aria-label="Minimapa"></canvas><span id="m-area"></span></div>
-    <div class="quest" aria-live="polite"><small id="q-kind"></small><strong id="q-title"></strong><p id="q-text"></p><div id="q-side"></div></div>
+    <div class="map"><canvas id="mini" width="336" height="336" aria-label="Minimapa, ťukni pre veľkú mapu" title="Mapa kráľovstva (M)"></canvas><em id="m-key" aria-hidden="true"></em><span id="m-area"></span></div>
+    <div class="quest" aria-live="polite"><i id="q-znak"></i><small id="q-kind"></small><strong id="q-title"></strong><p id="q-text"></p><div id="q-side"></div></div>
   </section>
   <section class="boss" id="boss" hidden><strong id="b-name"></strong><small id="b-title"></small><div class="bar"><i id="b-hp"></i></div></section>
   <section class="team" id="team" aria-label="Družina"></section>
@@ -44,7 +44,7 @@
   <div id="zamer" hidden aria-hidden="true"><i></i></div>
   <div class="prompt" id="prompt" hidden></div>
   <div class="tools"><button id="b-up" title="Vylepšenia (U)"><kbd data-k="up">U</kbd>Vylepšenia<b id="b-pts" hidden></b></button><button id="b-bag" title="Výbava (I)"><kbd data-k="bag">I</kbd>Výbava<b id="b-coin" class="gold"></b></button><button id="b-horse" aria-label="Privolať koňa" title="Privolať koňa (H)" hidden></button><button id="b-note" aria-label="Denník" title="Denník (J)"></button><button id="b-pause" aria-label="Pauza" title="Pauza (P alebo Esc)"></button></div>
-  <div class="mark" id="mark"><i></i><span></span></div>
+  <div class="mark" id="mark"><i></i><u></u><span></span></div>
   <div class="stick" id="stick" hidden><i></i></div>
 </div>
 <p id="whisper" hidden></p>

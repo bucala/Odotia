@@ -1,3 +1,4 @@
+import { stanDnu } from './pribytky.js';
 import * as THREE from 'three';
 import { homeAt } from './home.js';
 import { TAU } from '../core/math.js';
@@ -85,7 +86,7 @@ export function castleWings(k, r, S, def) {
     for (let i = 0; i < 40; i++) k.add('plaster', new THREE.PlaneGeometry(0.26, 0.36), 57 + r() * 18, 0.03 + r() * 0.01, -77 + r() * 28, -W, 0, r() * 6, '#e8dcbc');
 
     // povstalecký tábor na hornom nádvorí
-    for (const [x, z, c] of [[22, -4, '#5a6838'], [27, -24, '#6a5a3a']]) k.at(x, 0, z, 0.4, () => { k.add('flag', new THREE.ConeGeometry(2.1, 2.6, 5, 1), 0, 1.3, 0, 0, 0, 0, c); k.cyl('wood', 0, 2.4, 0, 0.05, 0.04, 0.7, '#6a4c30', 5); k.solid(0, 0, 1.8, 2); });
+    for (const [x, z, c] of [[22, -4, '#5a6838'], [27, -24, '#6a5a3a']]) k.at(x, 0, z, 0.4, () => { stanDnu(k, 2.1, 2.7, c, x); k.cyl('wood', 0, 2.5, 0, 0.05, 0.04, 0.7, '#6a4c30', 5); });
   });
   const list = [], blades = []; for (const [x, z, s] of [[-86, -18, 0.34], [-86, -25, 0.38], [-86, -32, 0.35], [-62, -8, 0.36], [-70, -8, 0.36], [-47, -42, 0.36], [-52, -44, 0.3], [-85, -43.5, 0.34]]) { list.push([x, 3, z, s, 0.4]); k.map.add({ x, z, r: 0.5, h: 5 }); }
   for (let i = 0; i < 2200; i++) { const x = -87 + r() * 42, z = -45 + r() * 39; if (Math.hypot(x + 67, z + 25) < 5.2 || Math.min(Math.abs(z + 23.5), Math.abs(x + 66)) < 1.9) continue; blades.push([x, 3, z, 0.45 + r() * 0.4, 0]); }

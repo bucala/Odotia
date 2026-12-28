@@ -51,7 +51,7 @@
       {"id": "d_31", "kind": "sypka", "name": "Zamknutý dom", "pos": [32, -54, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [0.25, -0.1], "label": "Prehľadať ukryté vrecia", "effect": {"coins": 28, "picks": 1, "text": "Niekto tu schovával daň pred kráľom."}, "locked": 2},
       {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}},
       {"id": "kostol", "kind": "kostol", "name": "Kostol", "pos": [-42.5, -24, 90], "size": [9, 17], "floors": 3, "inner": "#efe6d6", "floor": "#e2d9ca", "roofMat": "slate"},
-      {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-22, -45.5, 0], "size": [10, 11], "floors": 2, "tint": "#8a8078", "roof": "#6a6670", "roofMat": "slate", "inner": "#b8aa98", "floor": "#8a7460"}
+      {"id": "d_33", "kind": "dom", "name": "Mešťanský dom", "pos": [-22, -45.5, 0], "size": [8.2, 7.4], "floors": 2, "tint": "#f4e4c8", "roof": "#e8c8b8", "spot": [-0.5, -0.05], "label": "Nazrieť pod vankúš", "effect": {"coins": 3, "text": "Zopár mincí na horšie časy."}}
     ],
     "chests": [
       [-30.5, -63.5, 0],
@@ -160,7 +160,6 @@
       {"id": "do_pristavu", "to": "pristav", "pos": [0, 63], "label": "Vydať sa južnou cestou k moru", "back": true, "flag": "po_pribehu"}
     ],
     "groups": {
-      "kat": [["vojak", -24.6, -46], ["vojak", -20, -48.4], ["straz", -22, -49], ["vojak", -24.6, -43.4]],
       "trh": [["vojak", -4, -5], ["vojak", 5, -6], ["vojak", 8, 2]],
       "zasoby_a": [["vojak", -22, 25], ["lukostrelec", -26, 29]],
       "zasoby_b": [["vojak", 26, 21], ["vojak", 29, 26]],
@@ -204,6 +203,9 @@
       {"id": "osada", "name": "Povstalecká osada", "from": 77.4, "to": 163.8, "share": 0.24},
       {"id": "hora", "name": "Zasnežená hora obrov", "from": 163.8, "to": 282.6, "share": 0.33}
     ],
+    "homes": [
+      {"id": "bosorka", "kind": "bosorka", "name": "Dom bosorky Fatamorgany", "pos": [30, 70, 299], "size": [7, 6.4], "floors": 2, "tint": "#cbb8c8", "roof": "#7a6a9a", "inner": "#6a5c74", "floor": "#6a5648", "rovno": true, "kuzlo": "klony_porazene"}
+    ],
     "areas": {
       "osada": {"name": "Povstalecká osada", "pos": [-22, 56], "r": 16},
       "breh": {"name": "Breh Zakliateho jazera", "pos": [24, 14], "r": 10},
@@ -211,9 +213,15 @@
       "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10},
       "plan": {"name": "Mustangova pláň", "pos": [127, -46], "r": 21},
       "posed": {"name": "Poľovníkov posed", "pos": [-83, 83], "r": 14},
-      "jelene": {"name": "Jelenia čistinka", "pos": [-77, -85], "r": 14}
+      "jelene": {"name": "Jelenia čistinka", "pos": [-77, -85], "r": 14},
+      "hrbol": {"name": "Fusalov hrbol", "pos": [70, -56], "r": 12}
     },
     "npcs": [
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "when": "fusal_doma", "idle": "fusal_hrbol", "wild": true, "pos": [71.3, -53.6, 65], "path": [[71.3, -53.6], [71.3, -51.7], [73.1, -52.1]], "speed": 0.7},
+      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "when": "fusal_doma", "wild": true, "pos": [73.7, -57.0, 65], "path": [[73.7, -57.0], [74.1, -58.4], [74.2, -56.2]], "speed": 0.7},
+      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "when": "fusal_doma", "wild": true, "pos": [69.9, -62.3, 65], "path": [[69.9, -62.3], [66.3, -61.6], [63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8]], "speed": 2.5, "beh": true},
+      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "when": "fusal_doma", "wild": true, "pos": [66.3, -61.6, 65], "path": [[66.3, -61.6], [63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8], [69.9, -62.3]], "speed": 2.6, "beh": true},
+      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "when": "fusal_doma", "wild": true, "pos": [63.7, -58.9, 65], "path": [[63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8], [69.9, -62.3], [66.3, -61.6]], "speed": 2.4, "beh": true},
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20]},
       {"id": "povstalec1", "name": "Povstalec", "model": "povstalec", "pos": [-32, 57, 90]},
       {"id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250]},
@@ -277,6 +285,9 @@
     "spawn": [0, 76, 180],
     "environment": "castle",
     "homes": [
+      {"id": "h_pred1", "kind": "dom", "name": "Dom pri barbakane", "pos": [31, 73, 270], "size": [10, 7], "floors": 2, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "h_pred2", "kind": "dielna", "name": "Dom povozníka", "pos": [-31, 73, 90], "size": [10, 7], "floors": 2, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "h_sypka", "kind": "sypka", "name": "Hradná sýpka", "pos": [-21, 29, 90], "size": [8.5, 7], "floors": 3, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "straznica", "kind": "straznica", "name": "Strážnica", "pos": [37, 50, 270], "size": [8.5, 7], "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078", "sign": "#7a1a1c", "spot": [-0.35, 0.4], "label": "Zobrať výhru zo stola", "effect": {"coins": 12, "picks": 1, "text": "Stráže hrali kocky. Vyhral si ty."}},
       {"id": "h_prac", "kind": "kuchyna", "name": "Dom hradnej práčky", "pos": [-37, 50, 90], "size": [8.5, 7], "spot": [-0.3, -0.3], "label": "Ochutnať z hrnca", "effect": {"heal": true, "text": "Polievka ako od mamy. Partia je zdravá."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "h_kona", "kind": "dom", "name": "Dom koniarov", "pos": [38, 11, 270], "size": [8.5, 7], "spot": [-0.5, -0.05], "label": "Nazrieť pod vankúš", "effect": {"coins": 3, "text": "Zopár mincí na horšie časy."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
@@ -285,7 +296,8 @@
       {"id": "h_sprava", "kind": "sypka", "name": "Zamknutý dom správcu", "pos": [38, -14, 270], "size": [8.5, 7], "spot": [0.25, -0.1], "label": "Otvoriť správcovu skrinku", "effect": {"coins": 34, "picks": 2, "text": "Správca si účtoval všetko dvakrát."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078", "locked": 2},
       {"id": "h_detske", "kind": "detska", "name": "Detská izba kráľovskej rodiny", "pos": [-38, -10, 90], "size": [8.5, 7], "spot": [0.1, 0.35], "label": "Postaviť vežu z kociek", "effect": {"text": "Veža vydržala celé tri sekundy."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "h_ubyt1", "kind": "kasaren", "name": "Ubytovňa stráží", "pos": [54, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
-      {"id": "h_ubyt2", "kind": "kasaren", "name": "Druhá ubytovňa stráží", "pos": [66, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"}
+      {"id": "h_ubyt2", "kind": "kasaren", "name": "Druhá ubytovňa stráží", "pos": [66, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-36, 37, 90], "size": [4.6, 4.6], "floors": 1, "tint": "#6a625c", "roof": "#5a5660", "roofMat": "slate", "inner": "#8a7e70", "floor": "#6a5848"}
     ],
     "chests": [
       [42, 80, 270],
@@ -366,11 +378,11 @@
       {"id": "povstalec3", "name": "Povstalec", "model": "povstalec", "pos": [13, -18, 250], "after": "m14"},
       {"id": "povstalec4", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [12, -9, 220], "after": "m14"},
       {"id": "pista", "name": "Vojak Pišta", "model": "pista", "pos": [9.2, 63.2, 0], "pose": "sleep"},
-      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "pos": [-12, 71, 120]},
-      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "out": "s_fusal", "pos": [-14.2, 72.4, 100]},
-      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "out": "s_fusal", "pos": [-13.6, 68.6, 60]},
-      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "out": "s_fusal", "pos": [-10.4, 73.6, 150]},
-      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "out": "s_fusal", "pos": [-10.6, 69.4, 60]},
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "gone": "fusal_doma", "pos": [-12, 71, 120]},
+      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "out": "s_fusal", "gone": "fusal_doma", "pos": [-14.2, 72.4, 100]},
+      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "out": "s_fusal", "gone": "fusal_doma", "pos": [-13.6, 68.6, 60]},
+      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "out": "s_fusal", "gone": "fusal_doma", "pos": [-10.4, 73.6, 150]},
+      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "out": "s_fusal", "gone": "fusal_doma", "pos": [-10.6, 69.4, 60]},
       {"id": "zofka", "name": "Práčka Žofka", "model": "kucharka", "pos": [-36.62, 48.81, 290], "home": "h_prac", "pose": "stir"},
       {"id": "bernard", "name": "Komorník Bernard", "model": "komornik", "pos": [-30, -49.5, 0], "pose": "read"},
       {"id": "lenka", "name": "Chyžná Lenka", "model": "sluzka", "pos": [-33.3, -38, 120], "pose": "sweep"},
@@ -437,6 +449,7 @@
       {"pos": [-44, 16], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Temnica je zamknutá. Najprv nádvorie."}
     ],
     "groups": {
+      "kat": [["vojak", -39.6, 37.6], ["vojak", -39.4, 34.4], ["straz", -36.6, 33.4], ["vojak", -36.8, 40.8]],
       "nadvorie": [["straz", -6, 32], ["straz", 6, 32], ["lukostrelec", -14, 22], ["lukostrelec", 14, 22], ["vojak", 0, 26], ["vojak", -4, 20]],
       "posadka": [["straz", 58, 26], ["vojak", 60, 13], ["lukostrelec", 74, 40], ["lukostrelec", 75, 9], ["vojak", 64, 38]],
       "morvan": [["morvan", 70, 23]],
@@ -505,6 +518,20 @@
     },
     "ambient": []
   },
+  "hrbol": {
+    "name": "Fusalov hrbol",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"walk": [{"rect": [-4.6, -3.8, 4.6, 3.6]}, {"rect": [55.4, -3.8, 64.6, 3.6]}, {"rect": [115.4, -3.8, 124.6, 3.6]}]},
+    "spawn": [0.4, 1.7, 180],
+    "environment": "hrbol",
+    "areas": {"hrbol": {"name": "Fusalov hrbol", "pos": [0, 0], "r": 200}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_hrbola", "to": "les", "pos": [0, 3.3], "label": "Vyjsť von z hrbola", "back": true, "plain": true, "arrive": [73.1, -54.8, 145]}],
+    "groups": {},
+    "ambient": []
+  },
   "pivnica": {
     "name": "Pivnica Katovho domu",
     "group": "tajomstvo",
@@ -520,7 +547,7 @@
     ],
     "props": [],
     "portals": [
-      {"id": "z_pivnice", "to": "mesto", "pos": [3.4, 4.6], "label": "Vyjsť hore do domu", "back": true, "plain": true, "arrive": [-22, -46.6, 0]}
+      {"id": "z_pivnice", "to": "hrad", "pos": [3.4, 4.6], "label": "Vyjsť hore na nádvorie", "back": true, "plain": true, "arrive": [-30.6, 36.2, 90]}
     ],
     "groups": {},
     "ambient": []
@@ -575,6 +602,10 @@
     },
     "spawn": [0, 74, 180],
     "environment": "swamp",
+    "homes": [
+      {"id": "vodnik", "kind": "vodnik", "okruhly": true, "name": "Čľupkova chalúpka", "pos": [-49, 31, 95], "size": [6.4, 6.4], "rovno": true},
+      {"id": "hrib", "kind": "hrib", "okruhly": true, "name": "Rosničkina kuchyňa", "pos": [50, 40, 270], "size": [6, 6], "rovno": true}
+    ],
     "areas": {
       "pristav": {"name": "Žabí prístav", "pos": [2, 64], "r": 12},
       "tona": {"name": "Čľupkova tôňa", "pos": [-44, 28], "r": 13},
@@ -639,6 +670,9 @@
     },
     "spawn": [0, 74, 180],
     "environment": "frost",
+    "homes": [
+      {"id": "iglu", "kind": "iglu", "okruhly": true, "name": "Snežkino iglu", "pos": [-33, 45, 123], "size": [6.4, 6.4], "rovno": true}
+    ],
     "areas": {
       "zavej": {"name": "Snežkin závej", "pos": [-28, 42], "r": 12},
       "lad": {"name": "Spiace jazero", "pos": [24, 4], "r": 19},
@@ -647,7 +681,8 @@
     },
     "npcs": [
       {"id": "snezka", "name": "Snežka, strážkyňa závejov", "model": "snezka", "pos": [-28, 41, 60]},
-      {"id": "vendelin", "name": "Pútnik Vendelín", "model": "mestan", "pos": [48.5, 45, 200], "pose": "tremble"}
+      {"id": "vendelin", "name": "Pútnik Vendelín", "model": "mestan", "pos": [48.5, 45, 200], "pose": "tremble"},
+      {"id": "ubrantal", "name": "Čarodej Ubrantal", "model": "ubrantal", "scale": 0.56, "pos": [-54, -34, 60]}
     ],
     "props": [
       {"kind": "iceflower", "tag": "ladove", "label": "Odtrhnúť ľadový kvet", "pos": [24, 4]},
@@ -663,7 +698,13 @@
       {"kind": "letter", "tag": "listy_hviezd", "label": "Vyhrabať list spod snehu", "pos": [58, 24]},
       {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [10, 38]},
       {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [-48, 10]},
-      {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [24, -26]}
+      {"kind": "letter", "tag": "n_ucen", "label": "Zdvihnúť vec z tábora", "pos": [24, -26]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [-62, 30]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [37, -60]},
+      {"kind": "cencul", "tag": "cencule", "label": "Vziať spievajúci cencúľ", "pos": [-13, 12]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-53.1, -33.2]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-54.9, -33.5]},
+      {"kind": "zavej", "tag": "zavej", "clear": "ubrantal", "label": "Odhrabať sneh", "pos": [-53.9, -35.2]}
     ],
     "taj": [
       {"kind": "kamen", "id": "vlk", "pos": [65.95, 12.04], "yaw": 216},
@@ -677,7 +718,7 @@
       {"id": "do_hviezd", "to": "hviezdy", "pos": [63, 8], "label": "Zostúpiť medzi hviezdy", "back": true, "flag": "taj_hviezdy"}
     ],
     "groups": {
-      "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]]
+      "ozveny": [["tien", -37, 20], ["tien", 41, 20], ["tien", 47, -9], ["tien", 53, -10]], "ubrantal": [["prizrak", -50, -29], ["prizrak", -59, -31], ["prizrak", -55, -40], ["prizrak", -48, -37]]
     },
     "ambient": [
       ["vlk", 30, 28],
@@ -719,6 +760,23 @@
     },
     "ambient": []
   },
+  "rad": {
+    "name": "Sieň Najvyššieho rádu",
+    "group": "les",
+    "share": 0,
+    "bounds": {"r": 10},
+    "spawn": [0, 1.1, 180],
+    "environment": "order",
+    "areas": {
+      "kruh": {"name": "Kruh deviatich stoličiek", "pos": [0, 0], "r": 8}
+    },
+    "npcs": [],
+    "portals": [],
+    "groups": {},
+    "ambient": [],
+    "props": [],
+    "barriers": []
+  },
   "svadba": {
     "name": "Kráľovská svadba",
     "group": "kralovstvo",
@@ -757,7 +815,7 @@
       {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [8.4, -7, 290], "idle": "ema_svadba"},
       {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-14.6, 21.4, 158], "idle": "smilenus_svadba"},
       {"id": "peter", "name": "Farár Peter", "model": "peter", "pos": [-2.6, -14.6, 20], "idle": "peter_svadba", "pose": "clap"},
-      {"id": "ray", "name": "Spevák Ray", "model": "ray", "pos": [-10.2, 3.2, 75], "pose": "sing"},
+      {"id": "ray", "name": "Speváčka Ray", "model": "ray", "pos": [-10.2, 3.2, 75], "pose": "sing"},
       {"id": "karol", "name": "Gitarista Karol", "model": "karol", "pos": [-10.6, 4.6, 80], "pose": "guitar"},
       {"id": "lucius", "name": "Trubkár Lucius", "model": "lucius", "pos": [-10.6, 1.8, 70], "pose": "trumpet"}
     ],
@@ -833,6 +891,16 @@
     "bounds": {"x": 50, "z": 47},
     "spawn": [0, 41, 180],
     "environment": "harbor",
+    "homes": [
+      {"id": "p_johana", "kind": "johana", "name": "Dom Johany a Samka", "pos": [-30, 20, 0], "size": [8, 7], "floors": 2, "tint": "#e8e0cc", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom2", "kind": "rybar", "name": "Domček sieťarky", "pos": [-17, 22, 3], "size": [7, 7], "floors": 1, "tint": "#c8d8dc", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom3", "kind": "rybar", "name": "Domček pri lodenici", "pos": [-41, 12, 90], "size": [7, 7], "floors": 2, "tint": "#e4c8a8", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom4", "kind": "rybar", "name": "Dom rybárskeho cechu", "pos": [16, 22, 0], "size": [9, 7], "floors": 2, "tint": "#d8e0d0", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom5", "kind": "rybar", "name": "Domček pri zátoke", "pos": [30, 21, 355], "size": [7, 7], "floors": 1, "tint": "#e8d4c0", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom6", "kind": "rybar", "name": "Domček pod majákom", "pos": [42, 11, 270], "size": [7, 8], "floors": 2, "tint": "#c4d0d8", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom7", "kind": "rybar", "name": "Horný rybársky dom", "pos": [-13, 36, 90], "size": [8, 7], "floors": 1, "tint": "#e8dcc4", "roof": "#c8b8b0", "rovno": true},
+      {"id": "p_dom8", "kind": "rybar", "name": "Dom starého kormidelníka", "pos": [14, 37, 270], "size": [8, 7], "floors": 2, "tint": "#d0c8bc", "roof": "#c8b8b0", "rovno": true}
+    ],
     "areas": {"breh": {"name": "Rybárska osada", "pos": [0, 14], "r": 20}, "zapadne": {"name": "Západné mólo", "pos": [-14, -18], "r": 14}, "vychodne": {"name": "Východné mólo", "pos": [8, -18], "r": 14}, "majak": {"name": "Eliánov maják", "pos": [36, -9], "r": 12}, "lodenica": {"name": "Samkova lodenica", "pos": [-38, 2], "r": 10}},
     "npcs": [
       {"id": "marina", "name": "Sieťarka Marína", "model": "margita", "pos": [-5, 7.6, 200]},

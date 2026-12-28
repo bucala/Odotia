@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh a popri ňom je 31 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 50 úloh a popri ňom je 33 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -96,6 +96,13 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 
 ## Mapa kráľovstva
 
+Klávesom <kbd>M</kbd>, tlačidlom **View** alebo ťuknutím na minimapu otvoríš veľkú kreslenú mapu. Ťahaním ju posúvaš, kolieskom alebo dvoma prstami približuješ.
+
+* **Opar** leží všade, kde si ešte nebol, a rozplýva sa, keď tadiaľ prejdeš.
+* **Hlavné úlohy** sú na nej všetky: zlatý erb je tá, na ktorej si, sivé znaky ešte len prídu a zelené máš za sebou.
+* **Vedľajšie úlohy** majú modrý kosoštvorec, ľudia s novou úlohou výkričník. Vedľajšiu úlohu si môžeš na mape pripnúť a ukazovateľ ťa povedie k nej.
+* Rovnaké znaky vidíš nad postavami, súpermi a predmetmi vo svete, v ukazovateli cieľa aj na minimape.
+
 ```mermaid
 flowchart LR
   M["Mesto pod hradom<br/>15 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>18 úloh"] --> P["Podsvetie<br/>3 úlohy"] --> T["Sieň šepotu<br/>2 úlohy"]
@@ -113,7 +120,7 @@ flowchart LR
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (15 úloh a 5 vedľajších, Gadin a Belle majú po jednej navyše)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh a 4 vedľajšie, Gadin a Belle majú po jednej navyše)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
@@ -124,13 +131,12 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
 * **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
-* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Kým sa v príbehu nerozozvučia mestské zvony, má srdce obalené handrami a iba tupo zaduní.
+* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Zvoní po celom meste od začiatku hry, hoci kráľ zvoniť zakázal.
 * **Zatúlané holuby:** päť Ynudovych holubov sedí na okraji zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
-* **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
+* **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
 * **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
-* **Katov dom:** Icbon hľadá zoznam mien. V dome ťa čakajú vojaci, hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -154,6 +160,8 @@ Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spi
 Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
 
 Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov štyri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
+
+Na samom okraji lesa trčí zo svahu **hrbol lesného škriatka Fusala** s dvierkami po kolená. Kým nepomôžeš jeho rodine, je v ňom tma. Potom sa z neho dymí a malý Ho ťa kýchacím práškom zmenší, aby si sa dnu zmestil. Hrbol má tri poschodia a každé je nakrivo.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -179,11 +187,14 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 </details>
 
 <details name="zona">
-<summary><b>Mrazivý kraj</b> (2 úlohy a 4 vedľajšie)</summary>
+<summary><b>Mrazivý kraj</b> (2 úlohy a 6 vedľajších)</summary>
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
 Zamrznuté ozveny si pamätajú, čo sa v kráľovstve stalo pred rokmi. Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
+
+* **Uspávanka pre Yetoslava:** obor nespí a Snežka vie prečo. Treba nájsť tri spievajúce cencúle a zavesiť ich nad jeho brloh.
+* **Palica v záveji:** zo snehu trčí čarodejnícka palica a volá o pomoc. Pod ňou je Ubrantal, ktorý sa ponáhľal na dôležité zasadnutie.
 
 <details>
 <summary>Čo sa stane, keď ho nahneváš</summary>
@@ -194,11 +205,13 @@ Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry pr
 </details>
 
 <details name="zona">
-<summary><b>Hrad nad mestom</b> (18 úloh a 3 vedľajšie, každý hrdina má ďalšiu)</summary>
+<summary><b>Hrad nad mestom</b> (18 úloh a 4 vedľajšie, každý hrdina má ďalšiu)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
 Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hrobka kráľov, Nádvorie učencov, knižnica a trónna sieň so železným trónom zváraným z mečov. Z horného nádvoria vedú dvere do hodovnej siene, kráľovninej komnaty, kúpeľov, kuchyne, zbrojnice a hudobného salóna. Po hrade pracujú komorník, slúžky, páža a kuchári. Občas sa pred tebou zjaví šašo Rolnička, žongluje a rozpráva vtipy.
+
+* **Katov dom:** v malom čiernom dome na dolnom nádvorí hradu sa v noci svieti a páža Kubo by rado vedelo prečo. Pred domom ťa čakajú vojaci, vnútri hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -222,7 +235,7 @@ Zabudnuté schody, láva a duše v reťaziach. Zo svätyne odbočuje most z kost
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
 
-Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi, a v srdci podsvetia sa druhý raz postavíš Smilenusovi. Potom môžeš ísť domov, alebo nasledovať hlas ešte hlbšie.
+Oslobodíš spútané duše, porazíš pekelného mága Bistuska, ktorý bojuje temnými rukami a portálmi a uprostred súboja sa premení na ohnivého leva, a v srdci podsvetia sa druhý raz postavíš Smilenusovi. Potom môžeš ísť domov, alebo nasledovať hlas ešte hlbšie.
 
 </details>
 </details>
@@ -242,6 +255,13 @@ Pod podsvetím visí v prázdnote sieň kamenných tvárí. Vládne jej Tmar, Č
 <img src="docs/obrazky/svadba.jpg" alt="Svadba pred hradom" width="100%">
 
 Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zachránil.
+
+</details>
+
+<details name="zona">
+<summary><b>Sieň Najvyššieho rádu</b> (iba za Mussuha, prezrádza koniec)</summary>
+
+Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu Najvyšší rád čarodejníkov. V kruhu deviatich kamenných stoličiek pod otvoreným nebom sedí grófka Foloktó, Majster To, Ubrantal a ďalší. Jedna stolička je prázdna. Čo zaznie, závisí od tvojich rozhodnutí. Scéna sa dá preskočiť.
 
 </details>
 
@@ -282,7 +302,7 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak podržaním stúpaš |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
-| <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
+| <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
 | <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
 | <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne |
 | <kbd>G</kbd> | vypiť elixír z opaska |
@@ -302,7 +322,7 @@ Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlač
 | **A** / **B** | rozhovor a použitie, inak skok / úskok |
 | stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
 | kríž hore / vpravo / vľavo / dole | vylepšenia / výbava / kôň / skok |
-| **View** / **Menu** | mapa kraja / pauza |
+| **View** / **Menu** | mapa kráľovstva / pauza |
 | podržať tlačidlo výbavy / mapy / vylepšení | rozkaz družine / denník / elixír |
 
 Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
@@ -327,7 +347,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Cesty hrdinov:** vo vylepšeniach má každý hrdina dve cesty. Na konci každej je majstrovstvo, ktoré zmení štýl boja, a vybrať si môžeš iba jedno. Body sa dajú vrátiť.
 * **Spoločné útoky:** keď ty a spoločník trafíte toho istého nepriateľa silným útokom krátko po sebe, spojíte ich do jedného.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy, prechody a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Kúpená mapa rozoženie opar nad svojím krajom a ukáže názvy miest, vozy kupcov a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
 * **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
@@ -568,6 +588,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
+* **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, názvy, ozdoby a zver sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa`, obnoví pôdorysy domov, múrov a stromov (`plany.json`). Kresby reže `tools/mapa/atlas.py`. Kreslí `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.

@@ -114,7 +114,7 @@
     {"who": "mussuh", "text": "„Smilenus verí, že je kráľ. Je to misa. Keď bude plná, Srdce si ho vezme a ja si vezmem Srdce.“"},
     {"who": "gadin", "text": "Takže Bistusk ho zradí. Na tom hrade nie je nikto, kto by nezradil."},
     {"who": "pirri", "text": "Ja som ešte nikoho nezradila. Raz som niekomu zjedla večeru, ale to priznal aj on."},
-    {"who": "mussuh", "text": "Počkajte. Táto strana je staršia. „Smilenus prikázal a kráľovná Adela ochorela. Moju kliatbu nespozná nijaký lekár. Ani Ehtna.“"},
+    {"who": "mussuh", "text": "Počkajte. Táto strana je staršia. Bistusk tu píše, že Smilenus prikázal a kráľovná Adela ochorela. Jeho kliatbu nespozná nijaký lekár. Ani Dr. Ehtna."},
     {"who": "belle", "text": "Mala som deväť rokov. Ochorela zo dňa na deň a o pár mesiacov zomrela. Rok po nej nám vzali aj otca."},
     {"who": "gadin", "text": "Teraz to vieme. A Smilenus nám to povie do očí."},
     {"who": "belle", "text": "Tu je tá posledná strana. „Srdce drží na reťaziach z duší starej stráže. Ak ich niekto rozbije, neudržím ho ani ja.“"},
@@ -206,7 +206,8 @@
     {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."},
     {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."},
     {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."},
-    {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}
+    {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."},
+    {"who": "quv", "text": "Ideme domov. Hľadajte hrbol, z ktorého sa dymí. Zozadu nás nenájde ani jeleň."}
   ],
   "brana_varovanie": [
     {"who": "strazca", "text": "Stoj. Som strážca tejto brány a nikoho cez ňu nelákam. Ja varujem."},
@@ -279,6 +280,28 @@
   "snezka_done": [
     {"who": "snezka", "text": "Ani jeden zlomený. Jar ti raz osobne poďakuje."}
   ],
+  "n_uspavanka": [
+    {"who": "snezka", "text": "Yetoslav nespí. Tri noci počíta vločky a vždy sa pomýli pri milióne. Potom začne odznova a nahlas."},
+    {"who": "pirri", "text": "Mne stačí počítať ryby. Zaspím pri druhej."},
+    {"who": "snezka", "text": "Kedysi mu spievali cencúle nad brlohom. Vietor ich rozniesol. Nájdite tri, ktoré ešte znejú, a zaveste ich. Ale potichu."}
+  ],
+  "n_uspavanka_done": [
+    {"who": "snezka", "text": "Počuješ? Chrápe. To je najkrajší zvuk zimy."},
+    {"who": "pirri", "text": "Spadla z toho lavína."},
+    {"who": "snezka", "text": "Malá. Z lásky."}
+  ],
+  "n_palica": [
+    {"who": "ubrantal", "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"},
+    {"who": "pirri", "text": "Hovoriaca palica. Už ma neprekvapí nič."},
+    {"who": "ubrantal", "text": "Šiel som na dôležité zasadnutie a spadol do záveja. Prízraky ma strážia, akoby som bol poklad. Som, ale to nevedia."},
+    {"who": "mussuh", "text": "Ten hlas poznám. Ubrantal? Ty si zase išiel skratkou?"}
+  ],
+  "n_palica_done": [
+    {"who": "ubrantal", "text": "Mussuh! Naposledy som ťa videl pod dubom. Čakal si na žaluď. Dočkal si sa?"},
+    {"who": "mussuh", "text": "Dočkal. Bol to veľmi dobrý žaluď."},
+    {"who": "ubrantal", "text": "Vedel som to! Foloktó mi dlhuje tri mince. Keď sa toto všetko skončí, ešte sa uvidíme. A priveď aj tú mačku."},
+    {"who": "pirri", "text": "Tá mačka má meno. A vyberá si pozvania."}
+  ],
   "vendelin": [
     {"who": "vendelin", "text": "D-d-dobrý deň. Išiel som na p-p-púť. Mapa bola hore nohami."},
     {"who": "vendelin", "text": "Sú tu dve ohniská, ale mrzne mi aj iskra. Z-z-zapálil by ich niekto, prosím?"}
@@ -286,12 +309,12 @@
   "vendelin_done": [
     {"who": "vendelin", "text": "Teplo! Krásne, voňavé teplo! Keď sa dostanem domov, pomenujem po tebe kozu."}
   ],
-  "icbon_kat": [
-    {"who": "icbon", "text": "V Katovom dome sa v noci svieti. Kat pritom zmizol pred rokom. Moji žiaci tam chodia na stávku. Pozriete sa tam, prosím?"},
+  "kubo_kat": [
+    {"who": "kubo", "text": "V tom malom čiernom dome pri múre sa v noci svieti. Kat pritom zmizol pred rokom. Stavili sme sa s pážatami, kto tam zaklope. Pozriete sa tam, prosím?"},
     {"who": "pirri", "text": "Dom kata. Čo by sa tam už len mohlo pokaziť."}
   ],
-  "icbon_kat_done": [
-    {"who": "icbon", "text": "Takže žiadny duch, iba kat, ktorý nikoho nepopravil. To deťom poviem. Tá stávka sa ruší."}
+  "kubo_kat_done": [
+    {"who": "kubo", "text": "Takže žiadny duch, iba kat, ktorý nikoho nepopravil. Idem to povedať ostatným. Tú stávku som práve vyhral."}
   ],
   "ynudu_zatulane": [
     {"who": "ynudu", "text": "Počítam ich už tretí raz a stále mi päť chýba. Zatúlali sa a domov sa im nechce."},
@@ -319,8 +342,7 @@
     {"who": "filip", "text": "Kruh kameňov stojí v Mrazivom kraji, na východ od Spiaceho jazera. Učeň napísal, že kto ich zobudí správne, tomu sa otvorí obloha. Pod zemou."}
   ],
   "ynudu_dakuje": [
-    {"if": "!zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže to dunenie bolo od vás. Hrášok mi od radosti skoro spadol z pleca."},
-    {"if": "zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
+    {"who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
     {"who": "ynudu", "text": "Za to, že si mi prinavrátil zatúlané holuby, ti dám niečo vzácne. Holubia zbroj. Ušila ju moja stará mama z peria, ktoré holuby samy zhodili."},
     {"who": "pirri", "text": "Perie. Všade samé perie. Potrebujem chvíľu pre seba."}
   ],
@@ -421,10 +443,11 @@
     "mestan3": "Vrany z polí sa sťahujú do mesta. Starí vravia, že cítia zmenu.",
     "mestan4": "Doktor Ehtna mi vyliečil kolená. Teraz ma bolia iba nohy.",
     "fusal": "Tadiaľto chodia veľké čižmy. Keď vyčistíte nádvorie, príďte. Mám prosbu.",
-    "quv": "Doma v lese mám hríbový koláč. Ak ho Fusal nespálil.",
-    "nolkin": "Ten kameň, čo som lámal? Každý druhý som zámerne pokazil.",
-    "tukta": "Naučila som sa pískať ako strážnik. Zišlo sa mi to dvakrát.",
-    "ho": "Keď vyrastiem, budem rytier. Taký na veľkom jazvecovi.",
+    "quv": "Tri poschodia a všetci sú aj tak v kuchyni.",
+    "nolkin": "Strážim hrbol. Včera som zahnal ježka. Dnes sa vrátil s bratom.",
+    "tukta": "Moja izba je najvyššie. Vidím odtiaľ až po tvoje kolená.",
+    "ho": "Ja som Ho a toto je môj hrbol! Aj tvoj. Ale viac môj.",
+    "fusal_hrbol": "Celý hrbol som vykopal sám. Quv vraví, že nakrivo. Hrbol predsa rovný byť nemôže.",
     "bozena": "Miešam a miešam. Kto varí s láskou, tomu sa nepripáli ani za kráľa Smilenusa. Ochutnaj!",
     "misko": "Toto je hrad a toto je drak. Drak práve vyhral. Môžeš byť kráľ, ak chceš.",
     "anicka": "Môj koník sa volá Blesk. Je z dreva, ale beží, keď sa nikto nepozerá.",
@@ -451,6 +474,8 @@
     "iskra": "Svietime správne! Už nikoho nezavedieme do bahna. Teda, okrem tých s vidlami.",
     "hlbo": "Hlbo dobrý. Hlbo dá obklad. Bahno lieči. Bahno chráni. Bahno nehovorí veľa.",
     "bazo_pan": "Kvrrk. Mýto si zaplatil, mier platí. Bažo je ropucha, ale slovo má čisté.",
+    "snezka_spi": "Počuješ? Chrápe. To je najkrajší zvuk zimy.",
+    "ubrantal": "Palicu mám dlhú preto, aby ma bolo v snehu kde hľadať. Funguje to.",
     "snezka": "Yetoslav dnes počíta vločky. Prejdi potichu a nič sa nestane.",
     "vendelin": "Cítim prsty! Všetkých deväť. Desiaty bol od začiatku v rukavici.",
     "lubor": "Nikoho nevidím, nikoho nepočujem. A tie zajace na opasku sa mi zamotali do šnúrky samy.",
@@ -815,5 +840,36 @@
     {"who": "pirri", "text": "Môžem ho poškriabať? Trochu?"},
     {"who": "hugo", "text": "Čísla predsa len majú svedomie. Moje ma nenechalo spať. Tu je všetko, čo mi za vás dali. A úroky. Úroky viem počítať."},
     {"who": "belle", "text": "Úroky by stačili aj bez zrady, Hugo. Ale ďakujem."}
+  ],
+  "rad_uvod": [
+    {"who": "folokto", "text": "Mussuh z mlyna pri jazere. Meškáte.", "if": "povod_hotovo"},
+    {"who": "folokto", "text": "Mussuh z Čarovného lesa. Meškáte.", "if": "!povod_hotovo"},
+    {"who": "mussuh", "text": "Nevedel som, že ma niekto čaká."},
+    {"who": "ubrantal", "text": "Ja som ti to hovoril! V tom záveji! Teda, skoro som ti to povedal.", "if": "ubrantal_volny"},
+    {"who": "ubrantal", "text": "Mussuh! To som ja, Ubrantal! Tu dole, pri palici!", "if": "!ubrantal_volny"},
+    {"who": "majster_to", "text": "Vidím ťa dobre, chlapče. Oči na to nepotrebujem."},
+    {"who": "damagnusa", "text": "Tak toto je ten, čo sa mení na draka? Čakala som väčšieho!"},
+    {"who": "epolea", "text": "Stromy o ňom hovoria od jari. A stromy neklebetia."},
+    {"who": "jagan", "text": "Bojoval. Neutiekol. Mne to stačí."},
+    {"who": "caltik", "text": "Zapisujem. Mussuh, s jedným ch na konci. Alebo s dvomi?"},
+    {"who": "pirri", "text": "S jedným. A mačku zapíšte tiež."},
+    {"who": "fatamorgana", "text": "Khe, khe! Moje klony rozohnal za jedno popoludnie. Hlasujem za.", "if": "klony_porazene"},
+    {"who": "fatamorgana", "text": "Khe, khe! Starý strážca o ňom rozprával skôr, než zhorel. Hlasujem za.", "if": "!klony_porazene"},
+    {"who": "folokto", "text": "Rád má jednu stoličku prázdnu. Sedával na nej strážca lesa."},
+    {"who": "bistusk_duch", "text": "Vyhoďte ma, ak chcete. Prišiel som iba povedať, že odteraz patrí jemu.", "rad": "duch"},
+    {"who": "mussuh", "text": "Bistusk."},
+    {"who": "bistusk_duch", "text": "Prvý raz po rokoch počujem les, a nie jeho. Ten hlas stíchol.", "if": "!domov"},
+    {"who": "bistusk_duch", "text": "Prvý raz po rokoch počujem les, a nie jeho. Mŕtvemu už Tmar nemá čo sľúbiť.", "if": "domov"},
+    {"who": "bistusk_duch", "text": "Kráľovnej Adele dlhujem viac, než viem splatiť. Začnem tým, že budem strážiť jej ruže."},
+    {"who": "mussuh", "text": "Odpustil som ti pri zárezoch. Platí to aj tu.", "if": "majster_odpustene"},
+    {"who": "mussuh", "text": "Ešte ti neviem odpustiť. Ale zostaň a hovor.", "if": ["!majster_odpustene", "majster_neodpustene"]},
+    {"who": "mussuh", "text": "Kedysi si bol strážca lesa. Dnes ním si zasa.", "if": ["!majster_odpustene", "!majster_neodpustene"]},
+    {"who": "bistusk_duch", "text": "Mal si ísť domov, chlapče. A ty si si ho našiel hneď niekoľko."},
+    {"who": "folokto", "text": "Kto je za to, aby Mussuh zasadol v Najvyššom ráde čarodejníkov?", "rad": "hlasuj"},
+    {"who": "folokto", "text": "Jednohlasne. Šepot síce ešte celkom nestíchol, ale odteraz ho budeme počúvať desiati.", "if": "domov", "rad": "hlasy"},
+    {"who": "folokto", "text": "Jednohlasne. To sa nestalo tristo rokov.", "if": "!domov", "rad": "hlasy"},
+    {"who": "majster_to", "text": "Štyristo. Ale nechcel som ťa opravovať pred novým.", "if": "!domov"},
+    {"who": "mussuh", "text": "Celý život som vítal stoly. Prvý raz ma vítajú stoličky.", "rad": "sadni"},
+    {"who": "pirri", "text": "Zasadnutie sa končí. Kde je tu večera?"}
   ]
 }

@@ -18,7 +18,7 @@ test('Xavier predáva štyri mapy, každú iba raz', () => {
   assert.deepEqual(life.traders.xavier.maps.map((m) => [m.zone, m.price]), [['hrad', 23], ['baziny', 26], ['mesto', 28], ['les', 30]]); const g = stub(50), T = new Traders(g);
   assert.ok(T.buyMap('hrad')); assert.equal(g.bag.coins, 27); assert.ok(!T.buyMap('hrad')); assert.ok(!T.buyMap('mesto'), 'málo mincí'); assert.ok(T.buyMap('baziny')); assert.deepEqual(g.life.mapy, ['hrad', 'baziny']); assert.equal(g.saved, 2);
 });
-test('mapy ani minimapa neukazujú truhlice', () => { const src = readFileSync(new URL('../src/ui/Map.js', import.meta.url), 'utf8'); assert.doesNotMatch(src, /chest|treasure/i); assert.doesNotMatch(HUD, /mapy|owns\(/); });
+test('mapy ani minimapa neukazujú truhlice', () => { const src = readFileSync(new URL('../src/ui/mapa/VelkaMapa.js', import.meta.url), 'utf8'); assert.doesNotMatch(src, /chest|treasure/i); assert.doesNotMatch(HUD, /mapy|owns\(/); });
 test('Džafarove koreniny majú správne ceny a účinky a každý kus vydrží raz', () => {
   const S = life.traders.dzafar.spices; assert.deepEqual(S.map((s) => s.price), [16, 20, 25, 28]); assert.equal(S[1].time, 15); assert.ok(S[1].buff.invulnerable); assert.ok(S[2].buff.recharge > 1); assert.equal(S[3].time, 30); assert.ok(S[3].buff.damage > 1 && S[3].buff.speed > 1);
   const buffs = [], g = stub(100), V = { clone: () => V, setY: () => V, y: 0 }; g.hero = { active: true, pos: V, cooldowns: {}, addBuff: (...a) => buffs.push(a), hp: 1, maxHp: 9 }; g.party = [g.hero]; g.fx = { healing() {}, burst() {}, fire() {} }; g.hud = { toast() {} }; const T = new Traders(g);

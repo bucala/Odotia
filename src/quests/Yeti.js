@@ -5,7 +5,7 @@ import { animateHuman } from '../render/anim.js';
 import { waypoint } from '../world/route.js';
 
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), P = new THREE.Vector3();
-const PEACE = new Set(['priepast', 'komnata', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav']);
+const PEACE = new Set(['priepast', 'komnata', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav', 'hrbol', 'rad']);
 
 /** Yetoslav: snežný obor, ktorý nikomu neublíži, kým ho niekto nevyprovokuje. Potom rúca stromy a beží za hrdinom cez všetky kraje. */
 export class Yeti {
@@ -13,6 +13,8 @@ export class Yeti {
   get cfg() { return this.g.data.life.yeti; }
   get s() { return (this.g.life.yeti ??= { rage: 0, hits: 0, hi: 0 }); }
   get angry() { return this.on && this.s.rage > 0; }
+  /** Po uspávanke doma pokojne spí. Vyprovokovať sa dá ďalej. */
+  get spi() { return !!this.g.flags.cencule_visia && this.g.zone?.id === this.cfg.zone && !this.angry && !this.gone; }
   get home() { return this.g.data.zones[this.cfg.zone].lair; }
 
   enter(id) {
@@ -28,7 +30,7 @@ export class Yeti {
 
   /** Pokoj a hnev. Pozdrav znesie dvakrát, tretí raz varuje, štvrtý raz mu rupnú nervy. */
   near(t) { if (!this.on || this.angry || this.gone) return; const d = dist2(this.pos, this.g.hero.pos) - 2; if (d < 3) t(d, { at: this.body, label: this.s.hi < 3 ? 'Pozdraviť Yetoslava' : 'Podpichnúť Yetoslava', go: () => this.greet() }); }
-  greet() { const s = this.s, C = this.cfg; s.hi++; if (s.hi <= C.poke - 1) return this.say(C.calm[(s.hi - 1) % C.calm.length], true); if (s.hi === C.poke) return this.say(C.close, true); this.provoke(); }
+  greet() { const s = this.s, C = this.cfg; s.hi++; if (s.hi <= C.poke - 1) return this.say(C.calm[(s.hi - (this.spi ? 0 : 1)) % C.calm.length], true); if (s.hi === C.poke) return this.say(C.close, true); this.provoke(); }
   provoke() { const s = this.s, g = this.g; if (this.angry || !this.on || this.gone) return; s.rage = this.cfg.rage; s.hits = 0; s.hi = 0; this.act = 1.5; this.play('raise', 1.5); this.say(this.cfg.angry, true); g.bus.emit('bark', this.cfg.run); g.audio.play('roar', this.pos, 1, 0, 0.72); g.fx.shake(0.6, this.pos); g.fx.dust(this.pos.clone(), 5, 30, '#e8f0ff', { speed: 2 }); g.hud.toast('Yetoslav sa nahneval', 'Utekaj, kým nevychladne'); g.save(); }
   /** Útok hrdinu jeho smerom sa ráta ako provokácia. */
   struck(slot) { if (!this.on || this.gone || this.angry || !['a1', 'a2', 'a3', 'super'].includes(slot)) return; const g = this.g, h = g.hero, a = h.ability(slot), d = dist2(h.pos, this.pos), off = Math.abs(angDiff(h.yaw, yawTo(h.pos, this.pos))), far = ['projectile', 'boomerang', 'volley', 'tornado'].includes(a?.type); if (d < 5 && off < 1.2 || (far && d < 26 && off < Math.max(0.08, 1.5 / d)) || (slot === 'super' && d < 9)) this.provoke(); }
@@ -38,7 +40,7 @@ export class Yeti {
     const g = this.g, s = this.s, C = this.cfg; this.fall(dt); if (this.late > 0 && (this.late -= dt) <= 0) this.arrive(); if (!this.on) { if (s.rage > 0) s.rage -= dt; return; }
     const h = g.hero, p = this.pos, d = dist2(p, h.pos), b = this.body; if (this.anim && (this.anim.t += dt) > this.anim.dur) this.anim = null; b.anim = this.anim;
     if (this.gone) { this.gone.t -= dt; this.move(this.gone, 3.2, dt); if (this.gone.t <= 0) { g.fx.dust(p.clone(), 3, 40, '#f0f6ff', { up: 3 }); g.audio.play('vanish', p); this.clear(); } return; }
-    if (!this.angry) { this.v = 0; if (d < 16 && !s.met) { s.met = true; this.say(C.warn); } if (d < 9) this.turn(h.pos, dt, 2); const R = 1.05 + h.radius; if (d < R && d > 0.01) { h.pos.x = p.x + (h.pos.x - p.x) / d * R; h.pos.z = p.z + (h.pos.z - p.z) / d * R; } return; }
+    if (!this.angry) { this.v = 0; if (d < 16 && !s.met) { s.met = true; this.say(C.warn); } if (d < 9 && !this.spi) this.turn(h.pos, dt, 2); const R = 1.05 + h.radius; if (d < R && d > 0.01) { h.pos.x = p.x + (h.pos.x - p.x) / d * R; h.pos.z = p.z + (h.pos.z - p.z) / d * R; } return; }
     s.rage -= dt; if (s.rage <= 0 || g.boss) return this.calm(); if ((this.talkT = (this.talkT ?? 9) - dt) <= 0) { this.talkT = 14 + Math.random() * 12; this.say(g.homes.now ? C.house : C.chase[(this.cn = (this.cn ?? 0) + 1) % C.chase.length]); }
     if (this.leap) return this.jump(dt); if (this.act > 0) { this.act -= dt; this.v = 0; if (this.blow !== undefined && (this.blow -= dt) <= 0) { this.blow = undefined; this.slam(); } return; }
     if (d < 3.4 && !g.homes.now) { this.act = 1.5; this.blow = 0.62; this.play('overhead', 1.3); this.turn(h.pos, 1, 9); return; }
@@ -75,6 +77,6 @@ export class Yeti {
   arrive() { const g = this.g, h = g.hero.pos, c = g.checkpoint ?? h; if (this.s.rage <= 0) return; let q = { x: c.x, z: c.z }; if (dist2(q, h) < 7) q = { x: h.x - Math.sin(g.hero.yaw) * 10, z: h.z - Math.cos(g.hero.yaw) * 10 }; this.spawn(q.x, q.z); this.act = 1; this.play('raise', 1.2); g.audio.play('roar', this.pos, 1, 0, 0.72); g.fx.smash(this.pos.clone(), 4, '#bfe0ff'); g.fx.shake(0.5, this.pos); this.say(this.cfg.chase[2], true); }
 
   view(dt) {
-    if (!this.on) return; const g = this.g, r = this.rig, d = dist2(this.pos, g.hero.pos); r.group.position.copy(this.pos); r.group.rotation.y = this.yaw; const o = { speed: g.dialogue.active ? 0 : this.v / 1.9, idle: 0, guard: this.angry, mood: this.angry ? 'angry' : undefined, pose: !this.angry && !this.gone && d > 9 ? 'sit' : undefined }; if (d < 12) { o.look = angDiff(this.yaw, yawTo(this.pos, g.hero.pos)); if (Math.abs(o.look) > 1.6) o.look = undefined; } o.talk = g.hud.voice === 'yetoslav' && g.hud.speaking; if (r.group.visible) animateHuman(r, this.body, dt, o);
+    if (!this.on) return; const g = this.g, r = this.rig, d = dist2(this.pos, g.hero.pos); r.group.position.copy(this.pos); r.group.rotation.y = this.yaw; const o = { speed: g.dialogue.active ? 0 : this.v / 1.9, idle: 0, guard: this.angry, mood: this.angry ? 'angry' : undefined, pose: this.spi ? 'sleep' : !this.angry && !this.gone && d > 9 ? 'sit' : undefined }; if (d < 12 && !this.spi) { o.look = angDiff(this.yaw, yawTo(this.pos, g.hero.pos)); if (Math.abs(o.look) > 1.6) o.look = undefined; } o.talk = g.hud.voice === 'yetoslav' && g.hud.speaking; if (r.group.visible) animateHuman(r, this.body, dt, o);
   }
 }

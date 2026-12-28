@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
+import { domy } from './domy.mjs';
+import { rad } from './rad.mjs';
 
 // Dve nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet` alebo `… postup`.
 const part = process.argv[2]; if (!part) { const all = ['svet', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
@@ -26,6 +28,10 @@ await check('každá oblasť sa postaví, vykreslí a chvíľu beží', async ()
   const r = {}; for (const z of await p.evaluate(() => Object.keys(odotia.data.zones))) r[z] = await p.evaluate(async (z) => { const g = odotia; g.setZone(z); g.scale = 0.3; g.resize(); for (let i = 0; i < 20; i++) g.advance(1 / 30); g.renderer.info.reset(); g.renderer.render(g.scene, g.camera); const out = [g.renderer.info.render.triangles, Number.isFinite(g.hero.pos.y)]; gc(); await new Promise((r) => setTimeout(r, 50)); return out; }, z); // medzi oblasťami musí prehliadač dostať priestor na upratanie
   for (const [z, [n, ok]] of Object.entries(r)) assert.ok(n > 1000 && ok, `${z}: ${n} trojuholníkov`);
 });
+await check('veľká mapa ukáže všetky hlavné úlohy, opar a dá sa zavrieť', async () => {
+  const r = await p.evaluate(async () => { const g = odotia; g.setZone('mesto'); g.state = 'play'; g.openMap(); for (let i = 0; i < 200 && document.querySelectorAll('.list canvas').length < 4; i++) await new Promise((r) => setTimeout(r, 50)); const o = { stav: g.state, platna: document.querySelectorAll('.list canvas').length, uloh: document.querySelectorAll('.vm-u.hlavna').length, teraz: document.querySelectorAll('.vm-z.hlavna.teraz').length, videne: Object.keys(g.life.mapa).length }; document.querySelector('[data-a=ok]').click(); return { ...o, po: g.state, vsetkych: g.data.quests.main.length }; });
+  assert.equal(r.platna, 4); assert.equal(r.uloh, r.vsetkych); assert.ok(r.teraz >= 1); assert.ok(r.videne >= 1); assert.deepEqual([r.stav, r.po], ['pause', 'play']);
+});
 await check('opakované prechody nehromadia materiály ani pamäť', async () => {
   const cdp = await ctx.newCDPSession(p), r = []; for (let i = 0; i < 3; i++) { const n = await p.evaluate(async () => { const g = odotia; for (const z of ['hrad', 'mesto']) { g.setZone(z); gc(); await new Promise((r) => setTimeout(r, 50)); } return [...g.skins.users.values()].reduce((s, u) => s + u.size, 0); }); const m = await cdp.send('Runtime.getHeapUsage'); r.push([n, (m.usedSize + m.backingStorageSize) / 1048576]); }
   assert.equal(r[0][0], r[2][0], r.join()); assert.ok(r[2][1] - r[0][1] < 25, `pamäť v MB: ${r.map((x) => x[1].toFixed(0))}`);
@@ -44,6 +50,9 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
 } else {
+await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 66, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
+for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 22], ['domov', 'SHADOW_ENDING', true, 21]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });
+await check('Najvyšší rád: za iného hrdinu a po obeti sa nekoná', async () => { for (const [hero, path] of [['belle', 'spolu'], ['mussuh', 'straz']]) { await start(p, { hero, zone: 'mesto', step: 20 }); assert.deepEqual(await p.evaluate((path) => { odotia.finish({ won: true, path }); return [odotia.state, odotia.zone.id]; }, path), ['end', 'mesto']); } await start(p, { zone: 'mesto', step: 20 }); });
 await check('odchod z karty uloží aj rozrobený postup', async () => {
   await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); odotia.bag.coins += 7; odotia.state = 'play'; }); const was = (await kept(p)).bag.coins; await hide(p, true); assert.equal((await kept(p)).bag.coins, was + 7); assert.equal(await p.evaluate(() => odotia.state), 'pause'); await hide(p, false); await p.evaluate(() => odotia.resume());
 });
