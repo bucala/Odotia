@@ -134,7 +134,7 @@ function enemy(c, dt, w) {
       const a = set[s];
       if (!c.canUse(s) || (a.max && w.risen(c) >= a.max)) continue;
       const reach = a.type === 'melee' ? a.range * 0.85 : a.type === 'smash' ? a.offset + a.radius * 0.55 : ['nova', 'quake'].includes(a.type) ? a.radius * 0.6 : ['transform', 'raise', 'portals'].includes(a.type) ? 60 : a.range ?? 24;
-      if (d > reach || (a.type === 'charge' && d < 5) || (a.type === 'leap' && d < 2.5) || (a.look === 'rock' && d < 7)) continue;
+      if (d > reach || (a.type === 'charge' && d < 5) || d < (a.min ?? 0) || (a.look === 'rock' && d < 7)) continue;
       if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue; if (['melee', 'smash', 'charge'].includes(a.type) && t.air && minie(t, c.pos.y + c.height) > 1.6) continue;
       c.use(s, aim, w); if (a.type === 'projectile' || a.type === 'volley') c.ai.vystrelil = true; c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
       c.move.set(0, 0, 0); return;

@@ -7,8 +7,11 @@ import { Character } from '../src/combat/Character.js';
 import { CollisionMap } from '../src/world/CollisionMap.js';
 
 const noop = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : noop), apply: () => noop, set: () => true });
+// opakovateľná náhoda: súboj dopadne pri každom spustení rovnako, SEMENO=číslo skúsi iný priebeh
+let semeno = +(process.env.SEMENO ?? 1);
+const nahoda = () => { let a = semeno++ * 7919; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const boj = (kto = 'gadin', def = enemies.bistusk) => {
-  const bus = new EventBus(), w = new Combat({ bus, fx: noop, map: new CollisionMap({ bounds: { r: 24 } }) }), log = [], hero = new Character(kto, characters[kto], { team: 'hero', control: 'player' }); w.chars.push(hero); w.hero = hero; hero.takeDamage = () => {};
+  const bus = new EventBus(), w = new Combat({ bus, fx: noop, map: new CollisionMap({ bounds: { r: 24 } }), random: nahoda() }), log = [], hero = new Character(kto, characters[kto], { team: 'hero', control: 'player' }); w.chars.push(hero); w.hero = hero; hero.takeDamage = () => {};
   const b = new Character('bistusk', def, { team: 'enemy' }); b.pos.set(0, 0, 9); w.add(b); for (const n of ['form:start', 'form:end', 'enemy:killed']) bus.on(n, ({ char }) => { if (char === b) log.push(n); }); bus.on('bark', (l) => log.push(l.text));
   return { w, b, hero, log, run: (s, f) => { for (let i = 0; i < s * 60; i++) { f?.(); w.tick(1 / 60); } } };
 };
@@ -16,7 +19,7 @@ const P = enemies.bistusk.premena, count = (log, x) => log.filter((l) => l === x
 
 test('Bistusk sa pri polovici zdravia raz premení na leva a pri pätine sa vráti', () => {
   const { b, log, run } = boj(); run(1); b.hp = b.maxHp * 0.51; run(0.5); assert.equal(b.form, null); b.hp = b.maxHp * 0.49; run(0.1); assert.equal(b.form?.model, 'cerveny_lev'); assert.ok(b.hp <= b.maxHp * 0.49, 'premena nelieči'); run(40); assert.ok(b.form, 'podoba nevyprší');
-  b.hp = b.maxHp * 0.3; run(0.2); assert.ok(b.form); assert.ok(log.includes(enemies.bistusk.phases[1].bark), 'fáza pri 33 % beží aj ako lev'); b.hp = b.maxHp * 0.19; run(0.1); assert.equal(b.form, null); run(20); assert.equal(count(log, 'form:start'), 1); assert.equal(b.radius, b.def.stats.radius);
+  b.hp = b.maxHp * 0.3; run(2.5); /* výkrik príde, až keď dokončí rozrobený útok */ assert.ok(b.form); assert.ok(log.includes(enemies.bistusk.phases[1].bark), 'fáza pri 33 % beží aj ako lev'); b.hp = b.maxHp * 0.19; run(0.1); assert.equal(b.form, null); run(20); assert.equal(count(log, 'form:start'), 1); assert.equal(b.radius, b.def.stats.radius);
   for (const l of [...P.repliky, ...P.spat]) assert.equal(count(log, l.text), 1, l.text);
 });
 test('smrteľný úder v podobe leva najprv vráti ľudskú postavu', () => {
@@ -27,7 +30,7 @@ test('v Aréne pamäti sa premieňa rovnako, ale mlčky', () => {
   const { b, log, run } = boj(); b.group = 'arena'; run(1); b.hp = b.maxHp * 0.49; run(1); assert.ok(b.form); b.hp = b.maxHp * 0.1; run(1); assert.equal(b.form, null); for (const l of [...P.repliky, ...P.spat]) assert.equal(count(log, l.text), 0);
 });
 test('lev použije všetky štyri útoky a skok dopadne na označené miesto', () => {
-  const { w, b, hero, run } = boj(), uz = new Set(), use = b.use.bind(b); b.use = (s, ...r) => { const ok = use(s, ...r); if (ok && b.form) uz.add(s); return ok; }; run(1); b.hp = b.maxHp * 0.49; let t = 0; run(45, () => { t += 1 / 60; const r = Math.sin(t * 0.35) > 0 ? 3 : 12; hero.pos.set(Math.sin(t * 0.2) * r, 0, Math.cos(t * 0.2) * r); }); assert.deepEqual([...uz].sort(), ['a1', 'a2', 'a3', 'bonus']);
+  const { w, b, hero, run } = boj(), uz = new Set(), use = b.use.bind(b); b.use = (s, ...r) => { const ok = use(s, ...r); if (ok && b.form) uz.add(s); return ok; }; run(1); b.hp = b.maxHp * 0.49; for (const [z, s] of [[-12, 6], [0, 9], [14, 6], [0, 9], [-14, 6], [0, 9]]) { hero.pos.set(0, 0, z); run(s); } /* hrdina strieda útek na diaľku a boj zblízka */ assert.deepEqual([...uz].sort(), ['a1', 'a2', 'a3', 'bonus']);
   b.anim = null; b.lockT = b.stunT = 0; b.queue = []; b.dash = null; b.cooldowns = {}; b.pos.set(0, 0, -8); hero.pos.set(0, 0, 6); b.use('a2', { yaw: 0, target: hero }, w); assert.ok(b.skokNa.distanceTo(hero.pos) < 0.2);
 });
 test('premena predĺži súboj najviac o štvrtinu', () => {
