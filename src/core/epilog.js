@@ -11,6 +11,6 @@ export function poPribehu(from, main, koniec, back) {
 }
 /** Nová hra+: príbeh od začiatku, hrdinovi ostane úroveň, výbava, suroviny a rekordy. Truhlice sú znova zatvorené. */
 export function novaPlus(from) {
-  const s = structuredClone(from), L = s.life ?? {}, life = { plus: Math.min(9, (Number.isInteger(L.plus) ? L.plus : 0) + 1) }; for (const k of ['rozkaz', 'spolu', 'arena', 'film', 'mapy']) if (L[k] !== undefined) life[k] = L[k];
+  const s = structuredClone(from), L = s.life ?? {}, life = { plus: Math.min(9, (Number.isInteger(L.plus) ? L.plus : 0) + 1) }; for (const k of ['rozkaz', 'spolu', 'arena', 'film', 'mapy', 'mapa']) if (L[k] !== undefined) life[k] = L[k];
   return { v: s.v, hero: s.hero, step: 0, done: [], zone: 'mesto', prog: s.prog, level: s.level, bag: { ...s.bag, done: {} }, life, flags: {}, perks: {}, side: {}, usedProps: {}, triggers: {}, hope: 0 };
 }

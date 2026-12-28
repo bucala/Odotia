@@ -96,6 +96,13 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 
 ## Mapa kráľovstva
 
+Klávesom <kbd>M</kbd>, tlačidlom **View** alebo ťuknutím na minimapu otvoríš veľkú kreslenú mapu. Ťahaním ju posúvaš, kolieskom alebo dvoma prstami približuješ.
+
+* **Opar** leží všade, kde si ešte nebol, a rozplýva sa, keď tadiaľ prejdeš.
+* **Hlavné úlohy** sú na nej všetky: zlatý erb je tá, na ktorej si, sivé znaky ešte len prídu a zelené máš za sebou.
+* **Vedľajšie úlohy** majú modrý kosoštvorec, ľudia s novou úlohou výkričník. Vedľajšiu úlohu si môžeš na mape pripnúť a ukazovateľ ťa povedie k nej.
+* Rovnaké znaky vidíš nad postavami, súpermi a predmetmi vo svete, v ukazovateli cieľa aj na minimape.
+
 ```mermaid
 flowchart LR
   M["Mesto pod hradom<br/>15 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>18 úloh"] --> P["Podsvetie<br/>3 úlohy"] --> T["Sieň šepotu<br/>2 úlohy"]
@@ -282,7 +289,7 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak podržaním stúpaš |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
-| <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
+| <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
 | <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
 | <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne |
 | <kbd>G</kbd> | vypiť elixír z opaska |
@@ -302,7 +309,7 @@ Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlač
 | **A** / **B** | rozhovor a použitie, inak skok / úskok |
 | stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
 | kríž hore / vpravo / vľavo / dole | vylepšenia / výbava / kôň / skok |
-| **View** / **Menu** | mapa kraja / pauza |
+| **View** / **Menu** | mapa kráľovstva / pauza |
 | podržať tlačidlo výbavy / mapy / vylepšení | rozkaz družine / denník / elixír |
 
 Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
@@ -327,7 +334,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Cesty hrdinov:** vo vylepšeniach má každý hrdina dve cesty. Na konci každej je majstrovstvo, ktoré zmení štýl boja, a vybrať si môžeš iba jedno. Body sa dajú vrátiť.
 * **Spoločné útoky:** keď ty a spoločník trafíte toho istého nepriateľa silným útokom krátko po sebe, spojíte ich do jedného.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy, prechody a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
+* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Kúpená mapa rozoženie opar nad svojím krajom a ukáže názvy miest, vozy kupcov a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
 * **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
@@ -568,6 +575,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
+* **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, názvy, ozdoby a zver sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa`, obnoví pôdorysy domov, múrov a stromov (`plany.json`). Kresby reže `tools/mapa/atlas.py`. Kreslí `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
