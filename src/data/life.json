@@ -1737,7 +1737,7 @@
   },
   "rada": {
    "who": "pirri",
-   "text": "Fusalova rodina pred hradom za taký roh vraj dobre platí."
+   "text": "Fusalova rodina za taký roh vraj dobre platí."
   },
   "bezi": {
    "who": "pirri",
@@ -2758,13 +2758,57 @@
    }
   },
   "spots": [
-   ["mesto", -23.35, 11.5, 90, null, "krcma"],
-   ["mesto", 9.5, 0.6, 290, null],
-   ["mesto", 8.5, 60.5, 245, null],
-   ["les", -12, 87, 60, "t_odveta"],
-   ["mesto", -23.35, 11.5, 90, null, "krcma"],
-   ["mesto", 9.5, 0.6, 290, null],
-   ["hrad", 9, 24, 235, "m14"]
+   [
+    "mesto",
+    -23.35,
+    11.5,
+    90,
+    null,
+    "krcma"
+   ],
+   [
+    "mesto",
+    9.5,
+    0.6,
+    290,
+    null
+   ],
+   [
+    "mesto",
+    8.5,
+    60.5,
+    245,
+    null
+   ],
+   [
+    "les",
+    -12,
+    87,
+    60,
+    "t_odveta"
+   ],
+   [
+    "mesto",
+    -23.35,
+    11.5,
+    90,
+    null,
+    "krcma"
+   ],
+   [
+    "mesto",
+    9.5,
+    0.6,
+    290,
+    null
+   ],
+   [
+    "hrad",
+    9,
+    24,
+    235,
+    "m14"
+   ]
   ],
   "piesne": [
    {
@@ -2797,9 +2841,18 @@
   "dom": "d_kat",
   "skupina": "kat",
   "zona": "hrad",
-  "miesto": [-33, 36.4],
-  "navrat": [-24, 34],
-  "padacie": [-36.85, 37.75],
+  "miesto": [
+   -33,
+   36.4
+  ],
+  "navrat": [
+   -24,
+   34
+  ],
+  "padacie": [
+   -36.85,
+   37.75
+  ],
   "vojak": {
    "who": "vojak",
    "text": "Zoznam! Kde je ten zoznam?"
@@ -2860,5 +2913,39 @@
     "text": "Kráľ zakázal zvoniť. Mačkám to nikto nepovedal."
    }
   ]
+ },
+ "hrbol": {
+  "prazdny": [
+   {
+    "who": "pirri",
+    "text": "Dvierka po kolená, tri poschodia a nikto doma. Niekto tu nechal na stole päť misiek."
+   }
+  ],
+  "navsteva": [
+   {
+    "who": "fusal",
+    "text": "Vitaj doma! Teda, u nás doma. Pozor na strop. A na druhý strop. A na tretí."
+   },
+   {
+    "who": "pirri",
+    "text": "Konečne dom, v ktorom som ja tá veľká."
+   }
+  ],
+  "vstup": [
+   {
+    "who": "ho",
+    "text": "Zavri oči a kýchni! Teraz si malý ako ja!"
+   },
+   {
+    "who": "pirri",
+    "text": "Na mňa ten prášok nesype nikto."
+   }
+  ],
+  "izby": [
+   "Kuchyňa",
+   "Izba rodičov",
+   "Detská izba"
+  ],
+  "oddych": "Družina si oddýchla"
  }
 }

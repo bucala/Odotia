@@ -206,7 +206,8 @@
     {"who": "fusal", "text": "Videl, chlapče. Videl som všetko."},
     {"who": "quv", "text": "Pozri sa na seba, starý. Celé dni si nejedol."},
     {"who": "fusal", "text": "{hero}, škriatok nezabúda. V lese máte odteraz päť párov uší navyše. A tie Hove sa rátajú dvakrát."},
-    {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."}
+    {"who": "pirri", "text": "Priznávam, tieto uši sú pôsobivé. Skoro ako moje."},
+    {"who": "quv", "text": "Ideme domov. Hľadajte hrbol, z ktorého sa dymí. Zozadu nás nenájde ani jeleň."}
   ],
   "brana_varovanie": [
     {"who": "strazca", "text": "Stoj. Som strážca tejto brány a nikoho cez ňu nelákam. Ja varujem."},
@@ -420,10 +421,11 @@
     "mestan3": "Vrany z polí sa sťahujú do mesta. Starí vravia, že cítia zmenu.",
     "mestan4": "Doktor Ehtna mi vyliečil kolená. Teraz ma bolia iba nohy.",
     "fusal": "Tadiaľto chodia veľké čižmy. Keď vyčistíte nádvorie, príďte. Mám prosbu.",
-    "quv": "Doma v lese mám hríbový koláč. Ak ho Fusal nespálil.",
-    "nolkin": "Ten kameň, čo som lámal? Každý druhý som zámerne pokazil.",
-    "tukta": "Naučila som sa pískať ako strážnik. Zišlo sa mi to dvakrát.",
-    "ho": "Keď vyrastiem, budem rytier. Taký na veľkom jazvecovi.",
+    "quv": "Tri poschodia a všetci sú aj tak v kuchyni.",
+    "nolkin": "Strážim hrbol. Včera som zahnal ježka. Dnes sa vrátil s bratom.",
+    "tukta": "Moja izba je najvyššie. Vidím odtiaľ až po tvoje kolená.",
+    "ho": "Ja som Ho a toto je môj hrbol! Aj tvoj. Ale viac môj.",
+    "fusal_hrbol": "Celý hrbol som vykopal sám. Quv vraví, že nakrivo. Hrbol predsa rovný byť nemôže.",
     "bozena": "Miešam a miešam. Kto varí s láskou, tomu sa nepripáli ani za kráľa Smilenusa. Ochutnaj!",
     "misko": "Toto je hrad a toto je drak. Drak práve vyhral. Môžeš byť kráľ, ak chceš.",
     "anicka": "Môj koník sa volá Blesk. Je z dreva, ale beží, keď sa nikto nepozerá.",

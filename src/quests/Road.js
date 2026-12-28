@@ -2,7 +2,7 @@
 export class Road {
   constructor(game) { this.g = game; this.t = null; this.m = null; }
   get set() { const C = this.g.data.life.cesta, F = this.g.flags; return F.belle_tvrda ? C.belle_tvrda : F.belle_verime ? C.belle_verime : null; }
-  get free() { const g = this.g; return !g.fighting && !g.boss && !g.hud.speaking && !g.yeti.angry && !g.wedding.here && !g.thief?.night && !['priepast', 'ticho', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav'].includes(g.zone.id); }
+  get free() { const g = this.g; return !g.fighting && !g.boss && !g.hud.speaking && !g.yeti.angry && !g.wedding.here && !g.thief?.night && !['priepast', 'ticho', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav', 'hrbol'].includes(g.zone.id); }
   /** Témy pribúdajú s každou splnenou úlohou o pôvode. */
   get roots() { const C = this.g.data.life.cesta.mussuh, S = this.g.quests?.side ?? {}; return [...C.start, ...['x_koliska', 'x_stoly', 'x_mlyn'].flatMap((q) => (S[q]?.state === 'done' ? C[q] : []))]; }
   /** Vypovie prvý rozhovor, ktorý ešte nezaznel; keď zazneli všetky, idú dokola. */

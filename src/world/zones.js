@@ -10,6 +10,7 @@ import { CollisionMap } from './CollisionMap.js';
 import { homeAt } from './home.js';
 import { roots, stones } from './teren.js';
 import { bare, mlyn, pivnica } from './mlyn.js';
+import { HRBOL, ROVINA, hrbol, hrbolTrava, hrbolVonku } from './hrbol.js';
 import { buildFarm } from './farm.js';
 import { chambers, ironThrone } from './chambers.js';
 import { onFarm, pathDist, points, streetDist } from './paths.js';
@@ -96,7 +97,7 @@ function les(def) {
   const pd = (x, z) => pathDist(x, z, LES_PATHS), wd = (x, z) => pathDist(x, z, WILD_PATHS), glade = (x, z, e = 0) => Object.values(GLADES).some(([a, b, q]) => Math.hypot(x - a, z - b) < q + e);
   const H = (x, z) => {
     const R = Math.hypot(x, z), m = Math.hypot(x - MX, z - MZ), l = Math.hypot(x - LX, z - LZ), c = Math.hypot(x + 22, z - 56), calm = smooth(6, 16, c) * smooth(2, 9, pd(x, z)) * 0.8 + 0.2;
-    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, 0.35, smooth(23, 14, Math.hypot(x - AX - 2, z - AZ + 2))); h = lerp(h, -3.6, smooth(27, 19, l)); for (const [a, b, q] of Object.values(GLADES)) { const d = Math.hypot(x - a, z - b); if (d < q + 12) h = lerp(h, 0.6, smooth(q + 12, q - 6, d) * 0.85); } const e = rimAt(x, z); h += smooth(e, e + 51, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
+    let h = (fbm(x * 0.035 + 40, z * 0.035 + 40, 4) - 0.5) * 7 * calm * smooth(24, 40, l); h = lerp(h, 13, smooth(47, 21, m)); h += smooth(24, 50, m) * smooth(80, 40, m) * (fbm(x * 0.1 + 9, z * 0.1 + 9, 3) - 0.5) * 3 * calm; h = lerp(h, 0.35, smooth(23, 14, Math.hypot(x - AX - 2, z - AZ + 2))); h = lerp(h, -3.6, smooth(27, 19, l)); for (const [a, b, q] of Object.values(GLADES)) { const d = Math.hypot(x - a, z - b); if (d < q + 12) h = lerp(h, 0.6, smooth(q + 12, q - 6, d) * 0.85); } { const d = Math.hypot(x - HRBOL[0], z - HRBOL[1]); if (d < ROVINA + 5) h = lerp(h, 0.4, smooth(ROVINA + 5, ROVINA - 2, d) * 0.9); } const e = rimAt(x, z); h += smooth(e, e + 51, R) * 26 * (0.4 + fbm(x * 0.03 + 70, z * 0.03 + 70, 3)); return h;
   };
   const map = new CollisionMap({ bounds: { r: RIM, rim: rimAt }, height: H }), k = new Kit(map, 5); map.add({ x: LX, z: LZ, r: 24.6, h: 0.1 });
   const snow = (x, z) => smooth(4.5, 10, H(x, z) + (fbm(x * 0.15 + 5, z * 0.15 + 5, 3) - 0.5) * 6) * smooth(62, 48, Math.hypot(x - MX, z - MZ));
@@ -122,7 +123,7 @@ function les(def) {
   for (const [x, z] of [[-28, 60], [-16, 52.5]]) place(x, z, () => { k.box('wood', 0, 0, 0, 0.12, 4.4, 0.12, '#6a4c30'); k.banner(0, 4.2, 0.12, 0, '#3a5a2a'); k.solid(0, 0, 0.2, 4); }); place(-17, 62, () => { k.crate(0, 0, 0.8); k.crate(0.95, 0.2, 0.7); k.barrel(-0.9, 0.1); });
   // svietiace huby
   const caps = ['#50e0c0', '#60b0ff', '#a080ff']; for (let i = 0; i < 90; i++) { const a = r() * TAU, d = r() * 92, x = Math.cos(a) * d, z = Math.sin(a) * d, q = pd(x, z); if (q < 2 || q > 9 || snow(x, z) > 0.1 || Math.hypot(x - LX, z - LZ) < 26) continue; place(x, z, () => { for (let j = 0; j < 3; j++) { const s = 0.5 + r() * 0.8, ox = (r() - 0.5) * 0.6, oz = (r() - 0.5) * 0.6; k.cyl('flag', ox, -0.05, oz, 0.03 * s, 0.022 * s, 0.24 * s, '#d8d0c0', 6); k.add('glow', new THREE.SphereGeometry(0.1 * s, 9, 5, 0, TAU, 0, 1.7), ox, 0.18 * s, oz, 0, 0, 0, caps[i % 3]); } }); }
-  witchHouse(k, W, H); mlyn(k, H);
+  witchHouse(k, W, H); mlyn(k, H); hrbolVonku(k, H);
   for (let i = 0; i < 46; i++) { const a = r2() * TAU, d = 104 + r2() * 62, x = Math.cos(a) * d, z = Math.sin(a) * d, b = 0.5 + r2() * 1.2; if (d > rimAt(x, z) - 3 || wild(x, z) || wd(x, z) < 4.5 || glade(x, z, 2) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4)) continue; put(x, z, b, { color: '#c8d0b8' }); }
   // Mustangova pláň: napájadlo, vysoká tráva a padnuté kmene; poľovníkova čistinka má posed a ohnisko
   { const [mx, mz] = GLADES.mustang, [hx, hz] = GLADES.polovnik, [jx, jz] = GLADES.jelene, log = (x, z, yaw, l = 3.4) => place(x, z, () => k.at(0, 0, 0, yaw, () => { k.add('wood', new THREE.CylinderGeometry(0.3, 0.36, l, 11).rotateZ(Math.PI / 2), 0, 0.24, 0, 0, 0, 0, '#7a6248'); for (const s of [1, -1]) k.add('wood', new THREE.CircleGeometry(0.3, 14).rotateY(s * Math.PI / 2), s * (l / 2 + 0.005), 0.24, 0, 0, 0, 0, '#c8a878'); k.solidBox(0, 0, l / 2, 0.3, 0.6); }));
@@ -136,7 +137,7 @@ function les(def) {
   const lake = liquid(new THREE.CircleGeometry(27.5, 64).rotateX(-Math.PI / 2), 'water'); lake.position.set(LX, -0.95, LZ); lake.receiveShadow = true; k.lights.push({ pos: new THREE.Vector3(LX - 12, 1.2, LZ + 6), color: '#50d0e8', power: 2, flame: false });
   for (let i = 0; i < 24; i++) { const a = r() * TAU, d = 8 + r() * 15; k.add('flag', new THREE.CircleGeometry(0.5 + r() * 0.5, 9, 0.3, 5.7), LX + Math.cos(a) * d, -0.92, LZ + Math.sin(a) * d, -Math.PI / 2, 0, r() * 6, '#4a6a3a'); }
   k.at(LX - 7, -1.2, LZ + 2, 0.5, () => { k.rock(0, 0, 0, 3, { solid: false, flat: 0.5 }); for (let i = 0; i < 5; i++) { const a = i * 1.26; k.cyl('stone', Math.cos(a) * 1.9, 0.6, Math.sin(a) * 1.9, 0.24, 0.2, 1.5 + (i % 3), '#d8e0e4', 10); } });
-  const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; const s = 0.7 + r() * 0.8; if (Math.hypot(x - AX, z - AZ) > 8 && pw(x, z) > 1.7 && !W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'sliz' ? 2.2 : 0.9))) gr.push([x, H(x, z), z, s, 0]); }
+  const gr = []; for (let i = 0; i < 14000 && gr.length < 5200; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 96, x = Math.cos(a) * d, z = Math.sin(a) * d; if (pd(x, z) < 1.9 || snow(x, z) > 0.25 || Math.hypot(x - LX, z - LZ) < 26.5 || Math.hypot(x + 22, z - 56) < 9) continue; const s = 0.7 + r() * 0.8; if (Math.hypot(x - AX, z - AZ) > 8 && pw(x, z) > 1.7 && !W.traps.some((t) => Math.hypot(x - t[1], z - t[2]) < (t[0] === 'sliz' ? 2.2 : 0.9)) && Math.hypot(x - HRBOL[0], z - HRBOL[1]) > 4.6) gr.push([x, H(x, z), z, s, 0]); } gr.push(...hrbolTrava(H));
   const gw = []; for (let i = 0; i < 16000 && gw.length < 3000; i++) { const a = r2() * TAU, d = 90 + Math.sqrt(r2()) * 80, x = Math.cos(a) * d, z = Math.sin(a) * d, s = r2(); if (d < 96 || d > rimAt(x, z) - 1 || wd(x, z) < 1.7 || snow(x, z) > 0.25 || pd(x, z) < 1.9) continue; const lush = Math.hypot(x - GLADES.mustang[0], z - GLADES.mustang[1]) < GLADES.mustang[2]; gw.push([x, H(x, z), z, (lush ? 0.95 : 0.7) + s * 0.8, 0]); }
   const shore = Array.from({ length: 150 }, (_, i) => [LX + Math.cos(i * 2.4) * (24.4 + ((i * 7) % 11) * 0.34), LZ + Math.sin(i * 2.4) * (24.4 + ((i * 7) % 11) * 0.34), 0.9 + ((i * 5) % 7) * 0.16]);
   return { map, kit: k, meshes: [ground, trees(list), trees(far), roots([...list, ...far.filter(([x, , z]) => Math.hypot(x, z) < rimAt(x, z) + 6)], H), stones([...LES_PATHS, ...WILD_PATHS, ...WITCH_PATH], H, { extra: shore, free: (x, z) => snow(x, z) < 0.5 }), grass(gr), grass(gw), lake, mountains({ seed: 8, r0: 205, height: 230, snow: 0.36, y: 6 })], fireflies: '#a8ffb0' };
@@ -207,6 +208,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene, 9000); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else for (const q of o.userData.tile ?? [o.geometry]) q?.dispose(); }); } }; return z; }
 export { material };

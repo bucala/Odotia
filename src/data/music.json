@@ -15,6 +15,7 @@
     "arena": ["hrad1", "hrad2"],
     "pristav": ["mesto2", "les2"],
     "pivnica": ["ticho"],
+    "hrbol": ["les1", "les2"],
     "ticho": ["ticho"],
     "baziny": ["baziny"],
     "mraz": ["mraz"],

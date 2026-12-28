@@ -210,9 +210,15 @@
       "bosorka": {"name": "Dom bosorky Fatamorgany", "pos": [22, 74], "r": 17}, "cesta_hrad": {"name": "Cesta k hradu", "pos": [10, -82], "r": 10},
       "plan": {"name": "Mustangova pláň", "pos": [127, -46], "r": 21},
       "posed": {"name": "Poľovníkov posed", "pos": [-83, 83], "r": 14},
-      "jelene": {"name": "Jelenia čistinka", "pos": [-77, -85], "r": 14}
+      "jelene": {"name": "Jelenia čistinka", "pos": [-77, -85], "r": 14},
+      "hrbol": {"name": "Fusalov hrbol", "pos": [70, -56], "r": 12}
     },
     "npcs": [
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "when": "fusal_doma", "idle": "fusal_hrbol", "wild": true, "pos": [71.3, -53.6, 65], "path": [[71.3, -53.6], [71.3, -51.7], [73.1, -52.1]], "speed": 0.7},
+      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "when": "fusal_doma", "wild": true, "pos": [73.7, -57.0, 65], "path": [[73.7, -57.0], [74.1, -58.4], [74.2, -56.2]], "speed": 0.7},
+      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "when": "fusal_doma", "wild": true, "pos": [69.9, -62.3, 65], "path": [[69.9, -62.3], [66.3, -61.6], [63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8]], "speed": 2.5, "beh": true},
+      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "when": "fusal_doma", "wild": true, "pos": [66.3, -61.6, 65], "path": [[66.3, -61.6], [63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8], [69.9, -62.3]], "speed": 2.6, "beh": true},
+      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "when": "fusal_doma", "wild": true, "pos": [63.7, -58.9, 65], "path": [[63.7, -58.9], [63.3, -55.2], [65.1, -52.0], [68.5, -50.4], [72.1, -51.1], [74.6, -53.8], [75.1, -57.5], [73.3, -60.8], [69.9, -62.3], [66.3, -61.6]], "speed": 2.4, "beh": true},
       {"id": "zora", "name": "Zora, vodkyňa povstalcov", "model": "zora", "pos": [-22, 50, 20]},
       {"id": "povstalec1", "name": "Povstalec", "model": "povstalec", "pos": [-32, 57, 90]},
       {"id": "povstalec2", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [-14, 60, 250]},
@@ -366,11 +372,11 @@
       {"id": "povstalec3", "name": "Povstalec", "model": "povstalec", "pos": [13, -18, 250], "after": "m14"},
       {"id": "povstalec4", "name": "Povstalkyňa", "model": "povstalkyna", "pos": [12, -9, 220], "after": "m14"},
       {"id": "pista", "name": "Vojak Pišta", "model": "pista", "pos": [9.2, 63.2, 0], "pose": "sleep"},
-      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "pos": [-12, 71, 120]},
-      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "out": "s_fusal", "pos": [-14.2, 72.4, 100]},
-      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "out": "s_fusal", "pos": [-13.6, 68.6, 60]},
-      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "out": "s_fusal", "pos": [-10.4, 73.6, 150]},
-      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "out": "s_fusal", "pos": [-10.6, 69.4, 60]},
+      {"id": "fusal", "name": "Lesný škriatok Fusal", "model": "fusal", "scale": 0.62, "gone": "fusal_doma", "pos": [-12, 71, 120]},
+      {"id": "quv", "name": "Quv, Fusalova žena", "model": "quv", "scale": 0.6, "out": "s_fusal", "gone": "fusal_doma", "pos": [-14.2, 72.4, 100]},
+      {"id": "nolkin", "name": "Nolkin, najstarší syn", "model": "nolkin", "scale": 0.62, "out": "s_fusal", "gone": "fusal_doma", "pos": [-13.6, 68.6, 60]},
+      {"id": "tukta", "name": "Tukta, dcéra", "model": "tukta", "scale": 0.55, "out": "s_fusal", "gone": "fusal_doma", "pos": [-10.4, 73.6, 150]},
+      {"id": "ho", "name": "Ho, najmladší škriatok", "model": "ho", "scale": 0.44, "out": "s_fusal", "gone": "fusal_doma", "pos": [-10.6, 69.4, 60]},
       {"id": "zofka", "name": "Práčka Žofka", "model": "kucharka", "pos": [-36.62, 48.81, 290], "home": "h_prac", "pose": "stir"},
       {"id": "bernard", "name": "Komorník Bernard", "model": "komornik", "pos": [-30, -49.5, 0], "pose": "read"},
       {"id": "lenka", "name": "Chyžná Lenka", "model": "sluzka", "pos": [-33.3, -38, 120], "pose": "sweep"},
@@ -504,6 +510,20 @@
       "bistusk": [["bistusk", 0, 0]],
       "smilenus2": [["smilenus2", 0, -58]]
     },
+    "ambient": []
+  },
+  "hrbol": {
+    "name": "Fusalov hrbol",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"walk": [{"rect": [-4.6, -3.8, 4.6, 3.6]}, {"rect": [55.4, -3.8, 64.6, 3.6]}, {"rect": [115.4, -3.8, 124.6, 3.6]}]},
+    "spawn": [0.4, 1.7, 180],
+    "environment": "hrbol",
+    "areas": {"hrbol": {"name": "Fusalov hrbol", "pos": [0, 0], "r": 200}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_hrbola", "to": "les", "pos": [0, 3.3], "label": "Vyjsť von z hrbola", "back": true, "plain": true, "arrive": [73.1, -54.8, 145]}],
+    "groups": {},
     "ambient": []
   },
   "pivnica": {

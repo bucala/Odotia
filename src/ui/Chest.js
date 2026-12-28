@@ -43,7 +43,7 @@ function compassRow(g, ask) {
 
 const HORN = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42c2-8 16-26 33-37-6 18-19 34-28 39z" fill="#ffe9b0" stroke="#6a4a1c" stroke-width="2" stroke-linejoin="round"/><path d="M13 35l6 5M18 28l8 6M24 21l8 6M31 14l5 4" stroke="#e08ac0" stroke-width="2.500" stroke-linecap="round"/></svg>';
 /** Roh od jednorožca, kým ho hrdina nepredá škriatkom. */
-const hornRow = (g) => (g.unicorn.horn ? `<div class="kompas">${HORN}<p><b>Roh jednorožca</b>${g.unicorn.fusal === 'done' ? 'Fusalova rodina pred hradom ti zaň dá 100 mincí.' : 'Fusalova rodina zaň dá 100 mincí, najprv ju však treba zachrániť.'}</p></div>` : '');
+const hornRow = (g) => (g.unicorn.horn ? `<div class="kompas">${HORN}<p><b>Roh jednorožca</b>${g.unicorn.fusal === 'done' ? 'Fusalova rodina ti zaň dá 100 mincí.' : 'Fusalova rodina zaň dá 100 mincí, najprv ju však treba zachrániť.'}</p></div>` : '');
 const S48 = (s) => `<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#241808" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round">${s}</g></svg>`;
 const CHART = S48('<path d="M6 10l11-4 14 5 11-4v31l-11 4-14-5-11 4z" fill="#ecd9a6"/><path d="M17 6v31M31 11v31" stroke="#b08a4c"/><path d="M11 30c5-9 9 2 14-6s7 0 11-7" fill="none" stroke="#a3241c" stroke-width="2.400" stroke-dasharray="3 3.500"/><path d="M34 13l5 5m0-5l-5 5" stroke="#24508f" stroke-width="2.600"/>');
 const SPICE = {

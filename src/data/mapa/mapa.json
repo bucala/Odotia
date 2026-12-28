@@ -2,7 +2,7 @@
  "_": "Rozloženie veľkej mapy. Jednotka je meter. Úlohy, prechody a názvy sa berú z quests.json a zones.json samy. Oblasť, ktorá tu nie je, dostane po návšteve vlastný medailón. Pôdorysy budov a stromov obnoví `npm run mapa`.",
  "list": [-316, -360, 632, 690],
  "kraje": {
-  "les": {"pos": [0, 0], "stuha": [-52, 8], "zem": ["#a3a466", "#687038"], "stromy": ["dub", "dub", "smrek"], "ozdoby": [["tabor", -22, 60, 19], ["chalupa", 22, 77, 10], ["mlyn", 81, 15, 13], ["stit", -60, -44, 20], ["stit", -32, -46, 18], ["stit", -46, -34, 26]], "nazvy": [[-22, 64, "Osada povstalcov"], [-46, -30, "Hora obrov"], [52, 0, "Zakliate jazero"], [81, 19, "Zrúcaný mlyn"], [22, 81, "Dom Fatamorgany"], [127, -42, "Mustangova pláň"], [-83, 87, "Poľovníkov posed"], [-77, -81, "Jelenia čistinka"]]},
+  "les": {"pos": [0, 0], "stuha": [-52, 8], "zem": ["#a3a466", "#687038"], "stromy": ["dub", "dub", "smrek"], "ozdoby": [["tabor", -22, 60, 19], ["chalupa", 22, 77, 10], ["mlyn", 81, 15, 13], ["stit", -60, -44, 20], ["stit", -32, -46, 18], ["stit", -46, -34, 26]], "nazvy": [[-22, 64, "Osada povstalcov"], [-46, -30, "Hora obrov"], [52, 0, "Zakliate jazero"], [81, 19, "Zrúcaný mlyn"], [22, 81, "Dom Fatamorgany"], [127, -42, "Mustangova pláň"], [-83, 87, "Poľovníkov posed"], [-77, -81, "Jelenia čistinka"], [70, -52, "Fusalov hrbol"]]},
   "hrad": {"pos": [12, -201], "stuha": [0, -90], "zem": ["#b9ad8c", "#83775a"], "stromy": ["dub"], "ozdoby": []},
   "mesto": {"pos": [-4, 186], "stuha": [0, 82], "zem": ["#cdb988", "#9c8450"], "stromy": ["dub"], "ozdoby": [], "nazvy": [[0, 4, "Námestie"], [-41, -13, "Kostol"], [-50, 56, "Helenina farma"], [-38, 10, "Radimova dielňa"], [0, 62, "Južná brána"], [0, -62, "Severná brána"]]},
   "mraz": {"pos": [-214, -26], "stuha": [0, -86], "zem": ["#dfe6e6", "#93a6b4"], "stromy": ["zasnezene"], "ozdoby": [["stit", -12, -57, 34], ["tabor", 49, 51, 13]]},
@@ -10,7 +10,7 @@
   "pristav": {"pos": [-190, 236], "stuha": [0, 58], "zem": ["#c5b884", "#8f8250"], "stromy": ["dub"], "ozdoby": [["majak", 38, -6, 21], ["lod", -30, -20, 17], ["clnok", 22, -14, 9]]},
   "podsvetie": {"pos": [212, -196], "stuha": [0, -80], "mierka": 0.95, "podzemie": [62, 84], "ozdoby": [["jaskyna", 0, -58, 22]]}
  },
- "medailony": {"od": [122, 152], "krok": 58, "vrade": 3, "r": 23, "ukaz": {"pivnica": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
+ "medailony": {"od": [122, 152], "krok": 58, "vrade": 3, "r": 23, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
  "tajne": ["hviezdy", "kaplnka", "vyhna", "komnata", "priepast"],
  "stavby": [["kostol|kaplnk", "kostol", 2], ["radim|kováč|vyhň", "kovacna", 1.75], ["farm|stodol|sýpk|maštaľ", "farma", 1.9], ["mlyn", "mlyn", 2.2], ["posed|búd", "kolova", 1.6]],
  "spoje": [[[-4, 97], [-8, 106], [-4, 120]], [[12, -96], [16, -106], [12, -119]], [[-86, -2], [-112, 6], [-124, 44], [-172, 72], [-212, 66], [-214, 54]], [[62, 64], [92, 78], [136, 118], [196, 132], [226, 124], [226, 114]], [[-4, 247], [-20, 268], [-70, 292], [-140, 300], [-186, 296], [-190, 282]], [[66, 176], [100, 172], [150, 138], [250, 128], [310, 132]], [[-68, 176], [-118, 168], [-160, 150], [-240, 150], [-312, 128]], [[-76, -190], [-130, -176], [-190, -192], [-312, -168]]],
