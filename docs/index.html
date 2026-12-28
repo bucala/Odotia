@@ -16,10 +16,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <script type="module" crossorigin src="./assets/index-B2hkIK3b.js" integrity="sha384-sdm3dQeUSzViYjOLBpU3cJH/qvupzdw3I5feh13/uXOK9qfjAE6yazCCThotA73u"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-FnbXkoac.js" integrity="sha384-Fi6BpbZg9lwpscScNfD1DSr4qSEvwnBGQYEBecaiPxyXT312kUjSuwZYNy7+Qi5o">
-  <link rel="modulepreload" crossorigin href="./assets/data-CWWBKxux.js" integrity="sha384-+AU94u0i6u+7SE0/uQ/esSKDvhqyO//r8pOv98h5R+gga/o9AGQjUnyve4DuZXyV">
-  <link rel="stylesheet" crossorigin href="./assets/index-Cgr0BnbT.css" integrity="sha384-AlwN3vXtvDmrsukyF8JAR515eSehXiUP0nC9zNirzjQKkIhMMtoEpLEeA+wjDvcS">
+  <script type="module" crossorigin src="./assets/index-j-VPdHns.js" integrity="sha384-ocfMoQgoi9CS3cDooTFPPMOB1EbSomgp5CHYUY2ihzKj2YHscDw4NP0F6u6VexDp"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-2zkvvLbt.js" integrity="sha384-fLMoMwWkE8D28faNqdRO4WzgZNvOwsEzPrSHvoX/VO2mVRuhlgvipbUMHp2Zrp4X">
+  <link rel="modulepreload" crossorigin href="./assets/data-DFrATAtz.js" integrity="sha384-OTDDRcUun22Em6t1nLTpvTU4LZqktW8OyrJDKm21L9VLT8Xs3rjxajwWHaMFqsOn">
+  <link rel="stylesheet" crossorigin href="./assets/index-D2N2yLeE.css" integrity="sha384-32cOPuABqJGtiUZ66w8Cki4L1CcnDJJQCRgWIFLVC6ipZcGmLND8YF4AwpWOrhG4">
 </head>
 <body>
 <canvas id="view" aria-label="Herný svet"></canvas>
@@ -42,9 +42,11 @@
   <section class="boss" id="boss" hidden><strong id="b-name"></strong><small id="b-title"></small><div class="bar"><i id="b-hp"></i></div></section>
   <section class="team" id="team" aria-label="Družina"></section>
   <section class="actions" id="actions" aria-label="Schopnosti"></section>
-  <button class="round dodge" id="t-dodge" aria-label="Úskok"></button>
+  <button class="round dodge" id="t-dodge" aria-label="Úskok, v lete klesanie"></button>
+  <button class="round dodge jump" id="t-jump" aria-label="Skok, v lete stúpanie"></button>
+  <div id="zamer" hidden aria-hidden="true"><i></i></div>
   <div class="prompt" id="prompt" hidden></div>
-  <div class="tools"><button id="b-up" title="Vylepšenia (U)"><kbd data-k="up">U</kbd>Vylepšenia<b id="b-pts" hidden></b></button><button id="b-bag" title="Výbava (I)"><kbd data-k="bag">I</kbd>Výbava<b id="b-coin" class="gold"></b></button><button id="b-horse" aria-label="Privolať koňa" title="Privolať koňa (H)" hidden></button><button id="b-pause" aria-label="Pauza" title="Pauza (P alebo Esc)"></button></div>
+  <div class="tools"><button id="b-up" title="Vylepšenia (U)"><kbd data-k="up">U</kbd>Vylepšenia<b id="b-pts" hidden></b></button><button id="b-bag" title="Výbava (I)"><kbd data-k="bag">I</kbd>Výbava<b id="b-coin" class="gold"></b></button><button id="b-horse" aria-label="Privolať koňa" title="Privolať koňa (H)" hidden></button><button id="b-note" aria-label="Denník" title="Denník (J)"></button><button id="b-pause" aria-label="Pauza" title="Pauza (P alebo Esc)"></button></div>
   <div class="mark" id="mark"><i></i><span></span></div>
   <div class="stick" id="stick" hidden><i></i></div>
 </div>

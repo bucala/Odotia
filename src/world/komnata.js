@@ -7,7 +7,7 @@ import { animateHuman } from '../render/anim.js';
 const TAU = Math.PI * 2, GOLD = '#d8a850', STONE = '#d6d0dc', STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
 
 /** Odliatok postavy do pevnej geometrie: z rytiera sa stane socha. */
-function cast(model, look) {
+export function cast(model, look) {
   const rig = makeRig(model, look); animateHuman(rig, STILL, 1, { speed: 0, guard: false, idle: 0 }); rig.group.updateMatrixWorld(true); const out = [], v = new THREE.Vector3();
   rig.group.traverse((m) => { if (!m.isMesh) return; const g = new THREE.BufferGeometry(), p = m.geometry.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(p, i); v.applyMatrix4(m.matrixWorld); v.toArray(a, i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (m.geometry.index) g.setIndex(m.geometry.index.clone()); g.computeVertexNormals(); out.push(g); }); rig.dispose(); return out;
 }

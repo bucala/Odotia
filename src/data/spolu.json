@@ -1,0 +1,11 @@
+{
+  "_": "Spoločné útoky dvojíc: silný úder jedného hrdinu cieľ označí, silný úder druhého dvojicu spojí. Kľúč je dvojica podľa abecedy.",
+  "okno": 3.2,
+  "oddych": 9,
+  "dvojice": {
+    "belle+mussuh": { "id": "vichrica", "nazov": "Ohnivá víchrica", "popis": "Vietor a výbušný šíp spolu roztočia plamene, ktoré vtiahnu nepriateľov.", "ako": "Belle a Mussuh trafia toho istého nepriateľa silným útokom krátko po sebe.", "damage": 15, "radius": 4.4, "tick": 0.35, "trvanie": 2.2, "color": "#ff8a3a" },
+    "gadin+mussuh": { "id": "hrom", "nazov": "Hromový úder", "popis": "Blesk skočí po čepeli z jedného nepriateľa na ďalších.", "ako": "Gadin a Mussuh trafia toho istého nepriateľa silným útokom krátko po sebe.", "damage": 42, "radius": 8, "skokov": 5, "stun": 1, "color": "#9a9cff" },
+    "belle+gadin": { "id": "zovretie", "nazov": "Zovretie", "popis": "Meč spredu a strela zboku. Cieľ sa potkne a dlhšie dostáva väčšie rany.", "ako": "Belle a Gadin trafia toho istého nepriateľa silným útokom krátko po sebe.", "damage": 58, "radius": 2.6, "stun": 1.6, "krehky": 1.3, "trvanie": 5, "color": "#ffd76a" }
+  },
+  "prvy": [{ "who": "pirri", "text": "Videl to niekto? Udreli ste naraz a niečo sa stalo. Robte to častejšie!" }]
+}

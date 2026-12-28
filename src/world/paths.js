@@ -4,7 +4,7 @@ const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = 
 /** Vzdialenosť bodu od najbližšieho chodníka. */
 export const pathDist = (x, z, ps) => { let d = 1e9; for (const p of ps) for (let i = 0; i < p.length - 1; i++) d = Math.min(d, segDist(x, z, p[i], p[i + 1])); return d; };
 /** Miesta, ktoré musia ostať voľné od stromov a skál. */
-export const points = (def) => [...def.props.map((p) => p.pos), ...def.npcs.map((n) => n.pos), ...def.portals.filter((p) => !p.back).map((p) => p.pos), ...Object.values(def.groups).flat().map((g) => [g[1], g[2]]), def.spawn];
+export const points = (def) => [...def.props.map((p) => p.pos), ...(def.taj ?? []).map((p) => p.pos), ...def.portals.filter((p) => p.flag).map((p) => p.pos), ...def.npcs.map((n) => n.pos), ...def.portals.filter((p) => !p.back).map((p) => p.pos), ...Object.values(def.groups).flat().map((g) => [g[1], g[2]]), def.spawn];
 
 /** Chodníky bažín a mrazivého kraja. */
 export const BOG = [[[0, 82], [2, 64], [-1, 46], [0, 28], [-2, 8], [0, -14], [0, -46]], [[-1, 46], [-22, 40], [-44, 28], [-54, 6], [-50, -14]], [[0, 28], [22, 34], [45, 38], [56, 14], [47, -6], [36, -24]], [[56, 14], [62, -20]]];

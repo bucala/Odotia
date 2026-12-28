@@ -42,6 +42,7 @@ export class AtmosPass extends Pass {
   }
   /** mist = { color, density, y, fall, max } */
   mood(dir, color, rays, mist) { this.sun.copy(dir); this.raysMax = rays; this.m2.uniforms.uRayC.value.set(color); if (mist) { this.m2.uniforms.uMistC.value.set(mist.color); this.m2.uniforms.uMist.value.set(mist.density, mist.y ?? 0, mist.fall ?? 0.8, mist.max ?? 0.7); } else this.m2.uniforms.uMist.value.x = 0; }
+  mixed(dir, m) { const u = this.m2.uniforms; this.sun.copy(dir); this.raysMax = m.rays; u.uRayC.value.copy(m.sunColor); u.uMistC.value.copy(m.mist); u.uMist.value.x = m.mistD; u.uMist.value.w = m.mistM; }
   /** Rázová vlna zakriví obraz okolo výbuchu. */
   shock(w) { const u = this.m2.uniforms.uWave.value; if (!w) { u.w = 0; return; } const c = this.camera, t = w.t / w.dur; this.p.copy(w.p).setY(w.p.y + 0.8); const z = this.p.distanceTo(c.position); this.p.project(c); if (this.p.z > 1) { u.w = 0; return; } u.set(this.p.x * 0.5 + 0.5, this.p.y * 0.5 + 0.5, (1 - (1 - t) ** 2) * Math.min(1.1, (w.r * 2.6) / z), 0.05 * w.k * (1 - t) ** 1.5); }
   /** Najvyššia kvalita: zatienenie v plnom rozlíšení a dvojnásobok vzoriek pre zatienenie, lúče aj hmlu. */

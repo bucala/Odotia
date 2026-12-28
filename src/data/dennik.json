@@ -1,0 +1,28 @@
+{
+  "_": "Indície v denníku sú iba to, čo hrdina naozaj čítal alebo počul. Riešenie sem nikdy nepíš. `ked`: flag:x, side:x (splnená), step:x (po hlavnej úlohe).",
+  "indicie": [
+    { "id": "hviezdy", "nazov": "Kamene pod snehom", "kraj": "mraz", "hotovo": "taj_hviezdy", "zapisy": [
+      { "ked": "flag:taj_hviezdy_videl", "od": "V snehu", "text": "Päť kameňov v kruhu a na každom súhvezdie: Vlk, Čln, Koruna, Had a Jeleň." },
+      { "ked": "side:n_hviezdar", "od": "Vendelín, listy hvezdárovho učňa", "text": "Kamene sa budia v tom poradí, v akom vychádzajú hviezdy. Jeleň beží vždy tesne pred vlkom. A had sa nikdy nedotkne člna." },
+      { "ked": "side:n_dejiny", "od": "Filip, vytrhnuté strany", "text": "Had ide až za vlkom. A koruna vychádza posledná, keď už všetci spia." }
+    ] },
+    { "id": "kaplnka", "nazov": "Štyria strážia", "kraj": "baziny", "hotovo": "taj_kaplnka", "zapisy": [
+      { "ked": "flag:taj_kaplnka_videl", "od": "V bažinách", "text": "Štyri sochy: Kráľ, Vojak, Rybár a Mníška. Dajú sa otáčať." },
+      { "ked": "flag:cit_strazia", "od": "Tabuľa pri sochách", "text": "Štyria strážia a každý hľadí inam. Ich príbeh si nechalo Zakliate jazero." },
+      { "ked": "flag:cit_pribeh", "od": "Tabuľa pri jazere", "text": "Kráľ čaká, kedy sa narodí deň. Vojak mu kryje chrbát. Rybár vyzerá prístav, do ktorého sa nevrátil. Mníške ostalo to, čo nechcel nik." }
+    ] },
+    { "id": "vyhna", "nazov": "Nákova bez kováča", "kraj": "mesto", "hotovo": "taj_vyhna", "zapisy": [
+      { "ked": "flag:taj_vyhna_videl", "od": "V meste", "text": "Stará nákova za domami. Keď na ňu niekto udrie, znie, akoby odpovedala." },
+      { "ked": "flag:cit_kral", "od": "Tabuľa pri nákove", "text": "Prvý kráľ koval ráno, napoludnie a večer. Koľko ráz udrel, to nechal na okraji mesta. Tam, kde práve stálo slnko." },
+      { "ked": "flag:cit_rano", "od": "Značka na východnom okraji mesta", "text": "Dve vyryté kladivá." },
+      { "ked": "flag:cit_poludnie", "od": "Značka na južnom okraji mesta", "text": "Päť vyrytých kladív." },
+      { "ked": "flag:cit_vecer", "od": "Značka na západnom okraji mesta", "text": "Tri vyryté kladivá." }
+    ] }
+  ],
+  "tajomstva": [
+    { "flag": "komnata", "nazov": "Komnata zabudnutej prísahy" },
+    { "flag": "taj_hviezdy", "nazov": "Hviezdna komora" },
+    { "flag": "taj_kaplnka", "nazov": "Utopená kaplnka" },
+    { "flag": "taj_vyhna", "nazov": "Vyhňa prvého kráľa" }
+  ]
+}

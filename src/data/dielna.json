@@ -1,0 +1,24 @@
+{
+  "_": "Radimova dielňa a Agátin kotlík. `zlep` je bonus za jednu úroveň kusu výbavy, `ceny` sú mince a ruda na 1., 2. a 3. úroveň.",
+  "kovac": "radim",
+  "varenie": ["agata"],
+  "max": 3,
+  "ceny": [[15, 2], [30, 4], [60, 7]],
+  "zlep": { "weapon": { "damage": 1.05 }, "outfit": { "hp": 1.05 }, "spell": { "cooldown": 0.97 } },
+  "suroviny": { "ruda": { "nazov": "Ruda", "text": "Padá z veteránov a bossov, občas z debien." }, "byliny": { "nazov": "Byliny", "text": "Nájdeš ich v sudoch, vo vázach a pri lesnej zveri." } },
+  "korist": { "boss": { "ruda": 5, "byliny": 2 }, "elite": { "ruda": 2 }, "zver": { "byliny": 0.45 }, "vojak": { "ruda": 0.22 } },
+  "zver": ["vlk", "ropusiak", "bahniak", "obor"],
+  "elixiry": {
+    "zivot": { "nazov": "Elixír života", "popis": "Hneď doplní polovicu zdravia.", "farba": "#e0403a", "ceny": { "coins": 4, "byliny": 2 }, "liec": 0.5 },
+    "sila": { "nazov": "Elixír sily", "popis": "45 sekúnd o štvrtinu silnejšie údery.", "farba": "#ff9a2e", "ceny": { "coins": 8, "byliny": 3 }, "buff": { "damage": 1.25 }, "trvanie": 45 },
+    "kamen": { "nazov": "Elixír kameňa", "popis": "45 sekúnd dostávaš o tretinu menšie rany.", "farba": "#9aa6b8", "ceny": { "coins": 8, "byliny": 3 }, "buff": { "block": 0.33 }, "trvanie": 45 },
+    "vietor": { "nazov": "Elixír vetra", "popis": "45 sekúnd rýchlejší beh aj útoky.", "farba": "#5fd0e0", "ceny": { "coins": 8, "byliny": 3 }, "buff": { "speed": 1.18, "attackSpeed": 1.2 }, "trvanie": 45 }
+  },
+  "najviac": 5,
+  "slova": {
+    "kovac": { "who": "radim", "text": "Ukáž, čo nosíš. Z dobrého kusu sa dá vždy urobiť lepší." },
+    "hotovo": { "who": "radim", "text": "Počuješ, ako zvoní? Teraz je to poriadna robota." },
+    "agata": { "who": "agata", "text": "Kotlík je horúci. Stačia byliny a trochu trpezlivosti." },
+    "uvarene": { "who": "agata", "text": "Hotovo. Chutí to hrozne, takže to funguje." }
+  }
+}

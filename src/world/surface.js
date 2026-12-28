@@ -11,6 +11,8 @@ export function surfaceAt(zone, x, z, { height = 0, areas, home } = {}) {
     case 'les': return height < -0.85 ? 'voda' : height > 6.5 && Math.hypot(x + 46, z + 42) < 55 ? 'sneh' : pathDist(x, z, WOODS) < 1.9 || Math.hypot(x + 22, z - 56) < 9 || Math.hypot(x - GLADES.polovnik[0], z - GLADES.polovnik[1]) < 4 ? 'hlina' : 'trava';
     case 'baziny': return height < -0.45 ? 'voda' : pathDist(x, z, BOG) < 1.6 || Math.hypot(x, z + 36) < 20 ? 'hlina' : height < -0.05 ? 'blato' : 'trava';
     case 'mraz': return 'sneh';
+    case 'pristav': return height < -0.62 ? 'voda' : z < 3 && z > -36 && (Math.abs(x + 14) < 2 || Math.abs(x - 8) < 2) ? 'drevo' : Math.hypot(x - 38, z + 14) < 12 ? 'kamen' : z < 4 ? 'hlina' : Math.abs(z - 10) < 3 || Math.abs(x) < 3 ? 'kamen' : 'trava';
+    case 'arena': return 'hlina';
     case 'hrad': return areas?.has('zahrady') ? 'trava' : 'kamen';
     case 'svadba': return Math.abs(x) < 3 || Math.hypot(x, z + 13) < 6 ? 'kamen' : 'trava';
     default: return 'kamen';
@@ -20,5 +22,6 @@ export function surfaceAt(zone, x, z, { height = 0, areas, home } = {}) {
 export function waterNear(zone, x, z) {
   if (zone === 'les') return clamp(1 - (Math.hypot(x - LAKE[0], z - LAKE[1]) - LAKE[2]) / 20, 0, 1);
   if (zone === 'baziny') return clamp(1 - Math.min(...POOLS.map((p) => Math.hypot(x - p[0], z - p[1]) - p[2])) / 9, 0, 1);
+  if (zone === 'pristav') return clamp(1 - (z + 4) / 34, 0, 1);
   if (zone === 'mesto') return clamp(1 - Math.hypot(x, z - 4) / 7, 0, 1) * 0.4; return 0;
 }

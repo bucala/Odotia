@@ -49,7 +49,7 @@ export class Treasure {
   pick(v) { if (!this.bag.picks) { this.g.bus.emit('pick:none', {}); this.g.audio.play('clang', null, 0.4); return; } this.g.openLock(v); }
   unlocked(v) { if (v.onOpen) { v.onOpen(); return; } this.bag.unlock(v.c); v.open(); this.g.audio.play('gate', v, 0.6); this.g.fx.burst(new THREE.Vector3(v.x, this.g.zoneMap.heightAt(v.x, v.z) + 1.2, v.z), '#ffd98a', 26, { up: 4 }); this.g.save(); }
   loot(o) {
-    const g = this.g, c = this.bag.open(o.chest.c); if (!c) return; o.chest.open(); g.audio.play('creak', null, 0.8); g.audio.play('quest', null, 0.6); const p = new THREE.Vector3(o.chest.x, o.chest.y + 0.8, o.chest.z); g.fx.burst(p, '#ffd25e', c.locked ? 70 : 34, { up: 7, life: 1.1 }); if (c.locked) g.fx.pillar(p.clone().setY(o.chest.y), 0.7, '#ffe0a0', 1.6, 8);
+    const g = this.g, c = this.bag.open(o.chest.c); if (!c) return; o.chest.open(); g.audio.play('truhla', null, 0.9); const p = new THREE.Vector3(o.chest.x, o.chest.y + 0.8, o.chest.z); g.fx.burst(p, '#ffd25e', c.locked ? 70 : 34, { up: 7, life: 1.1 }); if (c.locked) g.fx.pillar(p.clone().setY(o.chest.y), 0.7, '#ffe0a0', 1.6, 8);
     g.bus.emit('chest:opened', { chest: c }); g.save(); g.foundLoot(c);
   }
   toss() {
@@ -65,7 +65,7 @@ export class Treasure {
     if (this.later && (this.later[0] -= dt) <= 0) { const f = this.later[1]; this.later = null; f(); }
     for (const t of this.things) if (t.sword) {
       if (t.rise === undefined) { t.group.rotation.y = 0; if (Math.random() < dt * 5) g.fx.particle(t.x + (Math.random() - 0.5) * 0.8, 0.9 + Math.random(), t.z + (Math.random() - 0.5) * 0.8, 0, 0.5, 0, '#ffe6a0', 0.06, 1.6, 0.05); } else if (t.rise < 2.6) { t.rise += dt; const q = Math.min(1, t.rise / 1.8); t.group.position.y = 1.28 + q * q * 1.6; t.group.rotation.y = q * q * 6.28; g.fx.particle(t.x, t.group.position.y - 0.3, t.z, (Math.random() - 0.5) * 3, 1, (Math.random() - 0.5) * 3, '#ffe9b0', 0.09, 0.8, 0.02);
-        if (t.rise >= 2.6) { t.group.visible = false; const id = this.bag.all.find((x) => this.bag.get(x).tier === 4); this.bag.done.mec = true; this.bag.add(id); g.input.setEnabled(true); g.equip(id); g.fx.supernova(h.clone(), 6, '#ffe6a0', 'light'); g.audio.play('levelup'); g.audio.play('nova'); g.bus.emit('sword:taken', {}); g.hud.toast('Najsilnejšia zbraň v hre', this.bag.get(id).name); g.save(); } }
+        if (t.rise >= 2.6) { t.group.visible = false; const id = this.bag.all.find((x) => x.endsWith('_prisaha')); this.bag.done.mec = true; this.bag.add(id); g.input.setEnabled(true); g.equip(id); g.fx.supernova(h.clone(), 6, '#ffe6a0', 'light'); g.audio.play('levelup'); g.audio.play('nova'); g.bus.emit('sword:taken', {}); g.hud.toast('Najsilnejšia zbraň v hre', this.bag.get(id).name); g.save(); } }
     }
     this.well(dt);
   }

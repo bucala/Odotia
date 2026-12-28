@@ -1,10 +1,17 @@
 import * as THREE from 'three';
 import { clamp } from '../core/math.js';
-import { Kit, material } from './kit.js';
+import { Kit } from './kit.js';
+import { PRIEHLAD, prederav } from './priehlad.js';
 
 const TAU = Math.PI * 2, dummy = { add() {} }, wrap = (a) => ((a % TAU) + TAU) % TAU, near = (a) => wrap(a + Math.PI) - Math.PI;
 /** Rozmery veže: vonkajší a vnútorný múr, stredný stĺp, zvonica, vodorovná podesta pri dverách a otvor schodiska v podlahe zvonice. */
 export const DIM = { RO: 3.2, RI: 2.75, RC: 0.42, RB: 3.55, TURNS: 4, FLAT: 1.15, DOOR: 0.55, GAP: 0.72, HOLE: 3.54, WELL: 2.5, HEAD: 4.2 };
+/** Srdce zvona: v pláte visí `os` pod hriadeľom, je dlhé `dlzka` a najviac po `max` sa vychýli, kým sa oprie o obrubu. */
+export const SRDCE = { os: 0.46, dlzka: 0.86, gula: 0.115, max: 0.4 };
+/** Vychýlenie srdca voči zvonu: zaostáva za ním, no cez stenu nikdy neprejde. */
+export const srdce = (a) => Math.max(-SRDCE.max, Math.min(SRDCE.max, -a * 0.8));
+/** Vonkajší a vnútorný obrys zvona zhora nadol: [polomer, výška]. */
+export const PLAST = { von: [[0.02, -0.26], [0.2, -0.265], [0.33, -0.3], [0.4, -0.38], [0.425, -0.5], [0.44, -0.72], [0.47, -0.95], [0.53, -1.16], [0.62, -1.33], [0.715, -1.45], [0.74, -1.5]], dnu: [[0.715, -1.52], [0.64, -1.45], [0.56, -1.33], [0.48, -1.16], [0.42, -0.95], [0.385, -0.72], [0.365, -0.5], [0.32, -0.4], [0.02, -0.37]] };
 const { RO, RI, RC, RB, TURNS, FLAT, DOOR, GAP, HOLE, WELL, HEAD } = DIM, SPAN = TAU * TURNS, END = FLAT + SPAN;
 
 /** Točité schodisko. Bod má v pôdoryse viac výšok nad sebou, správna je tá najbližšia k doterajšej výške postavy. Uhol `f` sa meria od začiatku podesty. */
@@ -38,6 +45,8 @@ function wedge(r0, r1, a0, a1, y0, y1, n = 1) {
   const s = new THREE.Shape(), P = (r, a) => [Math.sin(a) * r, -Math.cos(a) * r]; for (let i = 0; i <= n; i++) { const q = P(r1, a0 + (a1 - a0) * i / n); i ? s.lineTo(...q) : s.moveTo(...q); } for (let i = n; i >= 0; i--) s.lineTo(...P(r0, a0 + (a1 - a0) * i / n));
   return new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0);
 }
+/** Polomer kolesa, na ktorom visí lano. */
+export const KOLESO = 0.62;
 const S = '#f0e8dc', D = '#d8ccbc', STEP = TAU / 24;
 
 /** Kamenná veža vedľa kostola: plášť, vnútro s točitými schodmi a otvorená zvonica so zvonom. */
@@ -54,7 +63,7 @@ export function buildVeza(scene, def, lights) {
   // dvere otvorené dovnútra a podlaha
   piece((k) => { k.add('stone', new THREE.CylinderGeometry(RO + 0.05, RO + 0.1, 0.5, 32), 0, -0.21, 0, 0, 0, 0, D); k.at(Math.sin(gd) * (RO + 0.5), 0, Math.cos(gd) * (RO + 0.5), gd, () => k.box('stone', 0, -0.12, 0, 1.9, 0.16, 1.1, D)); }, 32);
   // vnútorný múr je otočený dovnútra, preto bližšia polovica kamere nebráni vo výhľade na schody
-  const [, ik] = piece((k) => {
+  const [inner, ik] = piece((k) => {
     const wall = (h, y, a, l) => { const g = new THREE.CylinderGeometry(RI, RI, h, 40, 1, true, a, l), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * l * RI, u.getY(i) * h); const ix = [...g.index.array]; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); k.add('stone', g, 0, y + h / 2, 0, 0, 0, 0, '#d8cdbf', { uv: false }); };
     wall(2.4, 0, gd + half, TAU - half * 2); wall(T - 2.6, 2.4, 0, TAU); k.cyl('stone', 0, 0, 0, RC, RC, T - 0.2, '#e4d8c8', 16); k.add('stone', wedge(RC, RI, a0 - 0.05, a0, 0, 3.3), 0, 0, 0, 0, 0, 0, '#c8bcac');
     for (let i = 0; i < 6; i++) { const t = FLAT + 1.4 + i * SPAN / 7.2, a = t + a0, y = sp.rise(t) + 1.95; k.at(Math.sin(a) * (RI - 0.12), 0, Math.cos(a) * (RI - 0.12), a, () => k.torch(0, y, 0)); } k.light(0, 0, 0, '#ffb060', 0, false);
@@ -63,7 +72,7 @@ export function buildVeza(scene, def, lights) {
   // schody sú v poradí zdola, aby sa horné oblúky dali dočasne nekresliť
   const [stairs] = piece((k) => { const flat = Math.ceil(FLAT / STEP); for (let i = 0; i < flat; i++) k.add('stone', wedge(RC, RI, a0 + i * FLAT / flat, a0 + (i + 1) * FLAT / flat, -0.1, 0.03), 0, 0, 0, 0, 0, 0, '#cfc3b3'); for (let i = 0; i < TURNS * 24; i++) { const h = (i + 1) * T / (TURNS * 24); k.add('stone', wedge(RC, RI, a0 + FLAT + i * STEP, a0 + FLAT + (i + 1) * STEP + 0.012, h - 0.3, h - 0.02), 0, 0, 0, 0, 0, 0, i % 2 ? '#d6cabb' : '#cbbfaf'); } }, 34);
   // zvonica: podlaha s otvorom, zábradlie, osem pilierov s oblúkmi, trám a ihlanová strecha
-  piece((k) => {
+  const [loft] = piece((k) => {
     k.add('stone', wedge(WELL, RB + 0.35, 0, TAU / 2, T - 0.22, T, 18), 0, 0, 0, 0, 0, 0, '#d2c6b6'); k.add('stone', wedge(WELL, RB + 0.35, TAU / 2, TAU, T - 0.22, T, 18), 0, 0, 0, 0, 0, 0, '#d2c6b6'); k.add('stone', wedge(0.05, WELL, a0 + FLAT, a0 + FLAT + TAU - HOLE, T - 0.22, T, 14), 0, 0, 0, 0, 0, 0, '#cbbfae');
     k.add('stone', new THREE.TorusGeometry(RB + 0.32, 0.16, 7, 40).rotateX(Math.PI / 2), 0, T - 0.06, 0, 0, 0, 0, D);
     for (let i = 0; i < 8; i++) { const a = (i + 0.5) * TAU / 8, b = i * TAU / 8, L = (RB + 0.18) * 2 * Math.sin(TAU / 16), m = (RB + 0.18) * Math.cos(TAU / 16);
@@ -76,18 +85,26 @@ export function buildVeza(scene, def, lights) {
     k.at(0, 0, 0, a0 + 2.5, () => { for (const s of [1, -1]) k.box('wood', s * 1.05, T + 3.0, 0, 0.24, 0.3, 7.0, '#6a4c30'); });
   }, 35);
   // zvon na hriadeli: kýve sa celý aj s kolesom, srdce zaostáva
-  const swing = new THREE.Group(), tongue = new THREE.Group(), bronze = new THREE.MeshStandardMaterial({ color: '#b8823a', metalness: 0.85, roughness: 0.34, side: THREE.DoubleSide }), iron = new THREE.MeshStandardMaterial({ color: '#4a4642', metalness: 0.7, roughness: 0.5 }), oak = new THREE.MeshStandardMaterial({ color: '#6a4c30', roughness: 0.9 }), put = (p, g, m, px = 0, py = 0, pz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(px, py, pz); o.castShadow = true; p.add(o); return o; };
-  swing.position.set(x, T + 3.32, z); swing.rotation.order = 'YXZ'; swing.rotation.y = a0 + 2.5; const V = (l) => l.map(([a, b]) => new THREE.Vector2(a, b)); put(swing, new THREE.LatheGeometry(V([[0.02, -0.28], [0.3, -0.3], [0.4, -0.4], [0.44, -0.62], [0.48, -0.95], [0.56, -1.2], [0.7, -1.42], [0.74, -1.5], [0.66, -1.5], [0.5, -1.2], [0.42, -0.9], [0.36, -0.45], [0.02, -0.38]]), 40), bronze); for (const y of [-0.5, -1.12, -1.34]) put(swing, new THREE.TorusGeometry(y > -0.6 ? 0.43 : y > -1.2 ? 0.535 : 0.655, 0.018, 6, 40).rotateX(Math.PI / 2), bronze, 0, y);
-  put(swing, new THREE.BoxGeometry(1.7, 0.34, 0.3), oak, 0, 0); put(swing, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 10).rotateZ(Math.PI / 2), iron); for (const s of [1, -1]) put(swing, new THREE.BoxGeometry(0.07, 0.62, 0.34), iron, s * 0.24, -0.05); put(swing, new THREE.TorusGeometry(0.62, 0.045, 8, 32).rotateY(Math.PI / 2), oak, 0.82); for (let i = 0; i < 3; i++) { const o = put(swing, new THREE.BoxGeometry(0.05, 1.2, 0.06), oak, 0.82); o.rotation.x = i * Math.PI / 3; }
-  tongue.position.y = -0.42; swing.add(tongue); put(tongue, new THREE.CylinderGeometry(0.035, 0.045, 0.92, 8), iron, 0, -0.46); put(tongue, new THREE.SphereGeometry(0.12, 14, 10), iron, 0, -0.96); scene.add(swing);
-  const hempAt = sp.at(1.62, 2.5 + 0.55), rope = put(scene, new THREE.CylinderGeometry(0.024, 0.024, 2.7, 7).translate(0, -1.35, 0), new THREE.MeshStandardMaterial({ color: '#c8b080', roughness: 1 }), hempAt.x, T + 3.35, hempAt.z); put(rope, new THREE.CylinderGeometry(0.055, 0.045, 0.34, 9), new THREE.MeshStandardMaterial({ color: '#a8283a', roughness: 0.95 }), 0, -2.2);
+  const swing = new THREE.Group(), tongue = new THREE.Group(), bronze = new THREE.MeshStandardMaterial({ color: '#8a6434', metalness: 0.78, roughness: 0.56, envMapIntensity: 0.55, vertexColors: true, side: THREE.DoubleSide }), iron = new THREE.MeshStandardMaterial({ color: '#4a4642', metalness: 0.7, roughness: 0.5 }), oak = new THREE.MeshStandardMaterial({ color: '#6a4c30', roughness: 0.9 }), put = (p, g, m, px = 0, py = 0, pz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(px, py, pz); o.castShadow = true; p.add(o); return o; };
+  swing.position.set(x, T + 3.32, z); swing.rotation.order = 'YXZ'; swing.rotation.y = a0 + 2.5; { // odliatok má hladký obrys, zosilnenú obrubu, ozdobné pásy a patinu v priehlbinách
+    const rez = (l) => new THREE.SplineCurve(l.map(([a, b]) => new THREE.Vector2(a, b))).getPoints(34), plast = new THREE.LatheGeometry([...rez(PLAST.von), ...rez(PLAST.dnu)], 56), pas = (r, y, w) => new THREE.TorusGeometry(r, w, 6, 56).rotateX(Math.PI / 2).translate(0, y, 0), diely = [plast, pas(0.428, -0.47, 0.016), pas(0.432, -0.53, 0.01), pas(0.536, -1.15, 0.012), pas(0.556, -1.19, 0.018), pas(0.655, -1.365, 0.013)];
+    for (const g of diely) { const P = g.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Q = P.getZ(i), a = Math.atan2(X, Q), dnu = g === plast && i % 70 > 34, n = 0.5 + 0.5 * Math.sin(a * 5 + Y * 9) * Math.sin(a * 11 - Y * 4), k = (dnu ? 0.42 : 0.78) + n * 0.2, z = dnu ? 0.1 : 0.16 * (1 - n) + (Y > -0.42 ? 0.22 : 0); C[i * 3] = k * (1 - z * 0.7); C[i * 3 + 1] = k; C[i * 3 + 2] = k * (1 + z * 0.35); } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); put(swing, g, bronze); }
+    for (let i = 0; i < 4; i++) { const o = put(swing, new THREE.TorusGeometry(0.11, 0.028, 7, 14, Math.PI), iron, Math.sin(i * Math.PI / 2) * 0.13, -0.27, Math.cos(i * Math.PI / 2) * 0.13); o.rotation.y = i * Math.PI / 2; } // koruna, za ktorú visí na hlavici
+  }
+  put(swing, new THREE.BoxGeometry(1.7, 0.34, 0.3), oak, 0, 0); put(swing, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 10).rotateZ(Math.PI / 2), iron); for (const s of [1, -1]) put(swing, new THREE.BoxGeometry(0.07, 0.62, 0.34), iron, s * 0.24, -0.05); put(swing, new THREE.TorusGeometry(KOLESO, 0.035, 8, 40).rotateY(Math.PI / 2), oak, 0.82); for (let i = 0; i < 3; i++) { const o = put(swing, new THREE.BoxGeometry(0.05, 1.2, 0.06), oak, 0.82); o.rotation.x = i * Math.PI / 3; }
+  tongue.position.y = -SRDCE.os; swing.add(tongue); put(tongue, new THREE.CylinderGeometry(0.026, 0.036, SRDCE.dlzka, 8), iron, 0, -SRDCE.dlzka / 2); put(tongue, new THREE.SphereGeometry(SRDCE.gula, 18, 12).scale(1, 1.15, 1), iron, 0, -SRDCE.dlzka); put(tongue, new THREE.CylinderGeometry(0.05, 0.034, 0.16, 10), iron, 0, -SRDCE.dlzka - 0.17);
+  // kým mestské zvony mlčia, je srdce obalené handrami
+  const rags = new THREE.Group(), cloth = new THREE.MeshStandardMaterial({ color: '#a89878', roughness: 1 }); tongue.add(rags); for (let i = 0; i < 5; i++) { const o = put(rags, new THREE.TorusGeometry(0.088 + Math.sin(i * 0.75) * 0.028, 0.036, 6, 14), cloth, 0, -SRDCE.dlzka + 0.1 - i * 0.05); o.rotation.set(Math.PI / 2 + Math.sin(i * 2.1) * 0.22, Math.cos(i * 1.7) * 0.2, 0); } put(rags, new THREE.PlaneGeometry(0.07, 0.24, 1, 1), new THREE.MeshStandardMaterial({ color: '#94846a', roughness: 1, side: THREE.DoubleSide }), 0.09, -SRDCE.dlzka - 0.16).rotation.z = 0.2; scene.add(swing);
+  // lano visí z obruby kolesa, preto sa pri kývaní dvíha a klesá spolu s ňou
+  const hempAt = sp.at(Math.hypot(0.82, KOLESO), 2.5 + Math.atan2(0.82, KOLESO)), rope = put(scene, new THREE.CylinderGeometry(0.02, 0.02, 2.55, 7).translate(0, -1.275, 0), new THREE.MeshStandardMaterial({ color: '#c8b080', roughness: 1 }), hempAt.x, T + 3.32, hempAt.z); put(rope, new THREE.CylinderGeometry(0.05, 0.038, 0.34, 9), new THREE.MeshStandardMaterial({ color: '#a8283a', roughness: 0.95 }), 0, -2.05); put(rope, new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: '#b89c68', roughness: 1 }), 0, -2.55);
   const lamps = ik.lights.filter((l) => l.power).map((l) => { const o = { ...l, pos: l.pos.clone().add(new THREE.Vector3(x, 0, z)), off: true }; lights.push(o); return o; }), ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), skins = shell.children.map((o) => o.material);
   // schody sa kreslia podľa poradia; po zlúčení ostáva poradie dielov zachované
   const mesh = stairs.children[0], total = mesh.geometry.index?.count ?? 0;
+  prederav(inner); prederav(stairs); prederav(loft);
   return {
-    sp, swing, tongue, rope, hemp: hempAt, bell: new THREE.Vector3(x, T + 2.2, z), sills: Array.from({ length: 5 }, (_, i) => { const b = Math.round((a0 + 2.6) / (TAU / 8) + [-1, 0, 1, 2, 3][i]) * TAU / 8, m = (RB + 0.18) * Math.cos(TAU / 16), s = [0.7, -0.6, 0.25, -0.8, 0.5][i]; return { x: x + Math.sin(b) * m + Math.cos(b) * s, y: T + 1.07, z: z + Math.cos(b) * m - Math.sin(b) * s, yaw: b + (i % 2 ? 0 : Math.PI) }; }),
+    sp, swing, tongue, rags, rope, hemp: hempAt, bell: new THREE.Vector3(x, T + 2.2, z), sills: Array.from({ length: 5 }, (_, i) => { const b = Math.round((a0 + 2.6) / (TAU / 8) + [-1, 0, 1, 2, 3][i]) * TAU / 8, m = (RB + 0.18) * Math.cos(TAU / 16), s = [0.7, -0.6, 0.25, -0.8, 0.5][i]; return { x: x + Math.sin(b) * m + Math.cos(b) * s, y: T + 1.07, z: z + Math.cos(b) * m - Math.sin(b) * s, yaw: b + (i % 2 ? 0 : Math.PI) }; }),
     /** `y` je výška hrdinu vo veži, inak null. Kto je na schodoch, vidí cez plášť dovnútra. */
-    show(y) { const cut = y !== null && y < T - 0.75; if (cut !== this.cut) { this.cut = cut; shell.children.forEach((o, i) => { o.material = cut ? ghost : skins[i]; o.receiveShadow = !cut; }); for (const l of lamps) l.off = !cut; } if (cut) { const n = clamp((y / T * TURNS * 24 + 26) / (TURNS * 24 + 5), 0, 1); mesh.geometry.setDrawRange(0, Math.floor(total * n / 3) * 3); } else mesh.geometry.setDrawRange(0, Infinity); },
-    dispose() { for (const g of all) { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); } for (const o of [swing, rope]) { scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); } },
+    show(y, p) { PRIEHLAD.sila.value = p ? 1 : 0; if (p) PRIEHLAD.hrud.value.set(p.x, p.y + 1.05, p.z); const cut = y !== null && y < T - 0.75; if (cut !== this.cut) { this.cut = cut; shell.children.forEach((o, i) => { o.material = cut ? ghost : skins[i]; o.receiveShadow = !cut; }); for (const l of lamps) l.off = !cut; } if (cut) { const n = clamp((y / T * TURNS * 24 + 26) / (TURNS * 24 + 5), 0, 1); mesh.geometry.setDrawRange(0, Math.floor(total * n / 3) * 3); } else mesh.geometry.setDrawRange(0, Infinity); },
+    dispose() { PRIEHLAD.sila.value = 0; for (const g of all) { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); } for (const o of [swing, rope]) { scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); } },
   };
 }

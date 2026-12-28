@@ -1,0 +1,53 @@
+{
+  "_": "Aréna, Nová hra+, hra po príbehu a následky volieb. Čísla sú násobky, `od` je hlavná úloha, po ktorej súper pribudne.",
+  "arena": {
+    "prestavka": 2.5,
+    "liecenie": 0.35,
+    "zaciatok": 3,
+    "najviac": 9,
+    "hp": 0.07,
+    "damage": 0.035,
+    "druhy": [["vojak", "m1"], ["straz", "m4"], ["lukostrelec", "m4"], ["vlk", "m8"], ["prizrak", "m10"], ["tien", "t_sepot"], ["ropusiak", "b_prievoznik"], ["temnik", "m13"], ["padly", "m18"]],
+    "bossovia": [["vargo", "m7"], ["morvan", "h_morvan"], ["vespera", "h_vespera"], ["smilenus1", "m17"], ["bistusk", "m19"]],
+    "odmena": { "mince": 6, "boss": 30, "ruda": 2, "byliny": 3, "body": [10, 20, 30] },
+    "vitaj": [{ "who": "gustav", "text": "Vitaj v Aréne pamäti. Kto tu padne, neumrie. Iba sa zapíše do piesku a príde nabudúce." }],
+    "boss": [{ "who": "gustav", "text": "Ticho na tribúnach! Aréna si spomenula na niekoho veľkého!" }],
+    "rekord": [{ "who": "gustav", "text": "Nový rekord! Tribúny vstali. Teda, vstali by, keby mali nohy." }],
+    "padol": [{ "who": "gustav", "text": "Pekný pád. Aréna si ťa zapamätá. Nadýchni sa a skús to znova." }]
+  },
+  "plus": {
+    "nepriatel": { "hp": 0.25, "damage": 0.15 },
+    "boss": { "hp": 0.4, "damage": 0.18, "cooldown": 0.88 },
+    "uvod": [{ "who": "pirri", "text": "Zvláštne. Mám pocit, že toto sme už raz zažili. A že minule boli tí veľkí o čosi slabší." }]
+  },
+  "epilog": {
+    "konce": ["GOOD_ENDING", "WEDDING_ENDING", "SHADOW_ENDING"],
+    "uvod": [
+      { "who": "pirri", "text": "Tak. Príbeh sa skončil a my ideme k moru. Prečo práve k moru? Nenávidím more." },
+      { "who": "belle", "text": "Lebo prišiel list, že tam zhasol maják. A lebo mi raz niekto sľúbil, že mi ukáže vlny." }
+    ],
+    "kroky": [
+      { "flag": "p_siete", "npc": "marina", "titul": "Tichá zátoka", "text": "Porozprávaj sa so sieťarkou Marínou" },
+      { "flag": "p_majak", "npc": "elian", "titul": "Svetlo, ktoré zhaslo", "text": "Zájdi za strážcom majáka Eliánom" },
+      { "flag": "p_pasaci", "npc": "marina", "titul": "Čierna plachta", "text": "Povedz Maríne, že maják svieti" },
+      { "flag": "p_vrak", "npc": "marina", "titul": "Rybár, ktorý sa nevrátil", "text": "Opýtaj sa Maríny na vyplavený vrak" },
+      { "priznak": "oliver_hotovo", "npc": "oliver", "titul": "Sľub vody", "text": "Choď na koniec západného móla" },
+      { "priznak": "johana_hotovo", "npc": "johana", "titul": "Nový šál každú zimu", "text": "Porozprávaj sa so ženou pri dome na západe osady" }
+    ],
+    "koniec": ["Po príbehu", "Kraj je voľný a je celý tvoj. Vyskúšaj arénu, hľadaj tajomstvá alebo začni Novú hru+."]
+  },
+  "nasledky": [
+    { "id": "radko_pomoc", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_pusteny"], "spojenec": "radko", "titul": ["Tvoje rozhodnutie", "Radko ti prišiel na pomoc"], "slova": [{ "who": "radko", "text": "V osade mi niekto rozviazal ruky. Dnes ich máte na svojej strane. Kryjem vám chrbát!" }] },
+    { "id": "radko_zrada", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_vazen"], "prepad": ["lukostrelec", "lukostrelec", "vojak"], "priznak": "radko_prec", "titul": ["Tvoje rozhodnutie", "Radko ušiel a prezradil vás"], "slova": [{ "who": "radko", "text": "V osade ste ma nechali zviazaného! Naučil som sa rozväzovať uzly!" }] },
+    { "id": "hugo_zrada", "kraj": "les", "miesto": "cesta_hrad", "od": "m10", "ked": ["hugo_ukryty"], "prepad": ["straz", "vojak", "lukostrelec"], "priznak": "hugo_prec", "titul": ["Tvoje rozhodnutie", "Hugo ťa predal stráži"], "slova": [{ "who": "vojak", "text": "Presne ako povedal Hugo! Idú severnou cestou! Na nich!" }, { "who": "pirri", "text": "Mám deti, hovoril. Schovajte ma, hovoril. Nabudúce rozhodujem ja." }] },
+    { "id": "hugo_pomoc", "kraj": "mesto", "miesto": "kovacna", "od": "m12", "ked": ["hugo_sud"], "dar": { "mince": 40, "ruda": 4, "byliny": 3 }, "titul": ["Tvoje rozhodnutie", "Hugo splatil svoj dlh"], "slova": [{ "who": "hugo", "text": "Opravil som jedenásť striech a ani jedna nezatiekla! Toto vám posielajú ľudia. A trochu aj ja." }] },
+    { "id": "vargo_pomoc", "kraj": "hrad", "miesto": "kasarne", "od": "m12", "ked": ["vargo_zije"], "dar": { "picks": 2, "lieci": true }, "titul": ["Tvoje rozhodnutie", "Vargovi ľudia nezabudli"], "slova": [{ "who": "vojak", "text": "Pokoj! Slúžil som pod Vargom. Nechal vám tu šperháky a čisté obväzy. Nevidel som vás." }] },
+    { "id": "vargo_pomsta", "kraj": "hrad", "miesto": "kasarne", "od": "m12", "ked": ["vargo_mrtvy"], "prepad": ["straz", "straz"], "titul": ["Tvoje rozhodnutie", "Pomsta za kapitána"], "slova": [{ "who": "vojak", "text": "To sú oni! Za kapitána Varga!" }] }
+  ],
+  "splatky": { "hugo_splatil": { "mince": 120 }, "stit_beriem": { "ruda": 4 }, "pirri_domov": { "mince": 100 }, "pirri_sprevod": { "mince": 100 } },
+  "spojenci": {
+    "radko": { "z": "lukostrelec", "meno": "Lukostrelec Radko", "hp": 150, "drzi": 9, "posun": [2.2, -3.6] },
+    "vargo": { "z": "vargo", "meno": "Kapitán Vargo", "hp": 420, "drzi": 0, "posun": [-2.4, -1.4] },
+    "morvan": { "z": "morvan", "meno": "Rytier Morvan", "hp": 420, "drzi": 0, "posun": [2.4, -1.4] }
+  }
+}

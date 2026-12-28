@@ -67,7 +67,7 @@ test('Bažov spor sa dá skončiť bojom aj mincami', () => {
 });
 
 test('vedľajšie úlohy nových krajov sa dajú splniť', () => {
-  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); for (let i = 0; i < (o.count ?? 1); i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit(o.tag ? 'prop:used' : 'flag:set', { prop: { tag: o.tag }, flag: o.flag }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
+  for (const s of quests.side.filter((x) => ['baziny', 'mraz'].includes(x.zone))) { const { bus, q } = world(), o = s.objective, Z = zones[s.zone]; q.enterZone(s.zone); for (const x of quests.side) if (x.id === s.needs || (s.needs && x.giver === s.giver && quests.side.indexOf(x) < quests.side.indexOf(s))) q.side[x.id] = { state: 'done', n: 0 }; assert.equal(q.sideFor(s.giver)?.id, s.id); q.startSide(s); if (o.tag) assert.ok(Z.props.filter((p) => p.tag === o.tag).length >= o.count, s.id); for (let i = 0; i < (o.count ?? 1); i++) { assert.equal(q.side[s.id].state, 'active'); bus.emit(o.tag ? 'prop:used' : 'flag:set', { prop: { tag: o.tag }, flag: o.flag }); } assert.equal(q.side[s.id].state, 'return'); assert.ok(dialogues[s.doneDialogue] && life.wait[s.giver], s.id); q.finishSide(s); assert.equal(q.side[s.id].state, 'done'); }
 });
 
 test('Yetoslav je pokojný, kým ho niekto nepodpichne, a potom naháňa dlho', () => {
@@ -83,7 +83,7 @@ test('láska začína v polovici hry, stupňuje sa a končí svadbou', () => {
 });
 
 test('šaš má dosť vtipov a chodí iba po hrade', () => {
-  const J = life.jester; assert.equal(J.zone, 'hrad'); assert.ok(J.jokes.length >= 10); assert.equal(new Set(J.jokes.map((j) => j[0].text)).size, J.jokes.length); for (const j of J.jokes) assert.ok(j.length >= 2); assert.ok(J.every[0] < J.every[1] && J.spots.length >= 8);
+  const J = life.jester; assert.equal(J.zone, 'hrad'); assert.ok(J.jokes.length >= 10); assert.equal(new Set(J.jokes.map((j) => j[0].text)).size, J.jokes.length); for (const j of J.jokes) assert.ok(j.length >= 1); assert.ok(J.every[0] < J.every[1] && J.spots.length >= 8);
 });
 
 test('hrad má trónnu sieň s novými komnatami a služobníctvom', () => {

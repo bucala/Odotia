@@ -1,4 +1,4 @@
-/** Efekty bojov si hra vyrobí sama (sounds.js), rovnako ako náhradnú hudbu bez siete; hudba je v assets/hudba, dabing, kroky, zvieratá a zvuky prostredia sú nahrávky v assets/voice a assets/zvuk. */
+/** Zvuky, hudba aj dabing sú nahrávky v assets/zvuk, assets/hudba a assets/voice. Sama si hra vyrobí iba náhradnú hudbu bez siete. */
 import { Ambience } from './ambience.js';
 import { GROUPS, SFX, Synth, groupOf, levelsFrom } from './sounds.js';
 import { voiceKey } from '../data/lines.js';
@@ -10,7 +10,7 @@ import sounds from '../assets/zvuk/zvuky.json';
 
 const VOICES = Object.entries(import.meta.glob('../assets/voice/hlasy/*.bin', { query: '?url', import: 'default', eager: true })).sort(([a], [b]) => (a < b ? -1 : 1)).map((x) => x[1]);
 const SCORE = Object.fromEntries(Object.entries(import.meta.glob('../assets/hudba/*.mp3', { query: '?url', import: 'default', eager: true })).map(([p, u]) => [p.match(/([^/]+)\.mp3$/)[1], u]));
-const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], komnata: [[50, 57, 62], [46, 53, 62], [48, 55, 64], [45, 57, 61]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]], ticho: [[34, 41, 49], [33, 40, 48], [36, 43, 48], [32, 39, 47]], svadba: [[55, 59, 62], [48, 55, 64], [52, 59, 67], [50, 57, 66]], priepast: [[33, 40, 46], [34, 41, 45], [31, 38, 46], [32, 39, 44]] };
+const MUSIC = { menu: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], mesto: [[50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61]], les: [[52, 59, 67], [48, 55, 64], [50, 57, 66], [45, 52, 60]], hrad: [[45, 52, 60], [41, 48, 57], [43, 50, 58], [40, 47, 56]], komnata: [[50, 57, 62], [46, 53, 62], [48, 55, 64], [45, 57, 61]], hviezdy: [[52, 59, 66], [50, 57, 64], [48, 55, 62], [47, 54, 62]], kaplnka: [[45, 52, 59], [43, 50, 58], [41, 48, 57], [40, 47, 55]], vyhna: [[38, 45, 50], [36, 43, 48], [41, 48, 53], [38, 45, 53]], podsvetie: [[38, 45, 53], [39, 46, 51], [36, 43, 51], [37, 44, 50]], ticho: [[34, 41, 49], [33, 40, 48], [36, 43, 48], [32, 39, 47]], svadba: [[55, 59, 62], [48, 55, 64], [52, 59, 67], [50, 57, 66]], pristav: [[50, 57, 64], [48, 55, 62], [43, 50, 59], [45, 52, 60]], arena: [[45, 52, 57], [41, 48, 57], [43, 50, 55], [40, 47, 52]], priepast: [[33, 40, 46], [34, 41, 45], [31, 38, 46], [32, 39, 44]] };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 const RATE = 24000, HEAR = 26, FADE = 1.2;
@@ -45,7 +45,7 @@ export class Audio {
   /** Hudobná situácia: boj, boss, dom alebo záver príbehu. */
   setMood(m) { this.mood = { ...this.mood, ...m }; this.score?.set(m); }
   mixAll(s) { const t = this.ctx.currentTime, L = this.levels, d = this.ducked, put = (b, v) => (s ? b.gain.setTargetAtTime(v, t, s) : (b.gain.value = v)); put(this.out, L.all); put(this.voice, 1.5 * L.voice); put(this.music, (d ? 0.07 : 0.16) * L.music); put(this.tune, (d ? 0.2 : 0.5) * L.music); put(this.amb, (d ? 0.3 : 0.55) * L.amb); put(this.sfx, d ? 0.6 : 0.9); for (const k of GROUPS) put(this.group[k], L[k]); }
-  setZone(z) { this.zone = z; this.bar = 0; this.setMood({ zone: z, fight: false, boss: false, home: null, end: null, band: null }); if (this.wet) this.wet.gain.value = { podsvetie: 0.6, priepast: 0.7, hrad: 0.42, komnata: 0.7, ticho: 0.75 }[z] ?? 0.22; this.place(z); if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
+  setZone(z) { this.zone = z; this.bar = 0; this.setMood({ zone: z, fight: false, boss: false, home: null, end: null, band: null }); if (this.wet) this.wet.gain.value = { podsvetie: 0.6, priepast: 0.7, hrad: 0.42, komnata: 0.7, hviezdy: 0.75, kaplnka: 0.8, vyhna: 0.55, ticho: 0.75 }[z] ?? 0.22; this.place(z); if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
   /** Miesto v zóne (hora, sieň, dom), podľa ktorého sa vyberajú občasné zvuky. */
   place(id) { this.nature.zone(id); }
   /** Hlasitosť slučiek prostredia; slučka, ktorú nepočuť, sa zastaví. */

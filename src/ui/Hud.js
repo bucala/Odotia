@@ -13,7 +13,7 @@ const setT = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 export class Hud {
   constructor(game) {
     this.g = game; this.floats = []; this.bars = new Map(); this.barks = []; this.mini = $('mini').getContext('2d'); this.toasts = [];
-    $('b-pause').innerHTML = `${game.pad.key('pause')}${ICONS.pause}`; $('b-horse').innerHTML = `${game.pad.key('horse')}${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('t-dodge').innerHTML = ICONS.dodge; $('t-dodge').onpointerdown = (e) => { e.preventDefault(); game.dodge(); };
+    $('b-pause').innerHTML = `${game.pad.key('pause')}${ICONS.pause}`; $('b-horse').innerHTML = `${game.pad.key('horse')}${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('b-note').innerHTML = `${game.pad.key('note')}${ICONS.note}`; press($('b-note'), () => this.later(() => game.ext.dennik())); $('t-dodge').innerHTML = ICONS.dodge; { const I = game.input, drz = (id, k, f) => { const b = $(id); b.onpointerdown = (e) => { e.preventDefault(); I[k] = true; f(); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { I[k] = false; }; }; $('t-jump').innerHTML = ICONS.jump; drz('t-dodge', 'dole', () => game.dodge()); drz('t-jump', 'hore', () => game.hrac.skoc()); }
     press($('prompt'), () => game.interact()); press($('b-up'), () => this.later(() => game.openUpgrades())); press($('b-bag'), () => this.later(() => game.openBag())); press($('b-pause'), () => this.later(() => game.pause()));
     press($('sub'), (e) => { if (game.dialogue.active && !e.target.closest('button') && performance.now() - this.lineAt > 180) game.advanceDialogue(); });
     game.input.on('stick', (s) => { const el = $('stick'); el.hidden = !s.on; if (s.on) { el.style.left = `${s.ox}px`; el.style.top = `${s.oy}px`; el.firstElementChild.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } });
@@ -25,8 +25,8 @@ export class Hud {
 
   setParty(hero, mates) {
     $('h-face').src = this.g.portrait(hero.id); setT($('h-name'), hero.name); this.hero = hero; this.buildActions();
-    $('team').innerHTML = mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
-    this.mates = mates.map((m, i) => { const e = $('team').children[i]; return { m, e, bar: e.querySelector('i'), t: e.querySelector('span') }; });
+    $('team').innerHTML = '<div id="druz"></div>' + mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
+    this.mates = mates.map((m, i) => { const e = $('team').children[i + 1]; return { m, e, bar: e.querySelector('i'), t: e.querySelector('span') }; });
   }
   buildActions() {
     const h = this.hero, form = h.form; this.formShown = form;
@@ -43,7 +43,7 @@ export class Hud {
     const hb = $('b-horse'), ho = g.horse, hs = !ho.owned || !(ho.on || ho.outside); if (hb.hidden !== hs) hb.hidden = hs; if (hb._on !== ho.on) hb.classList.toggle('on', hb._on = ho.on);
     const pts = $('b-pts'); pts.hidden = !g.prog.points; setT(pts, String(g.prog.points)); setT($('b-coin'), String(g.bag?.coins ?? 0));
     const bonus = h.buffs.find((b) => b.id === h.abilities.bonus.id); $('h-buff').classList.toggle('on', !!bonus); setT($('h-buff').lastElementChild, bonus ? String(Math.ceil(bonus.t)) : '');
-    for (const { e, s, cd, n } of this.slots) { const a = h.ability(s) ?? h.abilities[s], t = h.cooldownOf(s), r = h.cooldownRatio(s); const tr = `scaleY(${r.toFixed(2)})`; if (cd._s !== tr) cd.style.transform = cd._s = tr; setT(n, t > 1.05 ? String(Math.ceil(t)) : ''); e.classList.toggle('poor', h.mana < (a.cost ?? 0)); e.classList.toggle('on', h.buffs.some((b) => b.id === a.id) || (s === 'super' && !!h.form) || (s === 'defense' && h.shield > 0)); if (s === 'super') e.classList.toggle('ready', t <= 0 && !h.form); }
+    for (const { e, s, cd, n } of this.slots) { const a = h.ability(s) ?? h.abilities[s], t = h.cooldownOf(s), r = h.cooldownRatio(s); const tr = `scaleY(${r.toFixed(2)})`; if (cd._s !== tr) cd.style.transform = cd._s = tr; setT(n, t > 1.05 ? String(Math.ceil(t)) : ''); e.classList.toggle('poor', h.mana < h.cena(s)); e.classList.toggle('on', h.buffs.some((b) => b.id === a.id) || (s === 'super' && !!h.form) || (s === 'defense' && h.shield > 0)); if (s === 'super') e.classList.toggle('ready', t <= 0 && !h.form); }
     for (const { m, e, bar, t } of this.mates) { setW(bar, m.immortal ? 1 : m.hp / m.maxHp); e.classList.toggle('down', m.downT > 0); setT(t, m.immortal ? '∞' : m.downT > 0 ? `${Math.ceil(m.downT)} s` : ''); }
     const b = g.boss; $('boss').hidden = !b; if (b) { setT($('b-name'), b.name); setT($('b-title'), b.def.title ?? ''); setW($('b-hp'), b.hp / b.maxHp); }
     $('hurt').style.opacity = Math.max(h.hitT * 2.5, h.hp < h.maxHp * 0.3 && h.active ? 0.35 + Math.sin(performance.now() / 260) * 0.12 : 0);
@@ -63,10 +63,12 @@ export class Hud {
 
   // ---- questy a správy ------------------------------------------------------
   quest() {
-    const q = this.g.quests, c = q.current; if (!c) return; const here = q.here, o = c.objective, n = q.need(o); setT($('q-kind'), 'Hlavná úloha'); setT($('q-title'), c.title);
+    const q = this.g.quests, c = q.current; if (!c) return this.epilog(); const here = q.here, o = c.objective, n = q.need(o); setT($('q-kind'), 'Hlavná úloha'); setT($('q-title'), c.title);
     $('q-text').innerHTML = here ? esc(o.text) + (n > 1 ? ` <b>${q.progress}/${n}</b>` : '') : `Pokračuj do oblasti ${esc(this.g.data.zones[c.zone].name)}`;
     $('q-side').innerHTML = q.activeSide.map((s) => { const st = q.side[s.id], m = q.need(s.objective); return `<div>${esc(s.title)}: ${st.state === 'return' ? 'vráť sa po odmenu' : `${esc((s.id === 's_kat' && this.g.kat.text) || (st.free?.length || st.n || (s.objective.clear && this.g.cleared(s.objective.clear)) || (s.id === 's_bosorka' && this.g.witch.fight) ? s.objective.text2 ?? s.objective.text : s.objective.text))} <b>${st.free && !st.n && !st.free.length ? 0 : st.n}/${m}</b>`}${st.free?.length && st.state === 'active' ? ` · idú s tebou: ${st.free.length}` : ''}${``}</div>`; }).join('') + (this.g.thief?.text ? `<div>${esc(this.g.thief.cfg.title)}: ${esc(this.g.thief.text)}</div>` : '');
   }
+  /** Panel úlohy po skončení hlavného príbehu. */
+  epilog() { const [a, b] = this.g.ext.epilog(); setT($('q-kind'), 'Po príbehu'); setT($('q-title'), a === 'Po príbehu' ? 'Kraj je voľný' : a); setT($('q-text'), b); $('q-side').innerHTML = this.g.quests.activeSide.filter((s) => s.title !== a || s.objective.count > 1).map((s) => `<div>${esc(s.title)} <b>${this.g.quests.side[s.id].n}/${this.g.quests.need(s.objective)}</b></div>`).join(''); }
   area(name) { setT($('m-area'), name); }
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }
   runToast() { const [a, b] = this.toasts[0]; $('toast').innerHTML = `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`; setTimeout(() => { this.toasts.shift(); $('toast').innerHTML = ''; if (this.toasts.length) this.runToast(); }, 3400); }
@@ -85,7 +87,7 @@ export class Hud {
 
   // ---- minimapa -------------------------------------------------------------
   bakeMap(map, size, zone) {
-    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'ticho' ? '#120e20' : zone === 'svadba' ? '#4a6a3a' : zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'baziny' ? '#454a2c' : zone === 'mraz' ? '#a8b8cc' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
+    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'ticho' ? '#120e20' : zone === 'svadba' ? '#4a6a3a' : zone === 'hviezdy' ? '#1a2244' : zone === 'pristav' ? '#5a6a4c' : zone === 'arena' ? '#b09468' : zone === 'kaplnka' ? '#123a38' : zone === 'vyhna' || zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'baziny' ? '#454a2c' : zone === 'mraz' ? '#a8b8cc' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
     if (zone === 'les' || zone === 'hrad') { const st = 8, im = size / st; for (let i = 0; i < size / 2; i++) for (let j = 0; j < size / 2; j++) { const wx = i * 2 - size / 2, wz = j * 2 - size / 2, h = map.heightAt(wx, wz); if (zone === 'les' && h > 5) { x.fillStyle = `rgba(226,232,242,${clamp((h - 5) / 10, 0, 0.85)})`; x.fillRect(X(wx), X(wz), 2 * S + 1, 2 * S + 1); } } void im; }
     if (map.bounds.walk) { x.fillStyle = '#6a5a66'; for (const a of map.bounds.walk) { if (a.c) { x.beginPath(); x.arc(X(a.c[0]), X(a.c[1]), a.r * S, 0, 7); x.fill(); } else x.fillRect(X(a.rect[0]), X(a.rect[1]), (a.rect[2] - a.rect[0]) * S, (a.rect[3] - a.rect[1]) * S); } }
     for (const k of map.statics) { x.fillStyle = k.h < 0.5 ? '#2f7f96' : k.h > 4.5 && k.r < 0.6 ? '#26331f' : k.h > 3 ? '#c4b8a6' : '#8f8472'; if (k.r !== undefined) { x.beginPath(); x.arc(X(k.x), X(k.z), Math.max(k.h > 4.5 && k.r < 0.6 ? 1.6 : k.r, 0.4) * S, 0, 7); x.fill(); } else { x.save(); x.translate(X(k.x), X(k.z)); x.rotate(-k.rot); x.fillRect(-k.hx * S, -k.hz * S, k.hx * 2 * S, k.hz * 2 * S); x.restore(); } }

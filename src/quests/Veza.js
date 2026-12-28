@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { dist2 } from '../core/math.js';
-import { DIM, buildVeza } from '../world/veza.js';
+import { angDiff, dist2 } from '../core/math.js';
+import { DIM, KOLESO, buildVeza, srdce } from '../world/veza.js';
 
 const OMEGA = 2.7, HIT = 0.5, NEAR = 14;
 /** Jeden krok kyvadla. Vráti silu úderu, keď zvon v krajnej polohe narazí na srdce, inak 0. */
@@ -21,13 +21,19 @@ export class Veza {
   }
   clear() { this.v?.dispose(); this.v = null; if (this.g.hero) this.g.hero.up = false; for (const c of this.g.party ?? []) { c.up = false; if (c.tower) { c.goal = null; c.tower = false; } } }
   get cat() { return this.g.party?.find((c) => c.immortal); }
+  /** Chôdza po točitých schodoch: dopredu a dozadu sa kráča po oblúku a pohľad sa otáča spolu so schodmi, takže stačí držať jeden kláves. */
+  schody(d, v, dt) {
+    const g = this.g, h = g.hero, sp = this.v?.sp; if (!sp || !this.in || h.pos.y > sp.top - 0.3) { this.f = null; return; } const [r, f] = sp.polar(h.pos), a = f + sp.a0; if (this.f !== null && this.f !== undefined && h.pos.y > 0.12) g.camYaw += angDiff(this.f, a); this.f = a; if (d.lengthSq() < 0.01 || h.pos.y < 0.12 && f < DIM.DOOR * 2.2) return;
+    const s = Math.sin(a), c = Math.cos(a), t = d.x * c - d.z * s, q = d.x * s + d.z * c, L = d.length(); if (Math.abs(t) < 0.35 * L) return; const k = Math.sign(t) * L * v * 0.82, w = (1.7 - r) * 2.2 * L + q * v * 0.35; h.move.set(c * k + s * w, 0, -s * k + c * w);
+    const ciel = a + (t > 0 ? Math.PI / 2 : -Math.PI / 2), e = angDiff(g.camYaw, ciel); if (Math.abs(e) < 1.1) g.camYaw += e * (1 - Math.exp(-1.6 * dt));
+  }
   /** Je hrdina vo veži? */
   get in() { return !!this.v?.sp.has(this.g.hero.pos); }
   /** Miesta, kde sedia zatúlané holuby, kým ich nevyplaší zvon. */
   get perches() { return this.v && !this.g.flags.holuby_doma ? this.v.sills : []; }
   /** Kamera vo veži: bližšia polovica múru sa nekreslí, prekáža iba kostol a okolité domy. */
   tick(dt) {
-    if (!this.v) return; const g = this.g, h = g.hero, v = this.v, inn = this.in, y = h.pos.y, top = v.sp.top; v.show(inn ? y : null); h.up = inn && y > 1.8;
+    if (!this.v) return; const g = this.g, h = g.hero, v = this.v, inn = this.in, y = h.pos.y, top = v.sp.top; v.show(inn ? y : null, inn ? h.pos : null); v.rags.visible = !g.flag('zvony_zvonia'); h.up = inn && y > 1.8;
     const cat = this.cat; if (cat) { cat.up = h.up; if (inn) { const l = this.trail.at(-1); if (!l || Math.hypot(l.x - h.pos.x, l.y - h.pos.y, l.z - h.pos.z) > 0.25) this.trail.push(h.pos.clone()); if (this.trail.length > 7) this.trail.shift(); } }
     if (cat) { if (inn && y > 0.3) { const q = this.trail[0]; if (q) { const d = Math.hypot(q.x - cat.pos.x, q.z - cat.pos.z), far = d > 4 || Math.abs(q.y - cat.pos.y) > 1.2; v.sp.in.add(cat.pos); if (far) cat.pos.copy(q); else if (this.trail.length > 6) { const k = Math.min(1, dt * 5); if (d > 0.12) cat.yaw = Math.atan2(q.x - cat.pos.x, q.z - cat.pos.z); cat.pos.lerp(q, k); } cat.move.set(0, 0, 0); cat.goal = cat.pos.clone(); cat.tower = true; } } else if (cat.tower) { cat.tower = false; cat.goal = null; if (!inn) { v.sp.in.delete(cat.pos); this.trail = []; const o = v.sp.at(DIM.RO + 1.4, DIM.DOOR); cat.pos.set(o.x, 0, o.z); g.zoneMap.ground(cat.pos); } } }
     // ostatní počkajú pri dverách
@@ -37,7 +43,7 @@ export class Veza {
   }
   swing(dt) {
     const s = this.s, v = this.v; if (!s.a && !s.v) return; const n = Math.max(1, Math.ceil(dt / 0.012)); for (let i = 0; i < n; i++) { const f = sway(s, dt / n); if (f) this.toll(f); }
-    v.swing.rotation.x = s.a; v.tongue.rotation.x = -s.a * 0.55 - Math.sign(s.a) * Math.min(0.22, Math.abs(s.a) * 0.4); v.rope.position.y = v.sp.top + 3.35 + s.a * 0.45; v.rope.rotation.x = s.v * 0.03;
+    v.swing.rotation.x = s.a; v.tongue.rotation.x = srdce(s.a); v.rope.position.y = v.sp.top + 3.32 - Math.sin(s.a) * KOLESO;
   }
   /** Kým mestské zvony mlčia, je srdce zvona obalené handrami: iba zaduní a počuť ho len vo veži a tesne pri kostole. Potom zvoní po celom meste. Holuby na okraji nevydržia ani jedno. */
   toll(f) {

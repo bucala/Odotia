@@ -1,0 +1,253 @@
+{
+ "_": "Tri supertajné hádanky. Riešenie nikde v hre nedopovedať, iba naznačiť.",
+ "hviezdy": {
+  "zone": "mraz",
+  "flag": "taj_hviezdy",
+  "r": 11,
+  "poradie": [
+   "cln",
+   "jelen",
+   "vlk",
+   "had",
+   "koruna"
+  ],
+  "mena": {
+   "vlk": "Vlk",
+   "cln": "Čln",
+   "koruna": "Koruna",
+   "had": "Had",
+   "jelen": "Jeleň"
+  },
+  "prvy": [
+   {
+    "who": "pirri",
+    "text": "Päť kameňov a na každom iné súhvezdie. Toto nestaval nikto, kto má rád svetlo."
+   }
+  ],
+  "zle": [
+   {
+    "who": "pirri",
+    "text": "Zhasli. Hviezdy asi vedia, kto z nich ide prvá."
+   }
+  ],
+  "rada": [
+   {
+    "who": "pirri",
+    "text": "Takto tu zmrzneme. Vendelín tu predsa našiel nejaké listy s hviezdami."
+   }
+  ],
+  "hotovo": [
+   {
+    "who": "napis",
+    "text": "Obloha ťa spoznala. Zostúp."
+   }
+  ],
+  "titul": [
+   "Kameň po kameni sa rozsvietil",
+   "Otvorila sa Hviezdna komora"
+  ]
+ },
+ "kaplnka": {
+  "zone": "baziny",
+  "flag": "taj_kaplnka",
+  "r": 12,
+  "smery": {
+   "kral": 1,
+   "vojak": 3,
+   "rybar": 2,
+   "mniska": 0
+  },
+  "mena": {
+   "kral": "Kráľ",
+   "vojak": "Vojak",
+   "rybar": "Rybár",
+   "mniska": "Mníška"
+  },
+  "modely": {
+   "kral": "alwin",
+   "vojak": "vargo",
+   "rybar": "lubor",
+   "mniska": "kornelia"
+  },
+  "svet": [
+   "na sever",
+   "na východ",
+   "na juh",
+   "na západ"
+  ],
+  "prvy": [
+   {
+    "who": "pirri",
+    "text": "Tie sochy sa dajú otočiť. A ani neškrípu. To je horšie, než keby škrípali."
+   }
+  ],
+  "hotovo": [
+   {
+    "who": "napis",
+    "text": "Voda si spomenula. Zostúp."
+   }
+  ],
+  "titul": [
+   "Voda ustúpila",
+   "Otvorila sa Utopená kaplnka"
+  ]
+ },
+ "vyhna": {
+  "zone": "mesto",
+  "flag": "taj_vyhna",
+  "r": 9,
+  "udery": [
+   2,
+   5,
+   3
+  ],
+  "pauza": 0.95,
+  "ticho": 1.5,
+  "prvy": [
+   {
+    "who": "pirri",
+    "text": "Nákova bez kováča. Klop, klop. Je niekto doma?"
+   }
+  ],
+  "zle": [
+   {
+    "who": "pirri",
+    "text": "Nič. Iba mi z toho zvoní v ušiach. Čo keby sme medzi údermi chvíľu počkali?"
+   }
+  ],
+  "hotovo": [
+   {
+    "who": "napis",
+    "text": "Oheň ťa spoznal. Vojdi, kováč."
+   }
+  ],
+  "titul": [
+   "Nákova sa rozžeravila",
+   "Otvorila sa Vyhňa prvého kráľa"
+  ],
+  "slova": {
+   "2": "Dve vyryté kladivá",
+   "3": "Tri vyryté kladivá",
+   "5": "Päť vyrytých kladív"
+  },
+  "znacka": "Stará kováčska značka"
+ },
+ "tabule": {
+  "strazia": [
+   {
+    "who": "napis",
+    "text": "Štyria strážia a každý hľadí inam. Ich príbeh si nechalo Zakliate jazero."
+   }
+  ],
+  "pribeh": [
+   {
+    "who": "napis",
+    "text": "Kráľ čaká, kedy sa narodí deň. Vojak mu kryje chrbát. Rybár vyzerá prístav, do ktorého sa nevrátil. Mníške ostalo to, čo nechcel nik."
+   }
+  ],
+  "kral": [
+   {
+    "who": "napis",
+    "text": "Prvý kráľ koval ráno, napoludnie a večer. Koľko ráz udrel, to nechal na okraji mesta. Tam, kde práve stálo slnko."
+   }
+  ]
+ },
+ "komory": {
+  "hviezdy": {
+   "flag": "straz_h",
+   "skupina": "straz_hviezdy",
+   "oltar": [
+    0,
+    -8
+   ],
+   "odmena": {
+    "gadin": "g_hviezda",
+    "mussuh": "m_hviezda",
+    "belle": "b_hviezda"
+   },
+   "vstup": [
+    {
+     "who": "pirri",
+     "text": "Obloha pod zemou. Dúfam, že z nej nič nespadne."
+    }
+   ],
+   "volne": [
+    {
+     "who": "pirri",
+     "text": "Tiene sú preč. Pozri, na tom podstavci niečo svieti."
+    }
+   ],
+   "dar": [
+    {
+     "who": "napis",
+     "text": "Čo som skryl pred majstrom, to nechám tebe."
+    }
+   ],
+   "titul": "Dar hvezdárovho učňa"
+  },
+  "kaplnka": {
+   "flag": "straz_k",
+   "skupina": "straz_kaplnka",
+   "oltar": [
+    0,
+    -10.5
+   ],
+   "odmena": {
+    "gadin": "g_kral",
+    "mussuh": "m_kral",
+    "belle": "b_kral"
+   },
+   "vstup": [
+    {
+     "who": "pirri",
+     "text": "Mokro. Prečo je poklad vždy tam, kde je mokro?"
+    }
+   ],
+   "volne": [
+    {
+     "who": "pirri",
+     "text": "Ticho a voda. A nová výbava. To posledné sa mi páči."
+    }
+   ],
+   "dar": [
+    {
+     "who": "napis",
+     "text": "Čo mi voda vzala, to ti vracia."
+    }
+   ],
+   "titul": "Dar utopeného kráľa"
+  },
+  "vyhna": {
+   "flag": "straz_v",
+   "skupina": "straz_vyhna",
+   "oltar": [
+    0,
+    -9
+   ],
+   "odmena": {
+    "gadin": "g_k_vyhna",
+    "mussuh": "m_k_vyhna",
+    "belle": "b_k_vyhna"
+   },
+   "vstup": [
+    {
+     "who": "pirri",
+     "text": "Konečne poriadne teplo! Ja tu ostávam."
+    }
+   ],
+   "volne": [
+    {
+     "who": "pirri",
+     "text": "Tí tu kovali ešte aj po smrti. Skús to kladivo."
+    }
+   ],
+   "dar": [
+    {
+     "who": "napis",
+     "text": "Počúvaj, ako znie. Odteraz príde, keď zavoláš."
+    }
+   ],
+   "titul": "Kúzlo prvého kráľa"
+  }
+ }
+}

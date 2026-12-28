@@ -1,4 +1,5 @@
 import { clamp, dist2 } from '../core/math.js';
+import { navrch, ponad } from './strecha.js';
 
 const CELL = 8, NONE = Object.freeze([]), L = [0, 0, 0, 0], Q = { x: 0, z: 0 };
 
@@ -21,10 +22,20 @@ export class CollisionMap {
   /** Vo veži s točitými schodmi je nad sebou viac výšok, rozhodne tá, na ktorej postava práve stojí. */
   ground(p) { p.y = this.tower?.has(p) ? this.tower.floor(p) : this.heightAt(p.x, p.z); return p; }
 
-  resolve(p, r, team) {
+  /** Najvyššia plocha pod nohami, na ktorú sa z výšky `y` dá postaviť: zem, debna, stôl alebo strecha. Vežu si rieši `tower`. */
+  floorAt(p, y) {
+    if (this.tower?.has(p)) return this.tower.floor(p); const zem = this.heightAt(p.x, p.z); let v = zem; if (y - zem < 0.3) return v; const N = this.near(p.x, p.z);
+    for (let i = 0; i < N.length; i++) { const c = N[i]; if (!ponad(c)) continue; let h; if (c.strecha) { h = navrch(c.strecha, p.x, p.z); if (h < 0) continue; h += c.zem; } else if (c.h > 1.65 || !inside(p.x, p.z, c, 0.08)) continue; else h = (c.zem ??= this.heightAt(c.x, c.z)) + c.h; if (h > v && h <= y + (c.strecha ? 0.9 : 0.3)) v = h; }
+    return v;
+  }
+  /** Je postava s nohami vo výške `y` už nad prekážkou? */
+  nad(c, p, y) { if (y === undefined || !ponad(c)) return false; c.zem ??= this.heightAt(c.x, c.z); const s = c.strecha; return y >= c.zem + (s ? Math.max(s.eave, navrch(s, p.x, p.z)) - 0.9 : c.h - 0.1); }
+
+  /** `y` je výška nôh toho, kto skáče alebo letí; bez nej platí každá prekážka. */
+  resolve(p, r, team, y) {
     if (this.tower?.resolve(p, r)) return p;
     for (let it = 0; it < 2; it++) {
-      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza) push(p, r, N[i]);
+      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza && !(y !== undefined && this.nad(N[i], p, y))) push(p, r, N[i]);
       for (let i = 0; i < D.length; i++) if (D[i].team !== team) push(p, r, D[i]);
     }
     const b = this.bounds;
@@ -47,7 +58,7 @@ export class CollisionMap {
 
   solidAt(p, team) {
     const base = this.heightAt(p.x, p.z), N = this.near(p.x, p.z);
-    for (let i = 0; i < N.length; i++) { const c = N[i]; if (p.y - (c.y ?? base) < c.h && inside(p.x, p.z, c, 0)) return true; }
+    for (let i = 0; i < N.length; i++) { const c = N[i]; if (p.y - (c.y ?? base) < (c.strecha ? Math.max(c.strecha.eave, navrch(c.strecha, p.x, p.z)) : c.h) && inside(p.x, p.z, c, 0)) return true; }
     for (const c of this.dynamic) if (c.team !== team && p.y - c.y < c.h && inside(p.x, p.z, c, 0.15)) return true;
     return false;
   }

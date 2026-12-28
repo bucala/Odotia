@@ -1,5 +1,8 @@
 import { Vector3 } from 'three';
 import { DEG, angDiff, dist2, yawTo } from '../core/math.js';
+import { rozkaz } from './taktika.js';
+import { minie } from './vyska.js';
+import { ROZKAZY, vyber } from './rozkazy.js';
 
 const SLOTS = {
   tank: { offset: [1.8, -1.6] }, support: { offset: [-2.6, -2.6] }, ranged: { offset: [2.8, -3.2] }, pet: { offset: [-1.1, -0.7] }, escort: { offset: [0, -2] },
@@ -43,13 +46,8 @@ function companion(c, dt, w) {
   if (c.holdT > 0) { c.holdT -= dt; c.move.set(0, 0, 0); return; }
   if (c.goal) { steer(c, c.goal, speedOf(c) * 0.8, w, 0.7); return; }
   if (far > 34) { c.pos.set(h.pos.x - Math.sin(h.yaw) * 2.5, 0, h.pos.z - Math.cos(h.yaw) * 2.5); w.map.resolve(c.pos, c.radius); w.fx.burst(c.pos, '#ffffff', 10, { up: 2 }); return; }
-  let target = null, best = Infinity;
-  if (far < 20 && cfg.role !== 'escort') for (const e of w.foes(c)) {
-    if (!e.ai.awake) continue;
-    const d = dist2(c.pos, e.pos), dh = dist2(h.pos, e.pos); if (dh > cfg.engageRange) continue;
-    const s = cfg.role === 'tank' ? dh : d + (e === w.focus ? -8 : 0);
-    if (s < best) { best = s; target = e; }
-  }
+  const R = ROZKAZY[cfg.role === 'pet' || cfg.role === 'escort' ? 'volne' : w.rozkaz] ?? ROZKAZY.volne;
+  const target = far < R.far && cfg.role !== 'escort' ? vyber(c, h, w, R) : null;
   if (cfg.role === 'pet') {
     const hurt = w.allies(c).some((a) => !a.immortal && a.active && a.hp < a.maxHp * 0.5 && dist2(a.pos, c.pos) < 13);
     if (hurt && c.use('a2', {}, w)) return;
@@ -60,7 +58,7 @@ function companion(c, dt, w) {
     if (c.ai.think <= 0) {
       c.ai.think = 0.22 + w.random() * 0.3;
       const crowd = w.foes(c).filter((e) => dist2(e.pos, target.pos) < 6).length;
-      const low = c.hp < c.maxHp * 0.45, close = d < 3;
+      const low = c.hp < c.maxHp * R.low, close = d < 3;
       const order = [];
       if (c.def.abilities.defense && low) order.push('defense');
       if (c.def.abilities.super && (crowd >= 3 || target.def.boss) && c.def.abilities.super.type !== 'transform') order.push('super');
@@ -74,14 +72,15 @@ function companion(c, dt, w) {
         if (d < reach && c.use(s, aim, w)) return;
       }
     }
-    if (d > cfg.keepDistance + 1) { steer(c, target.pos, speedOf(c), w); return; }
+    if (R.pri && far > R.pri) { steer(c, h.pos, speedOf(c), w, 2); return; }
+    if (d > cfg.keepDistance + 1 && !(R.pri && far > R.pri - 1)) { steer(c, target.pos, speedOf(c), w); return; }
     if (d < cfg.keepDistance - 3 && cfg.keepDistance > 4) {
       const away = new Vector3().copy(c.pos).sub(target.pos).setY(0).normalize().multiplyScalar(4).add(c.pos);
       steer(c, away, speedOf(c) * 0.8, w); return;
     }
     c.move.set(0, 0, 0); c.ai.face = true; face(c, target); return;
   }
-  const w8 = c.ride ? 1.75 : 1, [ox, oz] = (c.slot ?? SLOTS[cfg.role].offset).map((q) => q * w8), s = Math.sin(h.yaw), k = Math.cos(h.yaw);
+  const w8 = c.ride ? 1.75 : R.pri ? 0.7 : 1, [ox, oz] = (c.slot ?? SLOTS[cfg.role].offset).map((q) => q * w8), s = Math.sin(h.yaw), k = Math.cos(h.yaw);
   const spot = { x: h.pos.x + ox * k + oz * s, z: h.pos.z - ox * s + oz * k };
   const d = dist2(c.pos, spot);
   if (d > 1.6 || c.ai.walking) {
@@ -125,6 +124,8 @@ function enemy(c, dt, w) {
     w.fx.ring(c.pos, 6, '#ff5030'); w.fx.shake(0.4); w.fx.sound(c.def.model === 'vespera' ? 'magic' : 'roar', c.pos);
   }
   const d = dist2(c.pos, t.pos) - t.radius, aim = { yaw: yawTo(c.pos, t.pos), target: t };
+  const plan = rozkaz(c, t, d, w); if (c.busy) { if (!c.dash) c.move.set(0, 0, 0); return; }
+  if (plan) { c.ai.wait = Math.max(c.ai.wait ?? 0, 0.15); if (plan.go) { const tam = steer(c, plan.go, speedOf(c) * plan.v, w, plan.stop); if (plan.tvar || tam) { c.ai.face = true; face(c, t); } } return; }
   c.ai.wait = (c.ai.wait ?? 0.3 + w.random() * 0.8) - dt;
   if (c.ai.wait <= 0 && Math.abs(angDiff(c.yaw, aim.yaw)) < 0.7) {
     const set = c.form?.abilities ?? c.def.abilities;
@@ -133,8 +134,8 @@ function enemy(c, dt, w) {
       if (!c.canUse(s) || (a.max && w.risen(c) >= a.max)) continue;
       const reach = a.type === 'melee' ? a.range * 0.85 : a.type === 'smash' ? a.offset + a.radius * 0.55 : ['nova', 'quake'].includes(a.type) ? a.radius * 0.6 : ['transform', 'raise', 'portals'].includes(a.type) ? 60 : a.range ?? 24;
       if (d > reach || (a.type === 'charge' && d < 5) || (a.look === 'rock' && d < 7)) continue;
-      if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue;
-      c.use(s, aim, w); c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
+      if (a.type === 'projectile' && w.map.rayBlocked(c.pos, t.pos)) continue; if (['melee', 'smash', 'charge'].includes(a.type) && t.air && minie(t, c.pos.y + c.height) > 1.6) continue;
+      c.use(s, aim, w); if (a.type === 'projectile' || a.type === 'volley') c.ai.vystrelil = true; c.ai.wait = c.lockT + (c.def.boss ? 0.35 : 0.3) + w.random() * (c.def.boss ? 0.4 : 0.7) + (0.5 - c.mods.skill) * (c.def.boss ? 0.3 : 0.6);
       c.move.set(0, 0, 0); return;
     }
   }

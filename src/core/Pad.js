@@ -3,15 +3,17 @@ export const BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MEN
 /** [akcia, názov, kláves na klávesnici, predvolené tlačidlo]. */
 export const ACTIONS = [
   ['a1', 'Základný útok', '1', 'RT'], ['a2', 'Druhý útok', '2', 'X'], ['a3', 'Tretí útok', '3', 'Y'], ['bonus', 'Bonusová abilita', 'Q', 'RB'], ['defense', 'Obrana', 'F', 'LT'], ['super', 'Super útok', 'R', 'LB'],
-  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok', 'Medzerník', 'B'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Mapa kraja', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
+  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok, v lete klesanie', 'Medzerník', 'B'], ['jump', 'Skok, v lete stúpanie', 'Ctrl / C', 'DOWN'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Mapa kraja', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
 ];
-const CODES = { use: 'KeyE', dodge: 'Space', horse: 'KeyH', bag: 'KeyI', up: 'KeyU', map: 'KeyM', pause: 'KeyP' }, KEYB = Object.fromEntries(ACTIONS.map((a) => [a[0], a[2]]));
+/** Akcie bez vlastného tlačidla: podržaním tlačidla inej akcie. */
+export const HOLD = { bag: 'KeyT', map: 'KeyJ', up: 'KeyG' }, HOLD_OF = { order: 'bag', note: 'map', potion: 'up' }, HOLD_T = 0.38;
+const CODES = { use: 'KeyE', dodge: 'Space', jump: 'KeyC', horse: 'KeyH', bag: 'KeyI', up: 'KeyU', map: 'KeyM', pause: 'KeyP' }, KEYB = { ...Object.fromEntries(ACTIONS.map((a) => [a[0], a[2]])), order: 'T', note: 'J', potion: 'G' };
 export const PAD0 = { map: Object.fromEntries(ACTIONS.map((a) => [a[0], a[3]])), dead: 0.16, speed: 1, buzz: 1 };
 /** Uložené nastavenie môže byť staré alebo poškodené: čo nesedí, vráti sa na predvolené. Každé tlačidlo patrí jednej akcii. */
 export function tidy(p) {
   const o = { ...PAD0, map: { ...PAD0.map } }, num = (v, a, b, d) => (typeof v === 'number' && v >= a && v <= b ? v : d); if (!p || typeof p !== 'object') return o;
   o.dead = num(p.dead, 0.05, 0.4, PAD0.dead); o.speed = num(p.speed, 0.4, 2, PAD0.speed); o.buzz = num(p.buzz, 0, 1, PAD0.buzz);
-  const m = p.map; if (m && typeof m === 'object') { const own = ACTIONS.map(([k]) => (Object.hasOwn(m, k) ? m[k] : null)); if (own.every((b) => BUTTONS.includes(b)) && new Set(own).size === own.length) ACTIONS.forEach(([k], i) => { o.map[k] = own[i]; }); } return o;
+  const m = p.map; if (m && typeof m === 'object') { const own = ACTIONS.map(([k]) => (Object.hasOwn(m, k) ? m[k] : null)); if (own.includes(null) && own.filter((b) => b === null).length <= 1) own[own.indexOf(null)] = BUTTONS.find((b) => !own.includes(b)) ?? null; /* akcia pribudla neskôr: dostane voľné tlačidlo a ostatné nastavenie ostane */ if (own.every((b) => BUTTONS.includes(b)) && new Set(own).size === own.length) ACTIONS.forEach(([k], i) => { o.map[k] = own[i]; }); } return o;
 }
 /** Priradí tlačidlo akcii; akcia, ktorá ho mala, dostane to uvoľnené. */
 export function rebind(map, action, button) { const out = { ...map }, other = Object.keys(out).find((k) => out[k] === button); if (other) out[other] = out[action]; out[action] = button; return out; }
@@ -39,11 +41,11 @@ export class Pad {
   title(id) { return id.replace(/\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim().slice(0, 48) || 'Herný ovládač'; }
   save() { this.g.savePrefs({ pad: this.cfg }); }
   /** Značka akcie pre to, čím sa práve hrá. Pri prepnutí sa všetky na obrazovke vymenia samy. */
-  mark(a) { return this.on ? glyph(this.cfg.map[a], this.fam) : KEYB[a]; }
+  mark(a) { return this.on ? glyph(this.cfg.map[HOLD_OF[a] ?? a], this.fam) + (HOLD_OF[a] ? '<i class="drz" aria-label="podržať">…</i>' : '') : KEYB[a]; }
   key(a) { return `<kbd data-k="${a}"${this.on ? ' class="pad"' : ''}>${this.mark(a)}</kbd>`; }
   use(on) { if (this.on === on) return; this.on = on; document.body.classList.toggle('pad', on); if (on) { this.g.input.setTouch(false); if (this.g.input.locked) this.g.input.free(); } else document.querySelector('.padfocus')?.classList.remove('padfocus'); this.refresh(); this.changed?.(); }
   refresh() { for (const e of document.querySelectorAll('kbd[data-k]')) { e.innerHTML = this.mark(e.dataset.k); e.classList.toggle('pad', this.on); } }
-  drop() { const i = this.g.input; for (const s of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) if (this.was.length) i.release(s); this.was = []; i.pad.x = i.pad.y = 0; i.run = this.sprint = false; this.hold(false); }
+  drop() { const i = this.g.input; for (const s of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) if (this.was.length) i.release(s); this.was = []; i.pad.x = i.pad.y = 0; i.hore = i.dole = i.run = this.sprint = false; this.hold(false); }
   buzz(ms, k = 0.5) { if (!this.on || !this.g.look.shake || !this.cfg.buzz) return; this.raw?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: k * this.cfg.buzz, weakMagnitude: Math.min(1, k * 1.4) * this.cfg.buzz }).catch?.(() => {}); }
 
   /** Číta sa vždy čerstvý stav: Chrome ho pri každom volaní vracia ako nový objekt. */
@@ -56,12 +58,14 @@ export class Pad {
     if (Object.keys(hit).length) this.g.audio.resume?.(); this.held = Object.fromEntries(BUTTONS.map((n, i) => [n, down[i]]));
     if (this.listen) { const b = Object.keys(hit)[0]; if (b) { const f = this.listen; this.listen = null; f(b); } return; }
     const g = this.g, i = g.input, menu = document.getElementById('screen').childElementCount > 0; i.pad.x = i.pad.y = 0; i.run = false;
-    if (menu) return this.menu(dt, hit, L, R); if (g.dialogue.active) return this.talk(dt, hit, L); if (g.state !== 'play') return;
+    if (menu || g.dialogue.active || g.state !== 'play') for (const a in this.dl) this.dl[a] = -1; if (menu) return this.menu(dt, hit, L, R); if (g.dialogue.active) return this.talk(dt, hit, L); if (g.state !== 'play') return;
     const M = this.cfg.map, h = (a) => hit[M[a]];
     i.pad.x = L.x; i.pad.y = L.y; if (h('run')) this.sprint = !this.sprint; if (Math.hypot(L.x, L.y) < 0.3) this.sprint = false; i.run = this.sprint;
     if (i.enabled) { const q = (v) => Math.sign(v) * Math.abs(v) ** 1.6, s = 1150 * this.cfg.speed * dt; i.look.x += q(R.x) * s; i.look.y += q(R.y) * s * 0.62; if (h('zoom')) { this.far = ((this.far ?? 0) + 1) % 3; i.zoom += [-6, 3, 3][this.far]; } }
-    for (const a of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) { if (h(a)) i.press(a); if (up[M[a]]) i.release(a); } for (const a in CODES) if (h(a)) i.emit('key', CODES[a]);
+    for (const a of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) { if (h(a)) i.press(a); if (up[M[a]]) i.release(a); } const volno = !g.near && M.use === 'A'; /* tlačidlo rozhovoru skáče, keď nie je s kým */ this.podrz(dt, down, i); for (const a in CODES) if (h(a) && !HOLD[a]) i.emit('key', a === 'use' && volno ? 'KeyC' : CODES[a]); i.hore = down[BUTTONS.indexOf(M.jump)] || (volno && down[0]); i.dole = down[BUTTONS.indexOf(M.dodge)];
   }
+  /** Krátke stlačenie otvorí ponuku až pri pustení, podržanie spraví druhú akciu. */
+  podrz(dt, down, i) { const D = (this.dl ??= {}); for (const a in HOLD) { const on = down[BUTTONS.indexOf(this.cfg.map[a])]; if (on && D[a] === undefined) D[a] = 0; else if (on && D[a] >= 0 && (D[a] += dt) > HOLD_T) { D[a] = -1; i.emit('key', HOLD[a]); } else if (!on && D[a] !== undefined) { const t = D[a]; delete D[a]; if (t >= 0) i.emit('key', CODES[a]); } } }
   /** Kroky po ponuke: prvý hneď, pri držaní sa po chvíli opakujú. */
   dir(dt, L) { const H = this.held, x = (H.RIGHT ? 1 : 0) - (H.LEFT ? 1 : 0) || (Math.abs(L.x) > 0.55 && Math.abs(L.x) > Math.abs(L.y) ? Math.sign(L.x) : 0), y = (H.DOWN ? 1 : 0) - (H.UP ? 1 : 0) || (Math.abs(L.y) > 0.55 && Math.abs(L.y) >= Math.abs(L.x) ? Math.sign(L.y) : 0); if (!x && !y) { this.rep = 0; this.first = true; return null; } if ((this.rep -= dt) > 0) return null; this.rep = this.first ? 0.36 : 0.11; this.first = false; return { x, y }; }
   talk(dt, hit, L) {

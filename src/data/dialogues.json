@@ -153,6 +153,8 @@
   "bistusk_koniec": [
     {"if": "povod_hotovo", "who": "mussuh", "text": "Učil si ma mená stromov, Bistusk. Tvoje meno som nezabudol."},
     {"if": "povod_hotovo", "who": "bistusk", "text": "Breza. Dub. Jelša… Mal si ostať doma, chlapče."},
+    {"if": "majster_odpustene", "who": "mussuh", "text": "Čítal som tvoje zárezy. Viem, za koho si sa predal. Odpúšťam ti, učiteľ."},
+    {"if": "majster_neodpustene", "who": "mussuh", "text": "Čítal som tvoje zárezy. Ale kráľovnú Adelu mi za ne nikto nevráti. Ani ty."},
     {"who": "bistusk", "text": "Hlupáci. Ja som to Srdce držal. Kto ho bude držať teraz?"},
     {"who": "smilenus", "text": "Ja."},
     {"who": "gadin", "text": "To bol Smilenusov hlas. Išiel spoza bariéry."},
@@ -296,6 +298,26 @@
     {"who": "ynudu", "text": "Vraj sedia hore na kostolnej veži. Na moje pískanie sa ani neotočia. Keby ich tak niečo poriadne vyplašilo, prileteli by samy."},
     {"who": "pirri", "text": "Niečo hlasné, vysoko nad mestom. Myslíme na to isté? Ja áno. A budem si držať uši."}
   ],
+  "n_hviezdar": [
+    {"who": "vendelin", "text": "Už cítim aj uši, tak som si spomenul. Keď som sem padal, všade lietali listy. Samé hviezdy a čmáranice."},
+    {"who": "pirri", "text": "Čmáranice v snehu? To znie ako moja robota."},
+    {"who": "vendelin", "text": "Býval tu učeň dvorného hvezdára. Sám, v najväčšej zime. Niečo tu strážil. Tri jeho listy sú ešte niekde pod snehom."}
+  ],
+  "n_hviezdar_done": [
+    {"who": "vendelin", "text": "Ukáž. Píše o kameňoch, ktoré sa budia v tom poradí, v akom vychádzajú hviezdy."},
+    {"who": "vendelin", "text": "Jeleň beží vždy tesne pred vlkom. A had sa nikdy nedotkne člna."},
+    {"who": "pirri", "text": "A ďalej? Veď je to polovica básničky."},
+    {"who": "vendelin", "text": "Druhú polovicu vraj odniesli do mesta. Skús študenta Filipa. Ten číta aj to, čo sa nesmie."}
+  ],
+  "n_dejiny": [
+    {"who": "filip", "text": "Učeň dvorného hvezdára? O tom sa nás na skúške nepýtajú. Smilenus ho dal z dejín vymazať."},
+    {"who": "filip", "text": "Stráž vytrhla z učebnice tri strany a hodila ich do ulice. Ak ich nájdeš, prečítam ti ich. Potichu."}
+  ],
+  "n_dejiny_done": [
+    {"who": "filip", "text": "Tu to je. Had ide až za vlkom. A koruna vychádza posledná, keď už všetci spia."},
+    {"who": "pirri", "text": "Vlk, čln, koruna, had a jeleň. Päť hviezd a ani jedna ryba."},
+    {"who": "filip", "text": "Kruh kameňov stojí v Mrazivom kraji, na východ od Spiaceho jazera. Učeň napísal, že kto ich zobudí správne, tomu sa otvorí obloha. Pod zemou."}
+  ],
   "ynudu_dakuje": [
     {"if": "!zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže to dunenie bolo od vás. Hrášok mi od radosti skoro spadol z pleca."},
     {"if": "zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
@@ -353,6 +375,14 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
+    "marina": "More dnes dýcha pokojne. To znamená, že niečo chystá.",
+    "elian": "Pozor na schody. Je ich sto dvanásť a každý ma pozná po mene.",
+    "johana": "Samko chce loď a Gadin chce svet. A ja chcem, aby si aspoň raz obaja umyli ruky.",
+    "samo": "Túto loď staviam sám. Drží na nej všetko okrem dna.",
+    "gustav": "Aréna nikoho nezabíja, iba si ho zapamätá. Udri na gong, keď budeš chcieť vidieť, koho si pamätá ona.",
+    "radko": "Uzly viažu pevne. Asi si to zaslúžim. Asi.",
+    "hugo": "Už iba počítam ryby. Tie sa aspoň nesťažujú.",
+    "oliver": "Choďte pomaly. Mačky neznášajú, keď sa im niekto stratí z očí.",
     "stol": "Vŕzg. Dobré ráno. Aj tvojim lakťom.",
     "ema_mlyn": "Mlyn je starý, ale kameň si pamätá, ako sa melie. Aj ja.",
     "istvan": "Do deravého vedra! Kto mi zase naklonil ulicu?",
@@ -619,5 +649,171 @@
   ],
   "fatamorgana_caj_done": [
     {"who": "fatamorgana", "text": "Ach, to vonia! Teda, smrdí, ale liečivo. Khe! No vidíš, už len jedno. Zastav sa, kedykoľvek ťa niečo bolí, nalejem aj tebe."}
+  ],
+  "g_listy": [
+    {"who": "hedviga", "text": "Ukáž ten šál, chlapče. Takýto uzol na konci viaže v celom meste jediná žena. Tvoja mama Johana."},
+    {"who": "gadin", "text": "Mama mi ho dala v deň, keď som odchádzal na hrad. Mal som sedem rokov. Myslel som, že ma nechceli."},
+    {"who": "hedviga", "text": "Nechceli? Otec Matúš stál na stráži pri Južnej bráne, mama tkala po nociach. Na hrade si mal každý deň teplú polievku. Preto ťa dali za páža."},
+    {"who": "hedviga", "text": "Písali ti. Keď prišiel Smilenus, posol listy zahodil a utiekol. Tri vraj ešte stále ležia niekde po meste."}
+  ],
+  "g_listy_done": [
+    {"who": "gadin", "text": "„Náš Gadinko, otec dnes drží bránu, aby ľudia stihli ujsť. Bol by na teba hrdý.“ Je to tá istá noc. Noc prevratu."},
+    {"who": "hedviga", "text": "Držal ju do rána. Pol mesta vďaka nemu žije. Aj ja."},
+    {"who": "gadin", "text": "A mama? V poslednom liste píše, že stráže hľadajú rodiny verných. Berie malého Samka a cez tetu za horami idú k moru."},
+    {"who": "belle", "text": "K tete? Tam si ma predsa ukryl. Gadin, vy ste sa minuli možno o jedinú noc."},
+    {"who": "hedviga", "text": "More je ďaleko, ale nie je to koniec sveta. A na hrade sa spýtaj Cyrila na otcov štít."}
+  ],
+  "g_stit": [
+    {"who": "cyril", "text": "Matúš od Južnej brány? Jeho meno sa tu nesmelo vysloviť. Smilenus dal jeho štít rozbiť pred nastúpenou strážou."},
+    {"who": "gadin", "text": "Prečo rozbiť štít mŕtvemu?"},
+    {"who": "cyril", "text": "Lebo ho nemohol rozbiť živému. Tri kusy zostali na hrade. Prines ich, lešteniu rozumiem, aj keď nič iné nesmiem."}
+  ],
+  "g_stit_done": [
+    {"who": "cyril", "text": "Pozri, drží. A na vnútornej strane je niečo vyškriabané nožíkom: „Pre Gadina, keď dorastie.“"},
+    {"who": "gadin", "text": "Dorástol som, otec."},
+    {"who": "pirri", "text": "Nepozeraj na mňa. Mačky neplačú, iba im slzia oči od leštidla."},
+    {"who": "cyril", "text": "Kde má ten štít visieť?", "choices": [{"text": "Na Južnej bráne, kde stál on.", "set": {"flag": "stit_brana"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "gadin", "text": "Nech ho vidí každý, kto ide domov. On by to tak chcel."}]}, {"text": "Vezmem ho so sebou až dole.", "set": {"flag": "stit_beriem"}, "actions": [{"do": "xp", "n": 120}], "next": [{"who": "gadin", "text": "Raz už jednu bránu udržal. Dnes ich musíme otvoriť všetky."}]}]}
+  ],
+  "b_stuzky": [
+    {"who": "dorka", "text": "Princezná, prach z komnaty vašej mamy som vždy utierala sama. Niečo som vám zatajila. Bála som sa."},
+    {"who": "belle", "text": "Ty si sa bála o mňa. Tak hovor."},
+    {"who": "dorka", "text": "Kráľovná vedela, že jej neostáva veľa času. Naučila ma jednu hru: červená stuha znamená „tu som niečo skryla pre Belle“. Tri stuhy sú ešte stále na hrade."}
+  ],
+  "b_stuzky_done": [
+    {"who": "belle", "text": "Pod každou stuhou kúsok toho istého listu. „Moja Belle, keď toto čítaš, máš viac rokov, než som ti stihla nakresliť na dvere.“"},
+    {"who": "belle", "text": "„Neboj sa byť hlasná. Mňa naučili, že kráľovná má mlčať. Keby som bola kričala skôr, možno by som tu bola s tebou.“"},
+    {"who": "dorka", "text": "Je tam ešte jedna veta. O štvrtkoch."},
+    {"who": "belle", "text": "„Každý štvrtok som chodila do mesta. Bylinkárka Agáta vie za kým.“ Mama? Do mesta? V čom, preboha, v korune?"}
+  ],
+  "b_pani": [
+    {"who": "agata", "text": "Štvrtky. Tak ste na to prišli. V sivom plášti, s košíkom. Volali sme ju Sivá pani a nikto okrem mňa nevedel, kto to je."},
+    {"who": "belle", "text": "Čo tu robila?"},
+    {"who": "agata", "text": "Nosila lieky a chlieb. Pri troch dverách vždy zapálila lampáš, aby chorí vedeli, že na nich niekto myslí. Odkedy zomrela, nikto ich nezapálil."},
+    {"who": "belle", "text": "Tak ich zapálim ja."}
+  ],
+  "b_pani_done": [
+    {"who": "agata", "text": "Ľudia vyšli pred domy. Stará Hedviga povedala: „Sivá pani sa vrátila.“ A potom zbadala vás."},
+    {"who": "belle", "text": "Celý život som si myslela, že ju choroba zamkla v komnate. A ona bola každý štvrtok tu, medzi chorými."},
+    {"who": "agata", "text": "Povieme im, kto to bol?", "choices": [{"text": "Povedzte im to. Nech vedia, že ich mala rada.", "set": {"flag": "siva_pani_znama"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "agata", "text": "Zajtra to bude vedieť celé mesto. A na každom okne bude horieť svetlo."}]}, {"text": "Nech ostane Sivou paňou. Tajomstvo bolo jej.", "set": {"flag": "siva_pani_tajna"}, "actions": [{"do": "xp", "n": 140}], "next": [{"who": "belle", "text": "Kto pomáha potichu, nepotrebuje pomník. Stačí, že niekto podrží lampáš ďalej."}]}]}
+  ],
+  "x_majster": [
+    {"who": "neala", "text": "Mlyn sa točí a ty stále hľadíš do vody. Hľadáš v nej jeho tvár, však? Tvár strážcu lesa."},
+    {"who": "mussuh", "text": "Vytiahol ma z vody. Naučil ma meno každého stromu. Dnes o ňom hovoria iba ako o pekelnom mágovi. Kedy sa to stalo, Neala?"},
+    {"who": "neala", "text": "Stromy to vedia. Každý rok urobil jeden zárez, keď si vyrástol. Nájdi tri z nich a prilož ruku."}
+  ],
+  "x_majster_done": [
+    {"who": "mussuh", "text": "Prvý zárez: „Chlapec sa dnes zasmial.“ Druhý: „Pýta sa, prečo starnem rýchlejšie než dub.“ Tretí je plytký, akoby sa mu triasla ruka."},
+    {"who": "neala", "text": "Čo je v ňom?"},
+    {"who": "mussuh", "text": "„Hlas sľúbil, že ak budem slúžiť, chlapec nebude musieť platiť lesu tak ako ja.“ Bistusk. Ty starý blázon. Predal si sa za mňa."},
+    {"if": "!bistusk_porazeny", "who": "neala", "text": "Dobrý skutok môže viesť aj na zlú cestu. Čo mu povieš, keď ho stretneš?", "choices": [{"text": "Že mu odpúšťam. Aj keď ho musím zastaviť.", "set": {"flag": "majster_odpustene"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "mussuh", "text": "Odpustiť neznamená ustúpiť z cesty. Znamená to neísť po nej s nenávisťou."}]}, {"text": "Nič. Cena za mňa bola privysoká.", "set": {"flag": "majster_neodpustene"}, "actions": [{"do": "xp", "n": 140}], "next": [{"who": "mussuh", "text": "Kráľovná Adela by sa dnes smiala na nádvorí. To za mňa nikto nemal platiť."}]}]},
+    {"if": "bistusk_porazeny", "who": "neala", "text": "Dobrý skutok môže viesť aj na zlú cestu. Čo by si mu povedal dnes, keď je už ticho?", "choices": [{"text": "Že mu odpúšťam. Aj keď som ho musel zastaviť.", "set": {"flag": "majster_odpustene"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "mussuh", "text": "Odpustiť neznamená ustúpiť z cesty. Znamená to neísť po nej s nenávisťou."}]}, {"text": "Nič. Cena za mňa bola privysoká.", "set": {"flag": "majster_neodpustene"}, "actions": [{"do": "xp", "n": 140}], "next": [{"who": "mussuh", "text": "Kráľovná Adela by sa dnes smiala na nádvorí. To za mňa nikto nemal platiť."}]}]}
+  ],
+  "n_ucen": [
+    {"who": "vendelin", "text": "Stále myslíte na tie listy, však? Ani mne n-n-nedajú spať. Učeň dvorného hvezdára tu žil sám celú zimu. Ale nikdy som nenašiel jeho hrob."},
+    {"who": "pirri", "text": "Hrob väčšinou chýba, keď chýba mŕtvy."},
+    {"who": "vendelin", "text": "Presne! Po snehu sú ešte stopy jeho tábora. Pozri sa po troch veciach, ktoré by človek na ceste nenechal len tak."}
+  ],
+  "n_ucen_done": [
+    {"who": "vendelin", "text": "Prázdna lampa, rozbitá šošovka a zápisník. Čítam: „Nechal som svetlo horieť v okne. Kým horí, budú si myslieť, že som tu.“"},
+    {"who": "mussuh", "text": "Takže nezamrzol. Odišiel a oklamal toho, kto ho hľadal."},
+    {"who": "vendelin", "text": "A na poslednej strane: „Idem tam, kde sa hviezdy dotýkajú vody. Postavím im väčšie svetlo.“ Hviezdy a voda. Žeby more?"},
+    {"who": "belle", "text": "Tak ho raz možno stretneme. Mal by vedieť, že ho niekto z dejín nevymazal."}
+  ],
+  "radko": [
+    {"who": "zora", "text": "Tohto sme chytili pri studni. Lukostrelec. Hovorí, že sa volá Radko a že sa iba stratil."},
+    {"who": "radko", "text": "Nestratil som sa. Utiekol som. Mám dvadsať rokov a prikázali mi strieľať na pekárku."},
+    {"who": "gadin", "text": "Buď hovorí pravdu, alebo sa naučil dobre klamať."},
+    {"who": "zora", "text": "Je to na vás.", "choices": [{"text": "Rozviažte ho. Nech ide domov.", "set": {"flag": "radko_pusteny"}, "actions": [{"do": "flag", "id": "radko_prec"}, {"do": "hope", "n": 1}], "next": [{"who": "radko", "text": "Nezabudnem na to. Ani na vaše tváre. V dobrom, naozaj."}, {"who": "zora", "text": "Dúfam, že máš pravdu, {hero}."}]}, {"text": "Nechajte ho zviazaného. Nemôžeme riskovať.", "set": {"flag": "radko_vazen"}, "next": [{"who": "radko", "text": "Rozumiem. Tak to robia aj na hrade."}, {"who": "zora", "text": "Rozumné. Smutné, ale rozumné."}]}]}
+  ],
+  "hugo": [
+    {"who": "hugo", "text": "Pst! Tu dole! Som Hugo, vyberal som dane. Ľudia ma hľadajú s vidlami. Schovajte ma, prosím. Mám deti!"},
+    {"who": "pirri", "text": "Aj ja mám rada deti. Hlavne tie, ktorým berú večeru výbercovia daní."},
+    {"who": "hugo", "text": "Iba som počítal! Čísla nemajú svedomie!"},
+    {"who": "belle", "text": "Čísla nie. Ale vy áno.", "choices": [{"text": "Schovaj sa v sýpke. Nikomu nič nepoviem.", "set": {"flag": "hugo_ukryty"}, "actions": [{"do": "hope", "n": -1}], "next": [{"who": "hugo", "text": "Ste anjeli! Tu, vezmite si niečo na cestu. A kam že to vlastne idete? Do lesa? Výborne. Výborne."}]}, {"text": "Postavíš sa pred ľudí. Bez vidiel, dohliadneme na to.", "set": {"flag": "hugo_sud"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "hugo", "text": "Pred ľudí? A čo keď… čo keď majú pravdu?"}, {"who": "gadin", "text": "Potom začneš opravovať, čo si pokazil. Kladivo ti požičia Radim."}]}]}
+  ],
+  "p_siete": [
+    {"who": "marina", "text": "Pozor na siete! Aha, vy ste tí z hradu. Tí, čo umlčali Smilenusa. Vitajte v prístave Tichá zátoka."},
+    {"who": "gadin", "text": "Prečo tichá?"},
+    {"who": "marina", "text": "Odkedy zhasol maják, nikto nevypláva. A kto vyplával, nevrátil sa. More nám vracia už iba sklenené plaváky."},
+    {"who": "marina", "text": "Moje staré kolená na skaly nemôžu. Vyzbierate mi ich na brehu? Tri dnes ráno svietili."}
+  ],
+  "p_siete_done": [
+    {"who": "marina", "text": "Tento je od Jakuba. Tento od bratov Holých. A tento… tento je starší než ja."},
+    {"who": "pirri", "text": "Ukáž. Nie. Neukazuj. Vonia po mlieku a po soli."},
+    {"who": "marina", "text": "Čo je tej vašej mačke?"},
+    {"who": "belle", "text": "Neviem. Ešte nikdy sa nedívala na more tak dlho."},
+    {"who": "marina", "text": "Choďte za Eliánom k majáku. Starý bručún, ale ak niekto vie zapáliť to svetlo, je to on."}
+  ],
+  "p_majak": [
+    {"who": "elian", "text": "Nehovorte nič. Hrad, princezná, čarodej, mačka. Hviezdy to písali už dávno, iba nenapísali, že budete takí hlasní."},
+    {"who": "elian", "text": "Svetlo zhaslo, lebo mi niekto v noci ukradol šošovky. Pašeráci. V tme sa im lepšie nakladá."},
+    {"who": "mussuh", "text": "A prečo ste to nikomu nepovedali?"},
+    {"who": "elian", "text": "Lebo som sa celý život učil, že kto hovorí o svetle, toho si tma nájde. Šošovky odhodili na brehu, boli pre nich priťažké. Prineste ich."}
+  ],
+  "p_majak_done": [
+    {"who": "elian", "text": "Všetky tri. A teraz sa pozerajte."},
+    {"who": "belle", "text": "Svieti! Vidno ho až za obzor."},
+    {"who": "elian", "text": "Kedysi som mal majstra. Učil ma čítať oblohu a potom chcel, aby som mu pomohol zhasnúť v ľuďoch to najlepšie. Tak som v noci odišiel. Jeho meno nevyslovujem."},
+    {"who": "mussuh", "text": "Vy ste ten učeň. Ten, čo prežil zimu sám. Ten, ktorého vyškrtli z dejín."},
+    {"who": "elian", "text": "Vyškrtli? Dobre. Kto nie je v knihách, toho nemožno nájsť. Sem som si prišiel postaviť hviezdu, ktorú mi nikto nezhasne."},
+    {"if": "!koniec_tien", "who": "gadin", "text": "Váš majster už nešepká. Umlčali sme ho."},
+    {"if": "!koniec_tien", "who": "elian", "text": "Viem. V tú noc som prvý raz po rokoch zaspal bez lampy."},
+    {"if": "koniec_tien", "who": "gadin", "text": "Váš majster ešte šepká. Ale zo svojej siene sa už nedostal."},
+    {"if": "koniec_tien", "who": "elian", "text": "Tak nech má svetlo čím ďalej. Každý maják je o jeden šepot menej."},
+    {"who": "elian", "text": "Choďte za Marínou. Pašeráci svetlo zbadajú a nebude sa im páčiť."}
+  ],
+  "p_pasaci": [
+    {"who": "marina", "text": "Čierna plachta stojí pri východnom móle! Kapitán Rohan kričí, že kto zapálil maják, ten mu zaplatí."},
+    {"who": "belle", "text": "Zaplatíme. Ale nie zlatom."},
+    {"if": "vargo_zije", "who": "vargo", "text": "Neprišli ste sem sami, princezná. Dlhujem vám jeden život. Svoj."},
+    {"if": "morvan_zije", "who": "morvan", "text": "Raz som bránu otvoril. Toto mólo neotvorím nikomu."},
+    {"if": "radko_pusteny", "who": "radko", "text": "Aj ja som tu! Stále sa trafím. Teraz už do správnych ľudí."},
+    {"if": "morvan_vyhnany", "who": "marina", "text": "S Rohanom je aj rytier v čiernom. Vraj ho z hradu vyhnali a teraz slúži tomu, kto platí."},
+    {"if": "morvan_vyhnany", "who": "gadin", "text": "Morvan. Tak predsa sme sa ešte raz stretli."}
+  ],
+  "p_pasaci_done": [
+    {"who": "marina", "text": "Utekajú! Videli ste to? Utekajú aj bez topánok!"},
+    {"if": "vargo_zije", "who": "vargo", "text": "Lujza chcela vidieť more. Myslím, že tu chvíľu ostaneme."},
+    {"if": "morvan_vyhnany", "who": "gadin", "text": "Morvan sa mi na konci pozrel do očí. Prvý raz neuhol. Mal som mu to dovoliť skôr."},
+    {"who": "marina", "text": "Lode zajtra vyplávajú. Prvý raz po rokoch. A viete, čo je zvláštne? Nočný príliv vyplavil vrak. Prastarý. Visí na ňom zvonček pre mačku."},
+    {"who": "pirri", "text": "Aký zvonček?"}
+  ],
+  "p_vrak": [
+    {"who": "marina", "text": "Trosky ležia po celom brehu. Podľa kroniky je to loď rybára Olivera. Vyplával pred tristo rokmi a nevrátil sa."},
+    {"who": "pirri", "text": "Prosím. Nájdite ten zvonček. A nepýtajte sa ma prečo."},
+    {"who": "mussuh", "text": "Pirri ešte nikdy nepovedala prosím."}
+  ],
+  "p_vrak_done": [
+    {"who": "marina", "text": "Miska, zvonček a lodný denník. Posledný zápis: „Búrka. Voda sa pýta, čo chcem. Nech ma moja mačka počká, kým sa vrátim.“"},
+    {"who": "pirri", "text": "Čakala som. Na móle. Celú zimu. Potom ďalšiu. A keď som si všimla, že všetci okolo mňa zostarli a ja nie, odišla som, aby som sa na to more nemusela dívať."},
+    {"who": "belle", "text": "Tristo rokov, Pirri? A nikdy si nám to nepovedala?"},
+    {"who": "pirri", "text": "Hovorila som, že som nesmrteľná. Vy ste sa smiali a ja som sa smiala s vami. Bolo to ľahšie."},
+    {"who": "marina", "text": "Pozrite na koniec západného móla. Niekto tam stojí. A cez neho vidno maják."}
+  ],
+  "p_oliver": [
+    {"who": "oliver", "text": "Zbadal som svetlo. Tristo rokov som hľadal prístav a dnes niekto zapálil lampu. Pirri? Si to ty?"},
+    {"who": "pirri", "text": "Meškáš. Večera vychladla. Niekoľkokrát."},
+    {"who": "oliver", "text": "Povedal som vode, nech na mňa počkáš. Nevedel som, že to vezme doslova. Odpusť mi, maličká. Nechcel som ti dať večnosť. Chcel som ti dať iba dôvod."},
+    {"who": "neala", "text": "Sľub vody sa končí, keď sa ten, na koho sa čaká, vráti. Vrátil sa. Mačka je voľná."},
+    {"who": "gadin", "text": "Znamená to, že Pirri už nie je nesmrteľná?"},
+    {"who": "pirri", "text": "Nikto sa ma nikdy nespýtal, čo chcem ja. Ani voda. {hero}, čo mám urobiť?", "choices": [{"text": "Rozlúč sa s ním. A potom poď domov, s nami.", "set": {"flag": "pirri_domov"}, "next": [{"who": "pirri", "text": "Zbohom, Oliver. Bol si môj prvý človek. Títo sú moji poslední."}, {"who": "oliver", "text": "Tak to má byť. Zvonček si nechaj. Nech ťa počujú, keď pôjdeš na večeru."}]}, {"text": "Sprevádzaj ho kúsok. Počkáme na teba.", "set": {"flag": "pirri_sprevod"}, "next": [{"who": "oliver", "text": "Poď, maličká. Iba po koniec móla. Ako kedysi."}, {"who": "pirri", "text": "Vrátim sa. A keď ja poviem, že sa vrátim, tak sa vrátim. Nie som rybár."}]}]},
+    {"who": "mussuh", "text": "Voda sa utíšila. Pirri… stále svietiš."},
+    {"who": "pirri", "text": "Viem. Neala sa spýtala, či chcem sľub skončiť. Povedala som, že nie. Len odteraz nečakám na niekoho, kto odišiel. Som tu pre tých, čo ostali."}
+  ],
+  "p_johana": [
+    {"who": "johana", "text": "Stojte. Ten šál. Kde ste vzali ten šál?"},
+    {"who": "gadin", "text": "Mám ho od mamy. Dala mi ho, keď som mal sedem."},
+    {"who": "johana", "text": "Uzol na konci. Aby sa nerozplietol, keď budeš utekať. Vždy si utekal, Gadinko."},
+    {"who": "gadin", "text": "Mama."},
+    {"who": "samo", "text": "Takže toto je ten slávny brat? Čakal som niekoho vyššieho."},
+    {"who": "johana", "text": "Samko! Neposlúchaj ho, celý život sa na teba vypytuje. Povedali mi, že z hradu neušiel nikto. Každú zimu som ti aj tak uplietla nový šál. Vždy o kúsok dlhší."},
+    {"who": "pirri", "text": "Šály sú pekné. Ale čo bude na večeru?"},
+    {"who": "johana", "text": "Dnes ryba. Pre všetkých. Sadnite si, kým sa zase niekam rozbehnete."}
+  ],
+  "p_hugo": [
+    {"who": "hugo", "text": "Nie, nebežte! Prosím. Viem, kto som. Vy ste ma schovali a ja som vás predal za vrecko mincí."},
+    {"who": "pirri", "text": "Môžem ho poškriabať? Trochu?"},
+    {"who": "hugo", "text": "Čísla predsa len majú svedomie. Moje ma nenechalo spať. Tu je všetko, čo mi za vás dali. A úroky. Úroky viem počítať."},
+    {"who": "belle", "text": "Úroky by stačili aj bez zrady, Hugo. Ale ďakujem."}
   ]
 }

@@ -87,6 +87,8 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presný zoznam je v `src/data/zones.json`:
 * **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
 * **Pivnica Katovho domu** (`pivnica`), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
+* **Hviezdna komora** (`hviezdy`), **Utopená kaplnka** (`kaplnka`), **Vyhňa prvého kráľa** (`vyhna`): supertajné miesta za hádankami (`src/data/tajomstva.json`). Riešenia hráčom nikde v hre ani v README neprezrádzaj.
+* **Aréna pamäti** (`arena`): vlny súperov z mesta. **Prístav Tichá zátoka** (`pristav`): iba po konci príbehu (`src/core/epilog.js`), hlavná úloha tam už nie je a `life.epilog` nesie id konca.
 * **Sieň šepotu** (`ticho`): súboj s Tmarom. **Kráľovská svadba** (`svadba`): záver príbehu.
 
 ---
@@ -119,7 +121,8 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 ## 7. Štruktúra kódu
 * `src/Game.js` spája všetko dokopy: krok hry, kreslenie, prechody medzi oblasťami, ukladanie.
 * `src/data/` údaje (postavy, úlohy, dialógy, oblasti, konce), `src/quests/` príbeh a jednotlivé príhody, `src/combat/` boj, `src/world/` oblasti a kolízie, `src/render/` postavy a grafika, `src/ui/` obrazovky, `src/core/` zvuk, ovládanie, ukladanie, prihlásenie a aktualizácie.
-* Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj.
+* Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj. Doplnky hrania sa pripájajú v `src/quests/Rozsirenia.js`.
+* Údaje doplnkov: `dalej.json` (aréna, Nová hra+, po príbehu, následky volieb), `cesty.json`, `spolu.json`, `dielna.json`, `dennik.json`, `pocasie.json`.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
 ## 8. Testy a vydanie

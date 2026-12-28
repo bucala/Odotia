@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { dist2 } from '../core/math.js';
 import { burned } from '../ui/Chest.js';
 
+const GP = new THREE.Vector3();
 /** Ohnivá priepasť: nápisy, strážca brány a súboj, ktorý sa nedá vyhrať. Texty a časy sú v secrets.json → abyss. */
 export class Abyss {
   constructor(game) { this.g = game; this.cfg = game.data.secrets.abyss; this.clear(); }
@@ -18,7 +19,7 @@ export class Abyss {
   tick(dt) {
     const g = this.g; if (!this.here || this.done || g.state !== 'play') return; const C = this.cfg, b = g.combat.chars.find((c) => c.def.unbeatable), h = g.hero; if (!b) return;
     dt = Math.min(0.1, g.time - (this.last ?? g.time)); this.last = g.time; // skutočný čas, aby ho zásahy a spomalenie neodďaľovali
-    this.t += dt; if (b.ai.awake) this.fire += dt;
+    this.t += dt; if (b.ai.awake) this.fire += dt; if ((this.vytrysk = (this.vytrysk ?? 1.5) - dt) <= 0) this.gejzir();
     if (this.end !== null) return this.finale(dt, b, h);
     // čím dlhšie súboj trvá, tým väčšmi bolí; rany sa mu zatiahnu
     if (this.fire > 0) b.addBuff('hnev', { damage: 1 + this.fire / C.rage, attackSpeed: 1 + Math.min(0.5, this.fire / 90) }, 1);
@@ -26,6 +27,8 @@ export class Abyss {
     else if (this.fire > C.taunt[this.taunt]?.t) this.say(C.taunt[this.taunt++]);
     if (this.fire > C.after || this.t > C.limit) { this.end = 0; this.say(C.last); b.pos.set(0, 0, -4); g.zoneMap.ground(b.pos); b.queue = []; b.dash = null; b.playAnim('raise', C.fall + 1.4, C.fall); b.lockT = 9; g.fx.telegraph(new THREE.Vector3(0, 0.05, 0), 27, C.fall, '#ff3c08'); g.audio.play('quake'); }
   }
+  /** Láva okolo arény občas vystrekne. Iba na pohľad, nikoho nezraní. */
+  gejzir() { this.vytrysk = 1.6 + Math.random() * 2.6; const a = Math.random() * 6.28, r = 27 + Math.random() * 6; GP.set(Math.sin(a) * r, -1.5, Math.cos(a) * r); this.g.fx.fire(GP, 1.1, 26, '#ff6a1c', { up: 13, speed: 2.4, size: 1.8, life: 1.3 }); this.g.fx.burst(GP, '#ffc45a', 16, { up: 11, life: 1.4 }); }
   say(l) { this.g.bus.emit('bark', { who: 'ballrok', text: l.text, now: true }); }
   /** Posledný úder: zasiahne celú arénu a neplatí naň štít, úskok, neviditeľnosť, nesmrteľnosť ani premena. */
   finale(dt, b, h) {
