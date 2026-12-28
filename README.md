@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh a popri ňom je 21 vedľajších. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov.
+Hlavný príbeh má 50 úloh a popri ňom je 31 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -113,7 +113,7 @@ flowchart LR
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
 <details name="zona">
-<summary><b>Mesto pod hradom</b> (15 úloh a 5 vedľajších)</summary>
+<summary><b>Mesto pod hradom</b> (15 úloh a 5 vedľajších, Gadin a Belle majú po jednej navyše)</summary>
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
@@ -129,6 +129,7 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 * **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
+* **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
 * **Katov dom:** Icbon hľadá zoznam mien. V dome ťa čakajú vojaci, hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
@@ -142,7 +143,7 @@ Keď sa dostaneš hlboko do hradu, mesto ťa zavolá späť. Prídu tiene, treba
 </details>
 
 <details name="zona">
-<summary><b>Čarovný les</b> (6 úloh a 4 vedľajšie, Mussuh má ďalšie dve)</summary>
+<summary><b>Čarovný les</b> (6 úloh a 4 vedľajšie, Mussuh má ďalšie tri)</summary>
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
@@ -152,7 +153,7 @@ Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spi
 
 Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
 
-Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov tri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
+Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov štyri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -178,7 +179,7 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 </details>
 
 <details name="zona">
-<summary><b>Mrazivý kraj</b> (2 úlohy a 3 vedľajšie)</summary>
+<summary><b>Mrazivý kraj</b> (2 úlohy a 4 vedľajšie)</summary>
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
@@ -193,7 +194,7 @@ Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry pr
 </details>
 
 <details name="zona">
-<summary><b>Hrad nad mestom</b> (18 úloh a 3 vedľajšie, Mussuh má ďalšiu)</summary>
+<summary><b>Hrad nad mestom</b> (18 úloh a 3 vedľajšie, každý hrdina má ďalšiu)</summary>
 
 <img src="docs/obrazky/hrad.jpg" alt="Hrad nad mestom" width="100%">
 
@@ -244,6 +245,21 @@ Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zac
 
 </details>
 
+<details name="zona">
+<summary><b>Prístav Tichá zátoka</b> (4 vedľajšie, po konci príbehu)</summary>
+
+<img src="docs/obrazky/pristav.jpg" alt="Prístav Tichá zátoka s majákom" width="100%">
+
+Otvorí sa, keď po dobrom konci zvolíš *Hrať ďalej po príbehu*. Maják zhasol, lode nevyplávajú a pri móle kotví čierna plachta. Kto ti na móle pomôže, záleží na tom, koho si cestou ušetril. Pirri tu nájde niekoho, na koho čaká veľmi dlho.
+
+</details>
+
+## Rozhodnutia a ich následky
+
+Koho pustíš, koho schováš a komu odpustíš, sa ti neskôr vráti. Niekto ti príde na pomoc do boja, niekto ťa predá a niekto splatí dlh. Hra vopred neprezradí, čo je správne. Keď následok príde, ohlási sa nápisom *Tvoje rozhodnutie*.
+
+Každý hrdina má aj vlastný príbeh: Gadin hľadá svoju rodinu, Belle stopy po mame a Mussuh toho, kto ho vychoval.
+
 ## Láska
 
 V druhej polovici príbehu sa zaľúbia Belle a Gadin. Je jedno, za koho z nich hráš. Od červenania cez dvorenie až po veľkú lásku pribúdajú rozhovory, narážky aj pusinky. Keď chvíľu postojíš pri milovanej postave, môžeš jej pusinku poslať. Ak láska vydrží až do konca, čaká vás svadba.
@@ -267,6 +283,9 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 | <kbd>M</kbd>, <kbd>H</kbd> | mapa kraja (ak ju máš), privolať koňa alebo zosadnúť |
+| <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
+| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne |
+| <kbd>G</kbd> | vypiť elixír z opaska |
 
 </details>
 
@@ -284,6 +303,7 @@ Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlač
 | stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
 | kríž hore / vpravo / vľavo / dole | vylepšenia / výbava / kôň / skok |
 | **View** / **Menu** | mapa kraja / pauza |
+| podržať tlačidlo výbavy / mapy / vylepšení | rozkaz družine / denník / elixír |
 
 Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
 
@@ -303,6 +323,9 @@ Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj c
 V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a v podsvetí. Sedem je voľne prístupných. Päť stojí v zamknutých komorách a tie skrývajú lepšiu výbavu.
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
+* **Dielňa a elixíry:** z nepriateľov a rozbitých sudov padá ruda a byliny. Radim ti za ne vylepší výbavu a Agáta uvarí elixíry.
+* **Cesty hrdinov:** vo vylepšeniach má každý hrdina dve cesty. Na konci každej je majstrovstvo, ktoré zmení štýl boja, a vybrať si môžeš iba jedno. Body sa dajú vrátiť.
+* **Spoločné útoky:** keď ty a spoločník trafíte toho istého nepriateľa silným útokom krátko po sebe, spojíte ich do jedného.
 * **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
 * **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Mapy ukazujú cesty, domy, prechody a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
 * **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
@@ -412,6 +435,9 @@ Správne. Odteraz si všímaj každého, kto šepká.
 ## Šesť koncov
 
 O konci rozhoduje, ako dopadne posledný boj, čo v ňom povieš a ako si sa cestou správal k ľuďom. Po každom konci sa môžeš vrátiť pred finále a skúsiť inú cestu. Objavené konce si hra pamätá pre každého hráča.
+
+* **Hrať ďalej po príbehu:** po šťastnom, dobrom a otvorenom konci pokračuješ s celou výbavou v prístave pri mori. Dá sa odtiaľ vrátiť aj pred finále.
+* **Nová hra+:** príbeh od začiatku. Úroveň, výbava, mince a rekordy ostanú, nepriatelia a hlavne bossovia budú silnejší.
 
 <details name="koniec">
 <summary><b>Šťastný koniec: Veľkolepá svadba</b></summary>
