@@ -1,3 +1,4 @@
+import { VYHRA, mozeDalej, novaPlus, poPribehu } from '../core/epilog.js';
 import logoUrl from '../assets/ui/logo.webp';
 import { ICONS } from './icons.js';
 import { PLAYABLE, SLOTS, characters, upgrades } from '../data/index.js';
@@ -95,17 +96,21 @@ const LOOK = { GOOD_ENDING: 'good', WEDDING_ENDING: 'love', SHADOW_ENDING: 'dusk
 /** Záver príbehu. Z každého sa dá vrátiť pred finále a skúsiť inú cestu. */
 export function ending(g, e) {
   const n = Object.keys(g.saves.active.endings).length, all = Object.keys(endings).length, back = g.savedGame();
-  set(`<div class="end ${LOOK[e.id]}"><div><small>${e.kind}</small><h2>${e.title}</h2>${e.text.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="tip">Objavené konce: ${n} z ${all}</p><div class="menu">${back ? '<button class="btn main" data-a="r">Vrátiť sa pred finále</button>' : ''}<button class="btn" data-a="g">Prehľad koncov</button><button class="btn ${back ? '' : 'main'}" data-a="m">Hlavné menu</button></div></div></div>`, { '[data-a=r]': () => g.continueGame(), '[data-a=g]': () => gallery(g, () => ending(g, e)), '[data-a=m]': () => g.toMenu() });
+  set(`<div class="end ${LOOK[e.id]}"><div><small>${e.kind}</small><h2>${e.title}</h2>${e.text.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="tip">Objavené konce: ${n} z ${all}</p><div class="menu">${VYHRA.includes(e.id) && g.hero ? '<button class="btn main" data-a="p">Hrať ďalej po príbehu</button><button class="btn" data-a="n">Nová hra+</button>' : ''}${back ? `<button class="btn ${VYHRA.includes(e.id) ? '' : 'main'}" data-a="r">Vrátiť sa pred finále</button>` : ''}<button class="btn" data-a="g">Prehľad koncov</button><button class="btn ${back ? '' : 'main'}" data-a="m">Hlavné menu</button></div></div></div>`, { '[data-a=p]': () => dalejPo(g, g.snapshot(), e.id, g.saves.read()), '[data-a=n]': (b) => plus(g, b, g.snapshot()), '[data-a=r]': () => g.continueGame(), '[data-a=g]': () => gallery(g, () => ending(g, e)), '[data-a=m]': () => g.toMenu() });
 }
+/** Pokračovanie po príbehu. Stav pred posledným súbojom sa k hre pribalí, aby sa dal skúsiť aj iný koniec. */
+function dalejPo(g, s, koniec, back) { g.immerse(); g.begin(poPribehu(s, quests.main, koniec, back)).then(() => g.save()); }
+/** Nová hra+ prepíše rozohraný príbeh, preto sa tlačidlo opýta druhý raz. */
+function plus(g, b, s) { if (!b.dataset.ano) { b.dataset.ano = 1; b.textContent = 'Naozaj začať odznova? Výbava ostane'; b.classList.add('main'); return; } g.immerse(); g.begin(novaPlus(s)).then(() => g.save()); }
 /** Prehľad koncov: objavené s názvom, ostatné iba s nápovedou. */
 export function gallery(g, done = () => title(g)) {
-  const have = g.saves.active.endings; set(`<div class="veil"><div class="panel settings"><h2>Konce príbehu</h2><div class="setbody">${Object.entries(endings).map(([id, e]) => `<div class="fin ${LOOK[id]} ${have[id] ? '' : 'no'}"><small>${have[id] ? e.kind : 'Neobjavený koniec'}</small><strong>${have[id] ? e.title : '?'}</strong><span>${have[id] ? (e.text ?? e.lost).replace(/[^.]*\{partner\}[^.]*\./, '').replace('{hero}', 'Hrdina') : e.hint}</span>${e.only ? `<em>${e.only}</em>` : ''}</div>`).join('')}</div><div class="menu"><button class="btn main" data-a="ok">Späť</button></div></div></div>`, { '[data-a=ok]': done });
+  const have = g.saves.active.endings, s = g.state === 'end' ? null : g.savedGame(), dalej = mozeDalej(s, have, quests.main), po = !!s?.life?.epilog; set(`<div class="veil"><div class="panel settings"><h2>Konce príbehu</h2><div class="setbody">${Object.entries(endings).map(([id, e]) => `<div class="fin ${LOOK[id]} ${have[id] ? '' : 'no'}"><small>${have[id] ? e.kind : 'Neobjavený koniec'}</small><strong>${have[id] ? e.title : '?'}</strong><span>${have[id] ? (e.text ?? e.lost).replace(/[^.]*\{partner\}[^.]*\./, '').replace('{hero}', 'Hrdina') : e.hint}</span>${e.only ? `<em>${e.only}</em>` : ''}</div>`).join('')}</div><div class="menu">${dalej ? '<button class="btn" data-a="p">Hrať ďalej po príbehu</button>' : ''}${dalej || po ? '<button class="btn" data-a="n">Nová hra+</button>' : ''}${po && s.back ? '<button class="btn" data-a="z">Vrátiť sa pred finále</button>' : ''}<button class="btn main" data-a="ok">Späť</button></div></div></div>`, { '[data-a=p]': () => dalejPo(g, s, VYHRA.find((id) => have[id]), g.saves.read()), '[data-a=n]': (b) => plus(g, b, s), '[data-a=z]': () => { g.saves.write(s.back); g.continueGame(); }, '[data-a=ok]': done });
 }
 
 // ---- hráči a uložené hry ---------------------------------------------------
 const when = (t) => new Date(t).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' });
 const note = (t, bad) => { const e = document.getElementById('p-msg'); if (e) { e.textContent = t; e.className = bad ? 'msg bad' : 'msg'; } };
-const about = (g, p) => { const s = g.savedGame(p.save), n = Object.keys(p.endings).length; return `${p.save?.v > zmeny.verzia ? 'Postup z novšej verzie hry, treba ju aktualizovať.' : s ? `${characters[s.hero].name}, ${+s.level || 1}. úroveň. ${quests.main[s.step].title}.` : 'Zatiaľ bez rozohranej hry.'}${n ? ` Konce: ${n} z ${Object.keys(endings).length}.` : ''}`; };
+const about = (g, p) => { const s = g.savedGame(p.save), n = Object.keys(p.endings).length; return `${p.save?.v > zmeny.verzia ? 'Postup z novšej verzie hry, treba ju aktualizovať.' : s ? `${characters[s.hero].name}, ${+s.level || 1}. úroveň. ${quests.main[s.step]?.title ?? 'Po príbehu'}.` : 'Zatiaľ bez rozohranej hry.'}${n ? ` Konce: ${n} z ${Object.keys(endings).length}.` : ''}`; };
 /** Prihlásenie, návrat z Googlu (`back`) alebo ručné uloženie. Hráčov zo zariadenia do účtu nikdy neprenesie bez opýtania. */
 async function signIn(g, b, other = false, back = false) {
   const S = g.saves, C = g.cloud, was = C.who?.id; if (b) b.disabled = true; if (!back && (other || !C.on)) { note('Prechádzam na prihlásenie Google…'); addEventListener('pageshow', (e) => e.persisted && players(g), { once: true }); return C.go(other); }

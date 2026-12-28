@@ -19,13 +19,14 @@ export const STEPS = {
 export function transfer(from, { characters, zones, quests, upgrades, zmeny }, steps = STEPS) {
   if (!from) return null; const V = zmeny.verzia, main = quests.main; if ((from.v ?? 1) > V) return { newer: true }; if (!characters[from.hero]) return null;
   const s = structuredClone(from), index = (id) => main.findIndex((q) => q.id === id); let told = null; for (let v = s.v ?? 1; v < V; v++) told = steps[v + 1]?.(s) ?? told; s.v = V;
-  let i = index(now(zmeny.ulohy, s.quest ?? `m${s.step + 1}`)), moved = false;
+  const po = !!s.life?.epilog && s.quest === undefined; // hra po príbehu už hlavnú úlohu nemá
+  let i = po ? main.length : index(now(zmeny.ulohy, s.quest ?? `m${s.step + 1}`)), moved = false;
   if (i < 0) {
     if (s.back) return transfer(s.back, { characters, zones, quests, upgrades, zmeny }, steps); // po finále sa pokračuje stavom pred ním
     const last = Math.max(-1, ...(Array.isArray(s.done) ? s.done : []).map((id) => index(now(zmeny.ulohy, id)))); // zrušená úloha: pokračuje sa za poslednou splnenou
     i = last >= 0 ? last + 1 : s.quest === undefined ? -1 : Math.min(s.step, main.length - 1); if (i < 0 || i >= main.length) return null; moved = true;
   }
-  s.step = i; s.quest = main[i].id; const zone = now(zmeny.oblasti, s.zone ?? 'mesto'), lost = !zones[zone]; if (zone !== s.zone) delete s.pos; s.zone = zone; if (moved || lost) { s.zone = main[i].zone; delete s.pos; }
+  s.step = i; if (po) { s.done = main.map((q) => q.id); delete s.quest; } else s.quest = main[i].id; const zone = now(zmeny.oblasti, s.zone ?? 'mesto'), lost = !zones[zone]; if (zone !== s.zone) delete s.pos; s.zone = zone; if (moved || lost) { s.zone = po ? 'mesto' : main[i].zone; delete s.pos; }
   const side = {}; for (const [id, q] of Object.entries(s.side ?? {})) {
     const k = now(zmeny.vedlajsie, id), Q = quests.side.find((x) => x.id === k); if (!Q || !q || side[k]) continue; const o = Q.objective; side[k] = q; if (q.state !== 'active') continue; if (o.type === 'escort') { q.free ??= []; q.out ??= []; }
     const need = o.type === 'kill' ? o.groups.reduce((n, g) => n + (Object.values(zones).find((z) => z.groups[g])?.groups[g].length ?? 0), 0) : o.count ?? 1; if (q.n >= need) q.state = 'return'; // cieľ sa zmenšil a je už splnený

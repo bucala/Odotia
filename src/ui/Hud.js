@@ -63,10 +63,12 @@ export class Hud {
 
   // ---- questy a správy ------------------------------------------------------
   quest() {
-    const q = this.g.quests, c = q.current; if (!c) return; const here = q.here, o = c.objective, n = q.need(o); setT($('q-kind'), 'Hlavná úloha'); setT($('q-title'), c.title);
+    const q = this.g.quests, c = q.current; if (!c) return this.epilog(); const here = q.here, o = c.objective, n = q.need(o); setT($('q-kind'), 'Hlavná úloha'); setT($('q-title'), c.title);
     $('q-text').innerHTML = here ? esc(o.text) + (n > 1 ? ` <b>${q.progress}/${n}</b>` : '') : `Pokračuj do oblasti ${esc(this.g.data.zones[c.zone].name)}`;
     $('q-side').innerHTML = q.activeSide.map((s) => { const st = q.side[s.id], m = q.need(s.objective); return `<div>${esc(s.title)}: ${st.state === 'return' ? 'vráť sa po odmenu' : `${esc((s.id === 's_kat' && this.g.kat.text) || (st.free?.length || st.n || (s.objective.clear && this.g.cleared(s.objective.clear)) || (s.id === 's_bosorka' && this.g.witch.fight) ? s.objective.text2 ?? s.objective.text : s.objective.text))} <b>${st.free && !st.n && !st.free.length ? 0 : st.n}/${m}</b>`}${st.free?.length && st.state === 'active' ? ` · idú s tebou: ${st.free.length}` : ''}${``}</div>`; }).join('') + (this.g.thief?.text ? `<div>${esc(this.g.thief.cfg.title)}: ${esc(this.g.thief.text)}</div>` : '');
   }
+  /** Panel úlohy po skončení hlavného príbehu. */
+  epilog() { const [a, b] = this.g.ext.epilog(); setT($('q-kind'), 'Po príbehu'); setT($('q-title'), a === 'Po príbehu' ? 'Kraj je voľný' : a); setT($('q-text'), b); $('q-side').innerHTML = this.g.quests.activeSide.filter((s) => s.title !== a || s.objective.count > 1).map((s) => `<div>${esc(s.title)} <b>${this.g.quests.side[s.id].n}/${this.g.quests.need(s.objective)}</b></div>`).join(''); }
   area(name) { setT($('m-area'), name); }
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }
   runToast() { const [a, b] = this.toasts[0]; $('toast').innerHTML = `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`; setTimeout(() => { this.toasts.shift(); $('toast').innerHTML = ''; if (this.toasts.length) this.runToast(); }, 3400); }
@@ -85,7 +87,7 @@ export class Hud {
 
   // ---- minimapa -------------------------------------------------------------
   bakeMap(map, size, zone) {
-    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'ticho' ? '#120e20' : zone === 'svadba' ? '#4a6a3a' : zone === 'hviezdy' ? '#1a2244' : zone === 'kaplnka' ? '#123a38' : zone === 'vyhna' || zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'baziny' ? '#454a2c' : zone === 'mraz' ? '#a8b8cc' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
+    const c = document.createElement('canvas'), N = (c.width = c.height = 1024), x = c.getContext('2d'), S = N / size, X = (v) => N / 2 + v * S; x.fillStyle = zone === 'ticho' ? '#120e20' : zone === 'svadba' ? '#4a6a3a' : zone === 'hviezdy' ? '#1a2244' : zone === 'pristav' ? '#5a6a4c' : zone === 'arena' ? '#b09468' : zone === 'kaplnka' ? '#123a38' : zone === 'vyhna' || zone === 'podsvetie' || zone === 'priepast' ? '#3a120c' : zone === 'baziny' ? '#454a2c' : zone === 'mraz' ? '#a8b8cc' : zone === 'les' ? '#3c4a30' : zone === 'hrad' ? '#5e5a58' : '#5c5745'; x.fillRect(0, 0, N, N);
     if (zone === 'les' || zone === 'hrad') { const st = 8, im = size / st; for (let i = 0; i < size / 2; i++) for (let j = 0; j < size / 2; j++) { const wx = i * 2 - size / 2, wz = j * 2 - size / 2, h = map.heightAt(wx, wz); if (zone === 'les' && h > 5) { x.fillStyle = `rgba(226,232,242,${clamp((h - 5) / 10, 0, 0.85)})`; x.fillRect(X(wx), X(wz), 2 * S + 1, 2 * S + 1); } } void im; }
     if (map.bounds.walk) { x.fillStyle = '#6a5a66'; for (const a of map.bounds.walk) { if (a.c) { x.beginPath(); x.arc(X(a.c[0]), X(a.c[1]), a.r * S, 0, 7); x.fill(); } else x.fillRect(X(a.rect[0]), X(a.rect[1]), (a.rect[2] - a.rect[0]) * S, (a.rect[3] - a.rect[1]) * S); } }
     for (const k of map.statics) { x.fillStyle = k.h < 0.5 ? '#2f7f96' : k.h > 4.5 && k.r < 0.6 ? '#26331f' : k.h > 3 ? '#c4b8a6' : '#8f8472'; if (k.r !== undefined) { x.beginPath(); x.arc(X(k.x), X(k.z), Math.max(k.h > 4.5 && k.r < 0.6 ? 1.6 : k.r, 0.4) * S, 0, 7); x.fill(); } else { x.save(); x.translate(X(k.x), X(k.z)); x.rotate(-k.rot); x.fillRect(-k.hx * S, -k.hz * S, k.hx * 2 * S, k.hz * 2 * S); x.restore(); } }

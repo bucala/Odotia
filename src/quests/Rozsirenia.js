@@ -7,12 +7,17 @@ import { Pocasie } from '../render/pocasie.js';
 import { Stopy } from '../render/stopy.js';
 import { Film } from '../render/Film.js';
 import { Rozbitne } from '../world/rozbitne.js';
+import { Arena } from './Arena.js';
+import { Nasledky } from './Nasledky.js';
+import { Pristav } from './Pristav.js';
+import { zosilni } from '../combat/plus.js';
+import dalej from '../data/dalej.json' with { type: 'json' };
 import { ICONS } from '../ui/icons.js';
 import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.diely = [this.pocasie, this.stopy, this.film, this.rozbitne]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.diely = [this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {
@@ -20,13 +25,20 @@ export class Rozsirenia {
     b.on('enemy:killed', ({ char }) => { if (!char.master) this.najdi(korist(char.def, char.id), char.pos); }); for (const d of this.diely) d.bind?.(b);
   }
   clear() { for (const d of this.diely) d.clear?.(); }
-  enter(id) { const g = this.g, r = g.life.rozkaz; g.combat.rozkaz = Object.hasOwn(ROZKAZY, r ?? '') ? r : 'volne'; this.majster(); for (const d of this.diely) d.enter?.(id); this.panel(); }
+  enter(id) { const g = this.g, r = g.life.rozkaz; g.combat.rozkaz = Object.hasOwn(ROZKAZY, r ?? '') ? r : 'volne'; this.majster(); for (const d of this.diely) d.enter?.(id); this.panel(); this.uvod(); }
   near(t) { for (const d of this.diely) d.near?.(t); }
   tick(dt) { for (const d of this.diely) d.tick?.(dt); }
   view(dt) { for (const d of this.diely) d.view?.(dt); }
   target() { for (const d of this.diely) { const t = d.target?.(); if (t) return t; } return null; }
   /** Čo stojí v denníku, keď už hlavná úloha nie je. */
-  epilog() { return ['Po príbehu', 'Hlavný príbeh sa skončil. Kraj však ešte má čo povedať.', '']; }
+  epilog() { return this.pristav.text(); }
+  ciel() { return this.target() ?? this.pristav.ciel(); }
+  /** Postava smie v oblasti padnúť bez následkov (aréna). */
+  smrt() { for (const d of this.diely) if (d.smrt?.()) return true; return false; }
+  /** Nová hra+ začína súpermi z konca príbehu a pridáva; v aréne rozhoduje aj číslo vlny. */
+  krok(step) { const g = this.g; return g.life.plus ? Math.max(step, g.data.quests.main.length - 1) : step; }
+  sila(m, boss) { return zosilni(m, boss, this.g.life.plus ?? 0, this.arena.tu ? this.arena.n : 0); }
+  uvod() { if (!this.g.life.plus || this.g.flags.plus_uvod) return; this.g.raise('plus_uvod'); for (const l of dalej.plus.uvod) this.g.tell('bark', l); }
   /** Po obyčajnom rozhovore: kto má dielňu, ten ju otvorí. */
   poReci(n) { const g = this.g; if (DIELNA.varenie.includes(n.id)) { this.kotlik = n.id; this.otvor((d) => kotlikScreen(g, d)); return true; } for (const d of this.diely) if (d.poReci?.(n)) return true; return false; }
   otvor(f) { const g = this.g; if (g.state !== 'play' || g.dialogue.active) return; g.halt(); f(() => g.resume()); }

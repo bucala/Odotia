@@ -565,6 +565,10 @@
   ]
  },
  "chat": {
+    "neala": [{"lines": [{"who": "neala", "text": "Voda si pamätá všetko, čo do nej spadlo."}]}, {"after": "m10", "lines": [{"who": "neala", "text": "Vaša mačka sa mojej vode vyhýba. Kedysi ju milovala."}, {"who": "pirri", "text": "Pletieš si ma s inou. Všetky mačky sú si v tme podobné."}]}, {"after": "m10", "lines": [{"who": "neala", "text": "Raz ma niekto prosil o sľub. Nevedela som, že ľudia sľubujú aj to, čo nemajú v rukách."}, {"who": "pirri", "text": "Poďme odtiaľto. Mokro mi robí zle na srsť."}]}],
+    "elian": [{"lines": [{"who": "elian", "text": "Pozor na schody. Je ich sto dvanásť a každý ma pozná po mene."}]}, {"lines": [{"who": "elian", "text": "Celý život som sa bál, že ma niekto nájde. Teraz svietim tak, že ma vidia aj z druhého brehu. Zvláštne, ako dobre sa mi spí."}]}],
+    "johana": [{"lines": [{"who": "johana", "text": "Samko chce loď a Gadin chce svet. A ja chcem, aby si aspoň raz obaja umyli ruky."}]}, {"lines": [{"who": "johana", "text": "Otec by na teba bol hrdý, Gadinko. Povedal by to nahlas iba raz, ale povedal by to."}, {"who": "gadin", "text": "Raz stačí, mama."}]}],
+    "marina": [{"lines": [{"who": "marina", "text": "More dnes dýcha pokojne. To znamená, že niečo chystá."}]}, {"lines": [{"who": "marina", "text": "Tamten kamenný rybár pri brehu? Stojí tu dlhšie než prístav. Stále sa díva domov."}]}],
   "radim": [
    {
     "lines": [

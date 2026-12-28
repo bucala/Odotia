@@ -212,9 +212,10 @@ function tiles(g, m, seg) {
 }
 
 /** Zalesnené kopce hneď za mapou. Zakryjú okraj terénu a plynule prejdú do vzdialenej krajiny na oblohe (render/environment.js). */
-export function mountains({ r0 = 190, r1 = 640, height = 190, seed = 3, snow = 0.5, y = -14 }) {
+/** `more`: na severe hory chýbajú, tam sa kraj otvára k moru. */
+export function mountains({ r0 = 190, r1 = 640, height = 190, seed = 3, snow = 0.5, y = -14, more = false }) {
   const A = 240, R = 30, Q = 8, pos = [], idx = [], V = height * 0.24;
-  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const t = j / R, r = lerp(r0, r1, t ** 1.4), g = (i / A) * Math.PI * 2, x = Math.cos(g) * r, z = Math.sin(g) * r, n = 1 - Math.abs(fbm(x * 0.0052 + seed * 9 + 50, z * 0.0052 + 50, 4) * 2 - 1), e = smooth(0, 0.35, t) * (1 - smooth(0.6, 1, t) * 0.75); pos.push(x, y + n ** 1.7 * V * e + (fbm(x * 0.02 + 50, z * 0.02 + 50, 3) - 0.4) * 20 * e, z); }
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const t = j / R, r = lerp(r0, r1, t ** 1.4), g = (i / A) * Math.PI * 2, x = Math.cos(g) * r, z = Math.sin(g) * r, n = 1 - Math.abs(fbm(x * 0.0052 + seed * 9 + 50, z * 0.0052 + 50, 4) * 2 - 1), e = smooth(0, 0.35, t) * (1 - smooth(0.6, 1, t) * 0.75); pos.push(x, y + n ** 1.7 * V * e + (fbm(x * 0.02 + 50, z * 0.02 + 50, 3) - 0.4) * 20 * e - (more ? 160 * smooth(0.12, -0.12, z / r) : 0), z); }
   for (let j = 0; j < R; j++) for (let i = 0; i < A; i++) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, q, p + 1, q + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const zima = snow > 0.8, m = { material: new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.55, side: THREE.DoubleSide }) }; m.material.customProgramCacheKey = () => `odotia-kopce-${zima}`; m.material.onBeforeCompile = (s) => {

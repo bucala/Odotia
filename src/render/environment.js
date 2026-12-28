@@ -16,13 +16,14 @@ export const MOODS = {
   forge: { sun: [0.2, 0.9, 0.5], sunColor: '#ffd0a4', sunI: 3.2, hemi: ['#a8968c', '#c0683a', 3.4], fog: ['#30180e', 0.012], sky: ['#0a0504', '#180c08', '#30180e'], cloud: ['#0a0504', '#30180e'], exposure: 1.14, env: 0.45, cover: 0.9, noSun: 1, rays: 0, mist: { color: '#7a3818', density: 0.03, y: 0, fall: 0.9, max: 0.4 } },
   abyss: { sun: [0.25, 0.8, 0.6], sunColor: '#ffcaa6', sunI: 4.4, hemi: ['#8c8088', '#d0683a', 3.1], fog: ['#34160e', 0.0095], sky: ['#070405', '#160a09', '#3c140a'], cloud: ['#0a0506', '#42180c'], exposure: 1.16, env: 0.32, cover: 0.7, noSun: 1, rays: 0, mist: { color: '#5c2412', density: 0.04, y: -1, fall: 0.5, max: 0.42 } },
   silence: { kraj: [0, 0.0002, 0.8], sun: [0.25, 1, 0.35], disc: [0, -1, 0], sunColor: '#b8a8ff', sunI: 2.5, hemi: ['#a898f0', '#4a3a80', 3.6], fog: ['#120e28', 0.0085], sky: ['#04030c', '#0e0a24', '#2c1c58'], cloud: ['#0a0818', '#3c2a78'], exposure: 1.16, env: 0.6, cover: 0.62, rays: 0, mist: { color: '#5a48a0', density: 0.05, y: -0.6, fall: 0.8, max: 0.5 } },
+  harbor: { more: 1, kraj: [0, 7e-05, 0.4], sun: [-0.55, 0.42, 0.35], sunColor: '#ffe0b0', sunI: 4.1, hemi: ['#bcd4f0', '#7a7460', 2.1], fog: ['#b8ccd8', 0.0042], sky: ['#2f6098', '#8ab8d4', '#ffe0b8'], cloud: ['#8a98b0', '#fff4e4'], exposure: 1.0, env: 0.75, cover: 0.52, rays: 0.4, mist: { color: '#c8dce4', density: 0.012, y: -0.4, fall: 0.9, max: 0.35 } },
   wedding: { kraj: [-0.05, 6e-05, 0.3], sun: [0.5, 0.62, 0.5], sunColor: '#ffe6bc', sunI: 3.9, hemi: ['#ccd8f4', '#a08a68', 2.0], fog: ['#cfd4e4', 0.0032], sky: ['#3f78c8', '#9ac4ec', '#ffe6c4'], cloud: ['#b8c0d8', '#ffffff'], exposure: 0.98, env: 0.65, cover: 0.5, rays: 0.3, mist: { color: '#f4d8c0', density: 0.004, y: 0, fall: 0.8, max: 0.25 } },
   night: { kraj: [0.05, 0.00012, 0.5], sun: [-0.55, 0.62, -0.4], disc: [-0.5, 0.42, -0.76], sunColor: '#a8c0ff', sunI: 1.7, hemi: ['#7488c8', '#3a3850', 1.9], fog: ['#1a2240', 0.0065], sky: ['#060a1e', '#101a3c', '#2a3a68'], cloud: ['#0c1228', '#3a4a7a'], exposure: 1.14, env: 0.6, cover: 0.62, rays: 0.1, mist: { color: '#4a5c94', density: 0.03, y: 0.2, fall: 0.9, max: 0.4 } },
   underworld: { sun: [0.2, 1, 0.3], sunColor: '#c0a0ff', sunI: 2.6, hemi: ['#a890d8', '#d87040', 4.2], fog: ['#34162a', 0.0105], sky: ['#0a0410', '#1c0a16', '#3a1210'], cloud: ['#0c0510', '#4a1410'], exposure: 1.2, env: 0.5, cover: 0.7, noSun: 1, rays: 0, mist: { color: '#7a2c30', density: 0.045, y: -1, fall: 0.5, max: 0.5 } },
 };
 
 const SKY_FRAG = `
-varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb,uHaze; uniform sampler2D uTap; uniform float uTime,uCover,uNoSun,uKraj,uSneh,uDial,uOpar;
+varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb,uHaze; uniform sampler2D uTap; uniform float uTime,uCover,uNoSun,uKraj,uSneh,uDial,uOpar,uMore;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.52;}return s;}
@@ -40,7 +41,7 @@ void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,norm
  vec2 p=d.xz/(d.y+.16)*1.25; float t=uTime*.006; float q=fb(p+vec2(t,t*.4)+fb(p*1.7+t)*.9); float m=smoothstep(uCover,uCover+.3,q)*smoothstep(.0,.13,d.y);
  float lit=smoothstep(.0,.3,q-fb(p+uSun.xz*.22+vec2(t,t*.4)+fb(p*1.7+t)*.9)+.12); vec3 cc=mix(uCa,uCb,lit*(.45+.55*pow(s,1.5))); c=mix(c,cc,m*.88);
  float st=step(.9975,h(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.35,.8,y)*(1.-m); c+=st*.5*(1.-uNoSun);
- c=range(c,d); gl_FragColor=vec4(c,1.);
+ c=mix(range(c,d),c,uMore*smoothstep(-.06,.22,-normalize(d.xz).y)); gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -49,7 +50,7 @@ const SX = new THREE.Vector3(), SY = new THREE.Vector3();
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
-    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 }, uHaze: { value: new THREE.Color() }, uTap: { value: null }, uKraj: { value: 0 }, uSneh: { value: 0 }, uDial: { value: 0.0001 }, uOpar: { value: 0.5 } });
+    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 }, uHaze: { value: new THREE.Color() }, uTap: { value: null }, uKraj: { value: 0 }, uSneh: { value: 0 }, uDial: { value: 0.0001 }, uOpar: { value: 0.5 }, uMore: { value: 0 } });
     this.krajina = new THREE.TextureLoader().loadAsync(krajina).then((t) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; u.uTap.value = t; u.uKraj.value = 1; if (this.mood) this.odlesky(this.mood); }, () => {}); /* bez obrázka ostane čistá obloha */
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
@@ -62,7 +63,7 @@ export class Environment {
   }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
-    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
+    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; u.uMore.value = m.more ?? 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
     this.sun.color.set(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.set(m.hemi[0]); this.hemi.groundColor.set(m.hemi[1]); this.hemi.intensity = m.hemi[2];
     this.scene.fog = new THREE.FogExp2(m.fog[0], m.fog[1]); this.renderer.toneMappingExposure = m.exposure; this.odlesky(m);
   }

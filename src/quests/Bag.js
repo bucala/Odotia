@@ -27,7 +27,7 @@ export class Bag {
   opened(c) { return !!this.done[c.id]; }
   unlocked(c) { return !c.locked || !!this.done[`${c.id}:zamok`]; }
   unlock(c) { this.done[`${c.id}:zamok`] = true; }
-  open(c) { if (this.opened(c) || !this.unlocked(c)) return null; this.done[c.id] = true; this.coins += c.coins; this.picks += c.picks; if (c.item) this.add(c.item); return c; }
+  open(c) { if (this.opened(c) || !this.unlocked(c)) return null; this.done[c.id] = true; if (c.item && this.items.includes(c.item)) c = { ...c, item: null, coins: c.coins + (c.locked ? 60 : 25) }; this.coins += c.coins; this.picks += c.picks; if (c.item) this.add(c.item); return c; }
   add(id) { if (!this.items.includes(id)) this.items.push(id); }
   equip(id) { const it = this.get(id); if (!it || !this.items.includes(id) || !this.valid(id, it.slot)) return false; this.on[it.slot] = id; return true; }
   buyPick() { const p = this.cfg.shop.pick; if (this.coins < p) return false; this.coins -= p; this.picks++; return true; }
