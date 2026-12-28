@@ -51,7 +51,7 @@
       {"id": "d_31", "kind": "sypka", "name": "Zamknutý dom", "pos": [32, -54, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#e8d4c0", "roof": "#d8b8a8", "spot": [0.25, -0.1], "label": "Prehľadať ukryté vrecia", "effect": {"coins": 28, "picks": 1, "text": "Niekto tu schovával daň pred kráľom."}, "locked": 2},
       {"id": "d_32", "kind": "ucenec", "name": "Dom učenca", "pos": [-34, -55, 0], "size": [7.6, 7.4], "floors": 2, "tint": "#f8ecd8", "roof": "#ffe0cc", "spot": [-0.1, -0.25], "label": "Prelistovať knihu", "effect": {"buff": {"damage": 1.08}, "time": 180, "color": "#8fb8ff", "text": "Kapitola o slabých miestach brnenia. Tri minúty väčšie poškodenie"}},
       {"id": "kostol", "kind": "kostol", "name": "Kostol", "pos": [-42.5, -24, 90], "size": [9, 17], "floors": 3, "inner": "#efe6d6", "floor": "#e2d9ca", "roofMat": "slate"},
-      {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-22, -45.5, 0], "size": [10, 11], "floors": 2, "tint": "#8a8078", "roof": "#6a6670", "roofMat": "slate", "inner": "#b8aa98", "floor": "#8a7460"}
+      {"id": "d_33", "kind": "dom", "name": "Mešťanský dom", "pos": [-22, -45.5, 0], "size": [8.2, 7.4], "floors": 2, "tint": "#f4e4c8", "roof": "#e8c8b8", "spot": [-0.5, -0.05], "label": "Nazrieť pod vankúš", "effect": {"coins": 3, "text": "Zopár mincí na horšie časy."}}
     ],
     "chests": [
       [-30.5, -63.5, 0],
@@ -160,7 +160,6 @@
       {"id": "do_pristavu", "to": "pristav", "pos": [0, 63], "label": "Vydať sa južnou cestou k moru", "back": true, "flag": "po_pribehu"}
     ],
     "groups": {
-      "kat": [["vojak", -24.6, -46], ["vojak", -20, -48.4], ["straz", -22, -49], ["vojak", -24.6, -43.4]],
       "trh": [["vojak", -4, -5], ["vojak", 5, -6], ["vojak", 8, 2]],
       "zasoby_a": [["vojak", -22, 25], ["lukostrelec", -26, 29]],
       "zasoby_b": [["vojak", 26, 21], ["vojak", 29, 26]],
@@ -285,7 +284,8 @@
       {"id": "h_sprava", "kind": "sypka", "name": "Zamknutý dom správcu", "pos": [38, -14, 270], "size": [8.5, 7], "spot": [0.25, -0.1], "label": "Otvoriť správcovu skrinku", "effect": {"coins": 34, "picks": 2, "text": "Správca si účtoval všetko dvakrát."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078", "locked": 2},
       {"id": "h_detske", "kind": "detska", "name": "Detská izba kráľovskej rodiny", "pos": [-38, -10, 90], "size": [8.5, 7], "spot": [0.1, 0.35], "label": "Postaviť vežu z kociek", "effect": {"text": "Veža vydržala celé tri sekundy."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
       {"id": "h_ubyt1", "kind": "kasaren", "name": "Ubytovňa stráží", "pos": [54, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
-      {"id": "h_ubyt2", "kind": "kasaren", "name": "Druhá ubytovňa stráží", "pos": [66, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"}
+      {"id": "h_ubyt2", "kind": "kasaren", "name": "Druhá ubytovňa stráží", "pos": [66, 50, 180], "size": [10, 7], "spot": [-0.3, 0.05], "label": "Pohľadať pod palandou", "effect": {"coins": 5, "text": "Niekto si schoval žold pod slamník."}, "tint": "#e8dcd0", "roofMat": "slate", "inner": "#c8c0bc", "floor": "#8a8078"},
+      {"id": "d_kat", "kind": "kat", "name": "Katov dom", "pos": [-36, 37, 90], "size": [4.6, 4.6], "floors": 1, "tint": "#6a625c", "roof": "#5a5660", "roofMat": "slate", "inner": "#8a7e70", "floor": "#6a5848"}
     ],
     "chests": [
       [42, 80, 270],
@@ -437,6 +437,7 @@
       {"pos": [-44, 16], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Temnica je zamknutá. Najprv nádvorie."}
     ],
     "groups": {
+      "kat": [["vojak", -39.6, 37.6], ["vojak", -39.4, 34.4], ["straz", -36.6, 33.4], ["vojak", -36.8, 40.8]],
       "nadvorie": [["straz", -6, 32], ["straz", 6, 32], ["lukostrelec", -14, 22], ["lukostrelec", 14, 22], ["vojak", 0, 26], ["vojak", -4, 20]],
       "posadka": [["straz", 58, 26], ["vojak", 60, 13], ["lukostrelec", 74, 40], ["lukostrelec", 75, 9], ["vojak", 64, 38]],
       "morvan": [["morvan", 70, 23]],
@@ -520,7 +521,7 @@
     ],
     "props": [],
     "portals": [
-      {"id": "z_pivnice", "to": "mesto", "pos": [3.4, 4.6], "label": "Vyjsť hore do domu", "back": true, "plain": true, "arrive": [-22, -46.6, 0]}
+      {"id": "z_pivnice", "to": "hrad", "pos": [3.4, 4.6], "label": "Vyjsť hore na nádvorie", "back": true, "plain": true, "arrive": [-30.6, 36.2, 90]}
     ],
     "groups": {},
     "ambient": []
@@ -757,7 +758,7 @@
       {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [8.4, -7, 290], "idle": "ema_svadba"},
       {"id": "smilenus", "name": "Smilenus bez koruny", "model": "smilenus", "pos": [-14.6, 21.4, 158], "idle": "smilenus_svadba"},
       {"id": "peter", "name": "Farár Peter", "model": "peter", "pos": [-2.6, -14.6, 20], "idle": "peter_svadba", "pose": "clap"},
-      {"id": "ray", "name": "Spevák Ray", "model": "ray", "pos": [-10.2, 3.2, 75], "pose": "sing"},
+      {"id": "ray", "name": "Speváčka Ray", "model": "ray", "pos": [-10.2, 3.2, 75], "pose": "sing"},
       {"id": "karol", "name": "Gitarista Karol", "model": "karol", "pos": [-10.6, 4.6, 80], "pose": "guitar"},
       {"id": "lucius", "name": "Trubkár Lucius", "model": "lucius", "pos": [-10.6, 1.8, 70], "pose": "trumpet"}
     ],

@@ -11,7 +11,7 @@ const main = data.quests.main, ids = main.map((q) => q.id), stav = JSON.parse(re
 const box = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
 const V = data.zmeny.verzia, at = (id, o = {}) => { const i = ids.indexOf(id); return { v: V, hero: 'belle', zone: main[i].zone, step: i, quest: id, done: ids.slice(0, i), side: {}, prog: { level: 5, xp: 1, need: 200, points: 0, up: {} }, flags: { vargo_zije: true }, bag: { seed: 5, coins: 40, picks: 2 }, life: { kon: 1 }, level: 5, ...o }; };
 /** Tá istá hra po vymyslenej aktualizácii. */
-const next = ({ drop = [], add, zmeny = {}, side, zones } = {}) => { const list = main.filter((q) => !drop.includes(q.id)); if (add) list.splice(add[0], 0, add[1]); return { characters: data.characters, upgrades: data.upgrades, zones: zones ?? data.zones, quests: { main: list, side: side ?? data.quests.side }, zmeny: { verzia: 3, ulohy: {}, vedlajsie: {}, oblasti: {}, ...zmeny } }; };
+const next = ({ drop = [], add, zmeny = {}, side, zones } = {}) => { const list = main.filter((q) => !drop.includes(q.id)); if (add) list.splice(add[0], 0, add[1]); return { characters: data.characters, upgrades: data.upgrades, zones: zones ?? data.zones, quests: { main: list, side: side ?? data.quests.side }, zmeny: { verzia: V, ulohy: {}, vedlajsie: {}, oblasti: {}, ...zmeny } }; };
 
 test('zmena úloh alebo oblastí myslí na rozohrané hry', () => {
   const now = { ulohy: ids, vedlajsie: data.quests.side.map((q) => q.id), oblasti: Object.keys(data.zones) }, Z = data.zmeny;

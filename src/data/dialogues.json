@@ -114,7 +114,7 @@
     {"who": "mussuh", "text": "„Smilenus verí, že je kráľ. Je to misa. Keď bude plná, Srdce si ho vezme a ja si vezmem Srdce.“"},
     {"who": "gadin", "text": "Takže Bistusk ho zradí. Na tom hrade nie je nikto, kto by nezradil."},
     {"who": "pirri", "text": "Ja som ešte nikoho nezradila. Raz som niekomu zjedla večeru, ale to priznal aj on."},
-    {"who": "mussuh", "text": "Počkajte. Táto strana je staršia. „Smilenus prikázal a kráľovná Adela ochorela. Moju kliatbu nespozná nijaký lekár. Ani Ehtna.“"},
+    {"who": "mussuh", "text": "Počkajte. Táto strana je staršia. Bistusk tu píše, že Smilenus prikázal a kráľovná Adela ochorela. Jeho kliatbu nespozná nijaký lekár. Ani Dr. Ehtna."},
     {"who": "belle", "text": "Mala som deväť rokov. Ochorela zo dňa na deň a o pár mesiacov zomrela. Rok po nej nám vzali aj otca."},
     {"who": "gadin", "text": "Teraz to vieme. A Smilenus nám to povie do očí."},
     {"who": "belle", "text": "Tu je tá posledná strana. „Srdce drží na reťaziach z duší starej stráže. Ak ich niekto rozbije, neudržím ho ani ja.“"},
@@ -286,12 +286,12 @@
   "vendelin_done": [
     {"who": "vendelin", "text": "Teplo! Krásne, voňavé teplo! Keď sa dostanem domov, pomenujem po tebe kozu."}
   ],
-  "icbon_kat": [
-    {"who": "icbon", "text": "V Katovom dome sa v noci svieti. Kat pritom zmizol pred rokom. Moji žiaci tam chodia na stávku. Pozriete sa tam, prosím?"},
+  "kubo_kat": [
+    {"who": "kubo", "text": "V tom malom čiernom dome pri múre sa v noci svieti. Kat pritom zmizol pred rokom. Stavili sme sa s pážatami, kto tam zaklope. Pozriete sa tam, prosím?"},
     {"who": "pirri", "text": "Dom kata. Čo by sa tam už len mohlo pokaziť."}
   ],
-  "icbon_kat_done": [
-    {"who": "icbon", "text": "Takže žiadny duch, iba kat, ktorý nikoho nepopravil. To deťom poviem. Tá stávka sa ruší."}
+  "kubo_kat_done": [
+    {"who": "kubo", "text": "Takže žiadny duch, iba kat, ktorý nikoho nepopravil. Idem to povedať ostatným. Tú stávku som práve vyhral."}
   ],
   "ynudu_zatulane": [
     {"who": "ynudu", "text": "Počítam ich už tretí raz a stále mi päť chýba. Zatúlali sa a domov sa im nechce."},
@@ -319,8 +319,7 @@
     {"who": "filip", "text": "Kruh kameňov stojí v Mrazivom kraji, na východ od Spiaceho jazera. Učeň napísal, že kto ich zobudí správne, tomu sa otvorí obloha. Pod zemou."}
   ],
   "ynudu_dakuje": [
-    {"if": "!zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže to dunenie bolo od vás. Hrášok mi od radosti skoro spadol z pleca."},
-    {"if": "zvony_zvonia", "who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
+    {"who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},
     {"who": "ynudu", "text": "Za to, že si mi prinavrátil zatúlané holuby, ti dám niečo vzácne. Holubia zbroj. Ušila ju moja stará mama z peria, ktoré holuby samy zhodili."},
     {"who": "pirri", "text": "Perie. Všade samé perie. Potrebujem chvíľu pre seba."}
   ],

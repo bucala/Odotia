@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { endings, life, quests, romance, zones, dialogues, zmeny, characters, upgrades } from '../src/data/index.js';
-import { transfer } from '../src/core/prenos.js';
+import { STEPS, transfer } from '../src/core/prenos.js';
+import { nextSpot } from '../src/world/route.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { QuestSystem, resolveEnding, storyFlag } from '../src/quests/Quests.js';
 import { DialogueSystem } from '../src/quests/Dialogue.js';
@@ -37,17 +38,17 @@ test('pôvod: Mussuh sa s Pirri rozpráva od začiatku a témy pribúdajú', () 
   assert.equal(run('belle', {}, 3000)[0].length, 0); assert.equal(run('mussuh', {}, 58)[0].length, 0); assert.equal(run('mussuh', {}, 61)[0][0], life.cesta.mussuh.start[0][0].text); const M = life.cesta.mussuh, count = (...k) => new Set(k.flatMap((x) => M[x]).flat().map((l) => l.text)).size; assert.equal(new Set(run('mussuh', {}, 5000)[0]).size, count('start'));
   const all = Object.fromEntries(['x_koliska', 'x_stoly', 'x_mlyn'].map((q) => [q, { state: 'done' }])); assert.equal(new Set(run('mussuh', all, 5000)[0]).size, count('start', 'x_koliska', 'x_stoly', 'x_mlyn')); const [said, r, g] = run('mussuh', {}, 50); for (const k of [{ fighting: true }, { zone: { id: 'ticho' } }, { yeti: { angry: true } }, { wedding: { here: true } }]) { const old = { ...g }; Object.assign(g, k); for (let i = 0; i < 400; i++) r.tick(1); Object.assign(g, { fighting: false }, old, { fighting: k.fighting ? false : old.fighting }); } assert.equal(said.length, 0);
 });
-test('Katov dom: úloha od Icbona, boj, hádanka a pivnica', () => {
-  const q = side('s_kat'); assert.deepEqual([q.giver, q.requires, q.reward], ['icbon', 'm6', { xp: 170, points: 1, coins: 25 }]); assert.deepEqual(zones.mesto.groups.kat.map((g) => g[0]).sort(), ['straz', 'vojak', 'vojak', 'vojak']); const h = zones.mesto.homes.find((x) => x.id === life.kat.dom); assert.equal(h.kind, 'kat');
+test('Katov dom: úloha od Kuba na hrade, boj pred domom, hádanka a pivnica', () => {
+  const q = side('s_kat'); assert.deepEqual([q.giver, q.requires, q.reward], ['kubo', 'h_kridlo', { xp: 170, points: 1, coins: 25 }]); assert.deepEqual(zones.hrad.groups.kat.map((g) => g[0]).sort(), ['straz', 'vojak', 'vojak', 'vojak']); const h = zones.hrad.homes.find((x) => x.id === life.kat.dom); assert.equal(h.kind, 'kat'); assert.equal(q.zone, 'hrad'); assert.equal(zones.pivnica.portals[0].to, 'hrad'); assert.ok(!Object.keys(dialogues).some((k) => k.startsWith('icbon_kat')));
   const [r] = dialogues.kat_hadanka; assert.deepEqual(r.choices.map((c) => [c.text, !!c.set]), [['Jama', true], ['Daň', false], ['Kráľova pýcha', false]]);
-  const g = { quests: { side: { s_kat: { state: 'active' } } }, flags: {}, data: { life }, zone: { id: 'mesto' }, dialogue: { play: (_, end) => { n++; if (n === 4) g.flags.kat_dvere = true; end(); } }, audio: { play() {} }, hud: { quest() {} }, save() {} }; let n = 0; new Kat(g).ask(); assert.equal(n, 4);
+  const g = { quests: { side: { s_kat: { state: 'active' } } }, flags: {}, data: { life }, zone: { id: 'hrad' }, dialogue: { play: (_, end) => { n++; if (n === 4) g.flags.kat_dvere = true; end(); } }, audio: { play() {} }, hud: { quest() {} }, save() {} }; let n = 0; new Kat(g).ask(); assert.equal(n, 4);
 });
 test('kostol: babky prídu raz za šesť minút, nie v boji, v noci ani pri úlohách mesta', () => {
   const calls = [], g = { zone: { id: 'mesto' }, thief: {}, yeti: {}, quests: { step: 0, current: { id: 'm3' } }, life: {}, data: { life, quests } }, C = new Church(g); C.call = () => { calls.push(1); g.life.kostol = 0; }; const go = (n) => { for (let i = 0; i < n; i++) C.tick(1); };
   g.fighting = true; go(2000); g.fighting = false; g.thief.night = true; go(2000); g.thief.night = false; for (const id of ['t_odveta', 't_noc', 't_zvony']) { g.quests.current = { id }; go(2000); } assert.equal(calls.length, 0); g.quests.current = { id: 'm3' }; go(359); assert.equal(calls.length, 0); go(1); assert.equal(calls.length, 1); go(720); assert.equal(calls.length, 3);
 });
 test('kapela: hudba oblasti jej ustúpi, boju ustúpi ona a slávnostná skladba príde až po zvonoch', () => {
-  for (const p of life.kapela.piesne) assert.ok(music.band.includes(p.id)); assert.deepEqual(wanted({ zone: 'mesto', band: 'kohut' }).list, ['kohut']); assert.equal(wanted({ zone: 'mesto', band: 'kohut', fight: true }).kind, 'fight'); assert.equal(life.kapela.piesne[2].after, 't_zvony'); assert.deepEqual(life.kapela.spots.map((s) => s[4]), [null, null, 't_odveta', 'm14']);
+  for (const p of life.kapela.piesne) assert.ok(music.band.includes(p.id)); assert.deepEqual(wanted({ zone: 'mesto', band: 'kohut' }).list, ['kohut']); assert.equal(wanted({ zone: 'mesto', band: 'kohut', fight: true }).kind, 'fight'); assert.equal(life.kapela.piesne[2].after, 't_zvony'); assert.deepEqual(life.kapela.spots.map((s) => s[4]), [null, null, null, 't_odveta', null, null, 'm14']);
 });
 test('svadba: Lujza príde iba s otcom a žiadna nová úloha nedáva Nádej', () => {
   assert.equal(zones.svadba.npcs.find((n) => n.id === 'lujza').when, 'vargo_zije'); for (const id of ['x_koliska', 'x_stoly', 'x_mlyn', 's_kat']) for (const d of [side(id).dialogue, side(id).doneDialogue]) assert.doesNotMatch(JSON.stringify([dialogues[d], side(id)]), /hope/);
@@ -64,5 +65,14 @@ test('pôvod: stoly, Bistuskov pád a mlyn hovoria podľa toho, čo sa už stalo
   for (const [at, a, b] of [[step('h_vespera') + 1, 'idem poraziť', 'Poraziť ideš'], [step('m19'), 'idem poraziť', 'Poraziť ideš'], [step('m19') + 1, 'som porazil', 'Porazil si'], [quests.main.length, 'som porazil', 'Porazil si']]) { const l = said('x_stoly_done', at); assert.equal(l.length, 3); assert.ok(l[0][0] === 'mussuh' && l[0][1].includes(a) && l[1][0] === 'pirri' && l[1][1].includes(b)); }
   for (const povod_hotovo of [false, true]) { const l = said('bistusk_koniec', step('m19') + 1, { povod_hotovo }), i = l.findIndex(([, t]) => t.endsWith('Kto ho bude držať teraz?')); assert.equal(l.length, povod_hotovo ? 6 : 4); assert.equal(i, povod_hotovo ? 2 : 0); assert.deepEqual(l[i + 1], ['smilenus', 'Ja.']); if (povod_hotovo) assert.deepEqual(l.slice(0, 2).map((x) => x[0]), ['mussuh', 'bistusk']); }
   const m = said('x_mlyn_done', 0).map(([, t]) => t), i = m.findIndex((t) => /o tridsať rokov/.test(t)); assert.match(m[i + 1], /^Tridsať\? Veď má bradu/); assert.match(m[i + 2], /^Les si za každé kúzlo/); assert.equal(m[i + 3], 'Neplačem. Mám v oku múku.');
-  for (const [at, t] of [[step('t_zvony'), /to dunenie bolo/], [step('t_zvony') + 1, /ten zvon bol/]]) { const l = said('ynudu_dakuje', at); assert.equal(l.length, 3); assert.match(l[0][1], t); }
+  for (const at of [step('t_zvony'), step('t_zvony') + 1]) { const l = said('ynudu_dakuje', at); assert.equal(l.length, 3); assert.match(l[0][1], /ten zvon bol/); }
+});
+test('kapela hrá najčastejšie v meste a uložená zastávka zo starej hry ostane na svojom mieste', () => {
+  const L = life.kapela.spots; let i = 0, n = 0; for (let k = 0; k < 10; k++) { i = nextSpot(L, i, step('m14') + 1); n += L[i][0] === 'mesto'; } assert.ok(n > 5, `${n}`); const seen = []; i = 0; for (let k = 0; k < 7; k++) { seen.push(L[i][0]); i = nextSpot(L, i, 0); } assert.ok(seen.every((z) => z === 'mesto'));
+  for (const [old, zone] of [[0, 'mesto'], [1, 'mesto'], [2, 'les'], [3, 'hrad']]) { const s = { life: { kapela: { i: old, n: 3 } } }; STEPS[4](s, { quests }); assert.equal(L[s.life.kapela.i][0], zone); }
+});
+test('Katov dom v rozohranej hre: hotová úloha ostane, rozrobená sa presunie na hrad a z pivnice sa vyjde tam, kam hráč smie', () => {
+  const D = { characters, zones, quests, upgrades, zmeny }, save = (id, state) => ({ v: 3, hero: 'belle', zone: 'pivnica', quest: id, step: step(id), side: { s_kat: { state, n: 0 } }, flags: { kat_boj: true }, prog: {} });
+  let r = transfer(save('m8', 'active'), D); assert.deepEqual([r.save.zone, r.save.side.s_kat.state, r.save.flags.kat_boj], ['mesto', 'active', true]); assert.ok(r.save.pos && r.note);
+  r = transfer(save('m14', 'active'), D); assert.deepEqual([r.save.zone, r.save.side.s_kat.state, r.note], ['pivnica', 'active', null]); r = transfer({ ...save('m8', 'done'), zone: 'mesto' }, D); assert.deepEqual([r.save.zone, r.save.side.s_kat.state, r.note], ['mesto', 'done', null]);
 });

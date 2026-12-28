@@ -131,13 +131,13 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
 * **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
-* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Kým sa v príbehu nerozozvučia mestské zvony, má srdce obalené handrami a iba tupo zaduní.
+* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Zvoní po celom meste od začiatku hry, hoci kráľ zvoniť zakázal.
 * **Zatúlané holuby:** päť Ynudovych holubov sedí na okraji zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
-* **Kapela:** Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú: z krčmy na námestie, neskôr aj do lesa a na hradné nádvorie.
+* **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
 * **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
-* **Katov dom:** Icbon hľadá zoznam mien. V dome ťa čakajú vojaci, hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
+* **Katov dom:** v malom čiernom dome na dolnom nádvorí hradu sa v noci svieti a páža Kubo by rado vedelo prečo. Pred domom ťa čakajú vojaci, vnútri hádanka s vekom, sekerou a slučkou, padacie dvere a pivnica s niekým, kto nechce, aby ho našli.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
