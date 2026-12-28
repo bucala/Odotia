@@ -1,0 +1,45 @@
+{
+  "_": "Cesty hrdinov. Uzly idú za sebou, posledný je majstrovstvo a dá sa mať iba jedno. `mods` násobí vlastnosti, `patch` číselné polia schopností (x násobí, plus pridáva).",
+  "gadin": [
+    { "id": "stitonos", "nazov": "Cesta štítonosa", "popis": "Stojí vpredu, aby ostatní nemuseli.", "uzly": [
+      { "id": "g_kosti", "nazov": "Železné kosti", "popis": "O 12 % viac zdravia.", "cena": 1, "mods": { "hp": 1.12 } },
+      { "id": "g_ruka", "nazov": "Pevná ruka", "popis": "Obrana vydrží o polovicu dlhšie.", "cena": 1, "patch": { "defense": { "duration": { "x": 1.5 } } } },
+      { "id": "g_krok", "nazov": "Krok vpred", "popis": "Obrana sa obnoví o 25 % skôr.", "cena": 2, "patch": { "defense": { "cooldown": { "x": 0.75 } } } },
+      { "id": "g_hradba", "nazov": "Živá hradba", "popis": "Tvoja obrana kryje aj družinu okolo teba.", "cena": 3, "majster": "hradba" }
+    ] },
+    { "id": "mstitel", "nazov": "Cesta mstiteľa", "popis": "Jeden úder navyše je vždy lepší ako jeden menej.", "uzly": [
+      { "id": "g_ostrie", "nazov": "Ostrejšia čepeľ", "popis": "O 8 % väčšie poškodenie.", "cena": 1, "mods": { "damage": 1.08 } },
+      { "id": "g_rozmach", "nazov": "Veľký rozmach", "popis": "Druhý útok je o štvrtinu silnejší.", "cena": 1, "patch": { "a2": { "damage": { "x": 1.25 } } } },
+      { "id": "g_dalej", "nazov": "Ďaleký hod", "popis": "Tretí útok letí ďalej a obnoví sa o 25 % skôr.", "cena": 2, "patch": { "a3": { "range": { "x": 1.25 }, "cooldown": { "x": 0.75 } } } },
+      { "id": "g_popravca", "nazov": "Popravca", "popis": "Po každom porazenom nepriateľovi máš hneď pripravený druhý útok a na chvíľu väčšiu silu.", "cena": 3, "majster": "popravca" }
+    ] }
+  ],
+  "mussuh": [
+    { "id": "ohen", "nazov": "Cesta ohňa", "popis": "Oheň sa nepýta, koľko ich je.", "uzly": [
+      { "id": "m_iskra", "nazov": "Horúca iskra", "popis": "Základný útok je o 15 % silnejší.", "cena": 1, "patch": { "a1": { "damage": { "x": 1.15 } } } },
+      { "id": "m_kruh", "nazov": "Široký plameň", "popis": "Výbuchy a kúzla druhého útoku zasiahnu širší kruh.", "cena": 1, "patch": { "a1": { "splash": { "x": 1.25 } }, "a2": { "radius": { "x": 1.2 } } } },
+      { "id": "m_zar", "nazov": "Vnútorný žiar", "popis": "Super útok trvá o štvrtinu dlhšie a zraní viac.", "cena": 2, "patch": { "super": { "duration": { "x": 1.25 }, "damage": { "x": 1.2 } } } },
+      { "id": "m_poziar", "nazov": "Požiar", "popis": "Koho trafíš, ten ešte chvíľu horí.", "cena": 3, "majster": "poziar" }
+    ] },
+    { "id": "burka", "nazov": "Cesta búrky", "popis": "Rýchle kúzla a rýchlejšie nohy.", "uzly": [
+      { "id": "m_dych", "nazov": "Dlhý dych", "popis": "Mana sa obnovuje o 20 % rýchlejšie.", "cena": 1, "mods": { "manaRegen": 1.2 } },
+      { "id": "m_vietor", "nazov": "Vietor v plášti", "popis": "O 6 % rýchlejší pohyb a o 15 % kratšie čakanie na druhý útok.", "cena": 1, "mods": { "speed": 1.06 }, "patch": { "a2": { "cooldown": { "x": 0.85 } } } },
+      { "id": "m_prudy", "nazov": "Silné prúdy", "popis": "Tretí útok je o tretinu silnejší.", "cena": 2, "patch": { "a3": { "damage": { "x": 1.33 } } } },
+      { "id": "m_oko", "nazov": "Oko búrky", "popis": "Z každého silného zásahu občas preskočí blesk na ďalšieho nepriateľa.", "cena": 3, "majster": "oko" }
+    ] }
+  ],
+  "belle": [
+    { "id": "lovkyna", "nazov": "Cesta lovkyne", "popis": "Trpezlivosť a jedna dobrá strela.", "uzly": [
+      { "id": "b_oko", "nazov": "Bystré oko", "popis": "Základný útok doletí o štvrtinu ďalej a je o 10 % silnejší.", "cena": 1, "patch": { "a1": { "range": { "x": 1.25 }, "damage": { "x": 1.1 } } } },
+      { "id": "b_nohy", "nazov": "Ľahké nohy", "popis": "O 8 % rýchlejší pohyb.", "cena": 1, "mods": { "speed": 1.08 } },
+      { "id": "b_prach", "nazov": "Strelný prach", "popis": "Tretí útok je o 30 % silnejší.", "cena": 2, "patch": { "a3": { "damage": { "x": 1.3 }, "splash": { "x": 1.15 } } } },
+      { "id": "b_rana", "nazov": "Istá rana", "popis": "Každý štvrtý zásah základným útokom zraní trikrát toľko.", "cena": 3, "majster": "rana" }
+    ] },
+    { "id": "kralovna", "nazov": "Cesta kráľovnej", "popis": "Koruna je na to, aby pod ňou bolo miesto pre druhých.", "uzly": [
+      { "id": "b_vydrz", "nazov": "Kráľovská výdrž", "popis": "O 10 % viac zdravia.", "cena": 1, "mods": { "hp": 1.1 } },
+      { "id": "b_ziara", "nazov": "Žiara korunky", "popis": "Štít z korunky je o 40 % silnejší.", "cena": 1, "patch": { "defense": { "amount": { "x": 1.4 } } } },
+      { "id": "b_vedenie", "nazov": "Vedenie", "popis": "Spoločníci majú o 15 % viac zdravia aj sily.", "cena": 2, "mods": { "party": 1.15 } },
+      { "id": "b_koruna_v", "nazov": "Koruna pre všetkých", "popis": "Obrana dá štít celej družine a super útok ju vylieči o štvrtinu.", "cena": 3, "majster": "koruna" }
+    ] }
+  ]
+}

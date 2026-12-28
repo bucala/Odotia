@@ -27,8 +27,8 @@ export class Tajnosti {
   }
   ponuka(w) {
     const g = this.g, { kind, id } = w.d, C = this.tu, done = C && g.flags[C.flag];
-    if (kind === 'tabula') return { label: 'Prečítať nápis', go: () => { g.audio.play('low', null, 0.6); g.dialogue.play('napis', null, this.cfg.tabule[id]); } };
-    if (kind === 'znacka') return { label: 'Prezrieť značku', go: () => { g.audio.play('page', null, 0.6); g.hud.toast(C.slova[w.d.n], C.znacka); } };
+    if (kind === 'tabula') return { label: 'Prečítať nápis', go: () => { g.audio.play('low', null, 0.6); g.raise(`cit_${id}`); g.dialogue.play('napis', null, this.cfg.tabule[id]); } };
+    if (kind === 'znacka') return { label: 'Prezrieť značku', go: () => { g.audio.play('page', null, 0.6); g.raise(`cit_${id}`); g.hud.toast(C.slova[w.d.n], C.znacka); } };
     if (done) return null;
     if (kind === 'kamen') return this.rad.includes(id) ? null : { label: `Dotknúť sa kameňa: ${C.mena[id]}`, go: () => this.dotyk(w) };
     if (kind === 'socha') return { label: `Otočiť sochu: ${C.mena[id]} (hľadí ${C.svet[w.dir]})`, go: () => this.otoc(w) };

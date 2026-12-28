@@ -13,7 +13,7 @@ const setT = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 export class Hud {
   constructor(game) {
     this.g = game; this.floats = []; this.bars = new Map(); this.barks = []; this.mini = $('mini').getContext('2d'); this.toasts = [];
-    $('b-pause').innerHTML = `${game.pad.key('pause')}${ICONS.pause}`; $('b-horse').innerHTML = `${game.pad.key('horse')}${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('t-dodge').innerHTML = ICONS.dodge; { const I = game.input, drz = (id, k, f) => { const b = $(id); b.onpointerdown = (e) => { e.preventDefault(); I[k] = true; f(); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { I[k] = false; }; }; $('t-jump').innerHTML = ICONS.jump; drz('t-dodge', 'dole', () => game.dodge()); drz('t-jump', 'hore', () => game.hrac.skoc()); }
+    $('b-pause').innerHTML = `${game.pad.key('pause')}${ICONS.pause}`; $('b-horse').innerHTML = `${game.pad.key('horse')}${ICONS.shoe}`; press($('b-horse'), () => game.horse.toggle()); $('b-note').innerHTML = `${game.pad.key('note')}${ICONS.note}`; press($('b-note'), () => this.later(() => game.ext.dennik())); $('t-dodge').innerHTML = ICONS.dodge; { const I = game.input, drz = (id, k, f) => { const b = $(id); b.onpointerdown = (e) => { e.preventDefault(); I[k] = true; f(); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { I[k] = false; }; }; $('t-jump').innerHTML = ICONS.jump; drz('t-dodge', 'dole', () => game.dodge()); drz('t-jump', 'hore', () => game.hrac.skoc()); }
     press($('prompt'), () => game.interact()); press($('b-up'), () => this.later(() => game.openUpgrades())); press($('b-bag'), () => this.later(() => game.openBag())); press($('b-pause'), () => this.later(() => game.pause()));
     press($('sub'), (e) => { if (game.dialogue.active && !e.target.closest('button') && performance.now() - this.lineAt > 180) game.advanceDialogue(); });
     game.input.on('stick', (s) => { const el = $('stick'); el.hidden = !s.on; if (s.on) { el.style.left = `${s.ox}px`; el.style.top = `${s.oy}px`; el.firstElementChild.style.transform = `translate(${s.x * 40}px,${s.y * 40}px)`; } });
@@ -25,8 +25,8 @@ export class Hud {
 
   setParty(hero, mates) {
     $('h-face').src = this.g.portrait(hero.id); setT($('h-name'), hero.name); this.hero = hero; this.buildActions();
-    $('team').innerHTML = mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
-    this.mates = mates.map((m, i) => { const e = $('team').children[i]; return { m, e, bar: e.querySelector('i'), t: e.querySelector('span') }; });
+    $('team').innerHTML = '<div id="druz"></div>' + mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
+    this.mates = mates.map((m, i) => { const e = $('team').children[i + 1]; return { m, e, bar: e.querySelector('i'), t: e.querySelector('span') }; });
   }
   buildActions() {
     const h = this.hero, form = h.form; this.formShown = form;

@@ -1,0 +1,60 @@
+import { DIELNA, korist, naPase, uvar, vylepsi } from './Dielna.js';
+import { ROZKAZY, dalsiRozkaz } from '../combat/rozkazy.js';
+import { nasob, preco, uprav, vratit, cestyPre } from '../combat/cesty.js';
+import spolu from '../data/spolu.json' with { type: 'json' };
+import { dennikScreen } from '../ui/Dennik.js';
+import { ICONS } from '../ui/icons.js';
+import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
+
+/** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
+export class Rozsirenia {
+  constructor(game) { this.g = game; this.diely = []; }
+  pridaj(...d) { this.diely.push(...d); }
+  /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
+  bind(b) {
+    const g = this.g; b.on('spolu', ({ id }) => { const L = (g.life.spolu ??= {}); if (!Object.keys(L).length) for (const l of spolu.prvy) g.tell('bark', l); L[id] = (L[id] ?? 0) + 1; g.hud.toast('Spoločný útok', Object.values(spolu.dvojice).find((d) => d.id === id).nazov); g.pad.buzz(220, 0.8); });
+    b.on('enemy:killed', ({ char }) => { if (!char.master) this.najdi(korist(char.def, char.id), char.pos); }); for (const d of this.diely) d.bind?.(b);
+  }
+  clear() { for (const d of this.diely) d.clear?.(); }
+  enter(id) { const g = this.g, r = g.life.rozkaz; g.combat.rozkaz = Object.hasOwn(ROZKAZY, r ?? '') ? r : 'volne'; this.majster(); for (const d of this.diely) d.enter?.(id); this.panel(); }
+  near(t) { for (const d of this.diely) d.near?.(t); }
+  tick(dt) { for (const d of this.diely) d.tick?.(dt); }
+  view(dt) { for (const d of this.diely) d.view?.(dt); }
+  target() { for (const d of this.diely) { const t = d.target?.(); if (t) return t; } return null; }
+  /** Čo stojí v denníku, keď už hlavná úloha nie je. */
+  epilog() { return ['Po príbehu', 'Hlavný príbeh sa skončil. Kraj však ešte má čo povedať.', '']; }
+  /** Po obyčajnom rozhovore: kto má dielňu, ten ju otvorí. */
+  poReci(n) { const g = this.g; if (DIELNA.varenie.includes(n.id)) { this.kotlik = n.id; this.otvor((d) => kotlikScreen(g, d)); return true; } for (const d of this.diely) if (d.poReci?.(n)) return true; return false; }
+  otvor(f) { const g = this.g; if (g.state !== 'play' || g.dialogue.active) return; g.halt(); f(() => g.resume()); }
+  dennik(k) { this.otvor((d) => dennikScreen(this.g, d, k)); }
+
+  // ---- rozkazy --------------------------------------------------------------
+  rozkaz(r, ticho) { const g = this.g; r ??= dalsiRozkaz(g.combat.rozkaz); g.combat.rozkaz = g.life.rozkaz = r; g.audio.play('ui'); this.panel(); if (!ticho) g.hud.toast(ROZKAZY[r].popis, `Rozkaz: ${ROZKAZY[r].nazov}`); }
+  /** Dve tlačidlá nad družinou: rozkaz a elixír na páse. */
+  panel() {
+    const g = this.g, e = document.getElementById('druz'); if (!e || !g.bag) return; const p = naPase(g.bag), k = `${g.combat.rozkaz}|${p}|${p && g.bag.elix[p]}`; if (this.kluc === k && e.childElementCount) return; this.kluc = k;
+    e.innerHTML = `<button data-d="r" title="Rozkaz družine">${g.pad.key('order')}<span>${ROZKAZY[g.combat.rozkaz].nazov}</span></button>${p ? `<button data-d="e" title="${DIELNA.elixiry[p].nazov}: ${DIELNA.elixiry[p].popis}" aria-label="Vypiť: ${DIELNA.elixiry[p].nazov}">${g.pad.key('potion')}${flasa(DIELNA.elixiry[p].farba)}<b>${g.bag.elix[p]}</b></button>` : ''}<button data-d="n" class="mob" aria-label="Denník">${ICONS.note}</button>`;
+    for (const b of e.children) b.onpointerdown = (ev) => { ev.preventDefault(); if (b.dataset.d === 'r') this.rozkaz(); else if (b.dataset.d === 'e') this.vypi(); else g.hud.later(() => this.dennik()); };
+  }
+
+  // ---- dielňa a elixíry -----------------------------------------------------
+  najdi(m, at) { const g = this.g; let i = 0; for (const [k, n] of Object.entries(m)) { if (!n) continue; g.bag.mat[k] = (g.bag.mat[k] ?? 0) + n; const s = DIELNA.suroviny[k]; if (at) g.fx.text({ pos: at, height: 1.1 + i++ * 0.35 }, `+${n} ${s.nazov}`, 'coin'); } }
+  kuj(id) { const g = this.g; if (!vylepsi(g.bag, id)) return false; g.applyMods(); g.audio.play('forge'); g.save(); const l = DIELNA.slova.hotovo; g.audio.say(l.who, l.text); return true; }
+  uvar(e) { const g = this.g; if (!uvar(g.bag, e)) return false; g.audio.play('napoj'); g.save(); const l = DIELNA.slova.uvarene; g.audio.say(l.who, l.text); this.panel(); return true; }
+  vypi() {
+    const g = this.g, H = g.hero, id = naPase(g.bag); if (g.state !== 'play' || g.dialogue.active || !H.active) return; if (!id) { g.hud.toast('Varí ich bylinkárka Agáta v meste', 'Nemáš žiadny elixír'); return; }
+    const E = DIELNA.elixiry[id]; if (E.liec && H.hp >= H.maxHp) { g.hud.toast('Zdravie máš plné', E.nazov); return; } if (E.buff && H.buffs.some((b) => b.id === `elixir_${id}` && b.t > 5)) { g.hud.toast('Ešte účinkuje', E.nazov); return; }
+    g.bag.elix[id]--; if (E.liec) { H.heal(H.maxHp * E.liec); g.fx.healing(H.pos.clone(), E.farba); } else H.addBuff(`elixir_${id}`, E.buff, E.trvanie, E.farba); g.fx.burst(H.pos.clone().setY(H.pos.y + 1.2), E.farba, 20, { up: 3 }); g.audio.play('napoj'); this.panel(); g.save();
+  }
+  vyber(id) { this.g.bag.pas = id; this.g.audio.play('ui'); this.panel(); }
+  riadok() { return elixRow(this.g.bag); }
+
+  // ---- cesty hrdinov --------------------------------------------------------
+  get ma() { return this.g.prog.cesta; }
+  nasob(stat) { const h = this.g.hero; return h ? nasob(h.id, this.ma, stat) : 1; }
+  schopnosti(h, a) { return uprav(h.id, this.ma, a); }
+  majster() { const g = this.g, u = g.hero && cestyPre(g.hero.id).flatMap((c) => c.uzly).find((x) => x.majster && this.ma?.[x.id]); g.combat.majster.id = u?.majster ?? null; }
+  nauc(id) { const g = this.g, H = g.hero.id; if (preco(H, this.ma, g.prog.points, id)) return false; const u = cestyPre(H).flatMap((c) => c.uzly).find((x) => x.id === id); g.prog.points -= u.cena; (g.prog.cesta ??= {})[id] = true; this.obnov(); g.audio.play(u.majster ? 'levelup' : 'forge'); return true; }
+  zabudni() { const g = this.g; if (g.fighting) return; g.prog.points += vratit(g.hero.id, this.ma); g.prog.cesta = {}; this.obnov(); g.audio.play('page'); }
+  obnov() { const g = this.g; if (!g.hero.form) { g.dress2(g.hero); g.hud.buildActions(); } g.applyMods(); this.majster(); g.save(); }
+}

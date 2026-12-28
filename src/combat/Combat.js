@@ -4,6 +4,8 @@ import { think } from './ai.js';
 import { strela } from './abilities.js';
 import { minie, spodok, stupaj, vrch } from './vyska.js';
 import { kuli, rana, vyskaZony } from './zasah.js';
+import { Spolu } from './spolu.js';
+import { Majster } from './cesty.js';
 
 const tmp = new Vector3();
 
@@ -12,17 +14,18 @@ export class Combat {
   constructor({ bus, fx, map, random = Math.random }) {
     this.bus = bus; this.fx = fx; this.map = map; this.random = random;
     this.chars = []; this.objects = []; this.hero = null; this.time = 0;
-    this.enemyDamage = 1;
+    this.enemyDamage = 1; this.rozkaz = 'volne'; this.spolu = new Spolu(this); this.majster = new Majster(this);
+    bus.on?.('ability:used', ({ char, slot, ability }) => this.majster.pouzil(char, slot, ability)); bus.on?.('enemy:killed', ({ source }) => this.majster.zabil(source));
   }
 
-  clear() { for (const o of this.objects) o.view?.remove(); this.objects = []; this.chars = this.chars.filter((c) => c.team === 'hero'); }
+  clear() { for (const o of this.objects) { o.view?.remove(); o.zrus?.(); } this.objects = []; this.majster.horia.clear(); this.chars = this.chars.filter((c) => c.team === 'hero'); }
   add(c) { this.chars.push(c); this.map.ground(c.pos); return c; }
   /** Kto je hore na veži, na toho zdola nikto nedosiahne a ani on nebojuje. */
   foes(c) { return c.up ? [] : this.chars.filter((o) => o.team !== c.team && o.active && !o.immortal && !o.up); }
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
-  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty, y } = {}) {
-    if (!dst.active) return 0; const R = y === undefined ? null : rana(src, dst, y, from ?? src.pos); if (R) base *= R.k;
+  hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty, y, a } = {}) {
+    if (!dst.active) return 0; base *= this.majster.pred(src, a); const R = y === undefined ? null : rana(src, dst, y, from ?? src.pos); if (R) base *= R.k;
     let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
     const crit = src.team === 'hero' && this.random() < 0.1;
     if (crit) dmg *= 1.6;
@@ -37,7 +40,7 @@ export class Combat {
     if (src === this.hero || dst === this.hero) this.fx.text(dst, `${R?.text ? `${R.text} ` : ''}${Math.round(dealt)}`, dst === this.hero ? 'hurt' : crit || R?.zona === 'hlava' ? 'crit' : 'dmg');
     if (dst === this.hero) { this.fx.shake(Math.min(0.35, dealt / 70)); this.fx.sound('hurt', dst.pos); }
     const ai = dst.ai; if (dst.team === 'enemy') { ai.threat ??= new Map(); ai.threat.set(src, (ai.threat.get(src) ?? 0) + dealt * (src.def.ai?.taunt ?? 1)); ai.awake = true; }
-    return dealt;
+    this.spolu.zasah(src, dst, a); this.majster.zasah(src, dst, a); return dealt;
   }
 
   /** Výbuch alebo úder o zem zasiahne aj do výšky, ale kto letí dosť vysoko, tomu neublíži. */
@@ -54,8 +57,8 @@ export class Combat {
     const view = this.fx.projectile(a.look, a.size ?? 1, a.color);
     let left = a.range; const src = pos.clone();
     const boom = (o, p, target) => {
-      if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom', p); }
-      else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color, y: p.y, from: src });
+      if (a.splash) { this.area(c, p, a.splash, a.damage, { knock: a.knock ?? 3, color: a.color, a }); this.fx.explosion(p, a.splash, a.color); this.fx.sound('boom', p); }
+      else if (target) this.hit(c, target, a.damage, { knock: a.knock ?? 1, stun: a.stun, color: a.color, a, y: p.y, from: src });
       o.done = true;
     };
     this.spawnObject({
@@ -91,7 +94,7 @@ export class Combat {
       view, end: () => { c.swordOut = false; }, tick: (dt, o) => {
         if (!back) { pos.addScaledVector(dir, a.speed * dt); gone += a.speed * dt; if (gone > a.range || pos.y < this.map.heightAt(pos.x, pos.z) + 0.1 || this.map.solidAt(pos, c.team)) { back = true; hits.clear(); } }
         else { tmp.copy(c.pos).setY(c.pos.y + 1.2).sub(pos); const d = tmp.length(); if (d < a.speed * dt + 0.6) { o.done = true; } pos.addScaledVector(tmp.normalize(), a.speed * 1.15 * dt); }
-        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius && minie(e, pos.y) < 0.5) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color, y: Math.min(vrch(e), Math.max(spodok(e), pos.y)) }); this.fx.sound('hit', pos); }
+        for (const e of this.foes(c)) if (!hits.has(e) && dist2(e.pos, pos) < e.radius + a.radius && minie(e, pos.y) < 0.5) { hits.add(e); this.hit(c, e, a.damage, { knock: 2, color: a.color, a, y: Math.min(vrch(e), Math.max(spodok(e), pos.y)) }); this.fx.sound('hit', pos); }
         view.set(pos, dir);
       },
     });
@@ -103,21 +106,21 @@ export class Combat {
       view, tick: (dt, o) => {
         t -= dt; k -= dt; pos.addScaledVector(dir, a.speed * dt * Math.min(1, t)); this.map.ground(pos); view.set(pos, dir);
         for (const e of this.foes(c)) { const d = dist2(e.pos, pos); if (d < a.radius * 1.7 && !e.def.boss) { tmp.copy(pos).sub(e.pos).setY(0).normalize(); e.knock.addScaledVector(tmp, 26 * dt / e.scale); } }
-        if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.4, color: a.color }); }
-        if (t <= 0) { this.area(c, pos, a.radius * 1.3, a.damage * 2, { knock: 13, color: a.color }); this.fx.smash(pos.clone(), a.radius * 1.3, a.color); o.done = true; }
+        if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.4, color: a.color, a }); }
+        if (t <= 0) { this.area(c, pos, a.radius * 1.3, a.damage * 2, { knock: 13, color: a.color, a }); this.fx.smash(pos.clone(), a.radius * 1.3, a.color); o.done = true; }
       },
     });
   }
 
   addRain(c, a, pos) {
     const view = this.fx.rain(pos, a.radius, a.color, a.duration); let t = a.duration, k = 0.25;
-    this.spawnObject({ view, tick: (dt, o) => { t -= dt; k -= dt; if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.15, color: a.color }); this.fx.sound('hit', pos); } if (t <= 0) o.done = true; } });
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; k -= dt; if (k <= 0) { k = a.tick; this.area(c, pos, a.radius, a.damage, { stun: 0.15, color: a.color, a }); this.fx.sound('hit', pos); } if (t <= 0) o.done = true; } });
   }
 
   addMeteor(c, a, pos, delay) {
     this.fx.telegraph(pos, a.radius, delay, a.color); let t = delay;
     const view = this.fx.projectile('fire', 1.8, a.color); const p = pos.clone(); const down = new Vector3(0, -1, 0);
-    this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom', pos); this.fx.shake(0.2, pos); o.done = true; } } });
+    this.spawnObject({ view, tick: (dt, o) => { t -= dt; p.y = pos.y + Math.max(0, t) * 26; view.set(p, down); if (t <= 0) { this.area(c, pos, a.radius, a.damage, { knock: 6, color: a.color, a }); this.fx.explosion(pos, a.radius, a.color); this.fx.sound('boom', pos); this.fx.shake(0.2, pos); o.done = true; } } });
   }
 
   /** Fľaša letí oblúkom, rozbije sa a mláka po nej spomaľuje. */
@@ -125,7 +128,7 @@ export class Combat {
     this.fx.telegraph(to, a.radius, a.fly, a.color); const view = this.fx.projectile('flasa', 1, a.color), p = from.clone(), last = from.clone(); let t = 0;
     this.spawnObject({ view, tick: (dt, o) => {
       t += dt; const u = Math.min(1, t / a.fly); last.copy(p); p.lerpVectors(from, to, u).setY(from.y + (to.y - from.y) * u + Math.sin(u * Math.PI) * 3.2); view.set(p, tmp.copy(p).sub(last).normalize()); if (u < 1) return; o.done = true;
-      this.area(c, to, a.radius, a.damage, { knock: 2, color: a.color }); this.fx.puddle(to, a.radius * 1.15, a.pool, a.color); this.fx.sound('flasa', to); let left = a.pool, k = 0; this.spawnObject({ tick: (d2, q) => { left -= d2; k -= d2; if (left <= 0) q.done = true; if (k > 0) return; k = 0.25; for (const e of this.foes(c)) if (dist2(e.pos, to) < a.radius * 1.1 && !e.immortal && !e.hover) e.addBuff('mlaka', { speed: 0.55 }, 0.45, a.color); } });
+      this.area(c, to, a.radius, a.damage, { knock: 2, color: a.color, a }); this.fx.puddle(to, a.radius * 1.15, a.pool, a.color); this.fx.sound('flasa', to); let left = a.pool, k = 0; this.spawnObject({ tick: (d2, q) => { left -= d2; k -= d2; if (left <= 0) q.done = true; if (k > 0) return; k = 0.25; for (const e of this.foes(c)) if (dist2(e.pos, to) < a.radius * 1.1 && !e.immortal && !e.hover) e.addBuff('mlaka', { speed: 0.55 }, 0.45, a.color); } });
     } });
   }
 
@@ -136,7 +139,7 @@ export class Combat {
       let t = a.delay + i * 0.14; this.fx.telegraph(p, a.radius, t, a.color);
       this.spawnObject({ tick: (dt, o) => {
         t -= dt; if (t > 0) return; o.done = true; this.fx[a.look === 'kvet' ? 'flower' : 'hand'](p, a.radius * 0.85, a.color, 1.7); this.fx.sound('smash', p); this.fx.shake(0.14, p);
-        for (const e of this.foes(c)) if (!caught.has(e) && dist2(p, e.pos) - e.radius < a.radius) { caught.add(e); this.hit(c, e, a.damage, { stun: a.stun, color: a.color, from: p }); }
+        for (const e of this.foes(c)) if (!caught.has(e) && dist2(p, e.pos) - e.radius < a.radius) { caught.add(e); this.hit(c, e, a.damage, { stun: a.stun, color: a.color, a, from: p }); }
       } });
     }
   }
@@ -161,7 +164,7 @@ export class Combat {
     let t = -wait; const hit = new Set(), D = a.radius / a.speed;
     this.spawnObject({ tick: (dt, o) => {
       const before = t; t += dt; if (t < 0) return; if (before <= 0) { this.fx.quake(pos, a.radius, D, a.color); this.fx.sound('quake', pos); this.fx.shake(0.6, pos); }
-      const R = t * a.speed; for (const e of this.foes(c)) if (!hit.has(e) && dist2(pos, e.pos) - e.radius < R) { hit.add(e); if (e.air && e.pos.y - this.map.heightAt(e.pos.x, e.pos.z) > 0.45) { this.fx.text(e, 'Preskok', 'info'); continue; } if (R - dist2(pos, e.pos) < 2.4) this.hit(c, e, a.damage, { knock: a.knock, stun: a.stun, color: a.color, from: pos }); }
+      const R = t * a.speed; for (const e of this.foes(c)) if (!hit.has(e) && dist2(pos, e.pos) - e.radius < R) { hit.add(e); if (e.air && e.pos.y - this.map.heightAt(e.pos.x, e.pos.z) > 0.45) { this.fx.text(e, 'Preskok', 'info'); continue; } if (R - dist2(pos, e.pos) < 2.4) this.hit(c, e, a.damage, { knock: a.knock, stun: a.stun, color: a.color, a, from: pos }); }
       if (t >= D) o.done = true;
     } });
   }
@@ -204,7 +207,7 @@ export class Combat {
       this.moveChar(c, dt);
     }
     for (const o of this.objects) o.tick(dt, o);
-    this.objects = this.objects.filter((o) => { if (o.done) { o.view?.remove(); o.end?.(); } return !o.done; });
+    this.majster.tick(dt); this.objects = this.objects.filter((o) => { if (o.done) { o.view?.remove(); o.end?.(); } return !o.done; });
     this.separate(dt);
     for (const c of this.chars) if (c.team === 'enemy' && c.dead) c.corpseT = (c.corpseT ?? 0) + dt;
     this.chars = this.chars.filter((c) => { if (c.corpseT > 4) { this.bus.emit('char:removed', { char: c }); return false; } return true; });

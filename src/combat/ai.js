@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { DEG, angDiff, dist2, yawTo } from '../core/math.js';
 import { rozkaz } from './taktika.js';
 import { minie } from './vyska.js';
+import { ROZKAZY, vyber } from './rozkazy.js';
 
 const SLOTS = {
   tank: { offset: [1.8, -1.6] }, support: { offset: [-2.6, -2.6] }, ranged: { offset: [2.8, -3.2] }, pet: { offset: [-1.1, -0.7] }, escort: { offset: [0, -2] },
@@ -45,13 +46,8 @@ function companion(c, dt, w) {
   if (c.holdT > 0) { c.holdT -= dt; c.move.set(0, 0, 0); return; }
   if (c.goal) { steer(c, c.goal, speedOf(c) * 0.8, w, 0.7); return; }
   if (far > 34) { c.pos.set(h.pos.x - Math.sin(h.yaw) * 2.5, 0, h.pos.z - Math.cos(h.yaw) * 2.5); w.map.resolve(c.pos, c.radius); w.fx.burst(c.pos, '#ffffff', 10, { up: 2 }); return; }
-  let target = null, best = Infinity;
-  if (far < 20 && cfg.role !== 'escort') for (const e of w.foes(c)) {
-    if (!e.ai.awake) continue;
-    const d = dist2(c.pos, e.pos), dh = dist2(h.pos, e.pos); if (dh > cfg.engageRange) continue;
-    const s = cfg.role === 'tank' ? dh : d + (e === w.focus ? -8 : 0);
-    if (s < best) { best = s; target = e; }
-  }
+  const R = ROZKAZY[cfg.role === 'pet' || cfg.role === 'escort' ? 'volne' : w.rozkaz] ?? ROZKAZY.volne;
+  const target = far < R.far && cfg.role !== 'escort' ? vyber(c, h, w, R) : null;
   if (cfg.role === 'pet') {
     const hurt = w.allies(c).some((a) => !a.immortal && a.active && a.hp < a.maxHp * 0.5 && dist2(a.pos, c.pos) < 13);
     if (hurt && c.use('a2', {}, w)) return;
@@ -62,7 +58,7 @@ function companion(c, dt, w) {
     if (c.ai.think <= 0) {
       c.ai.think = 0.22 + w.random() * 0.3;
       const crowd = w.foes(c).filter((e) => dist2(e.pos, target.pos) < 6).length;
-      const low = c.hp < c.maxHp * 0.45, close = d < 3;
+      const low = c.hp < c.maxHp * R.low, close = d < 3;
       const order = [];
       if (c.def.abilities.defense && low) order.push('defense');
       if (c.def.abilities.super && (crowd >= 3 || target.def.boss) && c.def.abilities.super.type !== 'transform') order.push('super');
@@ -76,14 +72,15 @@ function companion(c, dt, w) {
         if (d < reach && c.use(s, aim, w)) return;
       }
     }
-    if (d > cfg.keepDistance + 1) { steer(c, target.pos, speedOf(c), w); return; }
+    if (R.pri && far > R.pri) { steer(c, h.pos, speedOf(c), w, 2); return; }
+    if (d > cfg.keepDistance + 1 && !(R.pri && far > R.pri - 1)) { steer(c, target.pos, speedOf(c), w); return; }
     if (d < cfg.keepDistance - 3 && cfg.keepDistance > 4) {
       const away = new Vector3().copy(c.pos).sub(target.pos).setY(0).normalize().multiplyScalar(4).add(c.pos);
       steer(c, away, speedOf(c) * 0.8, w); return;
     }
     c.move.set(0, 0, 0); c.ai.face = true; face(c, target); return;
   }
-  const w8 = c.ride ? 1.75 : 1, [ox, oz] = (c.slot ?? SLOTS[cfg.role].offset).map((q) => q * w8), s = Math.sin(h.yaw), k = Math.cos(h.yaw);
+  const w8 = c.ride ? 1.75 : R.pri ? 0.7 : 1, [ox, oz] = (c.slot ?? SLOTS[cfg.role].offset).map((q) => q * w8), s = Math.sin(h.yaw), k = Math.cos(h.yaw);
   const spot = { x: h.pos.x + ox * k + oz * s, z: h.pos.z - ox * s + oz * k };
   const d = dist2(c.pos, spot);
   if (d > 1.6 || c.ai.walking) {
