@@ -2925,11 +2925,64 @@
    {
     "who": "pirri",
     "text": "Toľko schodov! Ale ten výhľad. Odtiaľto vidno každú rybu na trhu."
-   },
+   }
+  ],
+  "uloha": "t_odveta",
+  "holuby": [
    {
     "who": "pirri",
     "text": "Tie holuby na okraji nie sú divé. Niekomu chýbajú."
    }
+  ],
+  "duni": [
+   {
+    "who": "pirri",
+    "text": "Počuješ to? Zvon má spievať. Tento iba duní."
+   }
+  ],
+  "kliatba": {
+   "gadin": [
+    {
+     "who": "gadin",
+     "text": "Ako keď udrieš do prázdneho suda. Buď je prasknutý, alebo ho niekto zaklial."
+    }
+   ],
+   "mussuh": [
+    {
+     "who": "mussuh",
+     "text": "Niečo mu zväzuje hlas. Kliatba? Alebo je iba starý a pokazený, ako moje kolená."
+    }
+   ],
+   "belle": [
+    {
+     "who": "belle",
+     "text": "Keď som bola malá, spieval nad celým mestom. Niekto ho musel zakliať."
+    }
+   ]
+  },
+  "dunenie": [
+   "Zvon iba duní",
+   "Je pokazený, alebo zakliaty?"
+  ],
+  "zviazane": [
+   {
+    "who": "pirri",
+    "text": "Pozri na srdce zvona. Je celé omotané povrazom!"
+   }
+  ],
+  "rozviazane": [
+   {
+    "who": "pirri",
+    "text": "Povraz a kus starej kože. Toto mala byť tá kliatba? Teraz potiahni lano."
+   }
+  ],
+  "volny": [
+   "Srdce zvona je voľné",
+   "Potiahni lano a rozkývaj ho"
+  ],
+  "uleteli": [
+   "Holuby sa rozleteli",
+   "Sadli si na kostolnú vežu"
   ],
   "tahaj": [
    {

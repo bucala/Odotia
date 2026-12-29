@@ -70,7 +70,7 @@ export class Audio {
   /** Za koľko sekúnd sa zvuk naozaj ozve z reproduktora (na telefóne to býva citeľné). */
   get oneskorenie() { const c = this.ctx; return c ? Math.min(0.18, (c.baseLatency || 0) + (c.outputLatency || 0)) : 0; }
   /** Prehrá efekt. `pos` je miesto vo svete: podľa neho sa určí hlasitosť aj strana. `kind` je skupina z nastavení. Zvon, na ktorý niekto zazvoní, nepatrí k tichému okoliu, inak by ho nebolo počuť. */
-  play(name, pos = null, v = 1, pan = 0, rate = 1, kind = name === 'bell' ? 'other' : groupOf(name)) {
+  play(name, pos = null, v = 1, pan = 0, rate = 1, kind = name === 'bell' || name === 'tupyzvon' ? 'other' : groupOf(name)) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.bank[name]?.length || !(this.levels[kind] > 0)) return; const t = c.currentTime; if (t - (this.last[name] ?? -1) < 0.045) return;
     if (pos && this.ear) { const dx = pos.x - this.ear.x, dz = pos.z - this.ear.z, d = Math.hypot(dx, dz); if (d > HEAR) return; v *= 1 / (1 + (d / 5.5) ** 2); if (d > 1.2) pan = (-(dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw)) / d) * 0.75; }
     if (v < 0.02 || this.live > 26 || (this.live > 16 && v < 0.25)) return; this.last[name] = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.pick(name); s.playbackRate.value = rate * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(this.group[kind]); } else g.connect(this.group[kind]); this.live++; s.onended = () => { this.live--; }; s.start(0, s.buffer.at ?? 0);
