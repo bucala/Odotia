@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "test:hra": "node tests/prehliadac/hra.mjs",
-    "mapa": "node tools/mapa/plany.mjs"
+    "mapa": "node tools/mapa/plany.mjs && node tools/mapa/foto.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",

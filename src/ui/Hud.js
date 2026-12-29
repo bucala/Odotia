@@ -3,8 +3,8 @@ import { SLOTS } from '../data/index.js';
 import { clamp } from '../core/math.js';
 import { typ } from '../quests/Ukazovatele.js';
 import { FARBA, erb, znakSvg } from './Znaky.js';
-import { kresby } from './mapa/VelkaMapa.js';
-import { dolezite, kresliKraj, podklad, zoStatik } from './mapa/kraj.js';
+import { okolie } from './mapa/kralovstvo.js';
+import { miera, snimka, uprac } from './mapa/snimky.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -91,14 +91,11 @@ export class Hud {
   endDialogue() { $('sub').hidden = true; this.barkT = 0; this.nextBark(); }
 
   // ---- minimapa -------------------------------------------------------------
-  /** Podklad pod hrdinom maľuje ten istý maliar ako veľkú mapu. Kým sa nenačítajú kresby, je bez stromov a domov. */
-  bakeMap(map, size, zone) {
-    const g = this.g, def = g.data.zones[zone], S = Math.min((g.input.touch ? 1400 : 1900) / size, 5), N = Math.round(size * S), stat = dolezite(def, zoStatik(map.statics)), kresli = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = N; x.translate(N / 2, N / 2); x.scale(S, S); kresliKraj(x, zone, def, stat, { polka: size / 2 }); if (this.base) this.base.width = 0; this.base = c; this.bS = S; this.bN = N; };
-    const t = (this.bake = {}); this.okolie = podklad(zone); if (this.kresby) kresli(); else { kresli(); kresby.then(() => { this.kresby = true; if (this.bake === t) kresli(); }); }
-  }
+  /** Pod hrdinom je ten istý záber hry zhora ako na veľkej mape. Kým sa stiahne, minimapa má farbu kraja. */
+  bakeMap(zone) { this.okolie = okolie(zone); this.base = null; const t = (this.bake = {}); uprac(zone); snimka(zone).then((i) => { if (this.bake === t && i) { this.base = i; this.miera = miera(zone); } }); }
   drawMini() {
-    const x = this.mini, W = 336, h = this.hero, g = this.g, R = 46, k = W / 2 / R; if (!this.base) return; x.save(); x.clearRect(0, 0, W, W); x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.clip(); x.fillStyle = this.okolie; x.fillRect(0, 0, W, W); x.imageSmoothingQuality = 'high';
-    const s = (2 * R) * this.bS; x.drawImage(this.base, this.bN / 2 + h.pos.x * this.bS - s / 2, this.bN / 2 + h.pos.z * this.bS - s / 2, s, s, 0, 0, W, W);
+    const x = this.mini, W = 336, h = this.hero, g = this.g, R = 46, k = W / 2 / R; if (!this.bake) return; x.save(); x.clearRect(0, 0, W, W); x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.clip(); x.fillStyle = this.okolie; x.fillRect(0, 0, W, W); x.imageSmoothingQuality = 'high';
+    if (this.base) { const [a, b, w, v] = this.miera; x.drawImage(this.base, (a - w / 2 - h.pos.x + R) * k, (b - v / 2 - h.pos.z + R) * k, w * k, v * k); }
     const dot = (p, col, r, edge) => { let dx = (p.x - h.pos.x) * k, dy = (p.z - h.pos.z) * k; const l = Math.hypot(dx, dy); if (l > W / 2 - 14) { if (!edge) return; dx *= (W / 2 - 14) / l; dy *= (W / 2 - 14) / l; } x.fillStyle = col; x.strokeStyle = '#2c190b'; x.lineWidth = 3; x.beginPath(); if (edge) { x.moveTo(W / 2 + dx, W / 2 + dy - r); x.lineTo(W / 2 + dx + r, W / 2 + dy); x.lineTo(W / 2 + dx, W / 2 + dy + r); x.lineTo(W / 2 + dx - r, W / 2 + dy); x.closePath(); } else x.arc(W / 2 + dx, W / 2 + dy, r, 0, 7); x.stroke(); x.fill(); };
     for (const n of g.npcs) dot(n.pos, '#f6efd8', 5); for (const c of g.combat.chars) if (c.active) { if (c.team === 'enemy') dot(c.pos, '#ff5648', c.def.boss ? 11 : 6.5); else if (c !== h) dot(c.pos, '#7fd0ff', 6); } for (const o of g.treasure.chests) if (!g.bag.opened(o.chest.c) && Math.hypot(o.chest.x - h.pos.x, o.chest.z - h.pos.z) < 26) dot(o.chest, '#ffce54', 7); for (const T of g.traders.here) dot(T, T.id === 'xavier' ? '#3ad0a0' : '#ff7ab0', 9); if (g.zone.id === 'les' && g.quests.side.s_bosorka?.state === 'active') { const [x0, z0] = g.zone.def.witch.house; dot({ x: x0, z: z0 }, '#c46aff', 11, true); } for (const m of g.thief.marks) dot(m, '#ff6a88', 8); const Z = g.ext.znacky, znak = (p, r, druh, n, edge) => { let dx = (p.x - h.pos.x) * k, dy = (p.z - h.pos.z) * k; const l = Math.hypot(dx, dy), m = W / 2 - r - 5; if (l > m) { if (!edge) return; dx *= m / l; dy *= m / l; } erb(x, W / 2 + dx, W / 2 + dy, r, druh, n); }; for (let i = Z.n - 1; i >= 0; i--) { const q = Z.L[i]; if (q.znak !== 'kill' && !q.o.used) znak(q.p, 13, q.druh, q.znak); } if (g.target) znak(g.target, 18, g.ukaz.druh, g.ukaz.znak, true);
     x.translate(W / 2, W / 2); x.fillStyle = 'rgba(255,250,225,.34)'; x.save(); x.rotate(Math.PI - g.camYaw); x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 120, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5); x.fill(); x.restore(); x.rotate(Math.PI - h.yaw); x.fillStyle = '#fff'; x.strokeStyle = '#10121a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();

@@ -1,14 +1,11 @@
 /** Veľká mapa kráľovstva (kláves M, tlačidlo VIEW alebo ťuk na minimapu): ťahanie, približovanie, opar nad nepoznaným a všetky úlohy. */
-import krajUrl from '../../assets/ui/mapa-kraj.webp';
-import znakyUrl from '../../assets/ui/mapa-znaky.webp';
 import { reached } from '../../data/index.js';
 import { hlavne, miesta, rozrobene, typ } from '../../quests/Ukazovatele.js';
 import { SLOVO, znakSvg } from '../Znaky.js';
 import { esc } from '../Hud.js';
-import { INK, hotovo, nacitaj } from './kraj.js';
-import { JAMY, KRAJINA, LIST, POLOHA, hustota, kdeStuha, medailon, naList, nazvy, opar, podklad, ram, stuha, tajne } from './kralovstvo.js';
+import { miera, snimka, uprac } from './snimky.js';
+import { JAMY, KRAJINA, LIST, POLOHA, hustota, kdeStuha, medailon, naList, napis, nazvy, opar, podklad, ram, stuha, tajne, treba } from './kralovstvo.js';
 
-export const kresby = Promise.all([nacitaj(krajUrl, 'kraj'), nacitaj(znakyUrl, 'znaky')]);
 const [X0, Z0, W, H] = LIST, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let sklad = null, filter = 'hlavne';
 
 /** Úlohy, ktoré na mapu patria, aj s miestom na liste. Miesta budúcich úloh vidno, ich obsah nie. */
@@ -19,21 +16,22 @@ export function ulohy(g) {
   for (const q of U.ponuky()) if (g.life.mapa?.[q.zone] && !tajne.has(q.zone)) L.push({ id: q.id, q, druh: 'ponuka', stav: 'ponuka', znak: 'ponuka', nazov: q.title, zona: q.zone, body: U.zadavatel(q).map((b) => naList(q.zone, ...b)), text: `Porozprávaj sa: ${g.nameOf(q.giver)}`, rad: 3 });
   return L;
 }
-/** Podklad sa pamätá, kým sa nezmení počet videných miest alebo hrdina. */
-function listy(g, S) {
-  const M = g.life.mapa ?? {}, videne = (z) => !!M[z], k = `${S}|${g.hero.id}|${Object.keys(POLOHA).filter((z) => videne(z) && (medailon(z) || JAMY.includes(z)))}|${hotovo()}`; if (sklad?.k !== k) sklad = { k, dole: podklad(g.data.zones, S, videne), hore: ram(S, g.data.characters[g.hero.id] ? g.hero.id : 'gadin') };
+/** Podklad sa pamätá, kým sa nezmení počet videných miest. Zábery po zložení uvoľní, okrem toho, ktorý má minimapa. */
+async function listy(g, S) {
+  const M = g.life.mapa ?? {}, videne = (z) => !!M[z], k = `${S}|${Object.keys(POLOHA).filter((z) => videne(z) && (medailon(z) || JAMY.includes(z)))}`;
+  if (sklad?.k !== k) { const T = treba(videne), F = await Promise.all(T.map(snimka)), foto = Object.fromEntries(T.map((z, i) => [z, F[i]])); await document.fonts?.load('700 20px Cinzel').catch(() => {}); sklad = { k: F.every(Boolean) ? k : '', dole: podklad(g.data.zones, S, videne, foto, miera), hore: ram(Math.min(S, 3)) }; uprac(g.zone.id); }
   const o = opar(Math.min(S, 2), hustota(g.data.zones, M, g.life.mapy ?? [])); return [sklad.dole, o, popisy(g, S, videne), sklad.hore];
 }
 /** Názvy: kraje na stuhách, miesta iba tam, kde už hrdina bol alebo má kúpenú mapu. */
 function popisy(g, S, videne) {
   const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S); const x = c.getContext('2d'); x.scale(S, S); x.translate(-X0, -Z0); x.imageSmoothingQuality = 'high'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const zones = g.data.zones, T = [];
-  const text = (s, a, b, v = 3.6, col = INK) => { x.font = `700 ${v}px Cinzel, Georgia, serif`; const w = x.measureText(s).width / 2 + 1; for (const o of [0, 4.6, -4.6, 9, -9, 13.5]) { if (T.some((q) => Math.abs(q[0] - a) < q[2] + w && Math.abs(q[1] - b - o) < 4.4)) continue; T.push([a, b + o, w]); x.lineWidth = 1.3; x.strokeStyle = 'rgba(244,232,200,.92)'; x.strokeText(s, a, b + o); x.fillStyle = col; x.fillText(s, a, b + o); return; } };
+  const text = (s, a, b, v = 3.7, col) => { x.font = `700 ${v}px Cinzel, Georgia, serif`; const w = x.measureText(s).width / 2 + 1; for (const o of [0, 4.6, -4.6, 9, -9, 13.5]) { if (T.some((q) => Math.abs(q[0] - a) < q[2] + w && Math.abs(q[1] - b - o) < 4.4)) continue; T.push([a, b + o, w]); napis(x, s, a, b + o, v, col); return; } };
   for (const z of [...KRAJINA, ...JAMY]) if (videne(z)) { const mam = g.life.mapy?.includes(z); for (const [a, b, s] of nazvy(z, zones[z])) { if (mam || g.ext.prieskum.pozna(z, a, b)) { const [p, q] = naList(z, a, b); text(s, p, q); } }
-    if (!mam) continue; for (const who of ['xavier', 'dzafar']) { const s = g.life.traders?.[who], q = g.data.life.traders[who].spots[s?.i ?? 0]; if (s && q[0] === z) { const [a, b] = naList(z, q[1], q[2]); x.fillStyle = who === 'xavier' ? '#1f8a68' : '#b03a78'; x.strokeStyle = '#f3e4be'; x.lineWidth = 0.8; x.beginPath(); x.arc(a, b, 1.7, 0, 7); x.stroke(); x.fill(); text(who === 'xavier' ? 'Xavierov voz' : 'Džafarov voz', a, b + 4, 3, x.fillStyle); } }
-    for (const q of g.bag.in(z)) if (!q.locked && !g.bag.opened(q)) { const [a, b] = naList(z, ...q.pos); x.fillStyle = '#d8961e'; x.strokeStyle = '#4a2a0c'; x.lineWidth = 0.6; x.fillRect(a - 1.5, b - 1.1, 3, 2.2); x.strokeRect(a - 1.5, b - 1.1, 3, 2.2); } }
+    if (!mam) continue; for (const who of ['xavier', 'dzafar']) { const s = g.life.traders?.[who], q = g.data.life.traders[who].spots[s?.i ?? 0]; if (s && q[0] === z) { const [a, b] = naList(z, q[1], q[2]); x.fillStyle = who === 'xavier' ? '#5fe0b4' : '#ff9ccb'; x.strokeStyle = '#10131d'; x.lineWidth = 0.8; x.beginPath(); x.arc(a, b, 1.7, 0, 7); x.stroke(); x.fill(); text(who === 'xavier' ? 'Xavierov voz' : 'Džafarov voz', a, b + 4, 3, x.fillStyle); } }
+    for (const q of g.bag.in(z)) if (!q.locked && !g.bag.opened(q)) { const [a, b] = naList(z, ...q.pos); x.fillStyle = '#ffc84a'; x.strokeStyle = '#1a1208'; x.lineWidth = 0.6; x.fillRect(a - 1.5, b - 1.1, 3, 2.2); x.strokeRect(a - 1.5, b - 1.1, 3, 2.2); } }
   // prechody, ktoré sú už otvorené
-  for (const z of [...KRAJINA, ...JAMY]) if (videne(z)) for (const p of zones[z].portals) { if (p.guard || !g.isOpen(p) || !reached(g.quests.step, p.after) || tajne.has(p.to)) continue; const [a, b] = naList(z, ...p.pos); x.fillStyle = '#3a6ab0'; x.strokeStyle = '#f3e4be'; x.lineWidth = 0.9; x.beginPath(); x.arc(a, b, 1.6, 0, 7); x.stroke(); x.fill(); }
-  for (const z in POLOHA) if (KRAJINA.includes(z) || videne(z)) stuha(x, zones[z].name, ...kdeStuha(z), medailon(z) ? 50 : 64);
+  for (const z of [...KRAJINA, ...JAMY]) if (videne(z)) for (const p of zones[z].portals) { if (p.guard || !g.isOpen(p) || !reached(g.quests.step, p.after) || tajne.has(p.to)) continue; const [a, b] = naList(z, ...p.pos); x.fillStyle = '#5ab4ff'; x.strokeStyle = '#f0e2ba'; x.lineWidth = 0.9; x.beginPath(); x.arc(a, b, 1.6, 0, 7); x.stroke(); x.fill(); }
+  for (const z in POLOHA) if (KRAJINA.includes(z) || videne(z)) stuha(x, zones[z].name, ...kdeStuha(z), medailon(z) ? 38 : 64);
   return c;
 }
 
@@ -78,5 +76,5 @@ export function mapaScreen(g, done, zona) {
   const h = g.homes.now?.outside ?? g.hero.pos, ja = naList(g.zone.id, h.x, h.z), teraz = vsetky.find((u) => u.druh === 'hlavna' && u.stav === 'teraz'), blizko = () => (innerWidth < 700 ? 0.75 : 0.9);
   R.querySelectorAll('[data-z]').forEach((e) => { e.onclick = () => { g.audio.play('ui'); const a = e.dataset.z; if (a === 'plus') zoom(1.45); else if (a === 'minus') zoom(1 / 1.45); else if (a === 'ja') na(...ja, blizko()); else if (teraz) zvol(teraz, true); }; }); R.querySelectorAll('[data-f]').forEach((e) => { e.onclick = () => { filter = e.dataset.f; g.audio.play('ui'); obsah(); zoskup(true); }; }); R.querySelector('[data-a=ok]').onclick = done; if (!teraz) R.querySelector('[data-z=ciel]').hidden = true;
   if (filter === 'legenda' || zona) filter = 'hlavne'; obsah(); na(...(zona && zona !== g.zone.id && POLOHA[zona] ? POLOHA[zona] : ja), blizko()); zoskup(true);
-  kresby.then(() => new Promise((r) => { setTimeout(r, 30); })).then(() => { if (!list.isConnected) return; for (const c of listy(g, S)) list.append(c); list.insertAdjacentHTML('beforeend', `<div class="vm-ja" style="${bod(...ja)}"><i style="transform:rotate(${(Math.PI - g.hero.yaw).toFixed(2)}rad)"></i><span>${esc(g.hero.name)}</span></div>`); R.querySelector('.nacitaj')?.remove(); zoskup(true); }); g.audio.play('page');
+  new Promise((r) => { setTimeout(r, 30); }).then(() => listy(g, S)).then((L) => { if (!list.isConnected) return; for (const c of L) list.append(c); list.insertAdjacentHTML('beforeend', `<div class="vm-ja" style="${bod(...ja)}"><i style="transform:rotate(${(Math.PI - g.hero.yaw).toFixed(2)}rad)"></i><span>${esc(g.hero.name)}</span></div>`); R.querySelector('.nacitaj')?.remove(); zoskup(true); }); g.audio.play('page');
 }
