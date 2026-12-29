@@ -31,7 +31,7 @@ export class Hrac {
 
   control(dt) {
     const g = this.g, h = g.hero, i = g.input, w = g.combat, K = i.keys; h.dodgeCd = Math.max(0, (h.dodgeCd ?? 0) - dt); if (!h.active || g.horse.rodeo) { h.move.set(0, 0, 0); return; }
-    h.hore = i.hore || JUMP.some((k) => K.has(k)); h.dole = h.fly && (i.dole || K.has('Space'));
+    h.hore = i.hore || JUMP.some((k) => K.has(k)); h.dole = h.fly && (i.dole || K.has('Space')); if (h.hore && h.air && !h.fly && h.wings && h.vup < 0 && h.mana >= VYSKA.start) this.skoc(); // podržaný skok prejde do letu
     const d = g.moveDir(), fight = w.chars.some((c) => c.team === 'enemy' && c.active && c.ai.awake && dist2(c.pos, h.pos) < 22); g.fighting = fight; let v = h.def.stats.speed * h.stat('speed') * h.mods.speed * (h.fly ? 1.3 : 1); const plne = Math.hypot(i.stick.x, i.stick.y) > 0.95, sp = K.has('ShiftLeft') || K.has('ShiftRight') || i.run; let sprint = false;
     if (sp || (!fight && plne)) { if (!fight) v *= 1.45; else if (h.mana > 1) { v *= 1.3; h.mana -= 14 * dt; h.restT = Math.max(h.restT, 0.4); sprint = true; } }
     h.move.copy(d).multiplyScalar(v); if (g.horse.on) g.horse.steer(dt, d, sp || plne); else g.veza.schody(d, v, dt); this.mierime(); const mys = !i.touch && !g.pad.on;

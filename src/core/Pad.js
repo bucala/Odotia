@@ -3,7 +3,7 @@ export const BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MEN
 /** [akcia, názov, kláves na klávesnici, predvolené tlačidlo]. */
 export const ACTIONS = [
   ['a1', 'Základný útok', '1', 'RT'], ['a2', 'Druhý útok', '2', 'X'], ['a3', 'Tretí útok', '3', 'Y'], ['bonus', 'Bonusová abilita', 'Q', 'RB'], ['defense', 'Obrana', 'F', 'LT'], ['super', 'Super útok', 'R', 'LB'],
-  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok, v lete klesanie', 'Medzerník', 'B'], ['jump', 'Skok, v lete stúpanie', 'Ctrl / C', 'DOWN'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Mapa kraja', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
+  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok, v lete rýchle klesanie', 'Medzerník', 'B'], ['jump', 'Skok, držaním let', 'Ctrl / C', 'DOWN'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Mapa kraja', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
 ];
 /** Akcie bez vlastného tlačidla: podržaním tlačidla inej akcie. */
 export const HOLD = { bag: 'KeyT', map: 'KeyJ', up: 'KeyG' }, HOLD_OF = { order: 'bag', note: 'map', potion: 'up' }, HOLD_T = 0.38;
@@ -62,7 +62,7 @@ export class Pad {
     const M = this.cfg.map, h = (a) => hit[M[a]];
     i.pad.x = L.x; i.pad.y = L.y; if (h('run')) this.sprint = !this.sprint; if (Math.hypot(L.x, L.y) < 0.3) this.sprint = false; i.run = this.sprint;
     if (i.enabled) { const q = (v) => Math.sign(v) * Math.abs(v) ** 1.6, s = 1150 * this.cfg.speed * dt; i.look.x += q(R.x) * s; i.look.y += q(R.y) * s * 0.62; if (h('zoom')) { this.far = ((this.far ?? 0) + 1) % 3; i.zoom += [-6, 3, 3][this.far]; } }
-    for (const a of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) { if (h(a)) i.press(a); if (up[M[a]]) i.release(a); } const volno = !g.near && M.use === 'A'; /* tlačidlo rozhovoru skáče, keď nie je s kým */ this.podrz(dt, down, i); for (const a in CODES) if (h(a) && !HOLD[a]) i.emit('key', a === 'use' && volno ? 'KeyC' : CODES[a]); i.hore = down[BUTTONS.indexOf(M.jump)] || (volno && down[0]); i.dole = down[BUTTONS.indexOf(M.dodge)];
+    for (const a of ['a1', 'a2', 'a3', 'bonus', 'defense', 'super']) { if (h(a)) i.press(a); if (up[M[a]]) i.release(a); } const volno = !g.near && M.use === 'A'; /* tlačidlo rozhovoru skáče, keď nie je s kým */ this.podrz(dt, down, i); for (const a in CODES) if (h(a) && !HOLD[a]) i.emit('key', a === 'use' && volno ? 'KeyC' : CODES[a]); i.hore = down[BUTTONS.indexOf(M.jump)] || (down[0] && M.use === 'A' && (volno || i.hore)); i.dole = down[BUTTONS.indexOf(M.dodge)];
   }
   /** Krátke stlačenie otvorí ponuku až pri pustení, podržanie spraví druhú akciu. */
   podrz(dt, down, i) { const D = (this.dl ??= {}); for (const a in HOLD) { const on = down[BUTTONS.indexOf(this.cfg.map[a])]; if (on && D[a] === undefined) D[a] = 0; else if (on && D[a] >= 0 && (D[a] += dt) > HOLD_T) { D[a] = -1; i.emit('key', HOLD[a]); } else if (!on && D[a] !== undefined) { const t = D[a]; delete D[a]; if (t >= 0) i.emit('key', CODES[a]); } } }

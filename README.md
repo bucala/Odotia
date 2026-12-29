@@ -299,7 +299,7 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>F</kbd> alebo pravé tlačidlo | obrana |
 | <kbd>R</kbd> | super útok |
 | <kbd>Medzerník</kbd>, <kbd>Shift</kbd> | úskok, šprint |
-| <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak podržaním stúpaš |
+| <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak lietaš, kým držíš, po pustení klesáš |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 | <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
