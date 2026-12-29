@@ -304,7 +304,7 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 | <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
 | <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
-| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne |
+| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne (aj ikona vedľa denníka) |
 | <kbd>G</kbd> | vypiť elixír z opaska |
 
 </details>

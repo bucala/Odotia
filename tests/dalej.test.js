@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as data from '../src/data/index.js';
 import { characters, enemies, quests, zones } from '../src/data/index.js';
 import dalej from '../src/data/dalej.json' with { type: 'json' };
@@ -84,3 +85,7 @@ test('deň sa plynulo strieda s nocou a počasie patrí ku kraju', () => {
 });
 
 test('ústa sa pri m, b, p zavrú a pri á otvoria', () => { const [m, a] = hlasky('má'); assert.equal(m[0], 0); assert.equal(a[0], 1); assert.ok(hlasky('ú')[0][1] < 0); assert.deepEqual(hlasky(''), [[0.12, 0, false]]); });
+test('stav družiny neprekáža ovládaniu: rozkaz je ikona vedľa denníka a v denníku nie je', () => {
+  const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), html = src('index.html'), css = src('src/ui/style.css'), ikony = src('src/ui/icons.js');
+  assert.match(html, /id="b-note"[^>]*><\/button><button id="b-druz">/); assert.match(css, /\.team \{[^}]*pointer-events: none/); assert.ok(!/id="team"[^>]*>.*<button/.test(html)); assert.ok(!/ROZKAZY|Rozkaz družine/.test(src('src/ui/Dennik.js'))); for (const r of PORADIE) assert.ok(ikony.includes(`${r}: p(`), r);
+});
