@@ -1,4 +1,4 @@
-/** Pôdorysy krajov pre veľkú mapu: `npm run mapa`. Postaví každú oblasť v skutočnej hre a zapíše múry, stromy, skaly a vodu do src/data/mapa/plany.json. Spusti po každej prestavbe alebo pridaní oblasti. */
+/** Pôdorysy krajov pre kontrolu v testoch: `npm run mapa` (zábery krajov robí foto.mjs). Postaví každú oblasť v skutočnej hre a zapíše múry, stromy, skaly a vodu do src/data/mapa/plany.json. Spusti po každej prestavbe alebo pridaní oblasti. */
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';

@@ -97,7 +97,7 @@ Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presn�
 ## 4. Požiadavky na UI / HUD
 * **Vľavo hore:** Portrét aktívnej postavy, HP bar (zdravie), Mana/Stamina bar, ikona aktívnej bonusovej ability.
 * **Vľavo dole:** Stav tímu (mená, malé portréty a HP bary pre zvyšné 2 postavy + Pirri).
-* **Vpravo hore:** Minimapa v štýle ručne maľovanej stredovekej mapy (rovnaký štýl má veľká mapa) s označením aktuálnej lokácie + panel aktívneho hlavného/vedľajšieho questu.
+* **Vpravo hore:** Minimapa zo skutočných záberov hry zhora (rovnaký štýl a farby má veľká mapa, žiadna kreslená mapa) s označením aktuálnej lokácie + panel aktívneho hlavného/vedľajšieho questu.
 * **Vpravo dole:** Action bar so slotmi pre: 3 klasické útoky, 1 bonusovú abilitu, 1 obranu a 1 Super útok (s indikátormi cooldownu).
 * **Spodný stred:** Titulky pre dialógy (najmä rady od mačky Pirri počas hrania).
 
@@ -126,7 +126,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * Údaje doplnkov: `dalej.json` (aréna, Nová hra+, po príbehu, následky volieb), `cesty.json`, `spolu.json`, `dielna.json`, `dennik.json`, `pocasie.json`.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
-* **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (obnoví `plany.json`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.
+* **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (odfotí oblasti v hre do `src/assets/mapa/`, obnoví `snimky.json` a `plany.json`; iba niektoré: `node tools/mapa/foto.mjs les krajina`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.
 
 ## 8. Testy a vydanie
 * `npm test` skúša údaje, boj, príbeh a ukladanie. `npm run test:hra` spustí hru v prehliadači (asi minúta, potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.

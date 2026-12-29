@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import * as data from '../src/data/index.js';
 import MAPA from '../src/data/mapa/mapa.json' with { type: 'json' };
-import motivy from '../src/data/mapa/motivy.json' with { type: 'json' };
+import snimky from '../src/data/mapa/snimky.json' with { type: 'json' };
 import plany from '../src/data/mapa/plany.json' with { type: 'json' };
-import { KRAJINA, LIST, POLOHA, hustota, naList, tajne } from '../src/ui/mapa/kralovstvo.js';
+import { KRAJINA, LIST, POLOHA, hustota, naList, tajne, treba } from '../src/ui/mapa/kralovstvo.js';
 import { vKraji } from '../src/ui/mapa/kraj.js';
 import { Prieskum, odkry, rozbal, videl, zPribehu, zabal } from '../src/quests/Prieskum.js';
 import { Ukazovatele, ZAHALENE, hlavne, miesta } from '../src/quests/Ukazovatele.js';
@@ -20,9 +21,11 @@ test('každá oblasť je na mape a kraje sa neprekrývajú', () => {
   for (const z in zones) { assert.ok(POLOHA[z], `${z} chýba`); assert.ok(z in plany, `${z} nemá pôdorys, spusti npm run mapa`); assert.ok(naListe(POLOHA[z]), z); }
   for (const a of KRAJINA) for (const b of KRAJINA) if (a < b) { let n = 0; for (let x = LIST[0]; x < LIST[0] + LIST[2]; x += 6) for (let z = LIST[1]; z < LIST[1] + LIST[3]; z += 6) if (vKraji(a, zones[a], x - POLOHA[a][0], z - POLOHA[a][1], -4) && vKraji(b, zones[b], x - POLOHA[b][0], z - POLOHA[b][1], -4)) n++; assert.equal(n, 0, `${a} a ${b}`); }
 });
-test('mapa.json používa iba existujúce kresby a oblasti', () => {
-  const ma = (n) => assert.ok(motivy.kraj[n] ?? motivy.znaky[n], `kresba ${n}`); for (const [z, k] of Object.entries(MAPA.kraje)) { assert.ok(zones[z], z); for (const o of k.ozdoby ?? []) ma(o[0]); for (const s of k.stromy ?? []) ma(s); } for (const o of MAPA.zver) ma(o[0]); for (const s of MAPA.stavby) ma(s[1]); for (const z of [...MAPA.tajne, ...Object.keys(MAPA.medailony.ukaz)]) assert.ok(zones[z], z);
+test('každá oblasť má záber z hry a mapa.json pozná iba skutočné oblasti', () => {
+  for (const z of Object.keys(zones)) { const m = snimky[z]; assert.ok(m, `${z} nemá záber, spusti npm run mapa`); assert.ok(existsSync(new URL(`../src/assets/mapa/${z}.webp`, import.meta.url)), z); const B = zones[z].bounds; if (B.x) assert.ok(m[2] / 2 >= B.x && m[3] / 2 >= B.z, `${z}: záber je menší ako oblasť`); }
+  assert.ok(existsSync(new URL('../src/assets/mapa/krajina.webp', import.meta.url))); for (const z of [...Object.keys(MAPA.kraje), ...MAPA.tajne, ...Object.keys(MAPA.medailony.ukaz)]) assert.ok(zones[z], z);
 });
+test('mapa nesťahuje zábery miest, ktoré hrdina nenavštívil', () => { const T = treba(() => false); for (const z of ['podsvetie', 'ticho', 'svadba', ...tajne]) assert.ok(!T.includes(z), z); assert.ok(treba((z) => z === 'arena').includes('arena')); });
 test('prieskum odkrýva okolie, zapíše sa krátko a znesie poškodený záznam', () => {
   const b = rozbal(); assert.ok(odkry(b, 10, 10)); assert.ok(!odkry(b, 10, 10), 'druhýkrát nič nové'); assert.ok(videl(b, 12, 8)); assert.ok(!videl(b, 60, 10)); const t = zabal(b); assert.ok(t.length < 340); assert.deepEqual(rozbal(t), b);
   for (const zle of [null, 5, 'xx', '***', {}]) assert.ok(rozbal(zle).every((v) => v === 0)); assert.ok(!videl(b, 1e6, -1e6)); assert.doesNotThrow(() => odkry(b, 5000, 0));
