@@ -1,7 +1,7 @@
 import { damp } from '../core/math.js';
 
-/** Skok a let hrdinu. Zem, strechy a nábytok nájde `map.floorAt`, strop oblasti `map.strop`. */
-export const VYSKA = { gravitacia: 17, skok: 6.4, let: 5.4, start: 12, spotreba: 6, klz: -2.4, strop: 14 };
+/** Skok a let hrdinu. Lieta sa, iba kým hráč drží tlačidlo letu; po pustení hrdina aj drak klesá na rozprestretých krídlach. Zem, strechy a nábytok nájde `map.floorAt`, strop oblasti `map.strop`. */
+export const VYSKA = { gravitacia: 17, skok: 6.4, let: 5.4, start: 12, spotreba: 6, klz: -3.2, strop: 14 };
 
 /** Stlačenie skoku: zo zeme odraz, vo vzduchu vzlet. Lieta drak a kto má na sebe holubiu zbroj. */
 export function skoc(c, w) {
@@ -16,11 +16,11 @@ export function skoc(c, w) {
 /** Zvislý pohyb. `y` je výška nôh pred krokom; vodorovný pohyb už prebehol. */
 export function stupaj(c, dt, w, y) {
   const m = w.map, p = c.pos, zem = m.floorAt(p, y);
-  if (!c.air) { if (y - zem < 0.55 || !c.active) { p.y = zem; return; } c.air = true; c.vup = 0; }
+  if (!c.air) { if (y - zem < 0.55 || !c.active) { p.y = zem; return; } c.air = true; c.fly = !!c.hover; c.vup = 0; }
   if (c.fly && !c.active) c.fly = false;
   if (c.fly) {
-    const sila = c.hover || c.mana > 0; if (!c.hover) { c.mana = Math.max(0, c.mana - VYSKA.spotreba * dt); c.restT = Math.max(c.restT ?? 0, 0.3); }
-    c.vup = damp(c.vup, !sila ? VYSKA.klz : c.hore ? VYSKA.let : c.dole ? -VYSKA.let : 0, 5, dt); if ((c.flapT = (c.flapT ?? 0) - dt) < 0) { c.flapT = c.hover ? 1.15 : c.hore ? 0.62 : 1.5; w.fx.sound('kridla', p); }
+    const maha = c.hore && (c.hover || c.mana > 0); if (!c.hover) { if (maha) c.mana = Math.max(0, c.mana - VYSKA.spotreba * dt); c.restT = Math.max(c.restT ?? 0, 0.3); }
+    c.vup = damp(c.vup, maha ? VYSKA.let : c.dole ? -VYSKA.let * 1.4 : VYSKA.klz, !maha && c.vup > 0 ? 16 : 5, dt); c.flapT = (c.flapT ?? 0) - dt; if (maha && c.flapT < 0) { c.flapT = c.hover ? 1.15 : 0.62; w.fx.sound('kridla', p); }
   } else c.vup -= VYSKA.gravitacia * dt;
   p.y = y + c.vup * dt; const strop = m.heightAt(p.x, p.z) + (m.strop?.(p) ?? VYSKA.strop); if (p.y > strop) { p.y = Math.max(strop, y - 6 * dt); c.vup = Math.min(0, c.vup); }
   if (p.y > zem || (c.fly && c.vup > 0)) { if (p.y < zem) p.y = zem; return; }

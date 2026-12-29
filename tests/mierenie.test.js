@@ -31,6 +31,12 @@ test('mierenie: lúč z kamery nájde postavu, na ktorú ukazuje, a prekážka h
 test('skok: vyskočí asi meter a dopadne tam, kde je zem', () => {
   const { w, hero, run } = arena(); assert.ok(skoc(hero, w)); let top = 0; for (let i = 0; i < 90; i++) { run(1 / 60); top = Math.max(top, hero.pos.y); } assert.ok(top > 0.8 && top < 1.5, top); assert.equal(hero.pos.y, 0); assert.ok(!hero.air);
 });
+test('let: letí sa, iba kým hráč drží tlačidlo, po pustení hrdina klesne až na zem', () => {
+  const { w, hero, run } = arena(); hero.wings = true; skoc(hero, w); run(0.2); hero.hore = true; assert.ok(skoc(hero, w)); run(1.5); const y = hero.pos.y, m = hero.mana; assert.ok(y > 5, y); hero.hore = false; run(0.4); const a = hero.pos.y; run(0.4); assert.ok(hero.pos.y < a - 0.8, 'klesá'); assert.ok(hero.mana <= m); assert.ok(hero.mana > m - 1, 'klesanie nestojí silu'); hero.hore = true; const b = hero.pos.y; run(1); assert.ok(hero.pos.y > b + 2, 'opätovné podržanie zdvihne'); hero.hore = false; run(6); assert.equal(hero.pos.y, 0); assert.ok(!hero.air && !hero.fly);
+});
+test('let: aj drak klesne, keď hráč tlačidlo pustí, a zo zeme znova vzlietne', () => {
+  const { w, hero, run } = arena('mussuh'); hero.form = { hover: 2, height: 2 }; hero.formT = 60; hero.formMax = 60; hero.air = hero.fly = true; hero.hore = true; run(1.5); assert.ok(hero.pos.y > 4, hero.pos.y); hero.hore = false; run(5); assert.equal(hero.pos.y, 0); assert.ok(!hero.fly); hero.hore = true; assert.ok(skoc(hero, w)); run(1); assert.ok(hero.pos.y > 2, hero.pos.y);
+});
 test('skok: hradbu nepreskočí', () => {
   const { w, hero, run } = arena(); w.map.add({ x: 0, z: 5, hx: 20, hz: 0.8, rot: 0, h: 9 }); for (let i = 0; i < 400; i++) { if (!hero.air) skoc(hero, w); hero.pos.z += 0.08; w.map.resolve(hero.pos, 0.45); run(1 / 60); } assert.ok(hero.pos.z < 4.2, hero.pos.z);
 });
