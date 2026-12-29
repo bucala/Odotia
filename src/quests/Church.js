@@ -16,10 +16,11 @@ export class Church {
     for (const w of this.walk) this.go(w, dt);
     if (this.state === 'idu' && (this.walk.every((w) => w.sat) || this.t > 120)) { for (const w of this.walk) if (!w.sat) this.sit(w); this.state = 'sedia'; this.t = 0; } else if (this.state === 'sedia' && this.t > this.cfg.sedia) { this.state = 'domov'; this.t = 0; for (const w of this.walk) this.stand(w); } else if (this.state === 'domov' && (this.walk.every((w) => w.home) || this.t > 120)) { for (const w of this.walk) if (!w.home) this.arrive(w); this.clear(); }
   }
-  /** Kým mestské zvony mlčia, má Peter iba ručný zvonček. */
-  toll() { const g = this.g, big = g.quests.step > g.data.quests.main.findIndex((q) => q.id === 't_zvony'); this.beat = big ? 1.9 : 0.42; g.audio.play('bell', { x: -34.5, y: 2, z: -24 }, big ? 0.9 : 0.4, 0, big ? 0.8 : 2.7); }
+  /** Kým mestské zvony mlčia alebo má kostolný obviazané srdce, má Peter iba ručný zvonček. */
+  get velky() { const g = this.g; return g.veza.volny && g.quests.step > g.data.quests.main.findIndex((q) => q.id === 't_zvony'); }
+  toll() { const g = this.g, big = this.velky; this.beat = big ? 1.9 : 0.42; g.audio.play('bell', { x: -34.5, y: 2, z: -24 }, big ? 0.9 : 0.4, 0, big ? 0.8 : 2.7); }
   call() {
-    const g = this.g, big = g.quests.step > g.data.quests.main.findIndex((q) => q.id === 't_zvony'); g.life.kostol = 0; this.state = 'idu'; this.t = 0; this.ring = big ? 5 : 9; this.beat = 0; g.hud.toast(big ? 'Zvoní kostolný zvon' : 'Peter zvoní ručným zvončekom', 'Babky idú do kostola');
+    const g = this.g, big = this.velky; g.life.kostol = 0; this.state = 'idu'; this.t = 0; this.ring = big ? 5 : 9; this.beat = 0; g.hud.toast(big ? 'Zvoní kostolný zvon' : 'Peter zvoní ručným zvončekom', 'Babky idú do kostola');
     this.walk = this.cfg.babky.map((id, i) => { let n = g.npcs.find((x) => x.id === id); if (!n) return null; const def = g.zone.def.npcs.find((x) => x.id === id); if (id === 'hedviga') { g.dropNpc(n); const [x, z] = WAY.hedviga[0]; n = g.addNpc({ ...def, home: undefined, pose: undefined, pos: [x, z, 90] }, { x, z }); } if (n.col) { g.zoneMap.removeStatic(n.col); n.col = null; } n.speed = 1.15 - i * 0.07; n.rest = i * 0.8; return { n, id, def, way: [...(WAY[id]?.slice(1) ?? [DOOR]), IN, [IN[0] - 1, -24], [SEAT[id][0], -24]], sat: false, home: false }; }).filter(Boolean);
   }
   go(w) {

@@ -540,6 +540,10 @@
     {"who": "radim", "text": "Tak takto vyzerá mesto, keď sa prestane báť."},
     {"who": "belle", "text": "Nechcem vás tu nechať samých."},
     {"who": "radim", "text": "Nie sme sami, princezná. To je ten rozdiel. Choďte do lesa za povstalcami. Ulice podržíme my."},
+    {"who": "ynudu", "text": "Moje holuby! Päť ich ten krik vyplašil a sú preč!"},
+    {"who": "peter", "text": "Kým pôjdete, ešte niečo. Zvon v kostolnej veži nie je zakliaty ani prasknutý. Zvonár Štefan mu potajomky obviazal srdce, aby ho kráľ nedal roztaviť na meče."},
+    {"who": "peter", "text": "Preto iba duní. Vyjdite hore, rozviažte povraz a zaspieva ako kedysi. Dnes sa ho už báť nemusíme."},
+    {"if": "zvon_dunel", "who": "pirri", "text": "Takže žiadna kliatba. Vedela som to. Iba som to nahlas nepovedala."},
     {"who": "pirri", "text": "Kráľ má vojsko, hrad a strašidelný hlas. My máme kováča a mačku. Je to skoro vyrovnané."}
   ],
   "kvak_sepot": [

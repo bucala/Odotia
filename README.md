@@ -131,8 +131,8 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
 * **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
-* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Zvoní po celom meste od začiatku hry, hoci kráľ zvoniť zakázal.
-* **Zatúlané holuby:** päť Ynudovych holubov sedí na okraji zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
+* **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Zo začiatku však iba duní. Prečo, to sa dozvieš zhruba v štvrtine príbehu, a vtedy sa dá rozozvučať po celom meste.
+* **Zatúlané holuby:** po bitke na námestí odletí päť Ynudovych holubov na okraj zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
 * **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
@@ -304,7 +304,7 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
 | <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
 | <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
-| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne |
+| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne (aj ikona vedľa denníka) |
 | <kbd>G</kbd> | vypiť elixír z opaska |
 
 </details>

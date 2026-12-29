@@ -57,11 +57,11 @@ export class Rozsirenia {
 
   // ---- rozkazy --------------------------------------------------------------
   rozkaz(r, ticho) { const g = this.g; r ??= dalsiRozkaz(g.combat.rozkaz); g.combat.rozkaz = g.life.rozkaz = r; g.audio.play('ui'); this.panel(); if (!ticho) g.hud.toast(ROZKAZY[r].popis, `Rozkaz: ${ROZKAZY[r].nazov}`); }
-  /** Dve tlačidlá nad družinou: rozkaz a elixír na páse. */
+  /** Dve ikony vedľa denníka: rozkaz družine a elixír na páse. Stav družiny vľavo dole je iba na pozeranie, ovládanie cez neho prechádza. */
   panel() {
-    const g = this.g, e = document.getElementById('druz'); if (!e || !g.bag) return; const p = naPase(g.bag), k = `${g.combat.rozkaz}|${p}|${p && g.bag.elix[p]}`; if (this.kluc === k && e.childElementCount) return; this.kluc = k;
-    e.innerHTML = `<button data-d="r" title="Rozkaz družine">${g.pad.key('order')}<span>${ROZKAZY[g.combat.rozkaz].nazov}</span></button>${p ? `<button data-d="e" title="${DIELNA.elixiry[p].nazov}: ${DIELNA.elixiry[p].popis}" aria-label="Vypiť: ${DIELNA.elixiry[p].nazov}">${g.pad.key('potion')}${flasa(DIELNA.elixiry[p].farba)}<b>${g.bag.elix[p]}</b></button>` : ''}<button data-d="n" class="mob" aria-label="Denník">${ICONS.note}</button>`;
-    for (const b of e.children) b.onpointerdown = (ev) => { ev.preventDefault(); if (b.dataset.d === 'r') this.rozkaz(); else if (b.dataset.d === 'e') this.vypi(); else g.hud.later(() => this.dennik()); };
+    const g = this.g, e = document.getElementById('b-druz'), x = document.getElementById('b-elix'); if (!e || !g.bag) return; const p = naPase(g.bag), r = g.combat.rozkaz, k = `${r}|${p}|${p && g.bag.elix[p]}`; if (this.kluc === k && e.childElementCount) return; this.kluc = k;
+    const R = ROZKAZY[r], t = `Rozkaz družine: ${R.nazov}`; e.innerHTML = g.pad.key('order') + ICONS[r]; e.title = `${t} (T). ${R.popis}`; e.setAttribute('aria-label', t); e.classList.toggle('on', r !== 'volne');
+    x.hidden = !p; if (!p) return; const E = DIELNA.elixiry[p]; x.innerHTML = `${g.pad.key('potion')}${flasa(E.farba)}<b>${g.bag.elix[p]}</b>`; x.title = `${E.nazov} (G): ${E.popis}`; x.setAttribute('aria-label', `Vypiť: ${E.nazov}`);
   }
 
   // ---- dielňa a elixíry -----------------------------------------------------
