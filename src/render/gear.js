@@ -1,21 +1,24 @@
 import * as THREE from 'three';
 import { loft, ball, box, tube, T } from './rig.js';
 import { drape, garment, handGeometry, surfaceZ } from './humans.js';
+import { tvar } from './kusy.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
 
 export const STEEL = { metal: 0.96, rough: 0.33, vary: 0.1, surf: 'steel' }, ENGR = { metal: 0.96, rough: 0.3, vary: 0.08, surf: 'engraved' }, DARKSTEEL = { metal: 0.92, rough: 0.42, vary: 0.16, surf: 'steel' }, GOLD = { metal: 1, rough: 0.3, vary: 0.08, surf: 'steel' }, MAIL = { metal: 0.85, rough: 0.45, vary: 0.1, surf: 'mail' }, LEATHER = { rough: 0.55, vary: 0.14, surf: 'leather' }, CLOTH = { rough: 0.93, vary: 0.08, surf: 'cloth' }, QUILT = { rough: 0.95, vary: 0.1, surf: 'quilt' }, WOOD = { rough: 0.7, vary: 0.2, surf: 'wood' }, FUR = { rough: 1, vary: 0.2, surf: 'fur' };
 
 /** Parametrická plocha fn(u,v) → [x,y,z]. */
-export function surf(fn, nu = 24, nv = 16) {
+function plochaZ(fn, nu = 24, nv = 16) {
   const P = [], U = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...fn(i / nu, j / nv)); U.push(i / nu, j / nv); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
+export const surf = tvar(plochaZ);
 /** Vypuklý plát s vyhrnutým okrajom: r polomer, h výška, os Y von. */
-export function dome(r, h, { rim = 0.006, seg = 24, sx = 1, sz = 1, ridge = 0 } = {}) {
+function kupola(r, h, { rim = 0.006, seg = 24, sx = 1, sz = 1, ridge = 0 } = {}) {
   const pts = []; for (let i = 0; i <= 9; i++) { const a = (i / 9) * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(1e-4, Math.sin(a) * r), Math.cos(a) * h)); } pts.push(new THREE.Vector2(r + rim, -rim * 0.2), new THREE.Vector2(r + rim * 1.5, -rim * 1.2), new THREE.Vector2(r + rim * 0.6, -rim * 2), new THREE.Vector2(r - rim, -rim * 1.4));
   const g = new THREE.LatheGeometry(pts.reverse(), seg); if (ridge) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) + ridge * Math.max(0, 1 - Math.abs(x) / (r * 0.3)) * (p.getY(i) > 0 ? 1 : 0)); } } g.scale(sx, 1, sz); g.computeVertexNormals(); return g;
 }
+export const dome = tvar(kupola);
 export const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 /** Diel posunutý nad vrstvy, ktoré už postava má na sebe. */
 export const over = (b, g, gap = 0.006) => drape(g, b.id, (b.thick ?? 0.02) + gap);

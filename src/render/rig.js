@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
-import { kus } from './kusy.js';
+import { kus, minuty, tvar } from './kusy.js';
 import { SURF, detailArray, fineArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
-export function loft(sections, seg = 16, { capTop = true, capBottom = true, shape } = {}) {
+function rezy(sections, seg = 16, { capTop = true, capBottom = true, shape } = {}) {
   const pos = [], uv = [], idx = [], S = [...sections];
   if (capBottom) S.unshift([S[0][0], 1e-4, 1e-4, S[0][3], S[0][4]]);
   if (capTop) S.push([S.at(-1)[0], 1e-4, 1e-4, S.at(-1)[3], S.at(-1)[4]]);
@@ -19,9 +19,10 @@ export function loft(sections, seg = 16, { capTop = true, capBottom = true, shap
   const nrm = g.attributes.normal; for (let j = 0; j < S.length; j++) { const a = j * (seg + 1), b = a + seg; const v = new THREE.Vector3(nrm.getX(a) + nrm.getX(b), nrm.getY(a) + nrm.getY(b), nrm.getZ(a) + nrm.getZ(b)).normalize(); nrm.setXYZ(a, v.x, v.y, v.z); nrm.setXYZ(b, v.x, v.y, v.z); }
   return g;
 }
+export const loft = tvar(rezy);
 export const ball = (r, sx = 1, sy = 1, sz = 1, d = 16) => new THREE.SphereGeometry(r, d, Math.max(6, d * 0.7 | 0)).scale(sx, sy, sz);
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export const tube = (pts, r, seg = 12, rad = 6, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const g = new THREE.TubeGeometry(c, seg, r, rad); if (taper) { const p = g.attributes.position; for (let j = 0; j <= seg; j++) { const q = c.getPointAt(j / seg), k = 1 - taper * (j / seg); for (let i = 0; i <= rad; i++) { const n = j * (rad + 1) + i; p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k); } } g.computeVertexNormals(); } return g; };
+export const tube = tvar((pts, r, seg = 12, rad = 6, taper = 0) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const g = new THREE.TubeGeometry(c, seg, r, rad); if (taper) { const p = g.attributes.position; for (let j = 0; j <= seg; j++) { const q = c.getPointAt(j / seg), k = 1 - taper * (j / seg); for (let i = 0; i <= rad; i++) { const n = j * (rad + 1) + i; p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k); } } g.computeVertexNormals(); } return g; });
 export const T = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
 
 const VERT = 'attribute vec4 aMR; varying vec4 vMR; varying vec3 vRP,vRN;', FRAG = `varying vec4 vMR; varying vec3 vRP,vRN; uniform vec3 uFlash; uniform float uGlow,uFade,uRana; uniform mediump sampler2DArray uDet;
@@ -61,7 +62,7 @@ export class RigBuilder {
   bone(name, parent, x, y, z) { this.bones[name] = { parent, p: new THREE.Vector3(x, y, z), i: this.order.length }; this.order.push(name); return this; }
   /** bone = názov, funkcia (x,y,z) → [kosťA, kosťB, váhaB], alebo null, ak má geometria vlastné váhy. */
   add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn, surf } = {}) {
-    const H = ODTIEN; this.parts.push(kus(() => { g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
+    const H = ODTIEN; this.parts.push(kus(() => { minuty(g); g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
     const lay = SURF[surf ?? (metal > 0.5 ? 'steel' : rough < 0.75 ? 'leather' : 'cloth')], own = bone === null;
     for (const k of Object.keys(g.attributes)) if (!(own ? ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'] : ['position', 'normal', 'uv']).includes(k)) g.deleteAttribute(k);
     const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position; if (H !== null && metal < 0.3 && (lay === SURF.cloth || lay === SURF.quilt) && bone !== 'head') prefarbi(base, H);
@@ -87,19 +88,22 @@ export class RigBuilder {
       for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4));
       const m = mergeGeometries(this.parts), s = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) s.push([at, at + n, g.userData.shade]); at += n; } return [m, s];
     });
-    kus(() => { occlude(geometry, soft); }); return { geometry, bones: this.bones, order: this.order, extra: this.extra };
+    for (const f of occlude(geometry, soft)) kus(f); return { geometry, bones: this.bones, order: this.order, extra: this.extra };
   }
 }
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. `soft` = časti [od, do, sila], kde by zatienenie prehnalo (vnútro ucha). */
 function occlude(g, soft, C = 0.028) {
-  if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y > 3) return;
+  const N = g.attributes.position.count, K = [], po = 2500; K.push(() => { g.userData.tiene = tiene(g, soft, C); }); for (let i = 0; i < N; i += po) K.push(() => { g.userData.tiene?.(i, Math.min(N, i + po)); if (i + po >= N) delete g.userData.tiene; }); return K;
+}
+function tiene(g, soft, C) {
+  if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y > 3) return null;
   // mriežka obsadených políčok ako jedno pole: Set by pri státisícoch bodov zdržal niekoľko snímok
   const F = (v) => (v / C + 400) | 0, x0 = F(b.min.x), y0 = F(b.min.y), z0 = F(b.min.z), nx = F(b.max.x) - x0 + 1, ny = F(b.max.y) - y0 + 1, nz = F(b.max.z) - z0 + 1, cells = new Uint8Array(nx * ny * nz), P = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, m = g.attributes.aMR.array, ix = g.index.array;
   const je = (x, y, z) => { const i = F(x) - x0, j = F(y) - y0, k = F(z) - z0; return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz ? cells[i + nx * (j + ny * k)] : 0; }, U = [0.33, 0, 1, 0, 0.5, 0.5, 0], V = [0.33, 0, 0, 1, 0.5, 0, 0.5];
   for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, d = ix[i + 1] * 3, e = ix[i + 2] * 3; for (let q = 0; q < 7; q++) { const u = U[q], v = V[q], w = 1 - u - v, X = F(P[a] * w + P[d] * u + P[e] * v) - x0, Y = F(P[a + 1] * w + P[d + 1] * u + P[e + 1] * v) - y0, Z = F(P[a + 2] * w + P[d + 2] * u + P[e + 2] * v) - z0; if (X >= 0 && Y >= 0 && Z >= 0 && X < nx && Y < ny && Z < nz) cells[X + nx * (Y + ny * Z)] = 1; } }
   const D = [0, 0, 0, 0.7, 0.3, 0, -0.7, 0.3, 0, 0, 0.3, 0.7, 0, 0.3, -0.7, 0, 0.8, 0], T = 12;
-  for (let i = 0; i < P.length / 3; i++) { if (m[i * 4 + 2] > 0.3) continue; const a = i * 3; let o = 0; for (let d = 0; d < 18; d += 3) { const x = n[a] * 1.1 + D[d] * 0.8, y = n[a + 1] * 1.1 + D[d + 1] * 0.8, z = n[a + 2] * 1.1 + D[d + 2] * 0.8; if (je(P[a] + x * 0.05, P[a + 1] + y * 0.05, P[a + 2] + z * 0.05)) o += 1.2; if (je(P[a] + x * 0.09, P[a + 1] + y * 0.09, P[a + 2] + z * 0.09)) o += 0.8; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const k = 1 - (o / T) * q; c[a] *= k; c[a + 1] *= k; c[a + 2] *= k; }
+  return (od, po) => { for (let i = od; i < po; i++) { if (m[i * 4 + 2] > 0.3) continue; const a = i * 3; let o = 0; for (let d = 0; d < 18; d += 3) { const x = n[a] * 1.1 + D[d] * 0.8, y = n[a + 1] * 1.1 + D[d + 1] * 0.8, z = n[a + 2] * 1.1 + D[d + 2] * 0.8; if (je(P[a] + x * 0.05, P[a + 1] + y * 0.05, P[a + 2] + z * 0.05)) o += 1.2; if (je(P[a] + x * 0.09, P[a + 1] + y * 0.09, P[a + 2] + z * 0.09)) o += 0.8; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const k = 1 - (o / T) * q; c[a] *= k; c[a + 1] *= k; c[a + 2] *= k; } };
 }
 
 /** Všetky postavy, ktoré sú práve v nejakej scéne, aj tie, čo patria k príhodám a nie k boju ani dedinčanom. */
