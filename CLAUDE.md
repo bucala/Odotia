@@ -131,6 +131,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * Dáma pána Gelerta: pravidlá a súper `src/quests/dama.js`, stávky `src/quests/stavky.js`, obrazovka `src/ui/Dama.js`, sumy, úrovne a hlášky `src/data/dama.json`. Rozohraná partia je v `life.dama`. Lávka v bažinách `src/world/lavka.js`, úlohy bažín `src/quests/Baziny.js`, obri a roh `src/quests/Obri.js`.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
+* **Kronika sveta** (`src/ui/Kronika.js`, údaje `src/quests/Kronika.js`) spája denník a veľkú mapu na jednej obrazovke: karty troch skupín úloh, zošity Indície, Útoky, Legenda (`src/ui/Dennik.js`) a mapu (`src/ui/mapa/VelkaMapa.js`). Neobjavená úloha je rubom a jej názov sa nesmie nikde ukázať. Mussuh má na miestach svadby zasadnutie Rádu, v údajoch sa poradie nemení.
 * **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (odfotí oblasti v hre do `src/assets/mapa/`, obnoví `snimky.json` a `plany.json`; iba niektoré: `node tools/mapa/foto.mjs les krajina`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.
 
 ## 8. Testy a vydanie

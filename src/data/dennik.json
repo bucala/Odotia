@@ -1,5 +1,5 @@
 {
-  "_": "Indície v denníku sú iba to, čo hrdina naozaj čítal alebo počul. Riešenie sem nikdy nepíš. `ked`: flag:x, side:x (splnená), step:x (po hlavnej úlohe).",
+  "_": "Indície v kronike sú iba to, čo hrdina naozaj čítal alebo počul. Riešenie sem nikdy nepíš. `ked`: flag:x, side:x (splnená), mam:x (prijatá alebo splnená), step:x (po hlavnej úlohe).",
   "indicie": [
     { "id": "hviezdy", "nazov": "Kamene pod snehom", "kraj": "mraz", "hotovo": "taj_hviezdy", "zapisy": [
       { "ked": "flag:taj_hviezdy_videl", "od": "V snehu", "text": "Päť kameňov v kruhu a na každom súhvezdie: Vlk, Čln, Koruna, Had a Jeleň." },
@@ -17,6 +17,9 @@
       { "ked": "flag:cit_rano", "od": "Značka na východnom okraji mesta", "text": "Dve vyryté kladivá." },
       { "ked": "flag:cit_poludnie", "od": "Značka na južnom okraji mesta", "text": "Päť vyrytých kladív." },
       { "ked": "flag:cit_vecer", "od": "Značka na západnom okraji mesta", "text": "Tri vyryté kladivá." }
+    ] },
+    { "id": "hodiny", "nazov": "Hodiny bez tieňa", "kraj": "pust", "hotovo": "hodiny_bezia", "zapisy": [
+      { "ked": "mam:u_hodiny", "od": "Sahira", "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov." }
     ] }
   ],
   "tajomstva": [
