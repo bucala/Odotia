@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh a popri ňom je 33 vedľajších, z toho osem patrí iba jednému z hrdinov. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 50 úloh. Popri ňom je 25 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -130,10 +130,10 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
-* **Kostol:** svetlá loď s rebrovou klenbou, vitráže, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
+* **Kostol:** svetlá loď s rebrovou klenbou, na ktorej už vidno roky, vitráže (jedna zaplátaná obyčajným sklom), vyblednuté fresky, luster, kazateľnica a oltár s nápisom *Tempore occultus revelabitur*. Čo znamená, sa zatiaľ nikto nedozvedel. Kňaz Peter stojí pri oltári. Raz za pár minút zazvoní a babky Hedviga, Genoveva, Kornélia a Margita sa cez mesto vyberú na omšu. Kým sa v príbehu nerozozvučia mestské zvony, Peter zvoní iba ručným zvončekom.
 * **Kostolná veža:** dverami vedľa kostola sa vojde dnu a po točitých schodoch sa dá vyjsť až do otvorenej zvonice nad mestom. Zvon treba potiahnuť za lano niekoľkokrát, kým sa rozkýve a odbije. Zo začiatku však iba duní. Prečo, to sa dozvieš zhruba v štvrtine príbehu, a vtedy sa dá rozozvučať po celom meste.
 * **Zatúlané holuby:** po bitke na námestí odletí päť Ynudovych holubov na okraj zvonice. Keď ich zvon vyplaší, odletia domov a Ynudu sa odvďačí vzácnou holubou zbrojou s perím a krídlami.
-* **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
+* **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby s celým naspievaným textom a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
 * **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
@@ -261,7 +261,7 @@ Ružový oltár, sedemposchodová torta, kapela a hostia, ktorých si cestou zac
 <details name="zona">
 <summary><b>Sieň Najvyššieho rádu</b> (iba za Mussuha, prezrádza koniec)</summary>
 
-Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu Najvyšší rád čarodejníkov. V kruhu deviatich kamenných stoličiek pod otvoreným nebom sedí grófka Foloktó, Majster To, Ubrantal a ďalší. Jedna stolička je prázdna. Čo zaznie, závisí od tvojich rozhodnutí. Scéna sa dá preskočiť.
+Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu Najvyšší rád čarodejníkov. V kruhu deviatich kamenných stoličiek pod otvoreným nebom sedí grófka Foloktó, Majster To, Ubrantal a ďalší. Jedna stolička je prázdna. Čo zaznie, závisí od tvojich rozhodnutí. Scéna sa dá preskočiť. Majster To sa celý čas vznáša, Caltik zapisuje štyrmi rukami a pri hlasovaní sa rozsvietia palice, okuliare aj metla.
 
 </details>
 
@@ -353,7 +353,7 @@ V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a
 * **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
 * **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
 * **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
-* **Jednorožec:** pri každom príchode do Čarovného lesa je dvadsaťpercentná šanca, že sa ukáže. Za pohladenie ti daruje roh a rodina škriatkov ti zaň dá sto mincí. Ak si ju ešte nezachraňoval, Fusal za tebou pribehne sám.
+* **Jednorožec:** pri každom príchode do kraja je dvadsaťpercentná šanca, že sa ukáže. V Čarovnom lese hocikde, inde iba tam, kde rastie veľa stromov. Za pohladenie ti daruje roh a rodina škriatkov ti zaň dá sto mincí. Ak si ju ešte nezachraňoval, v lese za tebou Fusal pribehne sám.
 * **Domy:** do 50 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
 
 <details>

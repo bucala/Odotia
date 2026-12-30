@@ -6,8 +6,8 @@ import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
 
-// Dve nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet` alebo `… postup`.
-const part = process.argv[2]; if (!part) { const all = ['svet', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
+// Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
+const part = process.argv[2]; if (!part) { const all = ['svet', 'pribeh', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
 
 const need = createRequire(import.meta.url), load = () => { try { return need('playwright'); } catch { return need(`${execFileSync('npm', ['root', '-g']).toString().trim()}/playwright`); } };
 const server = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await server.listen(); const url = `http://localhost:${server.httpServer.address().port}/`;
@@ -49,10 +49,12 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
   await p.setViewportSize(size); await start(p, { zone: 'mesto', step: 20 });
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
-} else {
+} else if (part === 'pribeh') {
 await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 66, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
-for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 22], ['domov', 'SHADOW_ENDING', true, 21]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });
+for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 25], ['domov', 'SHADOW_ENDING', true, 24]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, lieta: true, ruky: 4, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });
 await check('Najvyšší rád: za iného hrdinu a po obeti sa nekoná', async () => { for (const [hero, path] of [['belle', 'spolu'], ['mussuh', 'straz']]) { await start(p, { hero, zone: 'mesto', step: 20 }); assert.deepEqual(await p.evaluate((path) => { odotia.finish({ won: true, path }); return [odotia.state, odotia.zone.id]; }, path), ['end', 'mesto']); } await start(p, { zone: 'mesto', step: 20 }); });
+} else {
+await start(p, { zone: 'mesto', step: 20 });
 await check('odchod z karty uloží aj rozrobený postup', async () => {
   await p.evaluate(() => { odotia.quests.busy = false; odotia.save(); odotia.bag.coins += 7; odotia.state = 'play'; }); const was = (await kept(p)).bag.coins; await hide(p, true); assert.equal((await kept(p)).bag.coins, was + 7); assert.equal(await p.evaluate(() => odotia.state), 'pause'); await hide(p, false); await p.evaluate(() => odotia.resume());
 });

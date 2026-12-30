@@ -1739,36 +1739,7 @@
   "zone": "les",
   "chance": 0.2,
   "price": 100,
-  "spots": [
-   [
-    -6,
-    -9
-   ],
-   [
-    6,
-    -48
-   ],
-   [
-    -4,
-    33
-   ],
-   [
-    18,
-    78
-   ],
-   [
-    -66,
-    26
-   ],
-   [
-    8,
-    -72
-   ],
-   [
-    -40,
-    40
-   ]
-  ],
+  "mimo": ["svadba", "rad", "ticho", "arena"],
   "vidim": {
    "who": "pirri",
    "text": "Nehýbte sa. Medzi stromami stojí jednorožec. A nie, nič som nepila."

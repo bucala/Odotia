@@ -1,0 +1,15 @@
+{
+  "_": "Kedy Ray spieva ktorý verš: [začiatok, koniec, text] v sekundách nahrávky v src/assets/hudba. Podľa toho hýbe ústami.",
+  "kohut": [
+    [19.18, 22.2, "Kohút spieva o pol piatej,"], [22.4, 25.3, "gazdiná už brúsi nôž."], [25.6, 28.36, "Kohút, kohút, buď už ticho,"], [28.76, 31.5, "kto má hlad, je na to dosť!"],
+    [44.76, 47.58, "Do polievky, do polievky,"], [47.98, 50.38, "mrkva už tam pláva!"], [51.2, 54.02, "Kohút letí cez záhradu,"], [54.4, 56.56, "polievka je slabá!"]
+  ],
+  "macka": [
+    [15.33, 18.15, "Na streche si mačka líha,"], [18.49, 21.85, "mesiac má jak misku mlieka."], [22.17, 25.51, "Celé mesto pod ňou zíva,"], [25.95, 29.55, "ona iba na nás čaká."],
+    [44.31, 47.69, "Komu patrí táto strecha?"], [48.05, 51.21, "Komu patrí táto noc?"], [51.71, 54.71, "Mačke, čo sa nenáhli,"], [55.41, 60.47, "mačke, čo má času dosť!"]
+  ],
+  "zvony": [
+    [20.02, 24.58, "Mlčali sme rok čo rok,"], [25.02, 27.86, "každý sám a s bránou zavretou."], [30.02, 34.6, "Potom zvon a prvý krok"], [35.06, 37.84, "rozohnali tieň nad ulicou."],
+    [39.96, 44.58, "Zvoňte, zvony, nahlas, nahlas,"], [45.04, 49.24, "nech nás počuť cez hory."], [49.96, 54.6, "Kto má suseda, má aj hlas,"], [54.98, 57.84, "šepot už nás nezlomí."]
+  ]
+}

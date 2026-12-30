@@ -37,16 +37,17 @@
     "koniec": ["Po príbehu", "Kraj je voľný a je celý tvoj. Vyskúšaj arénu, hľadaj tajomstvá alebo začni Novú hru+."]
   },
   "nasledky": [
-    { "id": "radko_pomoc", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_pusteny"], "spojenec": "radko", "titul": ["Tvoje rozhodnutie", "Radko ti prišiel na pomoc"], "slova": [{ "who": "radko", "text": "V osade mi niekto rozviazal ruky. Dnes ich máte na svojej strane. Kryjem vám chrbát!" }] },
+    { "id": "radko_pomoc", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_pusteny"], "spojenec": "radko", "sekund": 300, "titul": ["Tvoje rozhodnutie", "Radko ti prišiel na pomoc"], "slova": [{ "who": "radko", "text": "V osade mi niekto rozviazal ruky. Dnes ich máte na svojej strane. Kryjem vám chrbát!" }] },
     { "id": "radko_zrada", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_vazen"], "prepad": ["lukostrelec", "lukostrelec", "vojak"], "priznak": "radko_prec", "titul": ["Tvoje rozhodnutie", "Radko ušiel a prezradil vás"], "slova": [{ "who": "radko", "text": "V osade ste ma nechali zviazaného! Naučil som sa rozväzovať uzly!" }] },
     { "id": "hugo_zrada", "kraj": "les", "miesto": "cesta_hrad", "od": "m10", "ked": ["hugo_ukryty"], "prepad": ["straz", "vojak", "lukostrelec"], "priznak": "hugo_prec", "titul": ["Tvoje rozhodnutie", "Hugo ťa predal stráži"], "slova": [{ "who": "vojak", "text": "Presne ako povedal Hugo! Idú severnou cestou! Na nich!" }, { "who": "pirri", "text": "Mám deti, hovoril. Schovajte ma, hovoril. Nabudúce rozhodujem ja." }] },
     { "id": "hugo_pomoc", "kraj": "mesto", "miesto": "kovacna", "od": "m12", "ked": ["hugo_sud"], "dar": { "mince": 40, "ruda": 4, "byliny": 3 }, "titul": ["Tvoje rozhodnutie", "Hugo splatil svoj dlh"], "slova": [{ "who": "hugo", "text": "Opravil som jedenásť striech a ani jedna nezatiekla! Toto vám posielajú ľudia. A trochu aj ja." }] },
     { "id": "vargo_pomoc", "kraj": "hrad", "miesto": "kasarne", "od": "m12", "ked": ["vargo_zije"], "dar": { "picks": 2, "lieci": true }, "titul": ["Tvoje rozhodnutie", "Vargovi ľudia nezabudli"], "slova": [{ "who": "vojak", "text": "Pokoj! Slúžil som pod Vargom. Nechal vám tu šperháky a čisté obväzy. Nevidel som vás." }] },
     { "id": "vargo_pomsta", "kraj": "hrad", "miesto": "kasarne", "od": "m12", "ked": ["vargo_mrtvy"], "prepad": ["straz", "straz"], "titul": ["Tvoje rozhodnutie", "Pomsta za kapitána"], "slova": [{ "who": "vojak", "text": "To sú oni! Za kapitána Varga!" }] }
   ],
+  "rozlucka": { "radko": { "who": "radko", "text": "Teraz vám už nemôžem pomôcť. Musím ísť zachrániť svoju rodinu a utiecť s nimi, kým nás chytia. Držím vám palce a ešte raz ďakujem! S Bohom!" } },
   "splatky": { "hugo_splatil": { "mince": 120 }, "stit_beriem": { "ruda": 4 }, "pirri_domov": { "mince": 100 }, "pirri_sprevod": { "mince": 100 } },
   "spojenci": {
-    "radko": { "z": "lukostrelec", "meno": "Lukostrelec Radko", "hp": 150, "drzi": 9, "posun": [2.2, -3.6] },
+    "radko": { "z": "lukostrelec", "meno": "Lukostrelec Radko", "kratko": "Radko", "hp": 150, "drzi": 9, "posun": [2.2, -3.6] },
     "vargo": { "z": "vargo", "meno": "Kapitán Vargo", "hp": 420, "drzi": 0, "posun": [-2.4, -1.4] },
     "morvan": { "z": "morvan", "meno": "Rytier Morvan", "hp": 420, "drzi": 0, "posun": [2.4, -1.4] }
   }

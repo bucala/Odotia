@@ -99,20 +99,28 @@ function beardCards(id, { len = 0.12, width = 1, full = 1, mustache = 1, density
 }
 function zAt(p, x, y) { let b = 1e9, z = 0; for (let i = 0; i < p.length; i += 3) { if (p[i + 2] < 0.05) continue; const d = (p[i] - x) ** 2 + (p[i + 1] - y) ** 2; if (d < b - 1e-7) { b = d; z = p[i + 2]; } } return z; }
 
+/** Stred ľavého oka na hlave danej postavy. */
+export const oko = (id) => H.chars[id].eye;
 const SKIN_FRAG = `
  #define LH(o) dot(texture2D(map,vMapUv+o).rgb,vec3(.35,.5,.15))*uBump
  float h0=LH(vec2(0.)),hx=LH(dFdx(vMapUv))-h0,hy=LH(dFdy(vMapUv))-h0; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gr);`;
 const FX = '\n#include <dithering_fragment>';
 /** Pleť: mäkký prechod svetla do tieňa, póry a vrásky z textúry, matný mastný lesk. */
-export function skinMaterial(key, tint = '#ffffff', { rough = 0.52, bump = 0.012, veins = 0, lips = '#b8323c', stub = '#4a3020' } = {}) {
+/** Stará zahojená jazva cez ľavé obočie na líce. Je nakreslená v pokožke podľa pokojnej polohy tváre, preto sedí pri každom výraze. */
+const JAZVA = `
+#ifdef JAZVA
+varying vec3 vJz; uniform vec2 uOko;
+float jazva(vec3 p){ vec2 q=p.xy-uOko; float y=clamp(q.y,-.052,.056), k=(.056-y)/.108, x=mix(-.012,.02,k)+sin(k*6.3)*.0016+sin(y*520.)*.0003; float d=length(vec2(q.x-x,q.y-y)), w=.0015*(.45+.55*sin(3.1416*clamp(k*.92+.06,0.,1.))), a=max(fwidth(d),1e-5); float oci=smoothstep(.007,.012,abs(q.y+.002)); return (1.-smoothstep(w-a*.5,w+a*.5+.0016,d))*step(.03,p.z)*oci; }
+#endif`;
+export function skinMaterial(key, tint = '#ffffff', { rough = 0.52, bump = 0.012, veins = 0, lips = '#b8323c', stub = '#4a3020', jazva } = {}) {
   const m = new THREE.MeshStandardMaterial({ map: tex[key], color: tint, roughness: rough, metalness: 0, envMapIntensity: 0.75 }), u = { uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uFade: { value: 1 }, uBump: { value: bump }, uVeins: { value: veins }, uLips: { value: new THREE.Color(lips) }, uStub: { value: new THREE.Color(stub) } };
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMk; varying vec2 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk=aMk;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlash,uLips,uStub; uniform float uFade,uBump,uVeins; varying vec2 vMk;').replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q=diffuseColor.rgb; float red=smoothstep(.36,.62,(q.r-q.g)/max(q.r,.001)); float l=vMk.x*red; diffuseColor.rgb=mix(q,uLips*(.45+q.g*2.2),l*.8); diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.8),max(vMk.y,0.)*.6); diffuseColor.rgb=mix(diffuseColor.rgb,uStub*(.35+q.g*.6),max(-vMk.y,0.)*.82); }').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{' + SKIN_FRAG + '}')
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMk; varying vec2 vMk;\n#ifdef JAZVA\nvarying vec3 vJz;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk=aMk;\n#ifdef JAZVA\nvJz=position;\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFlash,uLips,uStub; uniform float uFade,uBump,uVeins; varying vec2 vMk;' + JAZVA).replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q=diffuseColor.rgb; float red=smoothstep(.36,.62,(q.r-q.g)/max(q.r,.001)); float l=vMk.x*red; diffuseColor.rgb=mix(q,uLips*(.45+q.g*2.2),l*.8); diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.8),max(vMk.y,0.)*.6); diffuseColor.rgb=mix(diffuseColor.rgb,uStub*(.35+q.g*.6),max(-vMk.y,0.)*.82);\n#ifdef JAZVA\n float jz=jazva(vJz); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.5,.2,.15),vec3(.95,.72,.64),smoothstep(.35,.8,jz)),smoothstep(.05,.7,jz)*.55);\n#endif\n }').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{' + SKIN_FRAG + '}')
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
  float ndl=dot(normal,directionalLights[0].direction); float sss=smoothstep(-.45,.12,ndl)*(1.-smoothstep(.05,.5,ndl)); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.28,.14)*directionalLights[0].color*sss*.085;
 #endif`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uFlash+vec3(1.,.25,.05)*uVeins*pow(1.-dot(texture2D(map,vMapUv).rgb,vec3(.333)),3.);').replace('#include <dithering_fragment>', 'if(uFade<.999){float r=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);gl_FragColor=vec4(mix(vec3(.35,1.,.7),gl_FragColor.rgb,uFade),max(uFade,r*.8));}' + FX); };
-  m.customProgramCacheKey = () => 'odotia-skin'; m.userData.u = u; return m;
+  if (jazva) { m.defines = { ...m.defines, JAZVA: '' }; u.uOko = { value: new THREE.Vector2(...oko(jazva)) }; } m.customProgramCacheKey = () => 'odotia-skin'; m.userData.u = u; return m;
 }
 /** Pramene a lesk vlasov; na nízkej kvalite sa preskočia. */
 export const RICH = { value: 1 };

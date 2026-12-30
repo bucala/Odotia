@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { dist2 } from '../core/math.js';
 import { reached } from '../data/index.js';
 import { nextSpot } from '../world/route.js';
+import { casSkladby, spieva } from './Spev.js';
 
 const EAR = 17, REST = 14;
-/** Ray, Karol a Lucius: pouličná kapela. Hrá tri vlastné skladby a po návšteve sa presunie inam, podobne ako kupci. */
+/** Ray, Karol a Lucius: pouličná kapela. Ray spieva a hýbe pri tom ústami. Kapela hrá tri vlastné skladby a po návšteve sa presunie inam, podobne ako kupci. */
 export class Band {
   constructor(game) { this.g = game; this.clear(); }
   get cfg() { return this.g.data.life.kapela; }
@@ -33,7 +34,7 @@ export class Band {
     const g = this.g, T = this.here; if (!T) return; const all = this.members(), d = Math.hypot(g.hero.pos.x - T.x, g.hero.pos.z - T.z); if (!all.length) { this.stop(); if (!g.thief?.night) this.build(); return; } // ráno po Kradošovej noci sa vrátia
     const near = this.wedding || (d < EAR - 3 && (T.home ?? null) === (g.homes.now?.c.id ?? null)); if (this.quiet || g.fighting) { if (this.song) this.stop(); }
     else if (this.song) { if ((this.left -= dt) <= 0) this.stop(); } else if (near && (this.wedding || !g.hud.speaking) && (this.wait -= dt) <= 0) this.start();
-    for (const n of all) { n.pose = this.song || this.wedding ? this.cfg.clenovia[n.id].pose : null; if (this.song && d < 22 && Math.random() < dt * 0.5) g.fx.particle(n.pos.x, n.pos.y + 1.9, n.pos.z, (Math.random() - 0.5) * 0.5, 0.7, (Math.random() - 0.5) * 0.5, '#ffd98a', 0.07, 1.6, 0, 0, 0, 0.8); }
+    const U = this.song ? spieva(this.song.id, casSkladby(g.audio, this.song.id, this.song.sec - this.left)) : null; for (const n of all) { if (n.id === 'ray') n.spev = U; n.pose = this.song || this.wedding ? this.cfg.clenovia[n.id].pose : null; if (this.song && d < 22 && Math.random() < dt * 0.5) g.fx.particle(n.pos.x, n.pos.y + 1.9, n.pos.z, (Math.random() - 0.5) * 0.5, 0.7, (Math.random() - 0.5) * 0.5, '#ffd98a', 0.07, 1.6, 0, 0, 0, 0.8); }
     if (!this.wedding && T.visited && !this.song && d > 30) { g.fx.dust(new THREE.Vector3(T.x, g.zoneMap.heightAt(T.x, T.z), T.z), 2, 14); this.leave(); const z = this.move(); g.hud.toast('Kapela sa presunula', { mesto: 'Hrajú inde v meste', les: 'Hrajú v lese pri mestskej bráne', hrad: 'Hrajú na dolnom nádvorí hradu' }[z]); if (z === g.zone.id) this.build(); g.save(); }
   }
 }

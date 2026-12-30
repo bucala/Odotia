@@ -7,5 +7,8 @@ export const indicie = (S, list = cfg.indicie) => list.map((c) => ({ ...c, zapis
 /** Vedľajšie úlohy v poradí: rozrobené, potom na odovzdanie, potom ponúkané v kraji, kde už hrdina bol. */
 export const rozrobene = (Q) => Q.data.side.filter((q) => ['active', 'return'].includes(Q.side[q.id]?.state));
 export const splnene = (Q) => Q.data.side.filter((q) => Q.side[q.id]?.state === 'done');
+/** Osobná úloha patrí jedinému hrdinovi, počíta sa zvlášť od vedľajších. */
+export const osobna = (q) => !!q?.hero;
+export const druhUlohy = (q) => (osobna(q) ? 'Osobná úloha' : 'Vedľajšia úloha');
 export const pocet = (S) => cfg.tajomstva.filter((t) => S.flags?.[t.flag]).length;
 export { cfg as DENNIK };

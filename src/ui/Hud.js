@@ -29,7 +29,7 @@ export class Hud {
 
   setParty(hero, mates) {
     $('h-face').src = this.g.portrait(hero.id); setT($('h-name'), hero.name); this.hero = hero; this.buildActions();
-    $('team').innerHTML = mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
+    $('team').innerHTML = mates.map((m) => `<div class="mate${m.immortal ? ' pet' : ''}" data-id="${m.id}"><img src="${this.g.portrait(m.id)}" alt=""><div class="in"><strong>${m.def?.kratko ?? m.name}</strong><div class="bar"><i></i></div></div><span></span></div>`).join('');
     this.mates = mates.map((m, i) => { const e = $('team').children[i]; return { m, e, bar: e.querySelector('i'), t: e.querySelector('span') }; });
   }
   buildActions() {
@@ -48,7 +48,7 @@ export class Hud {
     const pts = $('b-pts'); pts.hidden = !g.prog.points; setT(pts, String(g.prog.points)); setT($('b-coin'), String(g.bag?.coins ?? 0));
     const bonus = h.buffs.find((b) => b.id === h.abilities.bonus.id); $('h-buff').classList.toggle('on', !!bonus); setT($('h-buff').lastElementChild, bonus ? String(Math.ceil(bonus.t)) : '');
     for (const { e, s, cd, n } of this.slots) { const a = h.ability(s) ?? h.abilities[s], t = h.cooldownOf(s), r = h.cooldownRatio(s); const tr = `scaleY(${r.toFixed(2)})`; if (cd._s !== tr) cd.style.transform = cd._s = tr; setT(n, t > 1.05 ? String(Math.ceil(t)) : ''); e.classList.toggle('poor', h.mana < h.cena(s)); e.classList.toggle('on', h.buffs.some((b) => b.id === a.id) || (s === 'super' && !!h.form) || (s === 'defense' && h.shield > 0)); if (s === 'super') e.classList.toggle('ready', t <= 0 && !h.form); }
-    for (const { m, e, bar, t } of this.mates) { setW(bar, m.immortal ? 1 : m.hp / m.maxHp); e.classList.toggle('down', m.downT > 0); setT(t, m.immortal ? '∞' : m.downT > 0 ? `${Math.ceil(m.downT)} s` : ''); }
+    for (const { m, e, bar, t } of this.mates) { setW(bar, m.immortal ? 1 : m.hp / m.maxHp); e.classList.toggle('down', m.downT > 0); setT(t, m.immortal ? '∞' : m.cas !== undefined ? `${Math.floor(m.cas / 60)}:${String(m.cas % 60).padStart(2, '0')}` : m.downT > 0 ? `${Math.ceil(m.downT)} s` : ''); }
     const b = g.boss; $('boss').hidden = !b; if (b) { setT($('b-name'), b.name); setT($('b-title'), b.def.title ?? ''); setW($('b-hp'), b.hp / b.maxHp); }
     $('hurt').style.opacity = Math.max(h.hitT * 2.5, h.hp < h.maxHp * 0.3 && h.active ? 0.35 + Math.sin(performance.now() / 260) * 0.12 : 0);
     this.updateFloats(dt); this.updateBars(); this.updateMark(); this.miniT = (this.miniT ?? 0) - dt; if (this.miniT <= 0) { this.miniT = 0.05; this.drawMini(); }

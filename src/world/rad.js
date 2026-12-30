@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CollisionMap } from './CollisionMap.js';
 import { Kit, grass, mountains, terrain, trees } from './kit.js';
+import { S_PALICOU, metla, naHlave, palica, pisanie, rucho } from './palice.js';
 import { TAU, fbm, rng, smooth } from '../core/math.js';
 
 /** Kto kde v kruhu sedí. Prázdna, machom porastená stolička je hneď vedľa predsedníčky. */
@@ -8,8 +9,6 @@ export const MIESTA = ['folokto', 'mach', 'majster_to', 'epolea', 'caltik', 'jag
 export const KRUH = 5.9, SEDAK = 0.5;
 /** Poloha stoličky a uhol, ktorým sa pozerá do stredu. `von` je posun od stredu. */
 export const stolicka = (i, von = 0) => { const a = Math.PI + (i / MIESTA.length) * TAU; return { x: Math.sin(a) * (KRUH + von), z: Math.cos(a) * (KRUH + von), yaw: a + Math.PI }; };
-/** Palica stojí po pravici každej stoličky; Ubrantalova siaha najvyššie. */
-export const palica = (i) => { const s = stolicka(i, 0.1), c = Math.cos(s.yaw), n = Math.sin(s.yaw); return { x: s.x - c * 0.86, z: s.z + n * 0.86, h: MIESTA[i] === 'ubrantal' ? 3 : 2.15 }; };
 const FARBY = ['#9ab8ff', '#a8f07a', '#ffffff', '#8af0b0', '#ffe08a', '#c8d8f0', '#ff9a4a', '#ffb84a', '#c89aff'], dark = { vary: 0 };
 
 /** Sieň Najvyššieho rádu: deväť kamenných stoličiek v kruhu medzi prastarými stromami, strop tvorí nočná obloha. */
@@ -28,7 +27,6 @@ export function rad(def) {
       else for (let j = 0; j < 300; j++) { const f = r(), x = (r() - 0.5) * 1.05, [y, z] = f < 0.4 ? [SEDAK + 0.01, (r() - 0.5) * 0.66] : f < 0.75 ? [0.6 + r() * 0.62, -0.315] : [0.86, -0.36 + r() * 0.66], xx = f >= 0.75 ? Math.sign(x) * (0.42 + r() * 0.1) : x * (y > 1.5 ? 0.7 : 0.9); k.add('flag', new THREE.IcosahedronGeometry(0.03 + r() * 0.04, 1).scale(1.3, 0.42, 1.3), xx, y, z, r(), r() * 3, r(), ['#4a6a2c', '#5f8238', '#3c5626'][j % 3], { vary: 0.35 }); }
       k.solidBox(0, -0.1, 0.55, 0.5, 1.9);
     });
-    if (mach) return; const p = palica(i); k.cyl('stone', p.x, 0, p.z, 0.17, 0.13, 0.2, '#8a8f98', 10); k.cyl('wood', p.x, 0.1, p.z, 0.032, 0.026, p.h - 0.25, ['#5f4630', '#6a4a2c', '#4a3628'][i % 3], 8); for (const q of [0, 2.1, 4.2]) k.add('wood', new THREE.TorusGeometry(0.085, 0.014, 6, 12, 2.2), p.x, p.h - 0.09, p.z, 0, q, 1.9, '#5f4630');
   });
   // prastaré stromy: hrubé kmene, konáre sa nad sieňou takmer dotýkajú, obloha ostáva otvorená
   for (let i = 0; i < 11; i++) {
@@ -44,7 +42,7 @@ export function rad(def) {
   // drobné modré kvety a huby medzi koreňmi svietia do tmy
   for (let i = 0; i < 90; i++) { const a = r() * TAU, d = 8.9 + r() * 6, x = Math.sin(a) * d, z = Math.cos(a) * d; k.add('glow', new THREE.SphereGeometry(0.035 + r() * 0.03, 7, 5), x, H(x, z) + 0.12 + r() * 0.1, z, 0, 0, 0, i % 3 ? '#6aa8ff' : '#a8ffd0', dark); }
   const list = [], gr = []; for (let i = 0; i < 170; i++) { const a = r() * TAU, d = 19 + r() * 62, x = Math.cos(a) * d, z = Math.sin(a) * d; list.push([x, H(x, z), z, 0.85 + r() * 0.9, r()]); } for (let i = 0; i < 1500; i++) { const a = r() * TAU, d = 8.6 + r() * 13, x = Math.cos(a) * d, z = Math.sin(a) * d; gr.push([x, H(x, z), z, 0.4 + r() * 0.55]); }
-  // hlavice palíc sú zvlášť, aby sa dali rozsvietiť
-  const hlavy = MIESTA.map((id, i) => { if (id === 'mach') return null; const p = palica(i), m = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0).scale(0.85, 1.35, 0.85), new THREE.MeshBasicMaterial({ color: FARBY[i] })); m.material.color.multiplyScalar(0.35); m.position.set(p.x, p.h, p.z); m.userData.farba = FARBY[i]; return m; });
-  const out = { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 33, r0: 170, height: 95, snow: 0.35, y: -30 }), ...hlavy.filter(Boolean)], fireflies: '#a8d8ff' }; out.palice = hlavy; return out;
+  // palice, metla a svetlá na hlavách sú zvlášť, aby sa dali rozsvietiť a hýbať
+  const svetla = Object.fromEntries([...S_PALICOU.map((id) => [id, palica(id)]), ['fatamorgana', metla()], ['folokto', naHlave('folokto')], ['majster_to', naHlave('majster_to')]]), latka = rucho(), pero = pisanie(); for (const g of Object.values(svetla)) if (g.matrixAutoUpdate) g.visible = false;
+  const out = { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 33, r0: 170, height: 95, snow: 0.35, y: -30 }), ...Object.values(svetla), latka, pero], fireflies: '#a8d8ff' }; Object.assign(out, { svetla, latka, pero }); return out;
 }
