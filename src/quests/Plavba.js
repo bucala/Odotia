@@ -1,6 +1,6 @@
 import P0 from '../data/voda.json' with { type: 'json' };
 
-const P = P0.plavba, MIESTA = [[0, -0.35], [-0.42, 0.75], [0.42, 0.75], [0, 1.5]];
+const P = P0.plavba, MIESTA = [[0, -0.45], [-0.36, 0.62], [0.36, 0.62], [0, 1.5]];
 /** Kvakova loďka: jediná cesta na Opičí ostrov. Pri príchode doveslujú až k pláži, inak loďka čaká pri brehu. */
 export class Plavba {
   /** `dielna` vyrába loďku a prievozníka; bez nej sa dá skúšať aj mimo prehliadača. */

@@ -18,6 +18,8 @@ export function tunel(def) {
   for (let z = 32; z > 9; z -= 4.6) { for (const s of [1, -1]) k.box('sandstone', s * 2.55, 0, z, 0.6, 3.7, 0.9, '#c8ac86'); k.box('sandstone', 0, 3.7, z, 6.2, 0.6, 0.95, '#c8ac86'); }
   for (let z = -17; z > -33; z -= 5) { for (const s of [1, -1]) { k.cyl('wood', s * 4.5, 0, z, 0.28, 0.24, 4, CERVENA, 12); k.solid(s * 4.5, z, 0.35, 4); } k.box('wood', 0, 3.9, z, 9.8, 0.4, 0.4, CERVENA); k.box('metal', 0, 4.02, z + 0.21, 1.1, 0.16, 0.03, ZLATO); }
   k.box('sandstone', 0, 4.3, 21, 7.4, 0.6, 25, T); k.box('wood', 0, 4.35, -24, 11.4, 0.4, 21, '#4a2c22');
+  // steny zastavia hrdinu aj kameru
+  for (const s of [1, -1]) { k.solidBox(s * 7.05, 20.8, 4.3, 12.7, 5); k.solidBox(s * 8.05, -23.8, 3.3, 9.7, 5); k.solidBox(s * 7.2, -13.6, 4.3, 0.5, 6.5); k.solidBox(s * 11.4, -2.5, 0.5, 11.5, 6.5); k.solidBox(0, s * 33.6, 5.5, 0.4, 5); }
   // sieň vojska
   for (const s of [1, -1]) { for (let i = 0; i < 9; i++) for (let y = 0; y < 5; y++) k.box('sandstone', s * 11.4, y * 1.3, -12 + i * 2.4 + (y % 2) * 0.5, 1, 1.28, 2.36, r() > 0.5 ? K : '#96795c'); for (const z of [8.6, -13.6]) for (let y = 0; y < 5; y++) k.box('sandstone', s * 7.2, y * 1.3, z, 8.6, 1.28, 1, y % 2 ? K : '#96795c'); for (const z of [-9, 0, 7]) { k.cyl('wood', s * 9.9, 0, z, 0.42, 0.38, 6.4, CERVENA, 14); k.solid(s * 9.9, z, 0.5, 6); k.add('metal', new THREE.TorusGeometry(0.43, 0.06, 6, 20).rotateX(Math.PI / 2), s * 9.9, 5.4, z, 0, 0, 0, ZLATO); } }
   k.box('sandstone', 0, 6.4, -2.5, 24, 0.7, 23, T); for (let i = 0; i < 5; i++) k.box('wood', 0, 6, 6 - i * 4.4, 22, 0.42, 0.42, '#5a2a20'); k.box('sandstone', 0, 4.4, 8.6, 6.4, 2.2, 1, K); k.box('sandstone', 0, 4.6, BRANA, 6.4, 2, 1, K);
@@ -29,7 +31,7 @@ export function tunel(def) {
   for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 18, z = -10 + r() * 17; k.add('sandstone', new THREE.TetrahedronGeometry(0.07 + r() * 0.12), x, 0.05, z, r() * 3, r() * 3, 0, TERAKOTA); }
   // kamenná kniha mien s vysekaným riadkom
   k.at(KNIHA[0], 0, KNIHA[1], 0.6, () => { k.box('stone', 0, 0, 0, 1.3, 0.9, 0.8, '#8a8078'); k.box('stone', 0, 0.9, 0, 1.5, 0.14, 1, '#a89c8e'); for (let i = 0; i < 6; i++) k.box('flag', -0.05, 1.045, -0.36 + i * 0.14, i === 3 ? 0.5 : 1.1, 0.01, 0.05, i === 3 ? '#4a3a34' : '#5e5248'); k.solidBox(0, 0, 0.8, 0.6, 1); });
-  for (const z of [33.6, -33.6]) { k.box('sandstone', 0, 0, z, 11, 5, 0.8, T); k.box('glow', 0, 0.1, z - Math.sign(z) * 0.42, 1.6, 2.5, 0.05, z > 0 ? '#ffb45a' : '#ffd8a0', 0, { vary: 0.1 }); }
+  for (const z of [33.6, -33.6]) k.box('sandstone', 0, 0, z, 11, 5, 0.8, T);
   return { map, kit: k, meshes: [], fireflies: '#ffd8a0' };
 }
 /** Jeden hlinený vojak ako samostatný kus: stojí na otočnom podstavci. */

@@ -70,7 +70,7 @@ function* sien(k) {
   });
 }
 export function* gladiotia(def) {
-  const H = vyskaKraja('gladiotia'), smie = smieRast('gladiotia'); srovnaj(def, H); yield; const map = new CollisionMap({ bounds: { ...def.bounds, spoj: priechodKraja('gladiotia') }, height: H }), k = new Kit(map, 41), r = rng(17), Q = { x: 0, z: 0 }; yield;
+  const H = srovnaj(def, vyskaKraja('gladiotia'), true), smie = smieRast('gladiotia'); yield; const map = new CollisionMap({ bounds: { ...def.bounds, spoj: priechodKraja('gladiotia') }, height: H }), k = new Kit(map, 41), r = rng(17), Q = { x: 0, z: 0 }; yield;
   const dlazba = (x, z) => Math.max(smooth(-3, 1.5, Math.min(PX - Math.abs(x), z1 - z + 4, z - z0)), smooth(15, 11, Math.hypot(x, z - 27)), smooth(3.4, 2, pathDist(x, z, GLAD) + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 1.6));
   const ground = yield* teren({ size: ROZSAH.gladiotia, seg: 150, von: mimo('gladiotia'), height: podSuseda('gladiotia', H), layers: ['grass', 'cobble', 'rock', 'snow'], ...povrch('gladiotia', { trava: 0, cesta: 1, skala: 2 }, (x, z, ny, y) => { const c = dlazba(x, z), R = Math.hypot(x, z), s = Math.max(smooth(0.86, 0.7, ny), smooth(0.52, 0.68, fbm(x * 0.07 + 8, z * 0.07 + 8, 3)) * 0.8, smooth(70, 92, R) * 0.7) * (1 - c), n = smooth(0.5, 0.62, fbm(x * 0.05 + 70, z * 0.05 + 70, 3) + smooth(6, 26, y) * 0.3) * smooth(0.72, 0.9, ny) * (1 - c); return [(1 - c) * (1 - s) * (1 - n), c, s * (1 - n), n]; }, (c, x, z) => c.set('#ccd0c8')) }); yield;
   const at = (x, z, fn, yaw = 0) => k.at(x, H(x, z), z, yaw, fn); yield* mesto(k, at); yield* hradby(k); yield* nadvorie(k); yield* sien(k);

@@ -26,7 +26,11 @@ function trup(L, W, H, vnutro) {
 }
 const plachta = (w, h, b) => { const g = new THREE.PlaneGeometry(w, h, 8, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w * 2, v = p.getY(i) / h + 0.5; p.setZ(i, (1 - u * u) * Math.sin(Math.min(1, v * 1.15) * Math.PI) * b); p.setX(i, p.getX(i) * (1 - v * 0.16)); } g.computeVertexNormals(); return g; };
 function clnok(k, x, z, yaw, farba, { L = 4.6, plach, y = HLADINA } = {}) {
-  k.at(x, y + 0.6, z, yaw, () => { k.add('wood', trup(L, 0.95, 0.72), 0, 0, 0, 0, 0, 0, farba); k.add('wood', trup(L, 0.95, 0.72, true), 0, 0.02, 0, 0, 0, 0, '#9a8060'); for (const a of [-0.9, 0.5]) k.box('wood', 0, -0.12, a, 1.6, 0.06, 0.3, DREVO); k.add('wood', new THREE.CylinderGeometry(0.03, 0.03, 3, 6), 0.35, 0.05, 0, 1.45, 0.3, 0, DREVO); if (plach) { k.cyl('wood', 0, -0.3, 0.7, 0.07, 0.05, 4.4, TMAVE, 7); k.add('flag', plachta(2, 2.7, 0.35), 0.1, 2.5, 0.75, 0, 0.5, 0, plach); } });
+  k.at(x, y + 0.6, z, yaw, () => { k.add('wood', trup(L, 0.95, 0.72), 0, 0, 0, 0, 0, 0, farba); k.add('wood', trup(L, 0.95, 0.72, true), 0, 0.02, 0, 0, 0, 0, '#9a8060'); k.add('wood', dlazka(L, 0.95, -0.42), 0, 0, 0, 0, 0, 0, '#8a7052'); for (const a of [-0.9, 0.5]) k.box('wood', 0, -0.12, a, 1.6, 0.06, 0.3, DREVO); k.add('wood', new THREE.CylinderGeometry(0.03, 0.03, 3, 6), 0.35, 0.05, 0, 1.45, 0.3, 0, DREVO); if (plach) { k.cyl('wood', 0, -0.3, 0.7, 0.07, 0.05, 4.4, TMAVE, 7); k.add('flag', plachta(2, 2.7, 0.35), 0.1, 2.5, 0.75, 0, 0.5, 0, plach); } });
+}
+/** Dlážka člna tesne nad hladinou: bez nej by dnom presvitalo more. */
+function dlazka(L, W, y) {
+  const g = new THREE.PlaneGeometry(2, 1, 6, 16).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) * 1.92, q = t > 0 ? Math.pow(Math.max(0, 1 - Math.pow(t, 2.6)), 0.75) : 1 - Math.pow(-t, 4) * 0.42; p.setXYZ(i, p.getX(i) * W * q * 0.82, y + Math.pow(Math.abs(t), 2.4) * 0.12, t * L / 2 * 0.9); } g.computeVertexNormals(); return g;
 }
 /** Pašerácka loď s čiernymi plachtami. */
 function lod(k, x, z, yaw) {

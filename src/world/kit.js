@@ -94,7 +94,7 @@ export class Kit {
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.applyMatrix4(this.stack.at(-1)); (this.parts[this.plain ? mat + '|' : mat] ??= []).push(g); return this;
   }
   box(mat, x, y, z, w, h, d, color, ry = 0, o) { return this.add(mat, new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, 0, ry, 0, color, o); }
-  cyl(mat, x, y, z, r0, r1, h, color, seg = 14, o = {}) { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 6.283 * Math.max(r0, r1), u.getY(i) * h); return this.add(mat, g, x, y + h / 2, z, 0, 0, 0, color, { uv: false, ...o }); }
+  cyl(mat, x, y, z, r0, r1, h, color, seg = 14, o = {}) { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1); const u = g.attributes.uv, N = g.attributes.normal, P = g.attributes.position; /* podstavy majú vlastnú mierku, inak by sa na nízkom valci vzor rozťahal do pásov */ for (let i = 0; i < u.count; i++) if (Math.abs(N.getY(i)) > 0.999) u.setXY(i, P.getX(i), P.getZ(i)); else u.setXY(i, u.getX(i) * 6.283 * Math.max(r0, r1), u.getY(i) * h); return this.add(mat, g, x, y + h / 2, z, 0, 0, 0, color, { uv: false, ...o }); }
   solidBox(x, z, hx, hz, h, rot = 0) { const [wx, wz] = this.world(x, z); return this.map.add({ x: wx, z: wz, hx, hz, rot: this.yaw + rot, h }); }
   solid(x, z, r, h) { const [wx, wz] = this.world(x, z); this.map.add({ x: wx, z: wz, r, h }); }
   light(x, y, z, color = '#ff9a4a', power = 1, flame = true) { const p = V.set(x, y, z).applyMatrix4(this.stack.at(-1)).clone(); this.lights.push({ pos: p, color, power, flame }); }
