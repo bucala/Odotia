@@ -5,7 +5,7 @@ import { vyskaSveta } from './krajina.js';
 
 /** Skalný veniec: súvislá stena hôr na západe, severozápade a celom severe sveta. Päta ide po čiare, popri mraze a púšti presne po okraji kraja, kde sa dá stáť. */
 const LUK = (cx, cz, R, a, b, n) => Array.from({ length: n }, (_, i) => { const u = lerp(a, b, i / (n - 1)) * Math.PI / 180; return [cx + Math.cos(u) * R, cz + Math.sin(u) * R]; });
-export const PATA = [[-392, 250], [-352, 206], [-322, 160], [-300, 112], [-283, 62], ...LUK(-214, -26, 83.5, 128, 276, 17), [-176, -122], [-140, -150], [-112, -196], [-98, -246], [-92, -286], [-60, -302], [12, -306], [84, -302], [112, -286], [128, -240], [152, -208], [192, -182], [222, -165], ...LUK(290, -60, 109.5, 238, 292, 8), [352, -176], [396, -172], [440, -160], [486, -150], [540, -120]];
+export const PATA = [[-392, 250], [-352, 206], [-322, 160], [-300, 112], [-283, 62], ...LUK(-214, -26, 83.5, 128, 212, 11), [-299, -118], ...LUK(-220, -215, 81.5, 143, 312, 19), [-136, -290], [-98, -302], [-60, -302], [12, -306], [84, -302], [112, -286], [128, -240], [152, -208], [192, -182], [222, -165], ...LUK(290, -60, 109.5, 238, 292, 8), [352, -176], [396, -172], [440, -160], [486, -150], [540, -120]];
 /** Dĺžka po päte pri každom bode, aby sa dalo hľadať podľa metrov. */
 const DLZKY = PATA.reduce((L, p, i) => { L.push(i ? L[i - 1] + Math.hypot(p[0] - PATA[i - 1][0], p[1] - PATA[i - 1][1]) : 0); return L; }, []); export const DLZKA = DLZKY.at(-1);
 /** Bod päty a smer von zo sveta. */
@@ -15,7 +15,7 @@ const SMERY = PATA.map((_, i) => { let x = 0, z = 0; for (const j of [i, i + 1])
 function von(s, o) { pata(s, o); const i = o.i, t = clamp((s - DLZKY[i - 1]) / (DLZKY[i] - DLZKY[i - 1]), 0, 1), x = lerp(SMERY[i - 1][0], SMERY[i][0], t), z = lerp(SMERY[i - 1][1], SMERY[i][1], t), d = Math.hypot(x, z); o.nx = x / d; o.nz = z / d; return o; }
 /** Najbližšia vzdialenosť bodu od päty. */
 export function odVenca(X, Z) { let d = 1e9; for (let i = 1; i < PATA.length; i++) { const a = PATA[i - 1], b = PATA[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((X - a[0]) * dx + (Z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(X - a[0] - dx * t, Z - a[1] - dz * t)); } return d; }
-const hrebenVyska = (X, Z) => { const ps = smooth(170, 240, X), sz = smooth(150, 40, Math.hypot(X + 215, Z + 170)), juh = smooth(60, 230, Z); return lerp(lerp(78, 112, sz), 46, ps) * (1 - juh * 0.35) * smooth(545, 470, X); };
+const hrebenVyska = (X, Z) => { const ps = smooth(170, 240, X), sz = smooth(170, 60, Math.hypot(X + 235, Z + 200)), juh = smooth(60, 230, Z); return lerp(lerp(78, 112, sz), 46, ps) * (1 - juh * 0.35) * smooth(545, 470, X); };
 const O = {}, SIRKA = 150;
 /** Bod steny: `s` metre po päte, `t` 0 pri päte, 1 na zadnej strane. Skala stúpa po schodoch, preto sú v nej vodorovné vrstvy. */
 function bod(s, t, q) {
@@ -55,7 +55,7 @@ export function veniec() {
   for (let i = 0; i < n; i++) { const daleko = kus(i * L - (i ? 1.5 : 0), (i + 1) * L + 1.5, 4, 20, mat), s = pata((i + 0.5) * L), g = new THREE.Group(); daleko.receiveShadow = false; g.add(daleko); G.add(g); kusy.push({ g, daleko, blizko: null, a: i * L - 0.8, b: (i + 1) * L + 0.8, x: s.x, z: s.z }); }
   // balvany a suť pri päte
   const balvan = new THREE.IcosahedronGeometry(1, 1), p = balvan.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.72 + noise(x * 2.3 + 7, z * 2.3 + y * 3 + 7) * 0.6; p.setXYZ(i, x * k, y * k * 0.8, z * k); } balvan.computeVertexNormals(); balvan.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3));
-  for (let i = 0; i < 1500; i++) { const s = r() * DLZKA, o = von(s, {}), v = r() ** 3, d = -1.6 + v * -3.2 + r() * 3, x = o.x + o.nx * d, z = o.z + o.nz * d, q = 0.25 + r() ** 3 * 2.6; if (odVenca(x, z) > 7 || Math.min(odKraja('mraz', x, z), odKraja('pust', x, z)) < 0.6 + q * 0.5) continue; T.push([x, z, q]); }
+  for (let i = 0; i < 1500; i++) { const s = r() * DLZKA, o = von(s, {}), v = r() ** 3, d = -1.6 + v * -3.2 + r() * 3, x = o.x + o.nx * d, z = o.z + o.nz * d, q = 0.25 + r() ** 3 * 2.6; if (odVenca(x, z) > 7 || Math.min(odKraja('mraz', x, z), odKraja('pust', x, z), odKraja('gladiotia', x, z)) < 0.6 + q * 0.5) continue; T.push([x, z, q]); }
   const B = new THREE.InstancedMesh(balvan, mat, T.length); T.forEach(([x, z, q], i) => { M.compose(new THREE.Vector3(x, vyskaSveta(x, z) + q * 0.1, z), Q.setFromEuler(E.set(r() * 3, r() * 6, r() * 3)), new THREE.Vector3(q * (0.8 + r() * 0.5), q, q)); B.setMatrixAt(i, M); farba(x, 3 + r() * 20, z, r() < 0.3 ? 0.9 : 0.2, 90); B.setColorAt(i, C); }); B.receiveShadow = true; B.computeBoundingSphere(); G.add(B);
   return { group: G, kusy,
     /** Zapne podrobný úsek tam, kde je hrdina blízko; stavia najviac jeden za snímku. */

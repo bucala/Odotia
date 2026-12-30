@@ -424,6 +424,7 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
+    "runa": "Meč, kladivo, sekera, halapartňa. Povedz mi, čo držíš, a poviem ti, čoho sa bojíš.", "vavro": "Hory nikam neutečú. Kamzíky áno.", "sigrun": "Štyri ohne horia. Môžem si konečne sadnúť.", "horar_gl": "Do priesmyku sa zase chodí. Aj deti tam boli. Teda jedno. Aj to som hneď poslal domov.", "valgard": "S Alwinom sme sa stretávali tam, kde nás nikto nehľadal. Pod kameňom. On od svojho trónu, ja od svojho.",
     "zubaida": "Všetky ťavy, všetky vaky a všetky nohy. Vitajte v Oáze Dvoch mesiacov. Jeden je na nebi, druhý vo vode.", "idris": "Počujete? To nie je šepot. To je voda.", "lafta": "Keď ho stretnete, povedzte mu, že ten chlapec sa ešte stále pozerá pod stôl.", "nadir": "Babka vás prikreslila! Ste tu, pri okraji. Mačka je najväčšia.", "sahira": "Tieto hodiny ukazujú čas tisíc rokov. Od detstva môjho deda sa však mýlia. Presne o jedného hosťa.", "dzin": "Áno, áno, tri želania. Zlato, sláva, krajší nos. Tristo rokov to isté. Ďalší, prosím.", "lafta_svadba": "Krásna svadba. Trochu málo piesku, ale to sa dá zariadiť.", "gelert": "Skákanie je povinné. V dáme aj v živote.",
     "grunda": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie.",
     "hrungar": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč.",
@@ -1003,6 +1004,64 @@
     {"who": "idris", "text": "Počujete? To nie je šepot. To je voda."},
     {"who": "pirri", "text": "Mokrá, hlučná a všade. Gratulujem."},
     {"who": "idris", "text": "Faraón vás už čaká. Keď sa v Záhare rozbije zrkadlo, vie o tom prvý."}
+  ],
+  "gl_brana_otvorena": [
+    {"who": "sigrun", "text": "Tri závažia dole a vy ste celí. Roky tú bránu nikto neotvoril zvonka."},
+    {"who": "gadin", "text": "My sme neprišli bojovať. Prišli sme klopať."},
+    {"who": "sigrun", "text": "U nás je to to isté. Kráľ sedí v Kamennej sieni. A varujem vás. Nepočúva nás. Počúva štít."}
+  ],
+  "g_kral": [
+    {"who": "valgard", "text": "Cudzinci v mojej sieni. A s nimi Alwinova krv. Štít mi povedal, že prídete. Povedal aj prečo."},
+    {"who": "belle", "text": "Môj otec o tebe hovoril ako o bratovi."},
+    {"who": "valgard", "text": "Bratovi, ktorý ma chcel predať Smilenusovi! Preto som zavrel bránu. Preto nikto neodíde a nikto nepríde."},
+    {"who": "mussuh", "text": "Kto ti dal ten čierny štít nad trónom, kráľ Valgard?"},
+    {"who": "valgard", "text": "Hvezdár. Prišiel v noci, keď Alwin padol. Od tej noci štít hovorí. Iba on ma ešte nikdy neoklamal."},
+    {"who": "pirri", "text": "Skús ho poprosiť o niečo pekné. Uvidíš, že to nevie."},
+    {"who": "valgard", "text": "Dosť! Slová sú pre slabých. Kto chce v Gladiotii pravdu, vybojuje si ju v Kruhu cti. Mečom, kladivom aj halapartňou."}
+  ],
+  "gl_kral_koniec": [
+    {"who": "valgard", "text": "Stačí… stačí. Počul som ho. Keď som padal, štít sa smial."},
+    {"who": "mussuh", "text": "Tmar. Hovorí každému presne to, čoho sa najviac bojí."},
+    {"who": "valgard", "text": "Celé roky som strážil bránu pred priateľom, ktorý ma nikdy nezradil. A on zatiaľ zomrel sám."},
+    {"who": "valgard", "text": "Rozbite tú vec. A potom mi povedzte, čo Gladiotia dlhuje Alwinovej dcére.", "choices": [{"text": "Pošli s nami svojich vojakov.", "set": {"flag": "valgard_vojsko"}, "actions": [{"do": "xp", "n": 80}], "next": [{"who": "valgard", "text": "Dvaja najlepší z Železnej stráže pôjdu s vami až k trónu. Nespia, nejedia a nesťažujú sa. Aspoň nie nahlas."}]}, {"text": "Otvor bránu tým, čo utekajú pred Smilenusom.", "set": {"flag": "valgard_brana"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "valgard", "text": "Brána ostane otvorená vo dne aj v noci. Kto príde s deťmi, dostane polievku. Kto príde s vojskom, dostane nás."}]}]}
+  ],
+  "g_zbrane": [
+    {"who": "runa", "text": "Pozor na prsty. Všetko, čo tu visí, je nabrúsené. Aj dvere."},
+    {"who": "runa", "text": "Poslala som regrútov do hôr skúšať moje najlepšie kusy. Vrátili sa bez nich. Vraj ich prekvapil vietor."},
+    {"who": "runa", "text": "Halapartňa, obojručák, kladivo a dvojitá sekera. Každá zapichnutá niekde, kde sa bojím pozerať.", "choices": [{"text": "Prinesieme ti ich.", "next": [{"who": "runa", "text": "Len ich nenoste za čepeľ. Aj to som už zažila."}]}]}
+  ],
+  "g_zbrane_done": [
+    {"who": "runa", "text": "Všetky štyri! A ani jedna nie je ohnutá. To je viac, než viem povedať o regrútoch."},
+    {"who": "runa", "text": "Vezmite si odmenu. A keby vám niekto tvrdil, že meč je najlepšia zbraň, pošlite ho za mnou. Mám na to celú stenu argumentov."}
+  ],
+  "g_kamziky": [
+    {"who": "vavro", "text": "Tichšie, prosím vás. Kamzík počuje aj to, čo si iba myslíte."},
+    {"who": "vavro", "text": "Mal som ich dvanásť. Traja si povedali, že košiar je pre ovce, a šli si svojou cestou."},
+    {"who": "vavro", "text": "Oni sa človeka nedajú chytiť. Ale utekajú vždy presne od neho. Rozumiete, ako to myslím?", "choices": [{"text": "Zaženieme ich domov.", "next": [{"who": "vavro", "text": "Choďte pomaly a obíďte ich zo správnej strany. Kto sa ponáhľa, ten behá do večera."}]}]}
+  ],
+  "g_kamziky_done": [
+    {"who": "vavro", "text": "Traja! Prvý sa tvári, že to bol jeho nápad."},
+    {"who": "pirri", "text": "Zaháňanie nie je ťažké. Ja takto zaháňam ľudí k miske už deväť životov."},
+    {"who": "vavro", "text": "Tu máte za námahu. A hrudu syra pre mačku."}
+  ],
+  "g_ohne": [
+    {"who": "sigrun", "text": "Štyri ohne okolo mesta. Kým horia všetky naraz, Gladiotia vie, že je v poriadku."},
+    {"who": "sigrun", "text": "Lenže vietor je rýchlejší než moje nohy. Kým dobehnem k štvrtému, prvý je popol."},
+    {"who": "sigrun", "text": "Zapáľte ich v jednom dychu. Potom sa chytia jeden od druhého a už nevyhasnú.", "choices": [{"text": "Stihneme to.", "next": [{"who": "sigrun", "text": "To povedal aj môj predchodca. Dobrý bežec. Zlý smer."}]}]}
+  ],
+  "g_ohne_done": [
+    {"who": "sigrun", "text": "Horia všetky! Vidíte to? Aj z veže začali spievať. Falošne, ale spievajú."},
+    {"who": "gadin", "text": "Na hradbách sme mali rovnaký oheň. Keď zhasol, prišiel Smilenus."},
+    {"who": "sigrun", "text": "Tento nezhasne. Ďakujem vám, bežci."}
+  ],
+  "g_vlci": [
+    {"who": "horar_gl", "text": "Do priesmyku nechoďte. Teda… vy tam choďte. Všetci ostatní nech nechodia."},
+    {"who": "horar_gl", "text": "Svorku vedie Bielozub. Starý, biely a múdrejší než ja. Čo teda nie je až taká ťažká vec."},
+    {"who": "horar_gl", "text": "Kvôli nemu k nám nedôjde ani voz s múkou. Pomôžete?", "choices": [{"text": "Ideme do priesmyku.", "next": [{"who": "horar_gl", "text": "Najprv zavyje, potom skočí. Keď zavyje, nestojte na mieste."}]}]}
+  ],
+  "g_vlci_done": [
+    {"who": "horar_gl", "text": "Ticho. Počujete to ticho? To je najkrajší zvuk za celú zimu."},
+    {"who": "horar_gl", "text": "Vozy s múkou už stoja pri bráne. Prvý chlieb bude váš."}
   ],
   "u_lafta": [
     {"who": "lafta", "text": "Pristúpte, deti severu. Slnko ma prebúdza, piesok ma ukladá a vy mi kazíte raňajky."},

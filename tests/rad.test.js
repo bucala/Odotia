@@ -18,7 +18,7 @@ test('Rád zasadne iba kvôli Mussuhovi a iba po dobrom a otvorenom konci', () =
   for (const kto of PLAYABLE) for (const path of [undefined, 'spolu', 'domov', 'svadba', 'straz', 'hlas']) for (const won of [true, false]) for (const knelt of [true, false]) {
     const id = resolveEnding({ won, knelt, path }, endings).id; assert.equal(zasadne({ won, knelt, path }, kto), kto === 'mussuh' && ['GOOD_ENDING', 'SHADOW_ENDING'].includes(id), `${kto} ${path} ${won} ${knelt}`);
   }
-  assert.equal(quests.main.length, 55); assert.ok(!quests.main.some((q) => q.zone === 'rad')); assert.deepEqual(Object.values(zones).flatMap((z) => z.portals).filter((p) => p.to === 'rad'), []);
+  assert.equal(quests.main.length, 57); assert.ok(!quests.main.some((q) => q.zone === 'rad')); assert.deepEqual(Object.values(zones).flatMap((z) => z.portals).filter((p) => p.to === 'rad'), []);
 });
 
 test('Rád: pri každej kombinácii príznakov ostane z dvojíc a trojíc práve jedna replika', () => {

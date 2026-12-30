@@ -2,7 +2,7 @@
   "mesto": {
     "name": "Mesto pod hradom",
     "group": "kralovstvo",
-    "share": 0.272727,
+    "share": 0.263158,
     "bounds": {
       "x": 62,
       "z": 66
@@ -177,7 +177,7 @@
   "les": {
     "name": "Čarovný les",
     "group": "les",
-    "share": 0.109091,
+    "share": 0.105263,
     "bounds": {
       "r": 100
     },
@@ -280,7 +280,7 @@
   "hrad": {
     "name": "Hrad nad mestom",
     "group": "kralovstvo",
-    "share": 0.327273,
+    "share": 0.315789,
     "bounds": {
       "x": 88,
       "z": 84
@@ -439,7 +439,9 @@
       {"id": "do_podsvetia", "to": "podsvetie", "pos": [0, -76], "label": "Zostúpiť do podsvetia", "after": "m18"},
       {"id": "spat_les", "to": "les", "pos": [0, 81.5], "label": "Vrátiť sa do Čarovného lesa", "back": true, "arrive": [11, -84, 0]},
       {"id": "do_komnaty", "to": "komnata", "pos": [-66, -78.6], "label": "Vstúpiť do tajnej komnaty", "back": true, "flag": "komnata"},
-      {"id": "chodba_mesto", "to": "mesto", "pos": [-42.2, -60], "yaw": 90, "label": "Zísť tajnou chodbou do mesta", "after": "h_listy", "back": true, "arrive": [-41, -31.6, 45]}
+      {"id": "chodba_mesto", "to": "mesto", "pos": [-42.2, -60], "yaw": 90, "label": "Zísť tajnou chodbou do mesta", "after": "h_listy", "back": true, "arrive": [-41, -31.6, 45]},
+      {"id": "do_gladiotie", "to": "gladiotia", "pos": [-92, -23.5], "yaw": 90, "label": "Vyjsť do hôr ku Gladiotii", "after": "h_zahrady", "back": true, "arrive": [72, 1, 270]},
+      {"id": "do_chodby", "to": "chodba", "pos": [-15.4, -68], "yaw": 90, "label": "Zostúpiť do starej chodby", "back": true, "flag": "taj_chodba"}
     ],
     "barriers": [
       {"pos": [44, 20], "hx": 2.5, "side": true, "after": "m13", "kind": "gate", "hint": "Kasárne sú zamknuté. Najprv nádvorie."},
@@ -474,7 +476,7 @@
   "podsvetie": {
     "name": "Podsvetie hradu",
     "group": "podsvetie",
-    "share": 0.054545,
+    "share": 0.052632,
     "bounds": {
       "walk": [{"c": [0, 62], "r": 10}, {"rect": [-4.5, 24, 4.5, 62]}, {"c": [0, 8], "r": 22}, {"rect": [-4, -34, 4, 0]}, {"c": [0, -52], "r": 24}, {"rect": [-34, 4.6, -18, 11.4], "side": true}, {"c": [-39, 8], "r": 7.6}]
     },
@@ -524,7 +526,7 @@
   "hrbol": {
     "name": "Fusalov hrbol",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"walk": [{"rect": [-4.6, -3.8, 4.6, 3.6]}, {"rect": [55.4, -3.8, 64.6, 3.6]}, {"rect": [115.4, -3.8, 124.6, 3.6]}]},
     "spawn": [0.4, 1.7, 180],
     "environment": "hrbol",
@@ -538,7 +540,7 @@
   "pivnica": {
     "name": "Pivnica Katovho domu",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 4.6, "z": 5.6},
     "spawn": [2.6, 3.4, 200],
     "environment": "tomb",
@@ -558,7 +560,7 @@
   "komnata": {
     "name": "Komnata zabudnutej prísahy",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {
       "x": 8.2,
       "z": 15.5
@@ -579,7 +581,7 @@
   "priepast": {
     "name": "Ohnivá priepasť",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {
       "walk": [{"c": [0, 0], "r": 27}, {"rect": [-3.2, 24, 3.2, 46]}]
     },
@@ -599,7 +601,7 @@
   "baziny": {
     "name": "Bažiny",
     "group": "les",
-    "share": 0.036364,
+    "share": 0.035088,
     "bounds": {
       "r": 82
     },
@@ -673,7 +675,7 @@
   "mraz": {
     "name": "Mrazivý kraj",
     "group": "les",
-    "share": 0.036364,
+    "share": 0.035088,
     "bounds": {
       "r": 82
     },
@@ -724,6 +726,7 @@
     ],
     "portals": [
       {"id": "spat_les_m", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [-79, 2, 90]},
+      {"id": "do_gladiotie_m", "to": "gladiotia", "pos": [79, -4], "yaw": 90, "label": "Vystúpiť priesmykom do Gladiotie", "back": true, "after": "z_ozveny", "arrive": [1, 72, 180]},
       {"id": "do_hviezd", "to": "hviezdy", "pos": [63, 8], "label": "Zostúpiť medzi hviezdy", "back": true, "flag": "taj_hviezdy"}
     ],
     "groups": {
@@ -740,7 +743,7 @@
   "pust": {
     "name": "Ríša faraóna Laftu",
     "group": "les",
-    "share": 0.054545,
+    "share": 0.052632,
     "bounds": {
       "r": 108
     },
@@ -818,7 +821,7 @@
   "ticho": {
     "name": "Sieň šepotu",
     "group": "podsvetie",
-    "share": 0.036364,
+    "share": 0.035088,
     "bounds": {
       "walk": [{"c": [0, 0], "r": 25}, {"rect": [-3, 22, 3, 42]}]
     },
@@ -850,7 +853,7 @@
   "rad": {
     "name": "Sieň Najvyššieho rádu",
     "group": "les",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"r": 10},
     "spawn": [0, 1.1, 180],
     "environment": "order",
@@ -867,7 +870,7 @@
   "svadba": {
     "name": "Kráľovská svadba",
     "group": "kralovstvo",
-    "share": 0.036364,
+    "share": 0.035088,
     "bounds": {
       "x": 17,
       "z": 25
@@ -915,7 +918,7 @@
   "hviezdy": {
     "name": "Hviezdna komora",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"r": 13},
     "spawn": [0, 9.4, 180],
     "environment": "stars",
@@ -929,7 +932,7 @@
   "kaplnka": {
     "name": "Utopená kaplnka",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 7.6, "z": 14.5},
     "spawn": [0, 11.5, 180],
     "environment": "deep",
@@ -943,7 +946,7 @@
   "vyhna": {
     "name": "Vyhňa prvého kráľa",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 10.2, "z": 13.5},
     "spawn": [0, 10.6, 180],
     "environment": "forge",
@@ -957,7 +960,7 @@
   "pyramida": {
     "name": "Vnútro pyramídy",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 6.2, "z": 14.4},
     "spawn": [0, 12, 180],
     "environment": "tomb",
@@ -971,7 +974,7 @@
   "arena": {
     "name": "Aréna pamäti",
     "group": "kralovstvo2",
-    "share": 0.018182,
+    "share": 0.017544,
     "bounds": {"r": 17.4},
     "spawn": [0, 14.5, 180],
     "environment": "dusk",
@@ -989,7 +992,7 @@
   "pristav": {
     "name": "Prístav Tichá zátoka",
     "group": "more",
-    "share": 0.018182,
+    "share": 0.017544,
     "bounds": {"x": 50, "z": 47},
     "veza": {"pos": [38, -16], "top": 13, "door": 0, "y0": 1.56, "majak": true},
     "spawn": [0, 41, 180],
@@ -1029,6 +1032,36 @@
       {"id": "z_pristavu", "to": "mesto", "pos": [0, 44.5], "label": "Vrátiť sa do mesta", "back": true, "arrive": [0, 58, 180]}
     ],
     "groups": {"sireny": [["sirena", 8, -25], ["sirena", 6.8, -29], ["sirena", 9.2, -31]], "pasaci": [["rohan", 8, -28], ["pasak", 6.8, -12], ["pasak", 9.2, -14], ["pasak_kusa", 8, -22], ["pasak_kusa", 9.2, -24], ["pasak", 6.8, -20]], "pasaci_vargo": [["pasak", 2, 2], ["pasak", 14, 2]], "pasaci_morvan": [["morvan", 8, -6]]},
+    "ambient": []
+  },
+  "gladiotia": {
+    "name": "Skalisté mesto Gladiotia",
+    "group": "daleko",
+    "share": 0.035088,
+    "bounds": {"r": 80},
+    "spawn": [1, 72, 180],
+    "environment": "peaks",
+    "homes": [{"id": "gl_krcma", "kind": "krcma", "name": "Hostinec U tupého meča", "pos": [14, 48, 180], "size": [9, 8], "floors": 2, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_zbroj", "kind": "dielna", "name": "Dielňa zbrojmajsterky Runy", "pos": [-14, 51, 180], "size": [8, 7], "floors": 2, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_dom1", "kind": "dom", "name": "Dom kamenárov", "pos": [-32, 45, 180], "size": [7.5, 7], "floors": 1, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_dom2", "kind": "dom", "name": "Dom hlásnikov", "pos": [34, 8, 0], "size": [7.5, 7], "floors": 1, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_dom3", "kind": "kuchyna", "name": "Kuchyňa strážcov", "pos": [37, 33, -90], "size": [8, 7.5], "floors": 2, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_dom4", "kind": "dom", "name": "Dom pod vyhňou", "pos": [-37, 19, 0], "size": [7.5, 7], "floors": 1, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}, {"id": "gl_kasaren", "kind": "kasaren", "name": "Kasárne železnej stráže", "pos": [31, -46, -90], "size": [12, 8], "floors": 2, "tint": "#c4c8d0", "roof": "#8a94a4", "roofMat": "slate", "inner": "#d8d4cc", "floor": "#8a7a68", "rovno": true}],
+    "areas": {"podhradie": {"name": "Námestie Kladiva", "pos": [0, 30], "r": 18}, "vyhna_gl": {"name": "Veľká vyhňa", "pos": [-22, 13], "r": 9}, "kosiar": {"name": "Košiar pre kamzíky", "pos": [-52, 42], "r": 8}, "brana_gl": {"name": "Železná brána", "pos": [0, 0], "r": 10}, "kruh": {"name": "Kruh cti", "pos": [0, -23], "r": 10}, "dvor_kralov": {"name": "Dvor štyroch kráľov", "pos": [-28, -48], "r": 10}, "siena_gl": {"name": "Kamenná sieň", "pos": [0, -52], "r": 13}, "priesmyk": {"name": "Vlčí priesmyk", "pos": [64, 34], "r": 13}},
+    "npcs": [{"id": "runa", "name": "Runa, zbrojmajsterka", "model": "runa", "pos": [-18.4, 16.4, 60]}, {"id": "vavro", "name": "Bača Vavro", "model": "vavro", "pos": [-46, 37.4, 110]}, {"id": "sigrun", "name": "Sigrun, strážkyňa ohňov", "model": "sigrun", "pos": [8.4, 3.4, 20]}, {"id": "horar_gl", "name": "Horár Bruno", "model": "bruno", "pos": [44, 39.4, 250]}, {"id": "valgard", "name": "Kráľ Valgard", "model": "valgard", "scale": 1.12, "pos": [0, -59.4, 0], "gone": "valgard_boj"}, {"id": "gl_hostinska", "name": "Obyvateľ Gladiotie", "model": "gladiotka", "pos": [13, 49, 180], "silent": true, "pose": "pour", "home": "gl_krcma"}, {"id": "gl_kovac", "name": "Obyvateľ Gladiotie", "model": "gladiotan", "pos": [-22.6, 13.6, 90], "silent": true, "pose": "stir"}, {"id": "gl_zena", "name": "Obyvateľ Gladiotie", "model": "gladiotka", "pos": [5.6, 29.6, 220], "silent": true}, {"id": "gl_kupec", "name": "Obyvateľ Gladiotie", "model": "gladiotan", "pos": [-12.8, 37.6, 150], "silent": true}, {"id": "gl_kucharka", "name": "Obyvateľ Gladiotie", "model": "gladiotka", "pos": [37, 33, 90], "silent": true, "pose": "stir", "home": "gl_dom3"}, {"id": "gl_straz1", "name": "Železná stráž", "model": "obrnenec", "pos": [-3.4, -12.4, 0], "silent": true, "after": "g_brana"}, {"id": "gl_straz2", "name": "Železná stráž", "model": "obrnenec", "pos": [3.4, -12.4, 0], "silent": true, "after": "g_brana"}, {"id": "gl_straz3", "name": "Železná stráž", "model": "obrnenec", "pos": [-4.6, -39.6, 0], "silent": true}, {"id": "gl_straz4", "name": "Železná stráž", "model": "obrnenec", "pos": [4.6, -39.6, 0], "silent": true}, {"id": "gl_cvici", "name": "Železná stráž", "model": "obrnenec", "pos": [30, -17, 180], "silent": true}],
+    "props": [{"kind": "rumpal", "tag": "rumpaly", "label": "Uvoľniť závažie brány", "pos": [-27, -4.2]}, {"kind": "rumpal", "tag": "rumpaly", "label": "Uvoľniť závažie brány", "pos": [27, -4.2]}, {"kind": "rumpal", "tag": "rumpaly", "label": "Uvoľniť závažie brány", "pos": [-49.5, -4]}, {"kind": "zbran", "druh": 0, "tag": "zbrane", "label": "Vytiahnuť halapartňu", "pos": [58, -20]}, {"kind": "zbran", "druh": 1, "tag": "zbrane", "label": "Vytiahnuť obojručák", "pos": [-64, 22]}, {"kind": "zbran", "druh": 2, "tag": "zbrane", "label": "Zdvihnúť vojnové kladivo", "pos": [-18, 66]}, {"kind": "zbran", "druh": 3, "tag": "zbrane", "label": "Vytiahnuť dvojitú sekeru", "pos": [30, 64]}],
+    "barriers": [{"pos": [0, -9], "hx": 3, "after": "g_brana", "kind": "gate", "hint": "Železná brána. Drží ju závažie na troch miestach pod hradbou."}],
+    "portals": [{"id": "spat_mraz_g", "to": "mraz", "pos": [0, 77], "label": "Zísť do Mrazivého kraja", "back": true, "arrive": [72, -4, 270]}, {"id": "spat_hrad_g", "to": "hrad", "pos": [77, -5], "yaw": -90, "label": "Vrátiť sa k hradu", "back": true, "after": "h_zahrady", "arrive": [-82, -23.5, 90]}, {"id": "do_chodby_g", "to": "chodba", "pos": [9.6, -61.6], "label": "Zostúpiť do starej chodby", "back": true, "flag": "chodba_otvorena", "arrive": [0, -33, 0]}],
+    "groups": {"straze_brany": [["obrnenec", -24, 0], ["obrnenec", 24, 0], ["obrnenec", -46, 1], ["kladivar", 0, -3]], "valgard": [["valgard", 0, -29]], "svorka": [["vlk", 62, 30], ["vlk", 67, 34], ["vlk", 60, 38], ["vlk", 66, 40], ["bielozub", 68, 36]]},
+    "ambient": [["vlk", -60, -10], ["vlk", -64, -14], ["vlk", 60, 18], ["vlk", -60, 60], ["vlk", -55, 64]]
+  },
+  "chodba": {
+    "name": "Chodba dvoch chlapcov",
+    "group": "tajomstvo",
+    "share": 0,
+    "bounds": {"x": 9.4, "z": 35},
+    "spawn": [0, 33, 180],
+    "environment": "tomb",
+    "areas": {"chodba": {"name": "Chodba dvoch chlapcov", "pos": [0, 0], "r": 60}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_chodby_h", "to": "hrad", "pos": [0, 35], "label": "Vyjsť v trónnej sieni hradu", "back": true, "arrive": [-12.6, -68, 90]}, {"id": "z_chodby_g", "to": "gladiotia", "pos": [0, -35], "label": "Vyjsť v Kamennej sieni", "back": true, "arrive": [9, -58, 0]}],
+    "groups": {},
     "ambient": []
   }
 }

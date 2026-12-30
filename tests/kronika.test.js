@@ -9,17 +9,17 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 const HRDINOVIA = ['gadin', 'belle', 'mussuh'], id = (x) => data.quests.main.findIndex((q) => q.id === x);
 
 test('kronika má tri skupiny so správnym počtom kariet a počítadlom', () => {
-  for (const hero of HRDINOVIA) { const K = karty(Q(12, { b_zbor: { state: 'done' }, p_dama: { state: 'active' } }), { hero }); assert.deepEqual([K.hlavne.length, K.vedlajsie.length, K.osobne.length], [55, 36, hero === 'mussuh' ? 4 : 2]); assert.equal(pocitadlo(K), 'Hlavné 12/55 · Vedľajšie 1/36'); assert.equal(K.hlavne[12].stav, 'teraz'); assert.equal(K.vedlajsie.find((k) => k.id === 'p_dama').stav, 'teraz'); }
+  for (const hero of HRDINOVIA) { const K = karty(Q(12, { b_zbor: { state: 'done' }, p_dama: { state: 'active' } }), { hero }); assert.deepEqual([K.hlavne.length, K.vedlajsie.length, K.osobne.length], [57, 40, hero === 'mussuh' ? 4 : 2]); assert.equal(pocitadlo(K), 'Hlavné 12/57 · Vedľajšie 1/40'); assert.equal(K.hlavne[12].stav, 'teraz'); assert.equal(K.vedlajsie.find((k) => k.id === 'p_dama').stav, 'teraz'); }
 });
 test('neobjavená karta je rubom a názov budúcej úlohy sa nikde neukáže', () => {
   const K = karty(Q(3), { hero: 'belle', ponuky: new Set(['b_zbor']) }); assert.ok(K.hlavne.slice(4).every(rub)); assert.ok(!K.hlavne.slice(0, 4).some(rub)); assert.equal(K.vedlajsie.filter((k) => !rub(k)).length, 1); assert.equal(K.hlavne.at(-1).stav, 'zamknuta');
   const x = src('ui/Kronika.js'), zadna = x.slice(x.indexOf('if (zadna)'), x.indexOf('return `<button class="${cls}" data-u')); assert.doesNotMatch(zadna, /nazov/); assert.match(src('ui/mapa/VelkaMapa.js'), /stav === 'buduca' \? 'Neobjavená úloha'/);
 });
 test('po konci bez svadby sú jej dve miesta inou cestou, Mussuh má zasadnutie Rádu', () => {
-  const S = (hero, koniec) => { const K = karty(Q(id('p_slub')), { hero, koniec }).hlavne; return [K[52].nazov, K[53].nazov, K[52].stav, K[53].stav, splnenych(K)]; };
-  assert.deepEqual(S('belle', 'WEDDING_ENDING'), ['Deň, keď zvonili zvony', 'Áno', 'hotova', 'hotova', 54]); assert.deepEqual(S('gadin', 'GOOD_ENDING').slice(2), ['ina', 'ina', 52]);
-  for (const k of ['GOOD_ENDING', 'SHADOW_ENDING']) assert.deepEqual(S('mussuh', k), ['Pozvánka Rádu', 'Deviata stolička', 'hotova', 'hotova', 54]);
-  assert.ok(karty(Q(5), { hero: 'mussuh' }).hlavne.every((k) => k.zona !== 'svadba')); assert.equal(data.quests.main[52].id, 's_ulicka');
+  const S = (hero, koniec) => { const K = karty(Q(id('p_slub')), { hero, koniec }).hlavne; return [K[54].nazov, K[55].nazov, K[54].stav, K[55].stav, splnenych(K)]; };
+  assert.deepEqual(S('belle', 'WEDDING_ENDING'), ['Deň, keď zvonili zvony', 'Áno', 'hotova', 'hotova', 56]); assert.deepEqual(S('gadin', 'GOOD_ENDING').slice(2), ['ina', 'ina', 54]);
+  for (const k of ['GOOD_ENDING', 'SHADOW_ENDING']) assert.deepEqual(S('mussuh', k), ['Pozvánka Rádu', 'Deviata stolička', 'hotova', 'hotova', 56]);
+  assert.ok(karty(Q(5), { hero: 'mussuh' }).hlavne.every((k) => k.zona !== 'svadba')); assert.equal(data.quests.main[54].id, 's_ulicka');
 });
 test('Sľub vody je zamknutý, kým ho zátoka neotvorí', () => { const i = id('p_slub'), s = (side) => karty(Q(i, side), { hero: 'gadin', koniec: 'WEDDING_ENDING' }).hlavne[i].stav; assert.equal(s({}), 'zamknuta'); assert.equal(s({ p_vrak: { state: 'done' } }), 'teraz'); });
 test('indícia k hodinám pribudne s úlohou a riešenie nepovie', () => {

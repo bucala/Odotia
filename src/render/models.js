@@ -7,6 +7,7 @@ import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FA
 import { clamp, noise, rng, smooth } from '../core/math.js';
 import { poCastiach } from './kusy.js';
 import { PUSTNE } from './pustne.js';
+import { CEPELE, GLADIOTI } from './gladioti.js';
 import { PRISERY } from './prisery.js';
 import { CARODEJNICI } from './carodejnici.js';
 import { dragon } from './dragon.js';
@@ -151,7 +152,7 @@ function hero(id, look = {}) {
 const CATALOG = {
   gadin: (look) => hero('gadin', look), mussuh: (look) => hero('mussuh', look), belle: (look) => hero('belle', look),
   pirri,
-  vlk: () => FAUNA.vlk(),
+  vlk: () => FAUNA.vlk(), bielozub: () => FAUNA.bielozub(), kamzik: () => FAUNA.kamzik(),
   temny_vlk: () => FAUNA.temny_vlk(), cerveny_lev: lev,
   dragon,
   ballrok: () => ballrok(HUMAN_BONES),
@@ -328,14 +329,14 @@ function giant(b, king, bezkyja) {
   furCollar(b, '#d8dce0', '#a89c8c', { r: 0.24, n: 170, y: 1.49, len: 0.11 }); b.both((s, L) => { bracer(b, '#5a4030', s * 1.0, L); for (let i = 0; i < 3; i++) b.add(T(dome(0.115 - i * 0.004, 0.08, { sz: 1.1, rim: 0.007 }), s * (0.236 + i * 0.026), 1.46 - i * 0.05, 0, 0, 0, -s * (0.55 + i * 0.22)), i ? 'arm' + L : 'clav' + L, '#77808c', DARKSTEEL); }); if (!bezkyja) club(b);
   if (king) { crown(b, '#a8d8f0', { h: 0.13, points: 9, gem: '#70e0ff', spikes: 1.5, rx: 0.098, rz: 0.118 }); cape(b, '#c8ccd0', { width: 0.36, len: 1.1, tatter: 0.35, opt: FUR }); b.both((k, L) => { for (let i = 0; i < 5; i++) b.add(T(new THREE.OctahedronGeometry(0.04).scale(0.7, 3.2, 0.7), k * (0.22 + i * 0.022), 1.54 - i * 0.022, -0.07 + i * 0.04, 0, i, -k * (0.35 + i * 0.13)), 'clav' + L, '#a8e4ff', { rough: 0.08, glow: 0.55 }); }); }
 }
-const BLADE = { zstraz: 0.95, lupic: 0.85, kolos: 1.3, gadin: 1.2, morvan: 1.3, vojak: 0.9, padly: 0.9, vargo: 1.25, smilenus: 1.35, smilenus2: 1.35, zora: 0.94, obor: 1.4, hrungar: 1.5, ballrok: 1.42 };
-const POLE = new Set(['lafta', 'mussuh', 'ubrantal', 'bistusk', 'temnik', 'tmar', 'vespera', 'straz', 'povstalec', 'lukostrelec', 'povstalkyna', 'strazca', 'bazo', 'ropusiak', 'rosnicka', 'bosorka', 'wilburga', 'stefan', 'chrabros', 'lubor', 'helena', 'tomas']);
+const BLADE = { ...CEPELE, zstraz: 0.95, lupic: 0.85, kolos: 1.3, gadin: 1.2, morvan: 1.3, vojak: 0.9, padly: 0.9, vargo: 1.25, smilenus: 1.35, smilenus2: 1.35, zora: 0.94, obor: 1.4, hrungar: 1.5, ballrok: 1.42 };
+const POLE = new Set(['valgard_halapartna', 'lafta', 'mussuh', 'ubrantal', 'bistusk', 'temnik', 'tmar', 'vespera', 'straz', 'povstalec', 'lukostrelec', 'povstalkyna', 'strazca', 'bazo', 'ropusiak', 'rosnicka', 'bosorka', 'wilburga', 'stefan', 'chrabros', 'lubor', 'helena', 'tomas']);
 const CHILD = new Set(['nadir', 'robko', 'chlapec', 'dievca', 'kubko', 'katka']);
 const GOBLIN = new Set(['fusal', 'quv', 'nolkin', 'tukta', 'ho']);
 for (const k in CARODEJNICI) CATALOG[k] = CARODEJNICI[k];
-for (const M of [PUSTNE, PRISERY]) for (const k in M) CATALOG[k] = M[k];
+for (const M of [PUSTNE, PRISERY, GLADIOTI]) for (const k in M) CATALOG[k] = M[k];
 const protos = new Map();
-const KIND = { ...Object.fromEntries(['tava', 'halva', 'skorpion'].map((k) => [k, 'wolf'])), ...Object.fromEntries(['lafta', 'zubaida', 'idris', 'sahira', 'dzin', 'zaharcan', 'zaharka', 'babka_z', 'piesocny', 'folokto', 'majster_to', 'damagnusa', 'epolea', 'caltik', 'bistusk_duch'].map((k) => [k, 'robe'])), peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', sirena: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', cerveny_lev: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
+const KIND = { ...Object.fromEntries(['tava', 'halva', 'skorpion'].map((k) => [k, 'wolf'])), ...Object.fromEntries(['lafta', 'zubaida', 'idris', 'sahira', 'dzin', 'zaharcan', 'zaharka', 'babka_z', 'piesocny', 'folokto', 'majster_to', 'damagnusa', 'epolea', 'caltik', 'bistusk_duch'].map((k) => [k, 'robe'])), peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', sirena: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', bielozub: 'wolf', kamzik: 'wolf', ...Object.fromEntries(['runa', 'vavro', 'gladiotka'].map((k) => [k, 'robe'])), cerveny_lev: 'wolf', dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
 /** look = { key, outfit, weapon }: prototypy hrdinov sa držia podľa kľúča výbavy, najviac osem naraz. */
 export function makeRig(model, look) {
   if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); const key = look ? `${model}|${look.key}` : model;

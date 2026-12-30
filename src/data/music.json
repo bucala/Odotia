@@ -19,7 +19,7 @@
     "hrbol": ["les1", "les2"],
     "ticho": ["ticho"],
     "baziny": ["baziny"],
-    "mraz": ["mraz"], "pust": ["pust"], "pyramida": ["pust_noc"], "pust_noc": ["pust_noc"],
+    "mraz": ["mraz"], "pust": ["pust"], "pyramida": ["pust_noc"], "gladiotia": ["hrad1", "mraz"], "chodba": ["ticho"], "pust_noc": ["pust_noc"],
     "svadba": ["svadba"],
     "rad": ["ticho"],
     "dobry": ["vitazstvo"],

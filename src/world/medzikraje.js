@@ -33,7 +33,21 @@ function vres(k, r) { const s = 0.5 + r() * 0.6; k.add('flag', new THREE.SphereG
 function dosky(kde, L, r, od, po) {
   let n = 0; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], d = Math.hypot(bx - ax, bz - az), yaw = Math.atan2(bx - ax, bz - az); for (let q = 0; q < d; q += 0.58) { n += 0.58; if (n < od || n > po || r() < 0.07) continue; const t = q / d; kde(lerp(ax, bx, t), lerp(az, bz, t), (k) => k.box('wood', (r() - 0.5) * 0.12, 0.02, 0, 2.1 + r() * 0.3, 0.09, 0.46, ['#8a7256', '#7a644a', '#947c5e'][n * 2 % 3 | 0], (r() - 0.5) * 0.06), yaw); } }
 }
+/** Kamenný strážca pri ceste: obor opretý o meč, napoly zapadnutý v suti. */
+function strazca(k, s = 1, c = '#8e9096') {
+  k.box('stone', 0, -0.8 * s, 0, 2 * s, 1.5 * s, 1.6 * s, '#7c7e84'); k.cyl('stone', 0, 0.6 * s, 0, 0.72 * s, 0.5 * s, 2.3 * s, c, 9); k.cyl('stone', 0, 2.8 * s, 0, 0.5 * s, 0.82 * s, 1.1 * s, c, 9); k.add('stone', new THREE.SphereGeometry(0.42 * s, 12, 9).scale(0.9, 1.15, 1), 0, 4.35 * s, 0.05 * s, 0, 0, 0, c); k.cyl('stone', 0, 4.4 * s, 0, 0.46 * s, 0.3 * s, 0.42 * s, '#7c7e84', 9); for (const q of [1, -1]) { k.add('stone', new THREE.SphereGeometry(0.42 * s, 10, 8), q * 0.82 * s, 3.7 * s, 0, 0, 0, 0, c); k.add('stone', new THREE.CylinderGeometry(0.2 * s, 0.24 * s, 1.5 * s, 8), q * 0.6 * s, 3 * s, 0.42 * s, -0.7, 0, q * -0.42, c); } k.box('stone', 0, 0, 0.86 * s, 0.34 * s, 2.7 * s, 0.13 * s, '#a4a8b0'); k.box('stone', 0, 2.62 * s, 0.86 * s, 1.15 * s, 0.18 * s, 0.2 * s, '#a4a8b0'); k.solid(0, 0, 1.05 * s, 5 * s);
+}
+/** Ohnisko strážcov hôr na kamennom stĺpe. */
+function vatra(k) { k.cyl('stone', 0, -0.6, 0, 0.55, 0.4, 2, '#8e9096', 8); k.cyl('metal', 0, 1.4, 0, 0.3, 0.55, 0.34, '#3a3836', 10); k.light(0, 1.95, 0, '#ff9444', 1.3); k.solid(0, 0, 0.55, 2); }
 const NAPLN = {
+  *mraz_gladiotia(kde, r) {
+    kde(-228.5, -117, (k) => strazca(k, 1.25, '#9aa2ae'), 0.5); kde(-213.4, -120, (k) => strazca(k, 1.1, '#9aa2ae'), -0.4); kde(-217.4, -129, vatra); yield;
+    for (let i = 0; i < 44; i++) { if (i % 10 === 9) yield; const X = -244 + r() * 46, Z = -140 + r() * 36, c = chodnikSveta(X, Z); if (c < 4) continue; kde(X, Z, (k) => k.rock(0, -0.3, 0, 0.5 + r() ** 2 * 2.8, { color: '#a4a8ae', flat: 1.1 }), r() * 6); }
+  },
+  *hrad_gladiotia(kde, r) {
+    kde(-108, -227, (k) => strazca(k, 1.2), 2.2); kde(-117, -239, (k) => strazca(k, 1.2), 0.2); for (const [X, Z] of [[-93, -218.6], [-128, -223], [-104, -236]]) kde(X, Z, vatra); yield;
+    for (let i = 0; i < 70; i++) { if (i % 10 === 9) yield; const X = -146 + r() * 62, Z = -252 + r() * 48, c = chodnikSveta(X, Z); if (c < 3.8) continue; kde(X, Z, (k) => k.rock(0, -0.3, 0, 0.4 + r() ** 2 * 2.6, { color: '#9c9a98', flat: 1.15 }), r() * 6); }
+  },
   *les_mesto(kde, r) {
     kde(-10.4, 106, (k) => { k.box('stone', 0, -0.1, 0, 0.8, 0.5, 0.8, '#b0a89c'); k.box('stone', 0, 0.4, 0, 0.4, 1.7, 0.4, '#c4bcb0'); k.box('stone', 0, 2.1, 0, 0.75, 0.8, 0.6, '#c4bcb0'); k.box('glow', 0, 2.25, 0.29, 0.34, 0.48, 0.04, '#ffb860'); k.at(0, 0, 0, 0, () => k.roofGable(0.95, 0.8, 0.45, 2.9, 'roof', '#c89a80', 0.08)); k.light(0, 2.4, 0.6, '#ffb860', 0.9, false); k.solid(0, 0, 0.6, 3); }, 1.2);
     for (const s of [1, -1]) for (let i = 0; i < 4; i++) kde(-5.5 + s * 5.6, 101 + i * 3.1, (k) => { for (const q of [-1.4, 1.4]) k.cyl('wood', 0, -0.3, q, 0.09, 0.07, 1.3, DREVO, 7); for (const y of [0.4, 0.8]) k.box('wood', 0, y, 0, 0.07, 0.1, 3, '#8a7050', 0.02); }, (r() - 0.5) * 0.12);
@@ -58,7 +72,7 @@ const NAPLN = {
   *mesto_pristav(kde, r) { [[0.4, 256, 1, 0], [-11.6, 263, 2, 1], [-1, 272, 3, 1]].forEach(([X, Z, n, c]) => kde(X, Z, (k) => milnik(k, n, c), Math.PI + 0.2)); for (let i = 0; i < 190; i++) { if (i % 12 === 11) yield; const X = -46 + r() * 84, Z = 250 + r() * 30, c = chodnikSveta(X, Z); if (c < 2 || c > 24) continue; kde(X, Z, (k) => vres(k, r), 0); } for (let i = 0; i < 12; i++) { if (i % 12 === 11) yield; const X = -30 + r() * 52, Z = 253 + r() * 24; if (chodnikSveta(X, Z) < 4) continue; kde(X, Z, (k) => k.rock(0, -0.15, 0, 0.3 + r() * 0.8, { color: '#b8b4aa' }), r() * 6); } },
 };
 /** [stromov, trsov trávy] na jednej polovici medzikraja. */
-const PORAST = { les_mesto: [34, 520], les_hrad: [16, 260], les_baziny: [16, 520], les_pust: [7, 460], baziny_pust: [0, 220], mesto_pristav: [5, 520] };
+const PORAST = { mraz_gladiotia: [12, 160], hrad_gladiotia: [20, 420], les_mesto: [34, 520], les_hrad: [16, 260], les_baziny: [16, 520], les_pust: [7, 460], baziny_pust: [0, 220], mesto_pristav: [5, 520] };
 
 /** Postaví polovicu všetkých medzikrajov daného kraja. Vráti stromy a trávu, ktoré si kraj pridá k svojim. */
 export function* medzikraj(k, id, H) {

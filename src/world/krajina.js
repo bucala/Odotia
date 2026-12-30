@@ -2,7 +2,7 @@ import ZONY from '../data/zones.json' with { type: 'json' };
 import { clamp, fbm, lerp, smooth } from '../core/math.js';
 import { LM, KRAJE, SVET, chodnikLM, doSveta, mrazivo, odKraja, potokLM, priechod, rovno, vRame, vyskaKde, zaKrajom, zoSveta } from './svet.js';
 import { GLADES, HRBOL, LES_PATHS, ROVINA, rimAt } from './forest.js';
-import { BOG, ICE, POOLS, PUST, RISA, pathDist } from './paths.js';
+import { BOG, GLAD, ICE, PEVNOST, POOLS, PUST, RISA, pathDist } from './paths.js';
 
 /** Tvar celého sveta bez vykresľovania. Každý kraj má svoju výšku, medzi krajmi sa výšky miešajú podľa vzdialenosti, takže susedia stavajú tú istú krajinu a na hranici nie je schod ani škára. */
 const O = { x: 0, z: 0 }, O2 = { x: 0, z: 0 };
@@ -49,7 +49,12 @@ function tvarZatoky(x, z) {
   const s = -5 + (fbm(x * 0.06 + 12, 4, 2) - 0.5) * 6, m = Math.hypot(x - MAJAK[0], z - MAJAK[1]), bok = Math.max(Math.abs(x), z), kraj = smooth(50, 84, bok) * smooth(-8, 14, z) * lerp(1, 0.32, smooth(-12, 12, z - Math.abs(x)));
   let h = lerp(-4.6, 0.2, smooth(s - 12, s + 3, z)) + (fbm(x * 0.08 + 3, z * 0.08 + 3, 2) - 0.5) * 0.5 * smooth(-4, 6, z); h = lerp(h, 1.5 + (fbm(x * 0.3, z * 0.3, 2) - 0.5) * 0.5, smooth(12.5, 7.5, m)); return h + kraj * (9 + fbm(x * 0.03 + 5, z * 0.03 + 9, 3) * 16);
 }
-const TVARY = { hrad: tvarHradu, mesto: tvarMesta, baziny: tvarBazin, pust: tvarPuste, pristav: tvarZatoky };
+/** Kotlina medzi horami: mesto na rovine, pevnosť na vyššej skalnej terase. */
+function tvarGladiotie(x, z) {
+  const R = Math.hypot(x, z), p = pathDist(x, z, GLAD); let h = (fbm(x * 0.05 + 21, z * 0.05 + 21, 3) - 0.46) * 6 * (0.12 + 0.88 * smooth(2, 12, p)); h = lerp(h, 0, smooth(14, 1, box(x, z, -50, 2, 50, 54)) * 0.92); h = lerp(h, PEVNOST.y * smooth(5, -6, z), smooth(9, 1, box(x, z, -PEVNOST.x - 4, PEVNOST.z0 - 5, PEVNOST.x + 4, 5)));
+  return h + smooth(79, 128, R) * 46 * (0.45 + fbm(x * 0.03 + 41, z * 0.03 + 41, 3));
+}
+const TVARY = { gladiotia: tvarGladiotie, hrad: tvarHradu, mesto: tvarMesta, baziny: tvarBazin, pust: tvarPuste, pristav: tvarZatoky };
 const tvar = (id, X, Z) => { if (id === 'les' || id === 'mraz') return lesMraz(X, Z); zoSveta(id, X, Z, O); return TVARY[id](O.x, O.z) + vyskaKde(id); };
 
 // ---- more a pobrežie ----------------------------------------------------------------------
@@ -86,4 +91,4 @@ export function mimo(id) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(
 export function podSuseda(id, H) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(id, x, z, A); return H(x, z) - (zaKrajom(id, A.x, A.z) > 0.1 ? 0.06 : 0); }; }
 export { LM, chodnikLM };
 /** Strana štvorca, ktorý kraj stavia podrobne; čo je ďalej, patrí pozadiu. */
-export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 240, pust: 300, pristav: 200 };
+export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 240, pust: 300, pristav: 200, gladiotia: 250 };

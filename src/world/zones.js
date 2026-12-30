@@ -5,6 +5,8 @@ import { komnata } from './komnata.js';
 import { hviezdy, kaplnka, vyhna } from './taje.js';
 import { pyramida } from './pyramida.js';
 import { pust } from './pust.js';
+import { gladiotia } from './gladiotia.js';
+import { chodba } from './chodba.js';
 import { arena, pristav } from './pristav.js';
 import { nadvorie } from './nadvorie.js';
 import { Kit, grass, liquid, litter, material, mountains, naraz, stromy, teren, terrain, trava, trees } from './kit.js';
@@ -214,7 +216,7 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad, pust, pyramida };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad, pust, pyramida, gladiotia, chodba };
 /** Postaví kraj naraz. */
 export const buildZone = (id, def, scene) => naraz(postav(id, def, scene));
 /** Tá istá stavba po častiach: každé `yield` je miesto, kde sa dá prestať do ďalšej snímky. `scene` môže byť aj skupina susedného kraja. */

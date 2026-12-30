@@ -5,7 +5,7 @@ import { podiely } from './krajina.js';
 
 /** Povrch zeme na okrajoch krajov: susedia sa na spoločnej hranici zídu v tráve, skale a chodníku s rovnakým odtieňom, takže čiaru medzi nimi nevidno. */
 const A = { x: 0, z: 0 }, HRAD = KRAJE.indexOf('hrad'), PUST = KRAJE.indexOf('pust');
-const TON = { les: '#ffffff', mraz: '#eef4ff', mesto: '#ffffff', hrad: '#cfc4bc', baziny: '#a8b078', pust: '#f0d49a', pristav: '#dcc4cc' }, TONY = KRAJE.map((id) => new THREE.Color(TON[id])), PIESOK = new THREE.Color('#f6dca6'), C = new THREE.Color();
+const TON = { les: '#ffffff', mraz: '#eef4ff', mesto: '#ffffff', hrad: '#cfc4bc', baziny: '#a8b078', pust: '#f0d49a', pristav: '#dcc4cc', gladiotia: '#c4c8cc' }, TONY = KRAJE.map((id) => new THREE.Color(TON[id])), PIESOK = new THREE.Color('#f6dca6'), C = new THREE.Color();
 const starsi = (id, x) => id === 'mraz' || (id === 'les' && x < -78); // medzikraj lesa a mrazu má vlastný sneh
 /** `v` hovorí, ktorá vrstva terénu je tráva, chodník a skala. */
 export function povrch(id, v, weights, tint) {

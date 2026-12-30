@@ -41,6 +41,6 @@ export async function krajina(g, px) {
 }
 /** Čo a ako odfotiť: [oblasť, stred x, stred z, šírka, výška, bodov na meter]. */
 export const ZOZNAM = Object.keys(zones).map((id) => {
-  const B = zones[id].bounds, v = MAPA.kraje[id] && !MAPA.kraje[id].podzemie; if (v) return id === 'les' ? [id, 0, 0, 360, 360, 3.6] : id === 'pust' ? [id, 0, 0, 250, 250, 4] : [id, 0, 0, 224, 224, id === 'mraz' || id === 'baziny' ? 4.4 : 5];
+  const B = zones[id].bounds, v = MAPA.kraje[id] && !MAPA.kraje[id].podzemie; if (v) return id === 'les' ? [id, 0, 0, 360, 360, 3.6] : id === 'pust' ? [id, 0, 0, 250, 250, 4] : [id, 0, 0, 224, 224, id === 'mraz' || id === 'baziny' || id === 'gladiotia' ? 4.4 : 5];
   const L = B.walk ? B.walk.map((a) => (a.c ? [a.c[0] - a.r, a.c[1] - a.r, a.c[0] + a.r, a.c[1] + a.r] : a.rect)) : [[-(B.r ?? B.x), -(B.r ?? B.z), B.r ?? B.x, B.r ?? B.z]], o = id === 'podsvetie' ? 14 : 5, [a, b, c, d] = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...L.map((q) => q[i])) + (i < 2 ? -o : o)), sirka = B.walk ? Math.max(c - a, Math.min(d - b, 200)) : c - a; return [id, (a + c) / 2, (b + d) / 2, sirka, d - b, +Math.min(12, (B.walk && c - a > 200 ? 2400 : 720) / Math.max(c - a, d - b)).toFixed(2)];
 });

@@ -11,6 +11,13 @@
       { "ked": "flag:cit_strazia", "od": "Tabuľa pri sochách", "text": "Štyria strážia a každý hľadí inam. Ich príbeh si nechalo Zakliate jazero." },
       { "ked": "flag:cit_pribeh", "od": "Tabuľa pri jazere", "text": "Kráľ čaká, kedy sa narodí deň. Vojak mu kryje chrbát. Rybár vyzerá prístav, do ktorého sa nevrátil. Mníške ostalo to, čo nechcel nik." }
     ] },
+    { "id": "kralia", "nazov": "Dvor štyroch kráľov", "kraj": "gladiotia", "hotovo": "kralia_hotovo", "zapisy": [
+      { "ked": "flag:cit_kralia", "od": "Nápis na Dvore kráľov", "text": "Alrik búšil do skaly, až z nej bola brána. Borin nikdy nepodišiel bližšie než na tri kroky. Kunhuta zoťala les po obe ruky naraz. Torvald prišiel z púšte a jeho čepeľ sa usmievala." }
+    ] },
+    { "id": "chodba", "nazov": "Dvaja chlapci pod kameňom", "kraj": "hrad", "hotovo": "chodba_hotovo", "zapisy": [
+      { "ked": "step:g_kral", "od": "Kráľ Valgard", "text": "S Alwinom sa stretávali tam, kde ich nikto nehľadal. Pod kameňom. Jeden od svojho trónu, druhý od svojho." },
+      { "ked": "flag:chodba_vstup", "od": "Pirri", "text": "Dlaň. Malá, detská. A škrabance vo výške kolien." }
+    ] },
     { "id": "vyhna", "nazov": "Nákova bez kováča", "kraj": "mesto", "hotovo": "taj_vyhna", "zapisy": [
       { "ked": "flag:taj_vyhna_videl", "od": "V meste", "text": "Stará nákova za domami. Keď na ňu niekto udrie, znie, akoby odpovedala." },
       { "ked": "flag:cit_kral", "od": "Tabuľa pri nákove", "text": "Prvý kráľ koval ráno, napoludnie a večer. Koľko ráz udrel, to nechal na okraji mesta. Tam, kde práve stálo slnko." },

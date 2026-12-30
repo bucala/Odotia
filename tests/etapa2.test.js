@@ -25,8 +25,8 @@ test('hra po príbehu z 5c68e54 ostane v prístave a Oliverov sľub sa nepýta d
   const [id, zone] = stara.hlavne.find((q) => q[0] === 'f_tmar'), S = { v: 4, hero: 'gadin', step: 47, quest: id, zone, done: [], side: {}, prog: { points: 0, up: {} }, bag: mesec(), flags: {}, life: {}, level: 12 };
   for (const koniec of VYHRA) for (const hotovo of [false, true]) { const s = poPribehu(S, main, koniec, S); s.v = 4; s.step = stara.hlavne.length; if (hotovo) s.flags.oliver_hotovo = true; const r = transfer(s, data); assert.equal(r.save.zone, 'pristav'); assert.equal(r.save.step, hotovo ? main.length : kde('p_slub')); assert.equal(r.note, null); }
 });
-test('po etape 3 je 55 hlavných, 36 vedľajších pre všetkých a 8 osobných úloh, bažiny a mráz majú rovnako', () => {
-  assert.equal(main.length, 55); assert.equal(side.filter((q) => !q.hero).length, 36); assert.equal(side.filter((q) => q.hero).length, 8); const n = (z) => [...main, ...side].filter((q) => q.zone === z).length; assert.equal(n('baziny'), 8); assert.equal(n('mraz'), 8);
+test('po etape 3 je 57 hlavných, 40 vedľajších pre všetkých a 8 osobných úloh, bažiny a mráz majú rovnako', () => {
+  assert.equal(main.length, 57); assert.equal(side.filter((q) => !q.hero).length, 40); assert.equal(side.filter((q) => q.hero).length, 8); const n = (z) => [...main, ...side].filter((q) => q.zone === z).length; assert.equal(n('baziny'), 8); assert.equal(n('mraz'), 8);
   assert.equal(main.at(-1).id, 'p_slub'); assert.equal(main[kde('t_odveta') + 1].id, 'a_skuska'); assert.equal(dalej.arena.skuska.vlny.length, 3);
 });
 

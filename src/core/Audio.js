@@ -45,7 +45,7 @@ export class Audio {
   /** Hudobná situácia: boj, boss, dom alebo záver príbehu. */
   setMood(m) { this.mood = { ...this.mood, ...m }; this.score?.set(m); }
   mixAll(s) { const t = this.ctx.currentTime, L = this.levels, d = this.ducked, put = (b, v) => (s ? b.gain.setTargetAtTime(v, t, s) : (b.gain.value = v)); put(this.out, L.all); put(this.voice, 1.5 * L.voice); put(this.music, (d ? 0.07 : 0.16) * L.music); put(this.tune, (d ? 0.2 : 0.5) * L.music); put(this.amb, (d ? 0.3 : 0.55) * L.amb); put(this.sfx, d ? 0.6 : 0.9); for (const k of GROUPS) put(this.group[k], L[k]); }
-  setZone(z) { this.zone = z; this.bar = 0; this.setMood({ zone: z, fight: false, boss: false, home: null, end: null, band: null }); if (this.wet) this.wet.gain.value = { podsvetie: 0.6, priepast: 0.7, hrad: 0.42, komnata: 0.7, hviezdy: 0.75, kaplnka: 0.8, pyramida: 0.65, vyhna: 0.55, ticho: 0.75 }[z] ?? 0.22; this.place(z); if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
+  setZone(z) { this.zone = z; this.bar = 0; this.setMood({ zone: z, fight: false, boss: false, home: null, end: null, band: null }); if (this.wet) this.wet.gain.value = { podsvetie: 0.6, chodba: 0.65, priepast: 0.7, hrad: 0.42, komnata: 0.7, hviezdy: 0.75, kaplnka: 0.8, pyramida: 0.65, vyhna: 0.55, ticho: 0.75 }[z] ?? 0.22; this.place(z); if (z === 'menu') this.setBeds({ vietor: 0.4 }); }
   /** Miesto v zóne (hora, sieň, dom), podľa ktorého sa vyberajú občasné zvuky. */
   place(id) { this.nature.zone(id); }
   /** Hlasitosť slučiek prostredia; slučka, ktorú nepočuť, sa zastaví. */
