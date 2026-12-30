@@ -34,7 +34,7 @@ Modrý rytier s diamantovým mečom, tank partie. Drží nepriateľov pri sebe a
 | --- | --- |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Bodnutie, Drvivý sek, Hodenie meča |
 | <kbd>Q</kbd> bonus | Superrýchlosť |
-| <kbd>F</kbd> obrana | Štít |
+| <kbd>F</kbd> obrana | Štít: v pravej chvíli vráti úder |
 | <kbd>R</kbd> super útok | Rozžiarenie meča a štítu |
 | Zdravie | 170 |
 
@@ -54,7 +54,7 @@ Lesný čarodej. Ničí skupiny a riadi bojisko. Znesie málo, takže záleží 
 | --- | --- |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Ohnivá guľa, Tornádo, Bleskové päste |
 | <kbd>Q</kbd> bonus | Neviditeľnosť |
-| <kbd>F</kbd> obrana | Čarovné steny |
+| <kbd>F</kbd> obrana | Čarovné steny: v pravej chvíli pošlú kúzlo späť |
 | <kbd>R</kbd> super útok | Premena na draka |
 | Zdravie | 115 |
 
@@ -74,7 +74,7 @@ Princezná na úteku s kušou. Bojuje z diaľky a z problémov sa vykopne.
 | --- | --- |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Strela, Dashkick, Výbušná strela |
 | <kbd>Q</kbd> bonus | Nezničiteľná korunka |
-| <kbd>F</kbd> obrana | Korunka: magický štít a okamžité vyliečenie |
+| <kbd>F</kbd> obrana | Korunka: magický štít a okamžité vyliečenie, v pravej chvíli aj istý ďalší zásah |
 | <kbd>R</kbd> super útok | Dážď šípov |
 | Zdravie | 125 |
 
@@ -418,7 +418,13 @@ V úvodnej ponuke je na karte *Grafika* aj **test výkonu**. Asi za dve minúty 
 | --- | --- |
 | Zvuk | celkovú hlasitosť a zvlášť dabing, hudbu, kroky, okolie, zvieratá, zbrane s kúzlami a ostatné zvuky |
 | Grafika | Automaticky, Ultra, Vysoká, Stredná, Nízka alebo Vlastná |
-| Hra | rýchlosť a smer kamery, titulky poznámok, otrasy; nájdeš tu aj ovládanie |
+| Hra | v pauze obtiažnosť, ďalej rýchlosť a smer kamery, titulky poznámok, otrasy |
+| Prístupnosť | tri veľkosti písma, silnejší kontrast, značky rozoznateľné aj bez farieb, menej zábleskov |
+| Ovládanie | klávesy a ovládač |
+
+**Obtiažnosť** si zvolíš pri výbere hrdinu a zmeníš ju kedykoľvek v pauze. *Príbeh* má slabších a pomalších súperov, *Hrdina* je vyvážený a *Legenda* je pre tých, čo vedia uhýbať aj brániť. Rozohrané hry pokračujú ako Hrdina.
+
+**Obrana v pravej chvíli.** Zdvihni štít, stenu alebo korunku tesne pred úderom. Rana ťa nezraní, súper sa na chvíľu omráči a dostáva väčšie rany. Gadin úder vráti, Mussuh pošle strelu alebo kúzlo späť a Belle má istý ďalší kritický zásah. Obrana sa potom obnoví skôr.
 
 Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
 
