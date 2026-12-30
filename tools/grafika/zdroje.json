@@ -38,6 +38,12 @@
   },
   "trail": {
    "id": "forest_ground_04"
+  },
+  "sand": {
+   "id": "aerial_beach_01"
+  },
+  "sandstone": {
+   "id": "sandstone_blocks_04"
   }
  },
  "latky": {

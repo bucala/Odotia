@@ -12,6 +12,7 @@
     "hrad": { "jasno": 0.62, "dazd": 0.23, "burka": 0.15 },
     "baziny": { "jasno": 0.45, "dazd": 0.4, "burka": 0.15 },
     "pristav": { "jasno": 0.6, "dazd": 0.25, "burka": 0.15 },
-    "mraz": { "jasno": 0.4, "sneh": 0.6 }
+    "mraz": { "jasno": 0.4, "sneh": 0.6 },
+    "pust": { "jasno": 1 }
   }
 }

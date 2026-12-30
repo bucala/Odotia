@@ -8,7 +8,7 @@ import { nextSpot } from '../world/route.js';
 
 const dummy = { add() {} }, WHO = ['xavier', 'dzafar'], STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
 const CALL = { somar: ['somar', 1], koza: ['koza', 1], cap: ['koza', 0.78] }, KINDS = Object.keys(CALL);
-const IN = { mesto: 'do mesta', les: 'do lesa', hrad: 'na hradné nádvoria', baziny: 'do bažín', mraz: 'do mrazivého kraja' };
+const IN = { mesto: 'do mesta', les: 'do lesa', hrad: 'na hradné nádvoria', baziny: 'do bažín', mraz: 'do mrazivého kraja', pust: 'do Záharu' };
 
 function wheel(k, x, z) { k.add('wood', new THREE.TorusGeometry(0.52, 0.065, 8, 26), x, 0.56, z, 0, Math.PI / 2, 0, '#6a4628'); k.add('metal', new THREE.TorusGeometry(0.585, 0.022, 6, 26), x, 0.56, z, 0, Math.PI / 2, 0, '#5a5854'); k.add('wood', new THREE.CylinderGeometry(0.11, 0.11, 0.24, 12), x, 0.56, z, 0, 0, Math.PI / 2, '#8a6238'); for (let i = 0; i < 5; i++) k.add('wood', new THREE.BoxGeometry(0.05, 1.02, 0.06), x, 0.56, z, (i / 5) * Math.PI, 0, 0, '#8a6238'); }
 /** Krytý voz; os z smeruje dopredu k zvieratám. */

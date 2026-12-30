@@ -14,10 +14,12 @@ export const BUILD = {
   koza: { chest: [0.108, 0.146, 0.18, 0.645], belly: [0.128, 0.142, 0.24, 0.64], hips: [0.104, 0.122, 0.145, 0.672], neck: [0.102, 0.076, 0.056], back: 0.768, lg: 0.92, arm: 0.9 },
   prasa: { chest: [0.155, 0.165, 0.21, 0.635], belly: [0.178, 0.178, 0.29, 0.622], hips: [0.158, 0.162, 0.18, 0.64], neck: [0.148, 0.128, 0.1], back: 0.782, lg: 1.3, arm: 1.25 },
   diviak: { chest: [0.138, 0.182, 0.2, 0.66], belly: [0.132, 0.155, 0.26, 0.645], hips: [0.112, 0.13, 0.15, 0.645], neck: [0.15, 0.122, 0.092], back: 0.8, lg: 1.15, arm: 1.1 },
+  tava: { chest: [0.118, 0.165, 0.2, 0.645], belly: [0.135, 0.15, 0.25, 0.655], hips: [0.108, 0.13, 0.155, 0.672], neck: [0.1, 0.068, 0.05], line: [[0.66, 0.29], [0.7, 0.462], [0.872, 0.53]], back: 0.782, lg: 0.96, arm: 0.92, hump: [0.078, 0.125, 0.135, 0.845, -0.07] },
   zajac: { chest: [0.125, 0.16, 0.18, 0.655], belly: [0.15, 0.175, 0.2, 0.68], hips: [0.17, 0.205, 0.17, 0.685], neck: [0.125, 0.108, 0.092], back: 0.845, lg: 1.5, arm: 1.2, haunch: 1 },
 };
 /** Stredová čiara krku a jej polomery: hlava sa napája na jej koniec, hriva a obojok sa jej držia. */
-export const neckLine = ({ neck: [a, b, c] }) => [[0.665, 0.265, a], [0.79, 0.415, b], [0.868, 0.525, c]];
+export const neckLine = ({ neck: [a, b, c], line: [p, q, r] = KRK }) => [[...p, a], [...q, b], [...r, c]];
+const KRK = [[0.665, 0.265], [0.79, 0.415], [0.868, 0.525]];
 /** Trup, krk a nohy štvornožca z jedného kusa: svaly plynule prechádzajú do seba a na kĺboch nie sú švy. `paw` je laba, `tail` hrúbka huňatého chvosta. */
 export function trunk(bones, kind, { paw, tail = 0 } = {}) {
   const Q = BUILD[kind], { lg, arm } = Q, [N0, N1, N2] = neckLine(Q), e = ([x, y, z, cy], cz, bone, k) => E(0, cy, cz, x, y, z, bone, k);
@@ -27,6 +29,7 @@ export function trunk(bones, kind, { paw, tail = 0 } = {}) {
     C([0, N0[0], N0[1]], [0, N1[0], N1[1]], N0[2], N1[2], 'chest', 0.08), C([0, N1[0], N1[1]], [0, N2[0], N2[1]], N1[2], N2[2], 'neck', 0.06),
   ];
   if (Q.square) P.push(E(0.095, 0.755, -0.34, 0.035, 0.03, 0.04, 'hips', 0.06), E(-0.095, 0.755, -0.34, 0.035, 0.03, 0.04, 'hips', 0.06), C([0, 0.53, 0.32], [0, 0.7, 0.44], 0.03, 0.03, 'chest', 0.07)); // bedrá a lalok kravy
+  if (Q.hump) { const [x, y, z, cy, cz] = Q.hump; P.push(E(0, cy, cz, x, y, z, 'spine', 0.09)); }
   if (tail) P.push(C([0, 0.7, -0.42], [0, 0.66, -0.57], 0.022, 0.03 * tail, 'tail1', 0.03), C([0, 0.66, -0.57], [0, 0.61, -0.75], 0.03 * tail, 0.036 * tail, 'tail2', 0.02), C([0, 0.61, -0.75], [0, 0.585, -0.93], 0.036 * tail, 0.013 * tail, 'tail3', 0.02));
   for (const [k, L] of [[1, 'L'], [-1, 'R']]) {
     const x = 0.1 * k, F = 'legF' + L, G = 'lowF' + L, B = 'legB' + L, J = 'lowB' + L, w = Q.chest[0] / 0.118, h = Q.hips[0] / 0.118;

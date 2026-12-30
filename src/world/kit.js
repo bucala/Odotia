@@ -12,14 +12,15 @@ import META from '../assets/modely/modely.json' with { type: 'json' };
 const LITE = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 /** Veľkosť dlaždice v metroch. */
-const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, trail: 3.4, snow: 4.5, bark: 1.4 };
+const TILE = { stone: 2.7, wood: 1.9, plaster: 2.4, roof: 2.5, slate: 2.8, rock: 4.2, basalt: 3.6, cobble: 2.6, grass: 3, dirt: 3, trail: 3.4, snow: 4.5, bark: 1.4, sand: 6.5, sandstone: 3.4 };
 /** Hĺbka reliéfu v metroch; iné povrchy sú takmer rovné. */
-export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03, trail: 0.05 };
+export const DEEP = { stone: 0.07, cobble: 0.055, roof: 0.05, slate: 0.02, basalt: 0.05, rock: 0.06, dirt: 0.03, trail: 0.05, sandstone: 0.035 };
 const mats = {}, isStone = (n) => ['stone', 'rock', 'basalt', 'cobble'].includes(n);
 export function material(name) {
   if (mats[name]) return mats[name];
   if (name === 'glow') return (mats.glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true }));
   if (name === 'metal') return (mats.metal = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.85, roughness: 0.5 }));
+  if (name === 'glazura') return (mats.glazura = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.05, side: THREE.DoubleSide }));
   if (name === 'flag') return (mats.flag = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
   return (mats[name] = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), name));
 }
@@ -176,7 +177,7 @@ export function terrain({ size, seg = 160, height, weights, layers = ['grass', '
           #ifdef RELIEF
           ${DEEP[l] ? `if(near>0.&&vW[${i}]>.25) u=dig(tD${i},u,pV,${deep[i]}*near,x1,x2);` : ''}
           #endif
-          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : l === 'trail' ? `c=mix(c,textureGrad(tC${i},u*.31+.37,x1*.31,x2*.31).rgb,.25)*mix(.66,1.1,smoothstep(.45,.95,vW[${i}]));` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : l === 'trail' ? 'h*.5' : '0.'}; }`;
+          vec4 d=textureGrad(tD${i},u,x1,x2); vec3 c=textureGrad(tC${i},u,x1,x2).rgb; ${['grass', 'rock', 'snow', 'dirt', 'sand'].includes(l) ? `c=mix(c,textureGrad(tC${i},u*.23+.37,x1*.23,x2*.23).rgb,.42);` : l === 'trail' ? `c=mix(c,textureGrad(tC${i},u*.31+.37,x1*.31,x2*.31).rgb,.25)*mix(.66,1.1,smoothstep(.45,.95,vW[${i}]));` : ''} c*=mix(1.,d.r,.6); float h=max(0.,d.b*.55+vW[${i}]*1.4-.35); h*=h; h*=h; sw+=h; cc+=c*h; nr+=nz(textureGrad(tN${i},u,x1,x2).xy)*h; ro+=d.g*h; gH+=d.b*h; mudd+=${l === 'cobble' || l === 'dirt' ? 'h' : l === 'trail' ? 'h*.5' : '0.'}; }`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uMok: MOKRO, uDazd: DAZD, uT: wind });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; varying vec4 vW; varying vec2 vP; varying vec3 vWn; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=aW; vP=position.xz; vWn=normal; vWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -213,18 +214,18 @@ function tiles(g, m, seg) {
 
 /** Zalesnené kopce hneď za mapou. Zakryjú okraj terénu a plynule prejdú do vzdialenej krajiny na oblohe (render/environment.js). */
 /** `more`: na severe hory chýbajú, tam sa kraj otvára k moru. */
-export function mountains({ r0 = 190, r1 = 640, height = 190, seed = 3, snow = 0.5, y = -14, more = false }) {
+export function mountains({ r0 = 190, r1 = 640, height = 190, seed = 3, snow = 0.5, y = -14, more = false, piesok = false }) {
   const A = 240, R = 30, Q = 8, pos = [], idx = [], V = height * 0.24;
   for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) { const t = j / R, r = lerp(r0, r1, t ** 1.4), g = (i / A) * Math.PI * 2, x = Math.cos(g) * r, z = Math.sin(g) * r, n = 1 - Math.abs(fbm(x * 0.0052 + seed * 9 + 50, z * 0.0052 + 50, 4) * 2 - 1), e = smooth(0, 0.35, t) * (1 - smooth(0.6, 1, t) * 0.75); pos.push(x, y + n ** 1.7 * V * e + (fbm(x * 0.02 + 50, z * 0.02 + 50, 3) - 0.4) * 20 * e - (more ? 160 * smooth(0.12, -0.12, z / r) : 0), z); }
   for (let j = 0; j < R; j++) for (let i = 0; i < A; i++) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, q, p + 1, q + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const zima = snow > 0.8, m = { material: new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.55, side: THREE.DoubleSide }) }; m.material.customProgramCacheKey = () => `odotia-kopce-${zima}`; m.material.onBeforeCompile = (s) => {
+  const zima = snow > 0.8, DUNY = 'float gr=nn(vWq.xz*vec2(.018,.05)+3.); vec3 c=mix(vec3(.46,.29,.14),vec3(.62,.42,.22),gr); c=mix(c,vec3(.36,.21,.12)*(.8+.4*nn(vec2(vWq.y*.35,3.))),smoothstep(.80,.58,normalize(vWn).y)); diffuseColor.rgb=c;', m = { material: new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.55, side: THREE.DoubleSide }) }; m.material.customProgramCacheKey = () => `odotia-kopce-${zima}${piesok}`; m.material.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWq=position; vWn=normal;');
     // koruny stromov: hrbolčeky, ktoré sa v diaľke zlejú, medzi nimi čistinky a skalky na strmom svahu
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWq; varying vec3 vWn; ${NOISE} float kor(vec2 p){ return nn(p*.42)*.6+nn(p*.95+7.)*.4; }`)
-      .replace('#include <color_fragment>', `float ny=normalize(vWn).y, big=nn(vWq.xz*.013+3.)*.65+nn(vWq.xz*.041)*.35, k=kor(vWq.xz), les=smoothstep(.30,.44,big+(k-.5)*.12), sk=smoothstep(.86,.74,ny+(k-.5)*.14);
+      .replace('#include <color_fragment>', piesok ? DUNY : `float ny=normalize(vWn).y, big=nn(vWq.xz*.013+3.)*.65+nn(vWq.xz*.041)*.35, k=kor(vWq.xz), les=smoothstep(.30,.44,big+(k-.5)*.12), sk=smoothstep(.86,.74,ny+(k-.5)*.14);
         k=mix(k,.5,smoothstep(120.,330.,vFogDepth)); vec3 wd=mix(vec3(.016,.030,.014),vec3(.050,.070,.028),k*k)*(.8+.5*nn(vWq.xz*.09)), lu=mix(vec3(.075,.080,.030),vec3(.12,.11,.045),nn(vWq.xz*.16)); vec3 c=mix(mix(lu,wd,les),vec3(.13,.115,.11)*(.6+.8*k),sk*(1.-les*.6)); ${zima ? 'c=mix(c,vec3(.80,.86,.96),mix(1.,.45*smoothstep(.45,.75,k)+.2,les)*(1.-sk*.6));' : ''} diffuseColor.rgb=c;`)
-      .replace('#include <normal_fragment_maps>', `{ float e=.7, f=clamp(1.25-vFogDepth*.0042,0.,1.), a=kor(vWq.xz), gx=kor(vWq.xz+vec2(e,0.))-a, gz=kor(vWq.xz+vec2(0.,e))-a; vec3 w=normalize(normalize(vWn)-vec3(gx,0.,gz)*2.4*f*(.25+.75*les)); normal=normalize((viewMatrix*vec4(w,0.)).xyz)*faceDirection; }`);
+      .replace('#include <normal_fragment_maps>', piesok ? '' : `{ float e=.7, f=clamp(1.25-vFogDepth*.0042,0.,1.), a=kor(vWq.xz), gx=kor(vWq.xz+vec2(e,0.))-a, gz=kor(vWq.xz+vec2(0.,e))-a; vec3 w=normalize(normalize(vWn)-vec3(gx,0.,gz)*2.4*f*(.25+.75*les)); normal=normalize((viewMatrix*vec4(w,0.)).xyz)*faceDirection; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor=clamp(1.-exp(-vFogDepth*fogDensity*.2),0.,.7); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); };
   /* výseky: karta spracuje iba hory pred kamerou */ const out = new THREE.Group(), W = A / Q; for (let q = 0; q < Q; q++) { const ix = []; for (let j = 0; j < R; j++) for (let k = (j * A + q * W) * 6; k < (j * A + (q + 1) * W) * 6; k++) ix.push(idx[k]); out.add(new THREE.Mesh(compact(g, ix), m.material)); } return out;
 }

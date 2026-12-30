@@ -5,7 +5,7 @@ import { rng } from '../core/math.js';
 /** Kde smú stáť: kruhy [x, z, polomer, koľko]. Presné miesto sa nájde tak, aby nič nezavadzalo. */
 export const MIESTA = {
   mesto: [[0, 30, 14, 4], [-24, 6, 12, 3], [24, 4, 12, 3], [0, -30, 13, 3]], les: [[-22, 56, 9, 5], [10, 6, 16, 3]], hrad: [[0, 36, 14, 4], [0, -10, 12, 3], [36, 0, 14, 3]],
-  podsvetie: [[0, 40, 14, 4], [0, 0, 16, 3]], baziny: [[0, 0, 26, 4]], mraz: [[0, 0, 26, 4]], pristav: [[-20, 14, 12, 5], [18, 12, 12, 5]], arena: [[0, 0, 15, 8]],
+  podsvetie: [[0, 40, 14, 4], [0, 0, 16, 3]], baziny: [[0, 0, 26, 4]], mraz: [[0, 0, 26, 4]], pust: [[-80, 18, 8, 4], [45, 31, 8, 4], [22, 24, 6, 3], [40, -40, 12, 3]], pristav: [[-20, 14, 12, 5], [18, 12, 12, 5]], arena: [[0, 0, 15, 8]],
 };
 const ZVUK = { vaza: 'crepy' }, DRUHY = ['sud', 'vaza', 'debna'], FARBA = { sud: ['#8a6238', '#6b4a2a'], debna: ['#a07a4a', '#7a5a34'], vaza: ['#b4643c', '#d89a68'] };
 let geo = null;

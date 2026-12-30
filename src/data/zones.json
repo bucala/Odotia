@@ -736,6 +736,46 @@
     ],
     "lair": [-12, -46, 20]
   },
+  "pust": {
+    "name": "Ríša faraóna Laftu",
+    "group": "les",
+    "share": 0.054545,
+    "bounds": {
+      "r": 108
+    },
+    "spawn": [-99, 30, 90],
+    "environment": "desert",
+    "homes": [
+      {"id": "z_tkac", "kind": "z_tkac", "name": "Dom Nadirovej babky", "pust": true, "pos": [17, 14, 0], "size": [8, 7], "floors": 1, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_korenie", "kind": "z_korenie", "name": "Obchod s korením", "pust": true, "pos": [29, 16.6, 0], "size": [7, 5.6], "floors": 1, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_med", "kind": "z_med", "name": "Dielňa medikováča", "pust": true, "pos": [16, 32, 180], "size": [8, 7], "floors": 1, "kupole": 0, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_kuchyna", "kind": "z_kuchyna", "name": "Kuchyňa u troch dymov", "pust": true, "pos": [26, 32.5, 180], "size": [8, 7], "floors": 2, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_pisar", "kind": "z_pisar", "name": "Dom kráľovskej hvezdárky", "pust": true, "pos": [57.5, 14, 270], "size": [8, 7], "floors": 2, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_dom1", "kind": "z_byt", "name": "Biely dom pri studni", "pust": true, "pos": [57.5, 3.5, 270], "size": [8, 7], "floors": 1, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_dom2", "kind": "z_byt", "name": "Dom s výklenkom", "pust": true, "pos": [57.5, -7.5, 270], "size": [8, 7], "floors": 2, "kupole": 5, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_dom3", "kind": "z_byt", "name": "Dom strážcu studne", "pust": true, "pos": [17, 2.5, 90], "size": [8, 7], "floors": 1, "kupole": 1, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_dom4", "kind": "z_byt", "name": "Dom karavanistov", "pust": true, "pos": [17, -7, 90], "size": [8, 7], "floors": 2, "kupole": 5, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"},
+      {"id": "z_hostinec", "kind": "z_hostinec", "name": "Hostinec karavanseraja", "pust": true, "pos": [-80, 8.6, 0], "size": [11, 8], "floors": 2, "kupole": 5, "tint": "#f6ead2", "inner": "#f4e2c0", "floor": "#e2b98a"}
+    ],
+    "areas": {
+      "karavanseraj": {"name": "Karavanseraj", "pos": [-80, 20], "r": 15},
+      "oaza": {"name": "Oáza Dvoch mesiacov", "pos": [-30, 44], "r": 20},
+      "zahar": {"name": "Mesto Záhar", "pos": [22, 14], "r": 15},
+      "suk": {"name": "Súk", "pos": [46, 31], "r": 10},
+      "studna": {"name": "Studňa predkov", "pos": [36, 3], "r": 10},
+      "pyramida": {"name": "Laftova pyramída", "pos": [44, -44], "r": 17},
+      "palac": {"name": "Faraónov palác", "pos": [0, -60], "r": 15},
+      "stlpy": {"name": "Stĺpy bez tieňa", "pos": [-52, -50], "r": 15},
+      "duny": {"name": "Stratené duny", "pos": [62, 74], "r": 20}
+    },
+    "npcs": [],
+    "props": [],
+    "portals": [
+      {"id": "spat_les_p", "to": "les", "pos": [-105, 30], "label": "Vrátiť sa na Mustangovu pláň", "back": true, "yaw": 90, "arrive": [121, -46, 270]}
+    ],
+    "groups": {},
+    "ambient": []
+  },
   "ticho": {
     "name": "Sieň šepotu",
     "group": "podsvetie",
