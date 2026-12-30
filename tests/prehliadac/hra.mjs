@@ -76,7 +76,7 @@ await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez
     }
     g.noRender = false; g.setQuality(was); await g.ready; return von;
   });
-  console.log(`     ${r.map((x) => `${x.z}→${x.kam} ${x.naj} ms`).join(', ')}`); for (const x of r) { assert.ok(x.dosiel && x.tu === x.kam, `${x.z}→${x.kam}: ${JSON.stringify(x)}`); assert.equal(x.opona, 0, `${x.z}→${x.kam}: objavila sa opona`); assert.ok(x.naj < 450 && x.nad50.length <= 12, `${x.z}→${x.kam}: najdlhšia snímka ${x.naj} ms (${x.nad50.join(', ')})`); } // zaneprázdnený stroj občas zdrží jednu snímku, zaseknutie na pol sekundy je chyba
+  console.log(`     ${r.map((x) => `${x.z}→${x.kam} ${x.naj} ms`).join(', ')}`); for (const x of r) { assert.ok(x.dosiel && x.tu === x.kam, `${x.z}→${x.kam}: ${JSON.stringify(x)}`); assert.equal(x.opona, 0, `${x.z}→${x.kam}: objavila sa opona`); assert.ok(x.naj < 200 && x.nad50.length <= 3, `${x.z}→${x.kam}: najdlhšia snímka ${x.naj} ms (${x.nad50.join(', ')})`); } // zaneprázdnený stroj občas zdrží jednu snímku, zaseknutie na pol sekundy je chyba
 });
 } else if (part === 'pribeh') {
 await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 66, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });

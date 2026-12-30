@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
+import { kus } from './kusy.js';
 import { SURF, detailArray, fineArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
@@ -55,7 +56,7 @@ export class RigBuilder {
   bone(name, parent, x, y, z) { this.bones[name] = { parent, p: new THREE.Vector3(x, y, z), i: this.order.length }; this.order.push(name); return this; }
   /** bone = názov, funkcia (x,y,z) → [kosťA, kosťB, váhaB], alebo null, ak má geometria vlastné váhy. */
   add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn, surf } = {}) {
-    g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
+    this.parts.push(kus(() => { g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
     const lay = SURF[surf ?? (metal > 0.5 ? 'steel' : rough < 0.75 ? 'leather' : 'cloth')], own = bone === null;
     for (const k of Object.keys(g.attributes)) if (!(own ? ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'] : ['position', 'normal', 'uv']).includes(k)) g.deleteAttribute(k);
     const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position;
@@ -67,13 +68,22 @@ export class RigBuilder {
       else { const [a, b, w] = bone(x, y, z); si[i * 4] = this.bones[a].i; si[i * 4 + 1] = this.bones[b].i; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(mr, 4)); if (!own) g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); if (!own) g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    this.parts.push(g); return this;
+    return g; })); return this;
   }
+  /** Veľa drobných dielov (chlpy, korálky) po dávkach, aby výroba po kúskoch neopakovala každý zvlášť, viď kusy.js. */
+  davky(pole, fn, po = 45) { for (let i = 0; i < pole.length; i += po) this.parts.push(...kus(() => { const od = this.parts.length; pole.slice(i, i + po).forEach(fn); return this.parts.splice(od); })); return this; }
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
   /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
   part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
   /** Vrchol bez normály by v tieňovaní dal neplatné číslo a z neho oslepivú žiaru; dostane smer zvislo nahor. */
-  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts), soft = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) soft.push([at, at + n, g.userData.shade]); at += n; } occlude(geometry, soft); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+  build() {
+    const [geometry, soft] = kus(() => {
+      for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); }
+      for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4));
+      const m = mergeGeometries(this.parts), s = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) s.push([at, at + n, g.userData.shade]); at += n; } return [m, s];
+    });
+    kus(() => { occlude(geometry, soft); }); return { geometry, bones: this.bones, order: this.order, extra: this.extra };
+  }
 }
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. `soft` = časti [od, do, sila], kde by zatienenie prehnalo (vnútro ucha). */

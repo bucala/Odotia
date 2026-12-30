@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dlhy, kus } from './kusy.js';
 import { noise, smooth } from '../core/math.js';
 import { simplify } from './lod.js';
 
@@ -42,18 +43,11 @@ function* tvaruj(prims, bones, { cell = 0.008, k, soft = 0.012 } = {}) {
 }
 
 /** Telo naraz, alebo počas `poCastiach` rozdelené na viac snímok. */
-export function sculpt(...a) {
-  if (PLAN) { const g = PLAN.hotove[PLAN.i++]; if (g) return g.clone(); PLAN.praca = tvaruj(...a); throw CAKAJ; }
-  const G = tvaruj(...a); let k; do k = G.next(); while (!k.done); return k.value;
-}
-const CAKAJ = { cakaj: true }; let PLAN = null;
-/** Vyrobí model po kúskoch: výroba sa pri každom ešte nehotovom tele preruší, telo sa vytvaruje cez viac snímok a výroba sa zopakuje s ním. */
-export function* poCastiach(vyrob) {
-  const plan = { hotove: [], i: 0, praca: null }; for (;;) { plan.i = 0; PLAN = plan; try { return vyrob(); } catch (e) { if (e !== CAKAJ) throw e; } finally { PLAN = null; } yield; plan.hotove.push(yield* plan.praca); yield; }
-}
+export const sculpt = (...a) => dlhy(() => tvaruj(...a));
 
 /** Vrstvená srsť: kópie povrchu posunuté po normále, v každej ostanú len dlhšie chlpy. style(x,y,z,n) → { c, len, comb:[x,y,z] } */
-export function furShells(g, style, layers = 14) {
+export const furShells = (...a) => kus(() => srst(...a));
+function srst(g, style, layers = 14) {
   const p = g.attributes.position, n = g.attributes.normal, N = p.count, out = new THREE.BufferGeometry(), rep = (a, T) => { const r = new T(a.length * layers); for (let l = 0; l < layers; l++) r.set(a, l * a.length); return r; }, col = new Float32Array(N * 3), comb = new Float32Array(N * 4), sh = new Float32Array(N * layers), idx = new Uint32Array(g.index.count * layers);
   for (let i = 0; i < N; i++) { const s = style(p.getX(i), p.getY(i), p.getZ(i), [n.getX(i), n.getY(i), n.getZ(i)]); col.set([s.c.r, s.c.g, s.c.b], i * 3); comb.set([...s.comb, s.len], i * 4); }
   const step = layers % 3 ? 9 : 7, order = Array.from({ length: layers }, (_, l) => (l * step + layers - 1) % layers); for (let l = 0; l < layers; l++) { sh.fill((order[l] + 1) / layers, l * N, (l + 1) * N); for (let i = 0; i < g.index.count; i++) idx[l * g.index.count + i] = g.index.getX(i) + l * N; }

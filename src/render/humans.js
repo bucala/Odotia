@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import binUrl from '../assets/humans/humans.bin?url'; import hairUrl from '../assets/humans/hair.webp'; import sf from '../assets/humans/skin_f.webp'; import sm from '../assets/humans/skin_m.webp'; import smm from '../assets/humans/skin_mm.webp'; import smo from '../assets/humans/skin_mo.webp'; import sfo from '../assets/humans/skin_fo.webp';
-import { grab } from '../core/net.js';
+import { kus } from './kusy.js'; import { grab } from '../core/net.js';
 
 /** Ľudské tvary (MakeHuman, CC0) pripravené skriptom tools/bake_humans.py. */
 const SKINS = { f: sf, m: sm, mm: smm, mo: smo, fo: sfo }, TYPES = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array }, tex = {};
@@ -29,7 +29,8 @@ function weldNormals(p, idx, weld) {
 const remap = (bones, si) => { const m = H.bones.map((n) => bones[n].i), o = new Uint16Array(si.length); for (let i = 0; i < si.length; i++) o[i] = m[si[i]]; return o; };
 
 /** Pleť hlavy, krku a rúk s výrazmi tváre. */
-export function skinGeometry(id, bones, { hands = true, head = true, cut, makeup, beard } = {}) {
+export const skinGeometry = (...a) => kus(() => plet(...a), true);
+function plet(id, bones, { hands = true, head = true, cut, makeup, beard } = {}) {
   const S = (shared.hi ??= { uv: arr('hi.uv'), idx: arr('hi.idx'), si: arr('hi.si'), sw: arr('hi.sw'), reg: arr('hi.reg'), weld: arr('hi.weld'), morphs: ['blink', 'open', 'smile', 'angry', 'brow'].map((k) => { const a = arr('morph.' + k), f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = a[i] / 20000; return f; }) });
   const p = pos(id + '.hi'), n = weldNormals(p, S.idx, S.weld), idx = []; const ok = (v) => { const r = S.reg[v]; if (r === 6 || r === 5) return hands && (hands === true || (p[v * 3] > 0) === (hands === 'L')) && (r === 6 || p[v * 3 + 1] < 1.07); return head && !(cut && cut(p[v * 3], p[v * 3 + 1], p[v * 3 + 2])); };
   for (let i = 0; i < S.idx.length; i += 3) if (ok(S.idx[i]) && ok(S.idx[i + 1]) && ok(S.idx[i + 2])) idx.push(S.idx[i], S.idx[i + 1], S.idx[i + 2]);
@@ -45,7 +46,8 @@ function compact(g) { // vyhodí nepoužité body
 }
 const low = () => (shared.low ??= { idx: arr('low.idx'), si: arr('low.si'), sw: arr('low.sw'), reg: arr('low.reg') });
 /** Základ odevu: telo odsadené smerom von. off(x,y,z,reg) vracia hrúbku alebo null, ak tam odev nie je. */
-export function garment(id, bones, off, div = 0) {
+export const garment = (...a) => kus(() => odev(...a), true);
+function odev(id, bones, off, div = 0) {
   let S = low(), p = pos(id + '.low'), n = weldNormals(p, S.idx); if (div) [S, p, n] = refine(S, p, n, div, off); const N = p.length / 3, d = new Array(N), idx = [];
   for (let i = 0; i < N; i++) d[i] = off(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], S.reg[i], n[i * 3 + 2]);
   for (let i = 0; i < S.idx.length; i += 3) { const a = S.idx[i], b = S.idx[i + 1], c = S.idx[i + 2]; if (d[a] !== null && d[b] !== null && d[c] !== null) idx.push(a, b, c); }
@@ -65,16 +67,21 @@ function refine(S, p, n, div, off) {
 function skinned(id) { const k = '$' + id; return (shared[k] ??= (() => { const p = pos(id + '.low'); return { p, n: weldNormals(p, low().idx), y: Uint32Array.from({ length: p.length / 3 }, (_, i) => i * 3).sort((a, b) => p[a + 1] - p[b + 1]) }; })()); }
 /** Posunie body dielu von z tela, aby odev spod neho nepresvital. */
 export function drape(g, id, gap) {
+  const h = kus(() => { posun(g, id, gap); return [g.attributes.position, g.attributes.normal].map((a) => a.array.slice()); }); g.attributes.position.array.set(h[0]); if (g.attributes.normal) g.attributes.normal.array.set(h[1]); else g.computeVertexNormals(); return g;
+}
+function posun(g, id, gap) {
   const S = low(), B = skinned(id), P = B.p, Y = B.y, p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); for (let it = 0; it < 2; it++) { let b = 0.0081, m = -1; let lo = 0, hi = Y.length; while (lo < hi) { const c = (lo + hi) >> 1; if (P[Y[c] + 1] < v.y - 0.0901) lo = c + 1; else hi = c; } for (; lo < Y.length; lo++) { const j = Y[lo], dy = P[j + 1] - v.y; if (dy > 0.09) break; const d = (P[j] - v.x) ** 2 + dy * dy + (P[j + 2] - v.z) ** 2; if (d < b || (d === b && j < m)) { b = d; m = j; } } if (m < 0 || S.reg[m / 3] === 6) break; const h = (v.x - P[m]) * B.n[m] + (v.y - P[m + 1]) * B.n[m + 1] + (v.z - P[m + 2]) * B.n[m + 2]; if (h >= gap) break; v.x += B.n[m] * (gap - h); v.y += B.n[m + 1] * (gap - h); v.z += B.n[m + 2] * (gap - h); } p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g;
 }
 /** Predná (alebo zadná) plocha trupu v bode x,y – na výšivky a spony. */
-export function surfaceZ(id, x, y, side = 1) { const S = low(), B = skinned(id); let sw = 0, sz = 0; for (let j = 0; j < B.p.length; j += 3) { if (B.p[j + 2] * side < 0 || S.reg[j / 3] > 4) continue; const d = (B.p[j] - x) ** 2 + (B.p[j + 1] - y) ** 2; if (d < 0.0036) { const w = 1 / (d + 0.0001) ** 1.5; sw += w; sz += w * B.p[j + 2]; } } return sw ? sz / sw : 0.1 * side; }
+export const surfaceZ = (...a) => kus(() => plocha(...a));
+function plocha(id, x, y, side = 1) { const S = low(), B = skinned(id); let sw = 0, sz = 0; for (let j = 0; j < B.p.length; j += 3) { if (B.p[j + 2] * side < 0 || S.reg[j / 3] > 4) continue; const d = (B.p[j] - x) ** 2 + (B.p[j + 1] - y) ** 2; if (d < 0.0036) { const w = 1 / (d + 0.0001) ** 1.5; sw += w; sz += w * B.p[j + 2]; } } return sw ? sz / sw : 0.1 * side; }
 /** Hrubé pancierové rukavice / vlastná farba rúk z podrobnej siete. */
 export function handGeometry(id, bones, t = 0.006, which = true) { const g = skinGeometry(id, bones, { head: false, hands: which }), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * t, p.getY(i) + n.getY(i) * t, p.getZ(i) + n.getZ(i) * t); const w = g.attributes.skinWeight, f = new Float32Array(w.array.length); for (let i = 0; i < f.length; i++) f[i] = w.array[i] / 255; g.setAttribute('skinWeight', new THREE.BufferAttribute(f, 4)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.count * 2), 2)); return g; }
 
 /** Vlasy, obočie, riasy, oči a fúzy v jednej sieti s jedným atlasom. */
-export function hairGeometry(id, bones, { hair = '#8a5a30', back = 0, brow, eye = 0, beard, noHair, style, wig, eyeGlow, lash = 1, tip } = {}) {
+export const hairGeometry = (...a) => kus(() => vlasy(...a), true);
+function vlasy(id, bones, { hair = '#8a5a30', back = 0, brow, eye = 0, beard, noHair, style, wig, eyeGlow, lash = 1, tip } = {}) {
   const P = [], U = [], C = [], I = [], SI = [], SW = [], M = [], F = [], top = H.chars[id].eye[1] + 0.13, info = H.chars[id], col = new THREE.Color(), head = bones.head.i, neck = bones.neck.i, chest = bones.chest.i, bl = arr('lash.blink');
   const add = (p, uv, idx, color, { gloss = 0, bone = head, fn, blink, glow = 0 } = {}) => { const o = P.length / 3, c = new THREE.Color(color); for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); col.copy(c); if (fn) fn(col, p[i], p[i + 1], p[i + 2]); C.push(col.r, col.g, col.b); M.push(gloss, glow); F.push(p[i], p[i + 1] - top, p[i + 2] + 0.02); const w = typeof bone === 'function' ? bone(p[i], p[i + 1], p[i + 2]) : [bone, bone, 0]; SI.push(w[0], w[1], 0, 0); SW.push(1 - w[2], w[2], 0, 0); if (blink) B.push(blink[i] / 20000, blink[i + 1] / 20000, blink[i + 2] / 20000); else B.push(0, 0, 0); } for (const v of uv) U.push(v); for (const v of idx) I.push(v + o); };
   const B = []; const norm = (a) => Float32Array.from(a, (v) => v / 65535), mop = wig ?? id, hs = style ?? H.chars[mop].hair; // wig: vlasy z inej hlavy rovnakých mier
