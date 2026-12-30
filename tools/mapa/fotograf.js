@@ -4,6 +4,7 @@ import MAPA from '/src/data/mapa/mapa.json';
 import { zones } from '/src/data/index.js';
 import { fbm, rng } from '/src/core/math.js';
 import { liquid, terrain, trees } from '/src/world/kit.js';
+import { rotKraja } from '/src/world/svet.js';
 import { KRAJINA, LIST, POLOHA } from '/src/ui/mapa/kralovstvo.js';
 import { rimAt } from '/src/world/forest.js';
 
@@ -16,11 +17,11 @@ const REZ = { pivnica: 2.3, vyhna: 4.2 }, KVALITA = { les: 0.4, pust: 0.42, mraz
 const cakaj = (t) => new Promise((r) => { setTimeout(r, t); });
 
 /** Záber zhora: `w` × `h` metrov okolo bodu (x, z), výsledok má `px` bodov na meter. Zvislý smer sa natiahne, aby meter na zemi bol všade rovnaký. */
-function zaber(g, [x, z], w, h, px, svetlo, kvalita) {
+function zaber(g, [x, z], w, h, px, svetlo, kvalita, rot = 0) {
   const R = g.renderer, k = Math.min(2, 4096 / Math.max(w, h) / px), W = Math.round(w * px), H = Math.round(h * px), cam = new THREE.OrthographicCamera(-w / 2, w / 2, h * S / 2, -h * S / 2, 1, 1600), L = g.env.sun, c = L.shadow.camera, [a, b, d, e, f, q, o] = svetlo, r = Math.hypot(w, h) * 0.56;
-  cam.position.set(x, S * 700, z + Math.cos(SKLON) * 700); cam.lookAt(x, 0, z); cam.updateMatrixWorld();
+  const sever = new THREE.Vector3(0, 1, 0); cam.position.set(0, S * 700, Math.cos(SKLON) * 700).applyAxisAngle(sever, -rot); cam.position.x += x; cam.position.z += z; cam.lookAt(x, 0, z); cam.updateMatrixWorld();
   L.color.set(a); L.intensity = b; g.env.hemi.color.set(d); g.env.hemi.groundColor.set(e); g.env.hemi.intensity = f; g.scene.environmentIntensity = q; R.toneMappingExposure = o; g.scene.fog.density = 0; g.env.sky.visible = false;
-  L.castShadow = true; const s = new THREE.Vector3(-0.5, 0.95, 0.34).normalize(); L.target.position.set(x, 0, z); L.position.copy(L.target.position).addScaledVector(s, 500); L.target.updateMatrixWorld(); L.updateMatrixWorld(); c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 1100; c.updateProjectionMatrix(); L.shadow.normalBias = 0.12; if (L.shadow.mapSize.x !== 4096) { L.shadow.mapSize.set(4096, 4096); L.shadow.map?.dispose(); L.shadow.map = null; }
+  L.castShadow = true; const s = new THREE.Vector3(-0.5, 0.95, 0.34).normalize().applyAxisAngle(sever, -rot); L.target.position.set(x, 0, z); L.position.copy(L.target.position).addScaledVector(s, 500); L.target.updateMatrixWorld(); L.updateMatrixWorld(); c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 1100; c.updateProjectionMatrix(); L.shadow.normalBias = 0.12; if (L.shadow.mapSize.x !== 4096) { L.shadow.mapSize.set(4096, 4096); L.shadow.map?.dispose(); L.shadow.map = null; }
   R.setPixelRatio(1); R.setSize(Math.round(W * k), Math.round(H * k), false); R.render(g.scene, cam); const p = document.createElement('canvas'); p.width = W; p.height = H; const t = p.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(R.domElement, 0, 0, W, H); return p.toDataURL('image/webp', kvalita);
 }
 /** Pripraví hru: podrobné povrchy, žiadny pohyb. */
@@ -32,8 +33,8 @@ async function povrchy(g) { await g.ready; for (let i = 0; i < 12; i++) { await 
 function podrobne(g) { g.meshes.eye.set(1e9, 0, 0); g.meshes.update(new THREE.Vector3(0, 20, 0)); g.scene.traverse((o) => { if (o.userData.lod) { o.visible = true; o.geometry = o.userData.lod[1] ?? o.userData.lod[0]; } if (o.userData.tile) o.geometry = o.userData.tile[0]; }); }
 
 export async function oblast(g, id, x, z, w, h, px) {
-  g.setZone(id); await povrchy(g); for (const c of g.combat.chars) if (c.view) c.view.group.visible = false; for (const n of g.npcs) n.rig.group.visible = false; g.ext.znacky.clear(); g.beam.visible = false; podrobne(g);
-  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66); g.renderer.clippingPlanes = []; return u;
+  g.setZone(id); await povrchy(g); for (const c of g.combat.chars) if (c.view) c.view.group.visible = false; for (const n of g.npcs) n.rig.group.visible = false; g.ext.znacky.clear(); g.beam.visible = false; podrobne(g); for (const o of Object.values(g.ext.svet.hory?.obrysy ?? {})) o.visible = false;
+  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66, rotKraja(id)); g.renderer.clippingPlanes = []; return u;
 }
 
 /** Vzdialenosť bodu od najbližšej cesty medzi krajmi. */

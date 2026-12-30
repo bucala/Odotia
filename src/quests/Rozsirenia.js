@@ -20,6 +20,8 @@ import { Zrkadla } from './Zrkadla.js';
 import { DomBosorky } from './DomBosorky.js';
 import { Mraz } from './Mraz.js';
 import { Rad } from './Rad.js';
+import { Otvoreny } from '../world/Otvoreny.js';
+import { naraz } from '../world/kit.js';
 import { Prieskum } from './Prieskum.js';
 import { Ukazovatele } from './Ukazovatele.js';
 import { Znacky } from '../render/Znacky.js';
@@ -30,7 +32,7 @@ import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game), new Baziny(game), new Obri(game), new Karavana(game), new Zrkadla(game), new Pust(game), (this.gelert = new Gelert(game))]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.svet = new Otvoreny(game); this.diely = [this.svet, this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game), new Baziny(game), new Obri(game), new Karavana(game), new Zrkadla(game), new Pust(game), (this.gelert = new Gelert(game))]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {
@@ -38,9 +40,11 @@ export class Rozsirenia {
     b.on('enemy:killed', ({ char }) => { if (!char.master) this.najdi(korist(char.def, char.id), char.pos); }); for (const d of this.diely) d.bind?.(b);
   }
   clear() { for (const d of this.diely) d.clear?.(); }
-  enter(id) { const g = this.g, r = g.life.rozkaz; g.combat.rozkaz = Object.hasOwn(ROZKAZY, r ?? '') ? r : 'volne'; this.majster(); for (const d of this.diely) d.enter?.(id); this.panel(); this.uvod(); }
+  enter(id) { naraz(this.po(id)); }
+  *po(id) { const g = this.g, r = g.life.rozkaz; g.combat.rozkaz = Object.hasOwn(ROZKAZY, r ?? '') ? r : 'volne'; this.majster(); for (const d of this.diely) { d.enter?.(id); yield; } this.panel(); this.uvod(); }
   near(t) { for (const d of this.diely) d.near?.(t); }
-  tick(dt) { for (const d of this.diely) d.tick?.(dt); }
+  /** Kým sa kraj po prechode hranicou zaľudňuje, príhody čakajú, inak by hľadali predmety, ktoré ešte nestoja. */
+  tick(dt) { this.svet.tick(dt); this.prieskum.tick(dt); if (this.svet.pracuje) return; for (const d of this.diely) if (d !== this.svet && d !== this.prieskum) d.tick?.(dt); }
   view(dt) { for (const d of this.diely) d.view?.(dt); }
   target() { for (const d of this.diely) { const t = d.target?.(); if (t) return t; } return null; }
   /** Krok viacdielnej vedľajšej úlohy pre zoznam úloh aj mapu. */

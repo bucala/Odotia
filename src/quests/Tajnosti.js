@@ -1,3 +1,4 @@
+import { naraz } from '../world/kit.js';
 import * as THREE from 'three';
 import { damp, dist2 } from '../core/math.js';
 import { SIRKA, vec } from '../world/taje.js';
@@ -11,9 +12,10 @@ export class Tajnosti {
   zero() { this.rad = []; this.chyby = 0; this.casy = []; this.zhasni = 0; }
   /** Komora, v ktorej práve hrdina je. */
   get komora() { return this.cfg.komory[this.g.zone?.id]; }
-  enter(id) {
+  enter(id) { naraz(this.po(id)); }
+  *po(id) {
     const g = this.g, map = g.zoneMap; this.tu = Object.entries(this.cfg).find(([, c]) => c.zone === id)?.[1] ?? null;
-    for (const d of g.zone.def.taj ?? []) { const o = vec(g.scene, d, this.cfg), [x, z] = d.pos, w = { d, x, z, ...o, col: map.add({ x, z, r: SIRKA[d.kind], h: d.kind === 'tabula' ? 1 : 2.4 }) }; o.group.position.set(x, map.heightAt(x, z), z); if (d.kind === 'socha') { w.dir = g.flags[this.tu.flag] ? this.tu.smery[d.id] : 2; w.yaw = this.uhol(w.dir); o.top.rotation.y = w.yaw; } else o.group.rotation.y = d.yaw * Math.PI / 180; if (this.tu && g.flags[this.tu.flag]) o.svit?.(true); this.veci.push(w); }
+    for (const d of g.zone.def.taj ?? []) { const o = vec(g.scene, d, this.cfg), [x, z] = d.pos, w = { d, x, z, ...o, col: map.add({ x, z, r: SIRKA[d.kind], h: d.kind === 'tabula' ? 1 : 2.4 }) }; o.group.position.set(x, map.heightAt(x, z), z); if (d.kind === 'socha') { w.dir = g.flags[this.tu.flag] ? this.tu.smery[d.id] : 2; w.yaw = this.uhol(w.dir); o.top.rotation.y = w.yaw; } else o.group.rotation.y = d.yaw * Math.PI / 180; if (this.tu && g.flags[this.tu.flag]) o.svit?.(true); this.veci.push(w); yield; }
     const K = this.komora; if (!K) return; this.volno = !!g.flags[K.flag]; if (!this.volno) { g.spawnGroup(K.skupina); if (!g.flags[`${K.flag}_vstup`]) { g.raise(`${K.flag}_vstup`); this.say(K.vstup); } }
   }
   /** Smery 0 až 3 sú sever, východ, juh a západ, tak ako na minimape. */

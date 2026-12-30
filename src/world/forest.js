@@ -8,6 +8,8 @@ export const WITCH_PATH = [[[-8, 80], [4, 84], [14, 80], [20, 76]]];
 export const WILD_PATHS = [[[84, -18], [104, -30], [126, -46], [137, -70], [112, -92], [84, -64], [70, -34]], [[-60, 24], [-62, 50], [-83, 83]], [[-88, -2], [-91, -28], [-85, -58], [-77, -85]]];
 /** Čistinky: [x, z, polomer]. Na prvej sa pasie mustang. */
 export const GLADES = { mustang: [127, -46, 18], polovnik: [-83, 83, 11], jelene: [-77, -85, 11] };
+/** Domček škriatkov a rovinka okolo neho. */
+export const HRBOL = [70, -56], ROVINA = 8.5;
 const DEG = Math.PI / 180, LOBES = [[-27, 37, 17, 70], [-132, 28, 12, 40], [135, 29, 12, 45]].map(([a, w, e, d]) => [a * DEG, w * DEG, e * DEG, d]);
 export const RIM = 99;
 /** Vzdialenosť okraja lesa od stredu v smere daného bodu. */

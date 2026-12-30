@@ -1,0 +1,21 @@
+{
+  "_": "Otvorený svet. Údaje krajov ostávajú v ich vlastných súradniciach; `kraje` hovorí iba to, kde kraj vo svete leží (stred v metroch, sever je −z) a o koľko stupňov je otočený. Prevod robí `src/world/svet.js`. `spoje` sú medzikraje: `hranica` je čiara x vo svete, na ktorej sa kraje vymenia, `chodniky` idú vo svetových súradniciach.",
+  "kraje": { "les": { "pos": [0, 0], "rot": 0 }, "mraz": { "pos": [-214, -26], "rot": 90 } },
+  "nacitaj": 60,
+  "uvolni": 140,
+  "prelinanie": 40,
+  "navrat": 40,
+  "rozpocet": { "pokoj": 4, "chvat": 11 },
+  "spoje": [
+    {
+      "id": "les_mraz", "a": "les", "b": "mraz", "hranica": -116.779, "sirka": 8.5,
+      "chodniky": [
+        [[-88, -2], [-99, -5], [-109, -12], [-119, -20], [-130, -25], [-142, -26]],
+        [[-85, -58], [-97, -61], [-110, -60], [-122, -54], [-134, -46], [-146, -40]],
+        [[-122, -54], [-126, -44], [-124, -33], [-122, -22]]
+      ],
+      "potok": [[-125, -63], [-122.5, -54], [-126, -44], [-123.5, -34], [-125, -24], [-123, -13]],
+      "vozik": [-106.5, -16.5, 215]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { angDiff, dist2, yawTo } from '../core/math.js';
 import { makeRig } from '../render/models.js';
 import { animateBeast } from '../render/anim.js';
-import { miestoVPrirode } from '../world/volne.js';
+import { dostupneKroky, miestoVPrirode } from '../world/volne.js';
 
 const STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
 /** Jednorožec z Čarovného lesa. V lese sa ukáže kdekoľvek, inde iba tam, kde je dosť stromov. Stretnúť ho je vzácne, za pohladenie daruje roh a škriatkovia ho radi odkúpia. */
@@ -15,11 +15,13 @@ export class Unicorn {
   /** Losuje sa pri vstupe, miesto sa vyberie v prvom kroku, keď už stoja aj brány a nepriatelia. */
   enter(id) { this.ma = !this.cfg.mimo.includes(id) && Math.random() < this.cfg.chance; if (this.ma && this.g.renderer) makeRig('jednorozec').dispose(); } // model sa vyrobí už pri načítaní, prvý raz trvá aj pol sekundy
   get vLese() { return this.g.zone.id === this.cfg.zone; }
-  miesto() { const g = this.g, d = g.zone.def; return miestoVPrirode({ id: g.zone.id, zona: g.zone, map: g.zoneMap, hrdina: g.hero.pos, les: this.vLese, brany: [...d.portals, ...(d.barriers ?? []), ...(d.doors ?? [])].map((p) => p.pos), ludia: [...g.npcs, ...g.combat.chars.filter((c) => c.team === 'enemy')].map((n) => [n.pos.x, n.pos.z]), domy: d.homes ?? [] }); }
+  miesto(body) { const g = this.g, d = g.zone.def; return miestoVPrirode({ body, id: g.zone.id, zona: g.zone, map: g.zoneMap, hrdina: g.hero.pos, les: this.vLese, brany: [...d.portals, ...(d.barriers ?? []), ...(d.doors ?? [])].map((p) => p.pos), ludia: [...g.npcs, ...g.combat.chars.filter((c) => c.team === 'enemy')].map((n) => [n.pos.x, n.pos.z]), domy: d.homes ?? [] }); }
+  /** Kam sa dá dôjsť, sa v kraji hľadá po kúskoch, najviac štyri milisekundy na snímku. */
+  hladaj() { this.krok ??= dostupneKroky(this.g.zoneMap, this.g.hero.pos.clone()); const t0 = performance.now(); let k; do k = this.krok.next(); while (!k.done && performance.now() - t0 < 4); if (!k.done) return; this.krok = null; this.ma = false; const p = this.miesto(k.value); if (p) this.spawn(p); }
   spawn(at) {
     const g = this.g, m = g.zoneMap, kde = at ?? (g.fighting ? null : this.miesto()); if (!kde) return; const [x, z] = kde; this.clear(); this.rig = makeRig('jednorozec'); g.scene.add(this.rig.group); this.pos = new THREE.Vector3(x, 0, z); m.resolve(this.pos, 0.8); m.ground(this.pos); this.yaw = Math.random() * 6.28; Object.assign(this, { on: true, seen: false, gone: 0, wait: 0, v: 0, happy: 0, time: 0, look: 0, dust: 0 }); this.body = { id: 'jednorozec', pos: this.pos };
   }
-  clear() { if (this.rig) { this.g.scene.remove(this.rig.group); this.rig.dispose(); } this.rig = null; this.on = this.ma = false; this.beggar = null; }
+  clear() { if (this.rig) { this.g.scene.remove(this.rig.group); this.rig.dispose(); } this.rig = null; this.on = this.ma = false; this.krok = null; this.beggar = null; }
   say(l, now) { this.g.bus.emit('bark', { ...l, now }); }
 
   near(t) { const g = this.g; if (!this.on || this.gone || this.wait || g.fighting || g.hero.form) return; const d = dist2(this.pos, g.hero.pos) - 0.7; if (d < 2.6) t(d * 0.5, { at: this.body, label: 'Pohladkať jednorožca', go: () => this.pet() }); }
@@ -45,7 +47,7 @@ export class Unicorn {
   sell() { const g = this.g; if (!this.horn) return; g.life.roh = 0; g.bag.coins += this.cfg.price; g.coins(this.cfg.price, g.hero); g.hud.toast(`${this.cfg.price} mincí`, 'Roh predaný'); }
 
   tick(dt) {
-    const g = this.g, h = g.hero; if (this.ma && !g.fighting) this.spawn(); if (this.call > 0 && g.zone.id === this.cfg.zone) { if (!g.fighting && (this.call -= dt) <= 0) this.beg(); }
+    const g = this.g, h = g.hero; if (this.ma && !g.fighting) this.hladaj(); if (this.call > 0 && g.zone.id === this.cfg.zone) { if (!g.fighting && (this.call -= dt) <= 0) this.beg(); }
     const n = this.beggar; if (n) { g.zoneMap.resolve(n.pos, 0.3); g.zoneMap.ground(n.pos); if (!n.asked) { n.path[0] = [h.pos.x, h.pos.z]; if (dist2(n.pos, h.pos) < 2.6 && !g.fighting) this.plead(); } else if ((n.away -= dt) <= 0) { g.fx.dust(n.pos.clone(), 1, 14); g.dropNpc(n); this.beggar = null; } }
     if (!this.on) return; const p = this.pos, d = dist2(p, h.pos); this.time += dt; this.happy = Math.max(0, this.happy - dt); if (d < 24 && !this.seen) { this.seen = true; this.say(this.cfg.vidim); g.audio.play('crystal', p, 0.6); }
     if ((this.dust -= dt) <= 0 && d < 45) { this.dust = 0.35; g.fx.burst(p.clone().setY(p.y + 0.6 + Math.random() * 1.4), '#ffd8f8', 2, { up: 1 }); }

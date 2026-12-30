@@ -10,4 +10,4 @@ export function snimka(id) {
   return mam.get(id);
 }
 /** Uvoľní zábery, ktoré už nikto nekreslí. */
-export function uprac(nechaj) { for (const [id, p] of mam) if (id !== nechaj) { mam.delete(id); p.then((b) => b?.close()); } }
+export function uprac(...nechaj) { for (const [id, p] of mam) if (!nechaj.includes(id)) { mam.delete(id); p.then((b) => b?.close()); } }

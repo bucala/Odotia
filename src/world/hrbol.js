@@ -3,9 +3,10 @@ import { TAU, rng } from '../core/math.js';
 import { Kit } from './kit.js';
 import { CollisionMap } from './CollisionMap.js';
 import { bed, bench, candle, hearth, jar, loaf, pot, rug, shelf, table } from './home.js';
+import { HRBOL, ROVINA } from './forest.js';
 
 /** Fusalov hrbol: stred, natočenie priečelia k chodníku a okolie, v ktorom nerastú stromy. */
-export const HRBOL = [70, -56], NATOCENIE = 65 * Math.PI / 180, ROVINA = 8.5;
+export { HRBOL, ROVINA }; export const NATOCENIE = 65 * Math.PI / 180;
 const N = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const HNEDA = '#6a4a30', TMAVA = '#4a3422', sin = Math.sin(NATOCENIE), cos = Math.cos(NATOCENIE);
 /** Bod pred domom v súradniciach lesa; +z mieri od priečelia k chodníku. */

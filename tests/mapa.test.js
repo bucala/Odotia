@@ -46,6 +46,6 @@ test('pripnutá vedľajšia úloha vedie ukazovateľ a po skončení sa odopne',
   assert.deepEqual([U.ciel().x, U.druh, U.znak], [2, 'vedlajsia', 'collect']); g.zone.id = 'les'; assert.equal(U.ciel().z, zones.les.portals.find((p) => p.to === 'mesto').pos[1]); g.quests.side[q.id].state = 'done'; g.zone.id = 'mesto'; assert.equal(U.ciel().x, 50); assert.equal(U.druh, 'hlavna'); assert.ok(!g.life.sleduj);
 });
 test('truhlice na kúpenej mape majú súradnice, ktoré mapa číta', async () => {
-  const { Bag } = await import('../src/quests/Bag.js'), items = JSON.parse(readFileSync(new URL('../src/data/items.json', import.meta.url))); for (const c of new Bag(items, zones, 'gadin').chests) assert.ok(naListe([POLOHA[c.zone][0] + c.x, POLOHA[c.zone][1] + c.z]), c.id);
+  const { Bag } = await import('../src/quests/Bag.js'), items = JSON.parse(readFileSync(new URL('../src/data/items.json', import.meta.url))); for (const c of new Bag(items, zones, 'gadin').chests) assert.ok(naListe(naList(c.zone, c.x, c.z)), c.id);
   assert.match(readFileSync(new URL('../src/ui/mapa/VelkaMapa.js', import.meta.url), 'utf8'), /naList\(z, q\.x, q\.z\)/);
 });

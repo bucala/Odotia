@@ -27,6 +27,17 @@ const TINY = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvA8AAAAdQwAL2v/+BiOh/AAA=',
 const p = await open(); await start(p, { zone: 'mesto', step: 20 });
 if (part === 'svet') {
 await p.addStyleTag({ content: 'body { display: none !important; }' }); // bez grafickej karty by skladanie stránky trvalo dlhšie než celá skúška; hra kreslí do pamäte
+await check('z lesa do Mrazivého kraja sa prejde bez opony a bez zastavenia', async () => {
+  const r = await p.evaluate(async () => {
+    const g = odotia, was = g.quality, cakaj = (t) => new Promise((q) => { setTimeout(q, t); }); g.setQuality('high'); await g.ready; g.setZone('les'); await g.ready; const V = g.ext.svet, naj = [], kde = []; g.noRender = true;
+    const ticho = () => { for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); }, krok = () => { ticho(); g.hero.hp = g.hero.maxHp; const t = performance.now(); g.advance(1 / 60); return performance.now() - t; };
+    ticho(); g.state = 'play'; g.hero.pos.set(-112, 0, -15); for (let i = 0; i < 1500 && !V.sused?.cely; i++) { krok(); await cakaj(2); } const cely = !!V.sused?.cely; g.camYaw = -Math.PI / 2;
+    for (let n = 0; n < 4; n++) { const z = g.zone.id; let m = 0, po = 0; for (let i = 0; i < 260 && po < 60; i++) { if (g.zone.id !== z) po++; g.input.stick = po ? { x: 0, y: 0, on: false } : { x: 0, y: -1, on: true }; m = Math.max(m, krok()); if (i % 6 === 0) await cakaj(1); } naj.push(Math.round(m)); kde.push(g.zone.id); g.camYaw += Math.PI; }
+    const skoky = V.skoky ?? 0; g.noRender = false; g.setQuality(was); await g.ready; g.setZone('mesto'); return { cely, naj, kde, skoky };
+  });
+  assert.ok(r.cely, 'susedný kraj sa nepostavil'); assert.deepEqual(r.kde, ['mraz', 'les', 'mraz', 'les']); assert.equal(r.skoky, 0, 'objavila sa opona'); console.log(`     najdlhšia snímka pri štyroch prechodoch (bez kreslenia): ${r.naj.join(', ')} ms`);
+  assert.ok(Math.min(r.naj[0], r.naj[2]) <= 50 && Math.min(r.naj[1], r.naj[3]) <= 50, `najdlhšia snímka ${r.naj} ms`); // každý smer dvakrát, jeden výkyv zaneprázdneného stroja sa odpustí
+});
 await check('každá oblasť sa postaví, vykreslí a chvíľu beží', async () => {
   const r = {}; for (const z of await p.evaluate(() => Object.keys(odotia.data.zones))) r[z] = await p.evaluate(async (z) => { const g = odotia; g.setZone(z); g.scale = 0.3; g.resize(); for (let i = 0; i < 20; i++) g.advance(1 / 30); g.renderer.info.reset(); g.renderer.render(g.scene, g.camera); const out = [g.renderer.info.render.triangles, Number.isFinite(g.hero.pos.y)]; gc(); await new Promise((r) => setTimeout(r, 50)); return out; }, z); // medzi oblasťami musí prehliadač dostať priestor na upratanie
   for (const [z, [n, ok]] of Object.entries(r)) assert.ok(n > 1000 && ok, `${z}: ${n} trojuholníkov`);

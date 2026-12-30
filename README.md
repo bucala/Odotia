@@ -204,6 +204,8 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 <details name="zona">
 <summary><b>Mrazivý kraj</b> (2 úlohy a 6 vedľajších)</summary>
 
+**Do Mrazivého kraja sa ide rovno z lesa.** Žiadna brána ani čakanie: stromy rednú, na chodníku leží prvý sneh, popri zamrznutom potoku stojí rozbitý vozík a za ním je už zima. Druhý, kratší chodník vedie zo severozápadu lesa. Kto ťa naháňa, naháňa ťa aj cez hranicu, ale priďaleko od domova sa otočí. Na telefóne a pri nízkej grafike sa kraje vymenia v krátkej hmle.
+
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
 Zamrznuté ozveny si pamätajú, čo sa v kráľovstve stalo pred rokmi. Zamrznuté jazero, zasypaný tábor a brloh snežného obra Yetoslava. Vyzerá strašidelne, ale nikomu neublíži. Neprovokuj ho.
@@ -619,6 +621,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
+* **Otvorený svet:** polohu a otočenie krajov, medzikraj, chodníky a vzdialenosti načítania určuje `src/data/svet.json`. Súradnice v ostatných údajoch sa nemenia, prevádza ich iba `src/world/svet.js`. Suseda stavia a kraje na hranici vymieňa `src/world/Otvoreny.js`, krajinu medzi nimi tvarujú `medzikraj.js` a `pozadie.js`. Zatiaľ sú spojené les a Mrazivý kraj.
 * **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, polia a názvy sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa` (asi tri minúty): každú oblasť odfotí zhora priamo v hre a krajinu medzi nimi postaví z tých istých povrchov a stromov (`tools/mapa/`, zábery sú v `src/assets/mapa/`). Iba niektoré obnoví `node tools/mapa/foto.mjs les krajina`. Skladá ju `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
