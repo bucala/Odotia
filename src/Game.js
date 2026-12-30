@@ -75,6 +75,7 @@ import { Birds } from './world/birds.js';
 import { tickWind } from './world/kit.js';
 import { POOLS } from './world/paths.js';
 import { surfaceAt, waterNear } from './world/surface.js';
+import { zrus as zrusPortal } from './render/portaly.js';
 import { nextPortal, waypoint } from './world/route.js';
 import { elite, scaling, tuned } from './combat/difficulty.js';
 import { angDiff, clamp, damp, dist2, yawTo } from './core/math.js';
@@ -197,7 +198,7 @@ export class Game {
   }
 
   // ---- zóny -----------------------------------------------------------------
-  clearZone() { this.horse.clear(); this.band.clear(); this.church.clear(); this.kat.clear(); this.beggar.clear(); this.taj.clear(); this.ext.clear(); this.farm.clear(); this.wild.clear(); this.treasure.clear(); this.witch.clear(); this.traders.clear(); this.unicorn.clear(); this.thief.clear(); this.yeti.clear(); this.jester.clear(); this.romance.clear(); this.shadow.clear(); this.wedding.clear(); this.homes.clear(); this.veza.clear(); this.abyss.clear(); this.escort.clear(); this.birds?.dispose(); this.birds = null; for (const c of this.combat.chars) if (c.team === 'enemy') this.dropView(c); this.combat.clear(); for (const n of this.npcs) { this.scene.remove(n.rig.group); n.rig.dispose(); } for (const p of [...this.props, ...this.barriers]) p.remove(); for (const p of this.portals) this.scene.remove(p.mesh); this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.zone?.dispose(); this.zone = null; this.boss = null; this.target = null; this.lit = null; this.lampT = 0; }
+  clearZone() { this.horse.clear(); this.band.clear(); this.church.clear(); this.kat.clear(); this.beggar.clear(); this.taj.clear(); this.ext.clear(); this.farm.clear(); this.wild.clear(); this.treasure.clear(); this.witch.clear(); this.traders.clear(); this.unicorn.clear(); this.thief.clear(); this.yeti.clear(); this.jester.clear(); this.romance.clear(); this.shadow.clear(); this.wedding.clear(); this.homes.clear(); this.veza.clear(); this.abyss.clear(); this.escort.clear(); this.birds?.dispose(); this.birds = null; for (const c of this.combat.chars) if (c.team === 'enemy') this.dropView(c); this.combat.clear(); for (const n of this.npcs) { this.scene.remove(n.rig.group); n.rig.dispose(); } for (const p of [...this.props, ...this.barriers]) p.remove(); for (const p of this.portals) { this.scene.remove(p.mesh); zrusPortal(p.mesh); } this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.zone?.dispose(); this.zone = null; this.boss = null; this.target = null; this.lit = null; this.lampT = 0; }
   async fade(fn, label = '') { const f = document.getElementById('fade'); document.getElementById('load').textContent = label; f.classList.remove('off'); await wait(this.fast ? 0 : 560); await paint(); fn(); await this.settled(); this.warm(); await paint(); f.classList.add('off'); }
   /** Počká na povrchy a modely oblasti. Na pomalom pripojení hra začne s jednoduchými a zvyšok sa doplní za behu. */
   async settled(max = 7000, pack = 2000, off) { this.waiting = true; try { await Promise.race([this.ready, wait(max)]); if (!this.fast) await this.skins.packer.drain(pack, this.gate, off); } finally { this.waiting = false; this.last = undefined; } }

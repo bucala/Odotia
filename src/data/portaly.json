@@ -1,0 +1,31 @@
+{
+  "_": "Vzhľad prechodov. `podoby` je podľa cieľa: tvar víru (`hviezdy` tmavý stred a blesky, `slnko` žiarivý stred, `hlbina` dva kruhy run, `trhlina` roztrhnutá diera) a farby hlbka, telo, jas, druha. Iskry, blesky a kruhy na zemi majú farbu `telo` miesta, z ktorého hrdina odchádza, a kamenný oblúk je z jeho kameňa (`kamen`). `obluk` pri prechode: vlastný otvor v stavbe [polovica šírky, výška stredu oblúka], vtedy sa kamenný rám nestavia.",
+  "podoby": {
+    "mesto": {"tvar": "slnko", "farby": ["#2a0c02", "#ff8a1e", "#ffe6a0", "#c8501a"], "kamen": ["stone", "#c8b8a0"]},
+    "hrad": {"tvar": "hviezdy", "farby": ["#03041c", "#2f6cff", "#a8e4ff", "#8a3cf0"], "kamen": ["stone", "#b8b4b8"]},
+    "les": {"tvar": "hlbina", "farby": ["#01140a", "#1fae4e", "#c4ffb0", "#7ac02a"], "kamen": ["stone", "#a8b098"]},
+    "baziny": {"tvar": "hlbina", "farby": ["#04140a", "#5a9a2a", "#dcff9a", "#1f8a6a"], "kamen": ["stone", "#98a088"]},
+    "mraz": {"tvar": "hviezdy", "farby": ["#04142a", "#4ab8ff", "#f0fcff", "#6a8cff"], "kamen": ["stone", "#c8dcec"]},
+    "pust": {"tvar": "slnko", "farby": ["#2c1002", "#ffa01e", "#fff0b8", "#e06a14"], "kamen": ["sandstone", "#e2c492"]},
+    "pyramida": {"tvar": "slnko", "farby": ["#1c0a02", "#f08a14", "#ffe08a", "#b84a0c"], "kamen": ["sandstone", "#d8b882"]},
+    "pristav": {"tvar": "hlbina", "farby": ["#021424", "#1f8ad0", "#c0f4ff", "#24c0b0"], "kamen": ["stone", "#c0b8a8"]},
+    "gladiotia": {"tvar": "hviezdy", "farby": ["#080c14", "#6a8cb0", "#eef6ff", "#a83a34"], "kamen": ["stone", "#9c9ca4"]},
+    "bezmena": {"tvar": "slnko", "farby": ["#240204", "#ee2e1c", "#ffd878", "#ff8a24"], "kamen": ["stone", "#b0a49c"]},
+    "ostrov": {"tvar": "hlbina", "farby": ["#02180e", "#28c06a", "#fff0a0", "#20a8c0"], "kamen": ["stone", "#a8a088"]},
+    "jaskyna": {"tvar": "hlbina", "farby": ["#04120a", "#2aa07a", "#d8ffa8", "#c09a24"], "kamen": ["stone", "#8c9080"]},
+    "podsvetie": {"tvar": "trhlina", "farby": ["#04000c", "#8a24ee", "#f0a8ff", "#3a30e0"], "kamen": ["basalt", "#6a5a70"]},
+    "ticho": {"tvar": "trhlina", "farby": ["#000002", "#4a2ac0", "#c8b8ff", "#1c2468"], "kamen": ["basalt", "#5a5668"]},
+    "komnata": {"tvar": "trhlina", "farby": ["#06010c", "#b030c8", "#ffc4f4", "#5a24c0"], "kamen": ["stone", "#9088a0"]},
+    "priepast": {"tvar": "trhlina", "farby": ["#0c0000", "#f02a08", "#ffc860", "#a00c04"], "kamen": ["basalt", "#5a4038"]},
+    "chodba": {"tvar": "hviezdy", "farby": ["#06060e", "#5a62a8", "#dcdcff", "#a87840"], "kamen": ["stone", "#8c8c94"]},
+    "tunel": {"tvar": "slnko", "farby": ["#1a0a04", "#c05a24", "#ffd0a0", "#7a2c14"], "kamen": ["sandstone", "#b88a60"]},
+    "kaplnka": {"tvar": "hlbina", "farby": ["#011018", "#14a09c", "#b8fff0", "#1f6ad0"], "kamen": ["stone", "#8ca4a0"]},
+    "hviezdy": {"tvar": "hviezdy", "farby": ["#02021c", "#3a48f0", "#f4e8ff", "#d040d8"], "kamen": ["stone", "#8c94b4"]},
+    "vyhna": {"tvar": "slnko", "farby": ["#200400", "#ff5010", "#fff0b0", "#d01c04"], "kamen": ["stone", "#8c7c74"]},
+    "arena": {"tvar": "hviezdy", "farby": ["#14040a", "#e03a4a", "#ffd8b8", "#8a4cf0"], "kamen": ["stone", "#b4a898"]},
+    "svadba": {"tvar": "slnko", "farby": ["#3a1c08", "#ffc060", "#fffaf0", "#ff90a8"], "kamen": ["stone", "#e0d8d0"]},
+    "hrbol": {"tvar": "hlbina", "farby": ["#0a1404", "#6ab030", "#fff0a0", "#c08a24"], "kamen": ["stone", "#a8a088"]},
+    "pivnica": {"tvar": "hviezdy", "farby": ["#0a0808", "#8a6a50", "#ffe0b8", "#5a4a8a"], "kamen": ["stone", "#8c8480"]}
+  },
+  "obluk": {"do_pyramidy": [1.5, 2.95], "do_priepasti": [1.8, 3.0]}
+}
