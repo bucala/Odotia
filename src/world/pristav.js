@@ -4,6 +4,7 @@ import { mimoDomov, srovnaj } from './pribytky.js';
 import { HLADINA, MAJAK, ROZSAH, mimo, podSuseda, vyskaKraja } from './krajina.js';
 import { medzikraj, smieRast } from './medzikraje.js';
 import { povrch } from './povrch.js';
+import { majakZvonka } from './majak.js';
 import { priechodKraja } from './svet.js';
 import zony from '../data/zones.json' with { type: 'json' };
 import { CollisionMap } from './CollisionMap.js';
@@ -55,15 +56,15 @@ export function* pristav(def) {
   // pamätník rybára: rovnaká postava ako v Utopenej kaplnke, tu sa však díva domov
   at(0, 1.2, () => { k.cyl('stone', 0, -0.4, 0, 1.3, 1.15, 0.9, '#b8b4ac', 10); k.cyl('stone', 0, 0.5, 0, 0.3, 0.24, 1.25, '#8fa09c', 10); k.add('stone', new THREE.SphereGeometry(0.2, 14, 12), 0, 1.98, 0, 0, 0, 0, '#8fa09c'); k.cyl('stone', 0, 2.06, 0, 0.36, 0.12, 0.2, '#7f908c', 14); k.add('stone', new THREE.CylinderGeometry(0.07, 0.08, 0.7, 8), 0.32, 1.45, 0.15, 0.9, 0, 0.3, '#8fa09c'); k.add('glow', new THREE.OctahedronGeometry(0.12), 0.42, 1.3, 0.48, 0, 0, 0, '#ffd890'); k.solid(0, 0, 1.2, 2.2); }); yield;
   // maják
-  at(MAJAK[0], MAJAK[1] - 2, () => { for (let i = 0; i < 6; i++) k.cyl(i % 2 ? 'plaster' : 'stone', 0, -1 + i * 2.7, 0, 2.7 - i * 0.17, 2.7 - (i + 1) * 0.17, 2.71, i % 2 ? '#a8483c' : '#e8e4dc', 24, { ao: i ? 0.1 : 0.35 }); k.solid(0, 0, 2.7, 17); k.cyl('stone', 0, 15, 0, 2.3, 2.5, 0.5, '#c8c0b4', 24); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; k.box('metal', Math.sin(a) * 2.35, 15.5, Math.cos(a) * 2.35, 0.06, 0.9, 0.06, '#4a4440'); } k.add('metal', new THREE.TorusGeometry(2.35, 0.05, 6, 40), 0, 16.4, 0, Math.PI / 2, 0, 0, '#4a4440'); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.box('metal', Math.sin(a) * 1.35, 15.5, Math.cos(a) * 1.35, 0.1, 2.1, 0.1, '#3a3632', a); } k.cyl('roof', 0, 17.6, 0, 1.8, 0.05, 1.7, '#7a4038', 20); k.box('wood', 0, 0, 2.66, 1.2, 2.2, 0.16, '#5a3a28'); k.window(0, 5, 2.4, 0, true, 0.7); k.window(0, 9.6, 2.1, 0, true, 0.6); }); yield;
+const vez = majakZvonka(zony.pristav.veza); yield;
   for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 8.4 + r() * 3.4, x = MAJAK[0] + Math.sin(a) * d, z = MAJAK[1] + Math.cos(a) * d; if (z > -6 && Math.abs(x - 36) < 6) continue; k.rock(x, breh(x, z), z, 0.7 + r() * 1.1, { color: '#b8b4b0', solid: z > -20 }); } yield; for (let i = 0; i < 30; i++) { const x = -52 + r() * 80, z = -7 + r() * 8; if (MOLA.some(([a]) => Math.abs(a - x) < 3.4) || Math.abs(x) < 3 || Math.abs(x + 38) < 6) continue; k.rock(x, breh(x, z), z, 0.18 + r() * 0.3, { color: '#c8c0b4', solid: false }); }
   yield; const L = []; for (let i = 0; i < 260; i++) { const x = (r() - 0.5) * 170, z = 12 + r() * 76; if ((Math.abs(x) < 47 && z < 44) || (Math.abs(x) < 4.5 && z < 56) || !smie(x, z)) continue; L.push([x, breh(x, z), z, 0.6 + r() * 0.7, r()]); }
   const G = []; yield; for (let i = 0; i < 2600; i++) { if (i % 400 === 399) yield; const x = (r() - 0.5) * 104, z = 3 + r() * 46; if (cesta(x, z) < 3 || map.near(x, z).some((c) => c.r ? Math.hypot(x - c.x, z - c.z) < c.r : Math.abs(x - c.x) < c.hx && Math.abs(z - c.z) < c.hz)) continue; G.push([x, breh(x, z), z, 0.4 + r() * 0.6]); }
   { const M = yield* medzikraj(k, 'pristav', breh); L.push(...M.stromy); G.push(...M.trava); }
   yield; // more patrí pozadiu sveta
-  const luc = new THREE.Mesh(new THREE.ConeGeometry(5.5, 60, 24, 1, true).translate(0, -30, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vD; void main(){ vD=length(position)/60.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vD; void main(){ gl_FragColor=vec4(vec3(1.,.86,.55)*.34*pow(1.-clamp(vD,0.,1.),1.6),1.); }' })); luc.position.set(MAJAK[0], breh(MAJAK[0], MAJAK[1] - 2) + 16.6, MAJAK[1] - 2); luc.visible = false; luc.frustumCulled = false; yield;
+  const luc = new THREE.Mesh(new THREE.ConeGeometry(5.5, 60, 24, 1, true).translate(0, -30, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vD; void main(){ vD=length(position)/60.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vD; void main(){ gl_FragColor=vec4(vec3(1.,.86,.55)*.34*pow(1.-clamp(vD,0.,1.),1.6),1.); }' })); luc.position.set(MAJAK[0], breh(MAJAK[0], MAJAK[1] - 2) + 16.6, MAJAK[1] - 2); luc.position.y = zony.pristav.veza.y0 + zony.pristav.veza.top + 1.75; luc.visible = false; luc.frustumCulled = false; yield;
   const plamen = new THREE.Mesh(new THREE.SphereGeometry(0.6, 18, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.9) })); plamen.position.copy(luc.position); plamen.visible = false; yield;
-  return { map, kit: k, meshes: [ground, yield* stromy(mimoDomov(def, L, 1)), yield* trava(mimoDomov(def, G)), luc, plamen], majak: [luc, plamen] };
+  return { map, kit: k, meshes: [ground, yield* stromy(mimoDomov(def, L, 1)), yield* trava(mimoDomov(def, G)), luc, plamen, vez], majak: [luc, plamen], vez };
 }
 
 /** Kde stojí Gelertov stôl. */

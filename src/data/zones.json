@@ -809,7 +809,7 @@
       {"kind": "pecat", "tag": "pecate", "label": "Zdvihnúť striebornú pečať", "pos": [77, 65]},
       {"kind": "pecat", "tag": "pecate", "label": "Zdvihnúť striebornú pečať", "pos": [61, 60]}
     ],
-    "portals": [
+    "portals": [{"id": "do_pyramidy", "to": "pyramida", "pos": [44, -59.4], "label": "Vojsť do pyramídy", "after": "u_lafta"}, 
       {"id": "spat_les_p", "to": "les", "pos": [-105, 30], "label": "Vrátiť sa na Mustangovu pláň", "back": true, "yaw": 90, "arrive": [121, -46, 270]}
     ],
     "groups": {"kolos": [["kolos", 44, -52]]},
@@ -954,6 +954,20 @@
     "groups": {"straz_vyhna": [["padly", -4, -2], ["padly", 4, -2], ["temnik", 0, -5]]},
     "ambient": []
   },
+  "pyramida": {
+    "name": "Vnútro pyramídy",
+    "group": "tajomstvo",
+    "share": 0.0,
+    "bounds": {"x": 6.2, "z": 14.4},
+    "spawn": [0, 12, 180],
+    "environment": "tomb",
+    "areas": {"vnutri": {"name": "Vnútro pyramídy", "pos": [0, 0], "r": 40}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_pyramidy", "to": "pust", "pos": [0, 13.9], "label": "Vyjsť na slnko", "back": true, "arrive": [44, -55.5, 0]}],
+    "groups": {"straz_pyramida": [["zstraz", -3, -8], ["zstraz", 3, -8], ["zstraz", 0, -10]]},
+    "ambient": []
+  },
   "arena": {
     "name": "Aréna pamäti",
     "group": "kralovstvo2",
@@ -977,6 +991,7 @@
     "group": "more",
     "share": 0.018182,
     "bounds": {"x": 50, "z": 47},
+    "veza": {"pos": [38, -16], "top": 13, "door": 0, "y0": 1.56, "majak": true},
     "spawn": [0, 41, 180],
     "environment": "harbor",
     "homes": [
@@ -996,7 +1011,7 @@
       {"id": "johana", "name": "Gadinova mama Johana", "model": "kornelia", "pos": [-30.5, 13.4, 170], "talk": "p_johana", "until": "johana_hotovo", "raise": "johana_hotovo"},
       {"id": "samo", "name": "Lodiar Samko", "model": "stefan", "pos": [-33.2, 3.4, 60], "until": "x"},
       {"id": "hugo", "name": "Hugo, pomocník pri váhe", "model": "komornik", "pos": [12.5, 12.8, 200], "when": "hugo_ukryty", "talk": "p_hugo", "until": "hugo_splatil", "raise": "hugo_splatil"},
-      {"id": "oliver", "name": "Rybár Oliver", "model": "peter", "pos": [-14, -31.5, 0], "when": "oliver_tu"},
+      {"id": "oliver", "name": "Rybár Oliver", "model": "peter", "pos": [-14, -32.6, 180], "when": "oliver_tu"},
       {"id": "gelert", "name": "Pán Hráč Gelert", "model": "gelert", "pos": [22.5, 11.95, 180], "pose": "sit"}
     ],
     "props": [
@@ -1013,7 +1028,7 @@
     "portals": [
       {"id": "z_pristavu", "to": "mesto", "pos": [0, 44.5], "label": "Vrátiť sa do mesta", "back": true, "arrive": [0, 58, 180]}
     ],
-    "groups": {"pasaci": [["rohan", 8, -28], ["pasak", 6.8, -12], ["pasak", 9.2, -14], ["pasak_kusa", 8, -22], ["pasak_kusa", 9.2, -24], ["pasak", 6.8, -20]], "pasaci_vargo": [["pasak", 2, 2], ["pasak", 14, 2]], "pasaci_morvan": [["morvan", 8, -6]]},
+    "groups": {"sireny": [["sirena", 8, -25], ["sirena", 6.8, -29], ["sirena", 9.2, -31]], "pasaci": [["rohan", 8, -28], ["pasak", 6.8, -12], ["pasak", 9.2, -14], ["pasak_kusa", 8, -22], ["pasak_kusa", 9.2, -24], ["pasak", 6.8, -20]], "pasaci_vargo": [["pasak", 2, 2], ["pasak", 14, 2]], "pasaci_morvan": [["morvan", 8, -6]]},
     "ambient": []
   }
 }

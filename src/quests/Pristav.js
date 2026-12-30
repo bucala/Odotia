@@ -12,7 +12,7 @@ export class Pristav {
   duch() { const r = this.g.npcs.find((n) => n.id === 'oliver')?.rig; if (!r?.ghost) return; r.ghost(true); const u = r.material.userData.u; u.uFade.value = 0.42; u.uFlash.value.set('#2c5a78'); }
   /** Pri móle sa ukáže, koho si hrdina cestou získal a koho odohnal. */
   pomoc() { const g = this.g, f = g.flags, N = g.ext.nasledky; if (f.vargo_zije) N.spojenec('vargo'); else if (f.vargo_mrtvy) g.spawnGroup('pasaci_vargo'); if (f.morvan_zije) N.spojenec('morvan'); else if (f.morvan_vyhnany) g.spawnGroup('pasaci_morvan'); if (f.radko_pusteny) N.spojenec('radko'); }
-  view(dt) { const m = this.tu && this.g.zone.majak?.[0]; if (m?.visible) m.rotation.y += dt * 0.55; }
+  view(dt) { const m = this.tu && this.g.zone.majak?.[0]; if (m?.visible) this.g.ext.sireny.mieri(m) || (m.rotation.x = 0, m.rotation.y += dt * 0.55); }
   /** Najbližší nesplnený krok; vedľajšia úloha, ktorá práve beží, má vlastný riadok. */
   krok() { const g = this.g, Q = g.quests; if (!g.life.epilog) return null; return E.kroky.find((k) => (k.priznak ? !g.flags[k.priznak] : !['done', 'active', 'return'].includes(Q.side[k.flag]?.state))) ?? null; }
   bezi() { return this.g.quests.data.side.find((q) => q.zone === 'pristav' && ['active', 'return'].includes(this.g.quests.side[q.id]?.state)); }

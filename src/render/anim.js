@@ -37,6 +37,8 @@ const ACT = {
 };
 /** Opakované činnosti obyvateľov: postava sa plynule kolíše medzi pózami a a s. `w` je rýchlosť, `ease` nechá pózu chvíľu stáť. */
 const LOOP = {
+  lov: { w: 0.7, a: { spine: [0.04], neck: [0.12, 0.05], armR: [-0.75, 0, 0.05], foreR: [-0.75], armL: [-0.7, 0, -0.35], foreL: [-1.05] }, s: { spine: [0.06], chest: [0.02, 0.05], neck: [0.16, -0.05], armR: [-0.8, 0, 0.05], foreR: [-0.7], armL: [-0.74, 0, -0.35], foreL: [-1.0] } },
+  zaber: { w: 9, a: { spine: [-0.12], neck: [-0.05], armR: [-1.35, 0, 0.1], foreR: [-0.9], armL: [-1.2, 0, -0.35], foreL: [-1.1] }, s: { spine: [-0.2], neck: [-0.05], armR: [-1.5, 0, 0.1], foreR: [-0.8], armL: [-1.35, 0, -0.35], foreL: [-1.0] } },
   stir: { w: 3.4, a: { spine: [0.22], chest: [0.1, -0.18], neck: [0.25], armR: [-1.0, 0, -0.35], foreR: [-0.75], armL: [-0.45, 0, 0.2], foreL: [-1.2] }, s: { spine: [0.22], chest: [0.1, 0.18], neck: [0.25], armR: [-1.05, 0, 0.3], foreR: [-0.6], armL: [-0.45, 0, 0.2], foreL: [-1.2] } },
   pour: { w: 1.1, ease: 1, a: { spine: [0.05], neck: [0.2, 0.2], armR: [-0.7, 0, -0.1], foreR: [-1.35], armL: [-0.75, 0, -0.1], foreL: [-1.0] }, s: { spine: [0.12], chest: [0, -0.15], neck: [0.35, 0.1], armR: [-1.35, 0, 0.35], foreR: [-0.95], handR: [0, 0, 0.9], armL: [-0.85, 0, -0.2], foreL: [-0.95] } },
   drink: { w: 0.8, ease: 1, a: { armR: [-0.55, 0, 0.1], foreR: [-1.25], neck: [0.05] }, s: { chest: [-0.1], neck: [-0.28], armR: [-1.25, 0, 0.35], foreR: [-2.05] } },

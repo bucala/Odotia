@@ -151,13 +151,13 @@ export class Kit {
     if (lit) for (let i = 0; i < 4; i++) { const a = i * 1.7 + x, yy = 3 + ((i * 2.7 + x * 0.3) % Math.max(1, h - 5)); this.box(this.r() < 0.6 ? 'glow' : 'metal', x + Math.sin(a) * r * 1.02, Math.abs(yy), z + Math.cos(a) * r * 1.02, 0.35, 1.0, 0.2, this.r() < 0.99 ? '#ff9a40' : '#222', a); }
     if (solid) this.solid(x, z, r * 1.12, h);
   }
-  gate(x, z, yaw, { w = 5, h = 8, t = 3, color = '#ffffff', port = true } = {}) {
+  gate(x, z, yaw, { w = 5, h = 8, t = 3, color = '#ffffff', port = true, zastavy = true } = {}) {
     this.at(x, 0, z, yaw, () => {
       for (const s of [1, -1]) { this.tower(s * (w / 2 + 2.1), 0, 2.1, h + 2.5, { roof: null, color }); }
       const s = new THREE.Shape(); s.moveTo(-w / 2 - 0.6, 0); s.lineTo(-w / 2 - 0.6, h - 3.1); s.lineTo(w / 2 + 0.6, h - 3.1); s.lineTo(w / 2 + 0.6, 0); s.lineTo(w / 2, 0); s.absarc(0, 0, w / 2, 0, Math.PI, false); s.lineTo(-w / 2 - 0.6, 0);
       const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 14 }); this.add('stone', g, 0, 3.1, -t / 2, 0, 0, 0, color); for (let i = 0; i < 4; i++) for (const k of [1, -1]) this.box('stone', -w / 2 + 0.6 + i * 1.3, h, k * (t / 2 - 0.2), 0.75, 1, 0.4, color);
       for (const k of [1, -1]) this.model('gothic_statue', k * (w / 2 + 2.1), h + 3.1, 0, 0, 1.15); if (port) { for (let i = 0; i < 7; i++) this.box('metal', -w / 2 + 0.4 + i * (w - 0.8) / 6, 3.3, 0, 0.09, 2.4, 0.09, '#4a4440'); }
-      for (const k of [1, -1]) { this.banner(k * (w / 2 + 2.1), 7.2, t / 2 + 0.75, 0); this.torch(k * (w / 2 + 0.7), 2.6, t / 2 + 0.5); }
+      for (const k of [1, -1]) { if (zastavy) this.banner(k * (w / 2 + 2.1), 7.2, t / 2 + 0.75, 0); this.torch(k * (w / 2 + 0.7), 2.6, t / 2 + 0.5); }
     });
   }
   banner(x, y, z, yaw, color = '#7a161a') { this.at(x, y, z, yaw, () => { const g = new THREE.PlaneGeometry(1.1, 3.2, 6, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = 0.5 - p.getY(i) / 3.2; p.setZ(i, Math.sin(p.getX(i) * 4 + v * 5) * 0.09 * v); if (v > 0.99) p.setY(i, p.getY(i) + Math.abs(p.getX(i)) * 0.8); } g.computeVertexNormals(); this.add('flag', g, 0, -1.6, 0, 0, 0, 0, color); this.box('metal', 0, -0.05, 0, 1.4, 0.07, 0.07, '#a08a50'); this.add('flag', new THREE.CircleGeometry(0.28, 6), 0, -1.3, 0.1, 0, 0, 0, '#c89a3c'); }); }

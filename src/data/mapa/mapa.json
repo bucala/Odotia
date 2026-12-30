@@ -11,6 +11,6 @@
   "pristav": {"pos": [-4, 320], "stuha": [0, 58], "okolie": "#3f4c2c"},
   "podsvetie": {"pos": [168, -252], "stuha": [0, -80], "mierka": 0.95, "podzemie": [62, 84]}
  },
- "medailony": {"od": [116, 262], "krok": 50, "vrade": 6, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
+ "medailony": {"od": [116, 262], "krok": 50, "vrade": 6, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28, "pyramida": "u_lafta"}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
  "tajne": ["hviezdy", "kaplnka", "vyhna", "komnata", "priepast"]
 }

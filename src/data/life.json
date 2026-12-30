@@ -2,8 +2,8 @@
  "jester": {
   "zone": "hrad",
   "every": [
-   420,
-   780
+   120,
+   220
   ],
   "stay": 26,
   "spots": [

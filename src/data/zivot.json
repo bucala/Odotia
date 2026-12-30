@@ -1,0 +1,99 @@
+{
+  "_": "Živý svet: šepot, večery pri ohni, udalosti na cestách, premeny mesta, súboje, sirény, pyramída a kniha činov. Každá replika {who, text} má nahrávku. `od` je hlavná úloha, po ktorej vec platí, `ked` príznak voľby.",
+  "ludia": [
+    {"id": "sirena", "name": "Siréna Nerysa", "model": "sirena"}, {"id": "rybar1", "name": "Rybár Ondriš", "model": "stefan"}, {"id": "rybar2", "name": "Rybár Vit", "model": "mestan"}, {"id": "rybar3", "name": "Rybár Šimon", "model": "karol"},
+    {"id": "kocis", "name": "Kočiš Blažko", "model": "mestan"}, {"id": "putnik", "name": "Stratený pútnik", "model": "stefan"}, {"id": "posol", "name": "Kráľovský posol", "model": "komornik"}
+  ],
+  "sepot": {
+    "pauza": 420, "zdravie": 0.3, "sila": {"hp": 0.06, "damage": 0.04}, "najviac": 5,
+    "volby": ["Počúvať ho", "Neodpovedať"], "vypocute": ["Šepot je bližšie", "Rany sa zatvorili. On si to zapamätá."], "odmietnute": ["Ticho je tvoje", "Šepot odišiel bez odpovede."],
+    "ano": {"who": "sepot", "text": "Vidíš? Nič to nestálo. Zatiaľ."},
+    "nie": {"who": "pirri", "text": "S kým sa rozprávaš? Nie, nehovor mi to. Iba mu neodpovedaj."},
+    "slova": [
+      {"id": "rany", "zdravie": true, "od": "t_sepot", "who": "sepot", "text": "Krvácaš. Oni si to ani nevšimli. Ja áno."},
+      {"id": "ticho", "od": "m5", "who": "sepot", "text": "Iba ty počuješ, aké je v noci ticho. Povedz áno a ráno ťa nebude nič bolieť."},
+      {"id": "vargo_zije", "od": "m7", "ked": "vargo_zije", "who": "sepot", "text": "Vargo dostal od teba život. A čo dal on tebe? Nič. Ja by som bol štedrejší."},
+      {"id": "vargo_mrtvy", "od": "m7", "ked": "vargo_mrtvy", "who": "sepot", "text": "Vargova dcéra sa pýta, kto to bol. Chceš, aby zabudla? Stačí prikývnuť."},
+      {"id": "smilenus", "od": "z_ozveny", "who": "sepot", "text": "Smilenus tiež najprv iba počúval. Je to také ľahké. Ako zaspať v snehu."},
+      {"id": "kral", "od": "h_hrobka", "who": "sepot", "text": "Mŕtvi králi mlčia. Ja nikdy. Vezmi si silu, ktorú po sebe nechali ležať."},
+      {"id": "dolu", "od": "m16", "who": "sepot", "text": "Blížite sa. Dobre. Priveď ich až dolu. Tebe sa nič nestane."}
+    ],
+    "tmar": {"poznam": {"who": "tmar", "text": "Tvoje ticho poznám naspamäť. Toľkokrát sme sa rozprávali."}, "cudzi": {"who": "tmar", "text": "Prečo mi nikdy neodpovieš? Každý raz odpovie."}}
+  },
+  "ohen": {
+    "label": "Oddýchnuť si pri ohni", "titul": ["Večer pri ohni", "Rany sú zahojené a družina má novú silu."], "sila": {"mods": {"damage": 1.1, "speed": 1.05}, "time": 240},
+    "miesta": {"les": [-12, 47], "baziny": [30, 50], "mraz": [44, 34], "pust": [-52, 36], "pristav": [-22, 14]},
+    "rozhovory": [
+      {"id": "les", "od": "m9", "slova": [{"who": "belle", "text": "Keď som bola malá, myslela som si, že les je koniec sveta."}, {"who": "mussuh", "text": "Nie je. Iba sa tak tvári, aby mal pokoj."}, {"who": "gadin", "text": "Ja som sa ho bál. A potom som cezeň viedol princeznú a bál som sa už iba toho, že mi zaspí na chrbte."}, {"who": "pirri", "text": "Ja som tu raz stratila rybu. Každý máme svoju tragédiu."}]},
+      {"id": "baziny", "od": "b_krystaly", "slova": [{"who": "gadin", "text": "Z tých bažín mi čvachtá aj v prilbe."}, {"who": "mussuh", "text": "To nie je voda, chlapče. To je žaba. Nehýb sa."}, {"who": "belle", "text": "Pomenujme ju!"}, {"who": "pirri", "text": "Večera. Volá sa Večera."}]},
+      {"id": "mraz", "od": "z_ozveny", "slova": [{"who": "belle", "text": "Tie zamrznuté hlasy. Čo by po nás ostalo, keby sme teraz zamrzli?"}, {"who": "gadin", "text": "Moje chrápanie."}, {"who": "mussuh", "text": "A môj kašeľ. Nádherný pozdrav budúcim vekom."}, {"who": "pirri", "text": "Po mne by ostala sťažnosť."}]},
+      {"id": "pust", "od": "u_lafta", "slova": [{"who": "mussuh", "text": "Chlapec sa pozrel pod stôl a povedal pravdu. A vyhnal tým hosťa, na ktorého nestačil žiadny kráľ."}, {"who": "belle", "text": "Možno sa ten hosť detí bojí. Ešte nevedia klamať samy sebe."}, {"who": "gadin", "text": "Odteraz sa pozriem pod každý stôl."}, {"who": "pirri", "text": "Pod stolom som ja. Vždy. Pozdrav a niečo tam nechaj."}]},
+      {"id": "listy", "od": "h_listy", "slova": [{"who": "belle", "text": "Mamine listy voňajú stále rovnako."}, {"who": "gadin", "text": "Prečítaj nám z nich niečo."}, {"who": "belle", "text": "Píše, že odvaha je, keď sa ti trasú ruky a aj tak podáš druhému čaj."}, {"who": "mussuh", "text": "Tak mi podaj ten čaj. Ja sa budem tváriť, že sa ti netrasú."}]},
+      {"id": "tron", "od": "m16", "slova": [{"who": "gadin", "text": "Zajtra ideme pred trón."}, {"who": "mussuh", "text": "Spite. Strážiť budem ja. Aj tak vyzerám unavene, či spím, alebo nie."}, {"who": "belle", "text": "Vždy strážiš ty."}, {"who": "pirri", "text": "Strážim ja. Mačky spia iba naoko."}]}
+    ]
+  },
+  "udalosti": {
+    "pauza": 540, "prva": 150, "od": "m8", "kraje": {"les": ["voz", "putnik", "preteky"], "baziny": ["putnik", "voz"], "mraz": ["metelica", "putnik"], "pust": ["voz", "putnik"]},
+    "voz": {"titul": ["Prepadnutý voz", "Poraz lupičov a zachráň kočiša"], "hotovo": ["Voz je zachránený", "Kočiš sa podelil o náklad"], "prepad": {"les": ["pasak", "pasak", "pasak_kusa"], "baziny": ["pasak", "pasak", "ropusiak"], "pust": ["lupic", "lupic", "lupicka"]}, "volanie": {"who": "kocis", "text": "Pomoc! Koňa mi už zobrali a teraz chcú aj koleso!"}, "vdaka": {"who": "kocis", "text": "Ďakujem vám! Vezmite si toto. A to koleso už nikdy nepustím z ruky."}, "dar": {"mince": 35, "ruda": 2, "picks": 1}},
+    "putnik": {"titul": ["Stratený pútnik", "Niekto na ceste potrebuje radu"], "label": "Porozprávať sa: Stratený pútnik", "slovo": {"who": "putnik", "text": "Prepáčte. Hľadám cestu domov a už tretí raz míňam ten istý kameň. Myslím, že sa mi smeje."}, "volby": ["Ukázať mu cestu", "Dať mu desať mincí na nocľah", "Nemáme čas"], "cesta": {"who": "putnik", "text": "Takže vľavo. Celý čas to bolo vľavo. Tu máte bylinky, nazbieral som ich pri tom blúdení veru dosť."}, "mince": {"who": "putnik", "text": "Vy ste dobrí ľudia. Raz vám to cesta vráti. A cesty si pamätajú viac než ja."}, "nic": {"who": "putnik", "text": "Nevadí. Ten kameň je celkom dobrý poslucháč."}, "dar": {"byliny": 3}, "vratka": {"mince": 45, "picks": 1}, "vratene": ["Cesta si pamätá", "Pútnik ti nechal pri ceste balíček"]},
+    "metelica": {"titul": ["Snehová búrka", "Dostaň sa k ohňu, kým trvá"], "hotovo": ["Búrka prešla", "Pri ohni sa dá prežiť všetko"], "cas": 75, "zaciatok": {"who": "pirri", "text": "Fúka. A nie tak, že pekne. Rýchlo k ohňu, kým mi nezamrznú fúzy!"}, "koniec": {"who": "pirri", "text": "Prežili sme. Fúzy mám všetky. Počítala som."}, "dar": {"ruda": 2, "byliny": 2}},
+    "preteky": {"titul": ["Preteky s poslom", "Prejdi na koni všetky zástavky skôr než on"], "vyhra": ["Vyhraté preteky", "Posol platí večeru"], "prehra": ["Posol bol rýchlejší", "Nabudúce"], "label": "Prijať preteky na koni", "pesi": "Vráť sa na koni a zmeriaj si s ním sily.", "trat": [[8, 30], [30, 34], [6, 6], [-18, 24], [-4, 52]], "cas": 60, "vyzva": {"who": "posol", "text": "Vy na koni! Kto príde do cieľa druhý, platí večeru!"}, "vyhral": {"who": "posol", "text": "Dobre teda, platím. Ale vyhral kôň, nie vy."}, "prehral": {"who": "posol", "text": "Nabudúce menej obdivujte kvety."}, "dar": {"mince": 40}}
+  },
+  "mesto": {
+    "od": "m7", "titul": ["Mesto si vydýchlo", "Smilenusove zástavy sú dole a deti sa vrátili do ulíc"], "nie": ["t_odveta", "t_noc", "t_zvony", "t_radim"],
+    "brany": [[-4.6, 63.75, 180], [4.6, 63.75, 180], [-4.6, -63.75, 0], [4.6, -63.75, 0]],
+    "zastavy": [[-10, -6, 0], [8, -6, 0], [-5, 50, 180], [5, 50, 180]],
+    "stanky": [[-8.6, 50.4, 0, "#c8a030"], [8.6, 50.4, 0, "#a04a7a"]],
+    "deti": [["chlapec", 2.9, [[-5, 10], [4, 14], [9, 8], [3, 1], [-5, 3]]], ["dievca", 2.7, [[4, 14], [9, 8], [3, 1], [-5, 3], [-5, 10]]], ["chlapec", 2.6, [[2, 30], [-2, 38], [2, 45], [3, 38]]]],
+    "slova": [{"who": "anicka", "text": "Chytaj! Chytaj! Už sa môžeme hrať aj vonku!"}, {"who": "jurko", "text": "Zástavy sú dole! Z tej najväčšej máme bunker!"}]
+  },
+  "bossovia": {
+    "lustre": {"boss": ["smilenus1"], "miesta": [[-4.5, -47], [4.5, -56], [-3, -66]], "vyska": 6.3, "polomer": 3.1, "cas": 1.5, "sila": 26, "omracenie": 2.6, "podiel": 0.05, "slovo": {"who": "pirri", "text": "Lustre! Nad hlavou! Stiahnite ho pod ne!"}, "zasah": {"who": "pirri", "text": "To bolo jeho najdrahšie svetlo. A teraz ho má na hlave."}},
+    "peklo": {"boss": "bistusk", "stred": [0, 8], "od": 21, "krok": 4.2, "sila": 6, "slovo": {"who": "bistusk", "text": "Kráľovstvo sa zmenšuje. Začneme touto sieňou!"}}
+  },
+  "majak": {"hore": [{"who": "pirri", "text": "Vysoko. Vietor. Čajky. Ak ma niektorá osloví, za nič neručím."}]},
+  "sireny": {
+    "uloha": "p_sireny", "rybari": [[-27, -2.6, 200], [1.5, -5.2, 170], [19, -3.2, 190]], "skala": [8, -37.2], "ostatne": [[4.4, -39, 20], [11.8, -39.2, 340]],
+    "kroky": ["Preber troch rybárov, ktorých volá spev", "Vyjdi na maják a otoč svetlo na skaly", "Choď na koniec východného móla a porozprávaj sa so sirénami", "Premôž sirény na móle"],
+    "prebud": "Prebrať rybára", "svetlo": "Otočiť svetlo na skaly", "rec": "Osloviť sirénu",
+    "zobudeni": [{"who": "rybar1", "text": "Kde mám čižmy? A prečo stojím v mori?"}, {"who": "rybar2", "text": "Spievala mi mama. Moja mama nikdy nespievala."}, {"who": "rybar3", "text": "Ešte chvíľu. Práve sa dostávali k refrénu."}],
+    "zasvietene": {"who": "pirri", "text": "Tam, na skalách! Tri. A všetky sa češú. Vedela som, že to bude o vlasoch."},
+    "rozhovor": [
+      {"who": "sirena", "text": "Zhasnite to. Také svetlo nám nikto nesľúbil."},
+      {"who": "pirri", "text": "Prestaňte spievať rybárom a zhasneme. Topia sa. A spievate falošne."},
+      {"who": "sirena", "text": "Nevoláme ich, aby sa utopili. Voláme, lebo sa nám nikto neozve. Kedysi nám odpovedal zvon na móle. Potom loď s tým rybárom odplávala a zvon stíchol.", "choices": [
+        {"text": "Rybári vám budú zvoniť. A vy ich budete varovať pred búrkou.", "set": {"flag": "sireny_mier"}, "next": [{"who": "sirena", "text": "Zvon za pieseň. Dobre. Keď príde búrka, budeme spievať smerom od skál."}]},
+        {"text": "Odplávajte. Alebo budeme bojovať.", "set": {"flag": "sireny_boj"}, "next": [{"who": "sirena", "text": "Tak si vypočujte celú pieseň!"}]}
+      ]}
+    ],
+    "koniec": {"mier": ["Zvon za pieseň", "Sirény odteraz varujú rybárov pred búrkou"], "boj": ["Pieseň stíchla", "Sirény odplávali na šíre more"]}
+  },
+  "pyramida": {
+    "prichod": "Kráľ, ktorý prestal veriť zrkadlám",
+    "napisy": [
+      {"pos": [-5.6, 9, 90], "text": [{"who": "napis", "text": "Tu odpočíva otec Laftu. Dal studniam vodu a ľuďom tieň."}]},
+      {"pos": [5.6, 3, 270], "text": [{"who": "napis", "text": "Pri jeho stole sedával hosť. Slnko svietilo aj naňho, a predsa za ním nebolo nič."}]},
+      {"pos": [-5.6, -3, 90], "text": [{"who": "napis", "text": "Hosť mu daroval čierne zrkadlo. Kráľ sa doň pozeral každý večer, až nevedel, ktorý z nich je skutočný."}]}
+    ],
+    "label": "Prečítať nápis", "otvorene": ["Kameň sa pohol", "Cesta k sarkofágu je voľná"],
+    "dvere": {"who": "pirri", "text": "Kameň sa pohol. Nie som si istá, či smerom, ktorý sa mi páči."},
+    "straz": {"who": "zstraz", "text": "Kráľ spí! Kto ho budí?"},
+    "sarkofag": "Prečítať nápis na sarkofágu", "zaver": [{"who": "napis", "text": "Syn môj. Keď ťa bude volať môj hlas, neotváraj. Ja už mlčím. Volať bude on."}, {"who": "belle", "text": "Varoval ho. Aspoň na konci."}, {"who": "mussuh", "text": "Otec sa dá oklamať. Ale nikdy nie celkom."}, {"who": "gadin", "text": "Lafta by to mal počuť. Povieme mu to."}],
+    "odkaz": [{"who": "lafta", "text": "Napísal mi list. Do kameňa. Päťdesiat rokov chodím okolo a nikdy som nešiel dnu, lebo som sa bál, že ma zavolá. Ďakujem vám."}],
+    "truhla": "Otvoriť kráľovskú truhlicu", "dar": {"mince": 120, "ruda": 4, "picks": 2}, "titul": ["Odkaz mŕtveho kráľa", "Povedz Laftovi, čo stojí na sarkofágu"], "hotovo": ["Otec a syn", "Lafta počul odkaz svojho otca"]
+  },
+  "pestre": {
+    "sudy": {"who": "pirri", "text": "Ten sud uteká! Zabehnite mu cestu z druhej strany!"}, "listy": {"who": "pirri", "text": "Vietor číta rýchlejšie než my. Za ním!"}, "hliadka": {"who": "pirri", "text": "Hliadka pri vyhláškach. Buď potichu, alebo nahlas a s mečom."}, "vlci": {"who": "pirri", "text": "Oheň nevidíme iba my. Vlci! Nenechajte ich pri ňom!"}, "ubranene": ["Oheň horí ďalej", "Vlci sa stiahli do tmy"]
+  },
+  "foto": {"nazov": "Fotorežim", "pozy": [["", "Pokoj"], ["clap", "Potlesk"], ["dance", "Tanec"], ["hug", "Objatie"], ["read", "Čítanie"], ["sit", "Sed"], ["let", "Skok"], ["toast", "Prípitok"], ["sing", "Spev"]]},
+  "ciny": {
+    "titul": "Kniha činov", "farby": [["", "Pôvodná farba", 0], ["0.97", "Karmínová", 3], ["0.38", "Smaragdová", 6], ["0.77", "Fialová", 9], ["0.11", "Zlatá", 12], ["0.5", "Tyrkysová", 15]],
+    "zoznam": [
+      {"id": "mesto", "nazov": "Prvý nádych", "popis": "Osloboď mesto pod hradom.", "step": "m7"}, {"id": "obri", "nazov": "Medzi obrami", "popis": "Dostaň sa ku kráľovi obrov.", "step": "m11"}, {"id": "tron", "nazov": "Prázdny trón", "popis": "Poraz uzurpátora.", "step": "m18"},
+      {"id": "milost", "nazov": "Dar života", "popis": "Ušetri kapitána Varga.", "flag": "vargo_zije"}, {"id": "zvony", "nazov": "Zvonár", "popis": "Rozozvuč kostolný zvon.", "flag": "zvon_prvy"}, {"id": "tajomstvo", "nazov": "Čo nie je na mape", "popis": "Odhaľ jedno tajné miesto.", "pocet": "tajne", "n": 1}, {"id": "tajomstva", "nazov": "Všetko, čo malo ostať skryté", "popis": "Odhaľ štyri tajné miesta.", "pocet": "tajne", "n": 4},
+      {"id": "pomoc", "nazov": "Dobrý sused", "popis": "Splň desať vedľajších úloh.", "pocet": "vedlajsie", "n": 10}, {"id": "pomoc2", "nazov": "Legenda dedín", "popis": "Splň tridsať vedľajších úloh.", "pocet": "vedlajsie", "n": 30}, {"id": "ohen", "nazov": "Dlhé večery", "popis": "Vypočuj si pri ohni štyri rozhovory.", "pocet": "ohne", "n": 4},
+      {"id": "cesta", "nazov": "Ochranca ciest", "popis": "Vyrieš päť príhod na cestách.", "pocet": "udalosti", "n": 5}, {"id": "sepot", "nazov": "Hluchý k šepotu", "popis": "Trikrát odmietni odpovedať šepotu.", "pocet": "odmietnute", "n": 3}, {"id": "arena", "nazov": "Miláčik piesku", "popis": "Prežij v aréne desať vĺn.", "pocet": "arena", "n": 10},
+      {"id": "utoky", "nazov": "Jedna ruka", "popis": "Použi oba spoločné útoky svojho hrdinu.", "pocet": "utoky", "n": 2}, {"id": "luster", "nazov": "Osvietený kráľ", "popis": "Zhoď Smilenusovi luster na hlavu.", "flag": "cin_luster"}, {"id": "pyramida", "nazov": "Otec a syn", "popis": "Odovzdaj Laftovi odkaz jeho otca.", "flag": "pyramida_hotovo"}, {"id": "sireny", "nazov": "Posledný refrén", "popis": "Vyrieš spev pri Tichej zátoke.", "flag": "sireny_hotovo"}, {"id": "foto", "nazov": "Na pamiatku", "popis": "Ulož si obrázok z fotorežimu.", "flag": "cin_foto"}
+    ]
+  }
+}
