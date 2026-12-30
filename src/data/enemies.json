@@ -94,6 +94,7 @@
       "a1": {"id": "mrazivy_plamen", "type": "projectile", "anim": "cast", "cooldown": 2.5, "windup": 0.6, "lock": 0.9, "damage": 12, "speed": 13, "range": 24, "splash": 1.6, "look": "ghost", "color": "#70e0ff"}
     }
   },
+  "sirena": {"taktika": "strelec", "name": "Siréna", "model": "sirena", "faction": "les", "xp": 60, "brain": "ranged", "aggro": 17, "keepDistance": 8, "stats": {"hp": 120, "speed": 4, "armor": 0, "radius": 0.45}, "abilities": {"a1": {"id": "ostry_ton", "type": "projectile", "anim": "cast", "cooldown": 2.5, "windup": 0.6, "lock": 0.9, "damage": 13, "speed": 13, "range": 24, "splash": 1.6, "look": "ghost", "color": "#8affd8"}}},
   "obor": {
     "name": "Ľadový obor",
     "model": "obor",

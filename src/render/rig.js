@@ -50,16 +50,21 @@ export function instanceMaterial() {
   m.customProgramCacheKey = () => 'odotia-char'; m.userData.u = u; return m;
 }
 
+/** Odtieň látok, ktorý si hráč odomkol v Knihe činov. Kov, koža ani sivé látky sa nemenia. */
+let ODTIEN = null;
+export function sOdtienom(h, f) { ODTIEN = h ?? null; try { return f(); } finally { ODTIEN = null; } }
+const HSL = {};
+const prefarbi = (c, h) => { c.getHSL(HSL); return HSL.s > 0.12 ? c.setHSL(h, Math.min(0.85, HSL.s * 1.05 + 0.04), HSL.l) : c; };
 export class RigBuilder {
   constructor(bones) { this.bones = {}; this.order = []; this.parts = []; this.extra = []; for (const [n, parent, x, y, z] of bones) this.bone(n, parent, x, y, z); }
   /** Pozície kostí sú v súradniciach modelu (bind póza). */
   bone(name, parent, x, y, z) { this.bones[name] = { parent, p: new THREE.Vector3(x, y, z), i: this.order.length }; this.order.push(name); return this; }
   /** bone = názov, funkcia (x,y,z) → [kosťA, kosťB, váhaB], alebo null, ak má geometria vlastné váhy. */
   add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn, surf } = {}) {
-    this.parts.push(kus(() => { g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
+    const H = ODTIEN; this.parts.push(kus(() => { g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
     const lay = SURF[surf ?? (metal > 0.5 ? 'steel' : rough < 0.75 ? 'leather' : 'cloth')], own = bone === null;
     for (const k of Object.keys(g.attributes)) if (!(own ? ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'] : ['position', 'normal', 'uv']).includes(k)) g.deleteAttribute(k);
-    const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position;
+    const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position; if (H !== null && metal < 0.3 && (lay === SURF.cloth || lay === SURF.quilt) && bone !== 'head') prefarbi(base, H);
     for (let i = 0; i < N; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i); c.copy(base); if (colorFn) colorFn(c, x, y, z);
       const k = 1 - vary + vary * 2 * noise(x * 23 + 50, y * 23 + z * 19 + 50); col.set([c.r * k, c.g * k, c.b * k], i * 3); mr.set([metal, clamp(rough + (k - 1) * 0.8, 0.05, 1), glow, lay], i * 4);

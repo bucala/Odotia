@@ -4,9 +4,9 @@ import { roomAt } from '../world/route.js';
 
 /** Šašo Rolnička: raz za čas sa v hrade zjaví pri hrdinovi, žongluje, rozpráva vtipy a zase zmizne. */
 export class Jester {
-  constructor(game) { this.g = game; this.t = 240 + Math.random() * 240; this.n = null; }
+  constructor(game) { this.g = game; this.t = 75 + Math.random() * 75; this.n = null; }
   get cfg() { return this.g.data.life.jester; }
-  clear() { this.n = null; if (this.balls) { this.g.scene.remove(this.balls); this.balls = null; } this.t = Math.max(this.t, 150 + Math.random() * 180); }
+  clear() { this.n = null; if (this.balls) { this.g.scene.remove(this.balls); this.balls = null; } this.t = Math.max(this.t, 45 + Math.random() * 55); }
   /** Vyberie hlášku náhodne, ale nikdy nie jednu z tých, čo zazneli naposledy. Pamätá si to aj uložená hra. */
   ina(key, list) { const L = (this.g.life[key] ??= []), free = list.map((_, i) => i).filter((i) => !L.includes(i)), i = free[Math.floor(Math.random() * free.length)] ?? 0; L.push(i); while (L.length > Math.floor(list.length * 0.7)) L.shift(); return list[i]; }
   tick(dt) {

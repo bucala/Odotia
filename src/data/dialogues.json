@@ -781,6 +781,14 @@
     {"who": "belle", "text": "Neviem. Ešte nikdy sa nedívala na more tak dlho."},
     {"who": "marina", "text": "Choďte za Eliánom k majáku. Starý bručún, ale ak niekto vie zapáliť to svetlo, je to on."}
   ],
+  "p_sireny": [
+    {"who": "elian", "text": "Odkedy maják svieti, počujem ich znova. Sirény. V noci spievajú od skál a chlapi idú za nimi ako ovce."},
+    {"who": "pirri", "text": "Ja nepočujem nič krásne. Iba ryby, ktoré nevedia držať tón."},
+    {"who": "elian", "text": "Traja sú práve vonku. Preberte ich, kým im voda nesiahne po kolená. Potom vyjdite hore a otočte svetlo na skaly."}
+  ],
+  "p_sireny_done": [
+    {"who": "elian", "text": "Dnes v noci je ticho. Také, v ktorom sa dá spať. Ďakujem vám."}
+  ],
   "p_majak": [
     {"who": "elian", "text": "Nehovorte nič. Hrad, princezná, čarodej, mačka. Hviezdy to písali už dávno, iba nenapísali, že budete takí hlasní."},
     {"who": "elian", "text": "Svetlo zhaslo, lebo mi niekto v noci ukradol šošovky. Pašeráci. V tme sa im lepšie nakladá."},

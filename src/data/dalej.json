@@ -33,7 +33,7 @@
       { "flag": "p_pasaci", "npc": "marina", "titul": "Čierna plachta", "text": "Povedz Maríne, že maják svieti" },
       { "flag": "p_vrak", "npc": "marina", "titul": "Rybár, ktorý sa nevrátil", "text": "Opýtaj sa Maríny na vyplavený vrak" },
       { "priznak": "johana_hotovo", "npc": "johana", "titul": "Nový šál každú zimu", "text": "Porozprávaj sa so ženou pri dome na západe osady" },
-      { "flag": "p_dama", "npc": "gelert", "titul": "Pán Hráč Gelert", "text": "Prisadni si k pníkovému stolu na brehu" }
+      {"flag": "p_sireny", "npc": "elian", "titul": "Pieseň od skál", "text": "Opýtaj sa strážcu majáka Eliána, čo počuje v noci"}, { "flag": "p_dama", "npc": "gelert", "titul": "Pán Hráč Gelert", "text": "Prisadni si k pníkovému stolu na brehu" }
     ],
     "koniec": ["Po príbehu", "Kraj je voľný a je celý tvoj. Vyskúšaj arénu, hľadaj tajomstvá alebo začni Novú hru+."]
   },

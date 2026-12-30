@@ -9,7 +9,7 @@ const mats = {};
  * preto ju majú iba stavby, v ktorých sa po schodoch chodí, a zvyšok sveta ostáva pri obyčajnej.
  */
 export function deravy(name) {
-  if (mats[name]) return mats[name]; const zdroj = material(name), m = (mats[name] = zdroj.clone()), stary = zdroj.onBeforeCompile, kluc = zdroj.customProgramCacheKey(); if (zdroj.userData.skin) m.userData = { skin: { names: [...zdroj.userData.skin.names], put: zdroj.userData.skin.kopia(m) } };
+  if (mats[name]) return mats[name]; const zdroj = material(name), m = (mats[name] = zdroj.clone()), stary = zdroj.onBeforeCompile, kluc = zdroj.customProgramCacheKey(); m.defines = { ...zdroj.defines }; /* clone() v three značky zahodí a bez nich by sa materiál bez textúr nepreložil */ if (zdroj.userData.skin) m.userData = { skin: { names: [...zdroj.userData.skin.names], put: zdroj.userData.skin.kopia(m) } };
   m.onBeforeCompile = (s, r) => {
     stary.call(m, s, r); s.uniforms.uHrud = PRIEHLAD.hrud; s.uniforms.uSila = PRIEHLAD.sila;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPw=(modelMatrix*vec4(position,1.)).xyz;');

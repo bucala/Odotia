@@ -16,7 +16,7 @@ const { RO, RI, RC, RB, TURNS, FLAT, DOOR, GAP, HOLE, WELL, HEAD } = DIM, SPAN =
 
 /** Točité schodisko. Bod má v pôdoryse viac výšok nad sebou, správna je tá najbližšia k doterajšej výške postavy. Uhol `f` sa meria od začiatku podesty. */
 export class Spiral {
-  constructor({ pos: [x, z], top, door = 90 }, allow = () => true) { this.x = x; this.z = z; this.top = top; this.a0 = door * Math.PI / 180 - DOOR; this.allow = allow; this.in = new WeakSet(); }
+  constructor({ pos: [x, z], top, door = 90, y0 = 0 }, allow = () => true) { this.y0 = y0; this.x = x; this.z = z; this.top = top; this.a0 = door * Math.PI / 180 - DOOR; this.allow = allow; this.in = new WeakSet(); }
   polar(p) { const dx = p.x - this.x, dz = p.z - this.z; return [Math.hypot(dx, dz), wrap(Math.atan2(dx, dz) - this.a0)]; }
   at(r, f) { const a = f + this.a0; return { x: this.x + Math.sin(a) * r, z: this.z + Math.cos(a) * r }; }
   /** Výška schodov po natočení `t` od spodku. */
@@ -25,23 +25,23 @@ export class Spiral {
   step(f, y) { let best = 0, d = Infinity; for (let k = 0; f + k * TAU <= END + 1e-6; k++) { const h = this.rise(f + k * TAU), e = Math.abs(h - y); if (e < d) { d = e; best = h; } } return best; }
   /** Vyzerá smer `f` v podlahe zvonice ako otvor schodiska? */
   hole(f) { return wrap(FLAT - f) < HOLE; }
-  floor(p, y = p.y) { const [r, f] = this.polar(p); return y > this.top - 0.75 && (r > WELL || !this.hole(f)) ? this.top : this.step(f, y); }
+  floor(p, y = p.y) { const [r, f] = this.polar(p), v = y - this.y0; return this.y0 + (v > this.top - 0.75 && (r > WELL || !this.hole(f)) ? this.top : this.step(f, v)); }
   has(p) { return this.in.has(p); }
   /** Udrží postavu vo veži alebo mimo nej; prejsť sa dá iba dverami. Vráti true, keď je dnu. */
   resolve(p, rad) {
-    let [d, f] = this.polar(p); if (d > RO + 1.6) { this.in.delete(p); return false; } const r = Math.min(rad, 0.42), gate = Math.abs(near(f - DOOR)) * d < GAP - r * 0.5 && p.y < 0.6, set = (q, g) => { const o = this.at(q, g); p.x = o.x; p.z = o.z; d = q; f = wrap(g); };
+    let [d, f] = this.polar(p); const y = p.y - this.y0; if (d > RO + 1.6) { this.in.delete(p); return false; } const r = Math.min(rad, 0.42), gate = Math.abs(near(f - DOOR)) * d < GAP - r * 0.5 && y < 0.6, set = (q, g) => { const o = this.at(q, g); p.x = o.x; p.z = o.z; d = q; f = wrap(g); };
     if (!this.allow(p)) { this.in.delete(p); if (d < RO + r) set(RO + r, f); return false; }
-    if (gate) { if (d < (RO + RI) / 2) this.in.add(p); else this.in.delete(p); if (!this.in.has(p)) return false; } else if (!this.in.has(p)) { if (d < RI - 0.3 && p.y > 0.6) this.in.add(p); else { if (d < RO + r) set(RO + r, f); return false; } }
-    const up = p.y > this.top - 0.75, lim = up ? RB : RI; if (!gate && d > lim - r) set(lim - r, f); if (d < (up ? 0.6 : RC) + r) set((up ? 0.6 : RC) + r, f);
+    if (gate) { if (d < (RO + RI) / 2) this.in.add(p); else this.in.delete(p); if (!this.in.has(p)) return false; } else if (!this.in.has(p)) { if (d < RI - 0.3 && y > 0.6) this.in.add(p); else { if (d < RO + r) set(RO + r, f); return false; } }
+    const up = y > this.top - 0.75, lim = up ? RB : RI; if (!gate && d > lim - r) set(lim - r, f); if (d < (up ? 0.6 : RC) + r) set((up ? 0.6 : RC) + r, f);
     if (up) { // zábradlie okolo otvoru: od strany, kde sú schody hlboko, sa doň vstúpiť nedá
-      if (this.hole(f) && p.y - this.step(f, p.y) > 0.6 && d < WELL + r) { const out = WELL + r - d, side = wrap(f - (FLAT - HOLE)) * d; if (side < out) set(d, FLAT - HOLE - 0.02); else set(WELL + r, f); }
-    } else if (Math.abs(this.step(f, p.y) - p.y) > 0.75) set(d, f > Math.PI ? 0.02 : TAU - 0.02); // stena pod prvým oblúkom schodov
+      if (this.hole(f) && y - this.step(f, y) > 0.6 && d < WELL + r) { const out = WELL + r - d, side = wrap(f - (FLAT - HOLE)) * d; if (side < out) set(d, FLAT - HOLE - 0.02); else set(WELL + r, f); }
+    } else if (Math.abs(this.step(f, y) - y) > 0.75) set(d, f > Math.PI ? 0.02 : TAU - 0.02); // stena pod prvým oblúkom schodov
     return true;
   }
 }
 
 /** Výsek medzikružia medzi dvoma uhlami a výškami. */
-function wedge(r0, r1, a0, a1, y0, y1, n = 1) {
+export function wedge(r0, r1, a0, a1, y0, y1, n = 1) {
   const s = new THREE.Shape(), P = (r, a) => [Math.sin(a) * r, -Math.cos(a) * r]; for (let i = 0; i <= n; i++) { const q = P(r1, a0 + (a1 - a0) * i / n); i ? s.lineTo(...q) : s.moveTo(...q); } for (let i = n; i >= 0; i--) s.lineTo(...P(r0, a0 + (a1 - a0) * i / n));
   return new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0);
 }

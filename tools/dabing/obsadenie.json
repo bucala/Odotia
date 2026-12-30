@@ -187,6 +187,13 @@
   "nadir": ["Dianka", 1.17],
   "dzin": ["Dusan", 0.97, "echo"],
   "kolos": ["Obor", 0.8, "dark"],
-  "zstraz": ["Jaro", 0.93]
+  "zstraz": ["Jaro", 0.93],
+  "sirena": ["Ivana", 1.03, "echo"],
+  "rybar1": ["Robert", 0.97],
+  "rybar2": ["Riso", 1.0],
+  "rybar3": ["Tibor", 0.98],
+  "kocis": ["Martin", 0.97],
+  "putnik": ["TomasH", 1.0],
+  "posol": ["Ondro", 1.03]
  }
 }

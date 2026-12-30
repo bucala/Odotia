@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 55 úloh. Popri ňom je 35 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 55 úloh. Popri ňom je 36 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -300,15 +300,27 @@ Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu
 </details>
 
 <details name="zona">
-<summary><b>Prístav Tichá zátoka</b> (posledná úloha a 5 vedľajších, po konci príbehu)</summary>
+<summary><b>Prístav Tichá zátoka</b> (posledná úloha a 6 vedľajších, po konci príbehu)</summary>
 
 <img src="docs/obrazky/pristav.jpg" alt="Prístav Tichá zátoka s majákom" width="100%">
 
 Otvorí sa, keď po dobrom konci zvolíš *Hrať ďalej po príbehu*. Maják zhasol, lode nevyplávajú a pri móle kotví čierna plachta. Kto ti na móle pomôže, záleží na tom, koho si cestou ušetril. Pirri tu nájde niekoho, na koho čaká veľmi dlho.
 
+Do majáka sa dá vojsť a po točitých schodoch vyjsť až k lampe. Od skál sa v noci ozýva spev, ktorý ťahá rybárov do vody, a čo s ním urobíš, je na tebe.
+
 Pri pníkovom stole s výhľadom na more sedí **pán Hráč Gelert** a hrá **dámu** na doske 6 × 6. Má tri úrovne, dorovná stávku v minciach, rude aj bylinách a kto nemá nič, hrá s ním o čaj. Skákať sa musí a keď ostanú iba dámy proti dáme, je remíza. Rozohraná partia sa ukladá a dá sa odložiť. Hrá sa myšou, prstom aj šípkami a <kbd>Enter</kbd>.
 
 </details>
+
+## Svet, ktorý žije
+
+* **Mesto sa mení s príbehom.** Po oslobodení zmiznú červené zástavy, pribudnú stánky a deti sa vrátia do ulíc.
+* **Večery pri ohni.** V piatich krajoch sa dá sadnúť k ohňu. Družina sa zahojí, dostane novú silu a porozpráva sa.
+* **Príhody na cestách.** Prepadnutý voz, stratený pútnik, snehová búrka alebo preteky na koni s kráľovským poslom.
+* **Šepot.** V noci alebo keď krvácaš, sa ti ozve hlas. Odpovedať nemusíš. Kto odpovie, pocíti to na konci.
+* **Pyramída faraóna Laftu.** Kto Laftovi pomôže, môže vojsť dnu.
+* **Kniha činov.** Osemnásť činov v Kronike sveta, za ne nové farby odevu.
+* **Fotorežim.** V pauze zastaví svet, dá sa otáčať kamerou, zmeniť pózu a uložiť obrázok do zariadenia. Nikam sa neposiela.
 
 ## Rozhodnutia a ich následky
 
@@ -635,6 +647,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
 * **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
+* **Živý svet:** šepot, rozhovory pri ohni, príhody na cestách, premeny mesta, sirény, pyramída, fotorežim aj Kniha činov majú texty, miesta a čísla v `src/data/zivot.json`. Nový čin stačí pridať do `ciny.zoznam`.
 * **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 
 </details>

@@ -3,6 +3,7 @@ import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
 import { hviezdy, kaplnka, vyhna } from './taje.js';
+import { pyramida } from './pyramida.js';
 import { pust } from './pust.js';
 import { arena, pristav } from './pristav.js';
 import { nadvorie } from './nadvorie.js';
@@ -72,7 +73,7 @@ function* mesto(def) {
   for (let i = 0; i < 12; i++) k.add('wood', new THREE.CylinderGeometry(0.14, 0.15, 1.3, 9).rotateX(Math.PI / 2), 51 + (i % 5) * 0.31 + (i > 4 ? 0.15 : 0) + (i > 8 ? 0.15 : 0), 0.15 + (i > 8 ? 2 : i > 4 ? 1 : 0) * 0.27, 56.9, 0, 0, 0, i % 2 ? '#8a6844' : '#7a5a3a'); k.solidBox(51.7, 56.9, 0.85, 0.7, 0.9); yield;
   for (const z of [45.6]) k.at(53.4, 0, z, 0.2, () => { for (const s of [1, -1]) k.box('wood', s * 0.8, 0, 0, 0.09, 1.9, 0.09, '#6a4c30'); for (const y of [0.35, 1.75]) k.box('wood', 0, y, 0, 1.75, 0.08, 0.08, '#6a4c30'); k.add('flag', new THREE.CircleGeometry(0.58, 9).scale(1.05, 1.12, 1), 0, 1.05, 0.02, 0, 0, 0.3, '#a8743c'); k.add('flag', new THREE.CircleGeometry(0.58, 9).scale(1.05, 1.12, 1).rotateY(Math.PI), 0, 1.05, -0.02, 0, 0, 0.3, '#d8c09a'); k.solidBox(0, 0, 0.9, 0.12, 1.8); }); yield;
   // hradby
-  for (const s of [1, -1]) { k.wall(s * 62, -66, s * 62, 66, 8); k.wall(s * 7, 66, s * 62, 66, 8); k.wall(s * 7, -66, s * 62, -66, 8); for (const t of [1, -1]) k.tower(s * 62, t * 66, 3.6, 12); k.tower(s * 62, 0, 3, 11); } k.gate(0, 66, Math.PI); k.gate(0, -66, 0); for (const s of [1, -1]) k.banner(s * 24, 7.4, -65, 0); yield;
+  for (const s of [1, -1]) { k.wall(s * 62, -66, s * 62, 66, 8); k.wall(s * 7, 66, s * 62, 66, 8); k.wall(s * 7, -66, s * 62, -66, 8); for (const t of [1, -1]) k.tower(s * 62, t * 66, 3.6, 12); k.tower(s * 62, 0, 3, 11); } k.gate(0, 66, Math.PI, { zastavy: false }); k.gate(0, -66, 0, { zastavy: false }); for (const s of [1, -1]) k.banner(s * 24, 7.4, -65, 0); yield;
   const list = []; for (let i = 0; i < 260; i++) { const a = r() * TAU, d = 84 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 || (Math.abs(x) < 68 && Math.abs(z) < 72) || !smie(x, z)) continue; list.push([x, H(x, z), z, 0.8 + r() * 0.9, r()]); } for (const [x, z] of [[-41.4, 43], [-40.9, 56], [58.4, 43.4], [44, 57], [56, -46], [-55, -47], [-54, -55], [45, -47]]) { list.push([x, 0, z, 0.75 + r() * 0.3, r()]); k.solid(x, z, 0.4, 4); }
   const gr = []; let kolo = 0; yield; while (gr.length < 2600) { if (++kolo % 500 === 0) yield; const x = (r() - 0.5) * 122, z = (r() - 0.5) * 130; if (streetDist(x, z) > 1.4 && !homeAt(def, x, z, 0.3) && !(def.veza && Math.hypot(x - def.veza.pos[0], z - def.veza.pos[1]) < 4.2) && !(onFarm(x, z) && (x > -50.6 || z > 51.6))) gr.push([x, 0, z, 0.6 + r() * 0.6]); }
   { const M = yield* medzikraj(k, 'mesto', H); list.push(...M.stromy); gr.push(...M.trava); }
@@ -213,7 +214,7 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad, pust };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad, pust, pyramida };
 /** Postaví kraj naraz. */
 export const buildZone = (id, def, scene) => naraz(postav(id, def, scene));
 /** Tá istá stavba po častiach: každé `yield` je miesto, kde sa dá prestať do ďalšej snímky. `scene` môže byť aj skupina susedného kraja. */

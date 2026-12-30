@@ -6,7 +6,7 @@ import { SLOVO, znakSvg } from './Znaky.js';
 import { esc } from './Hud.js';
 import { mapa, vyrez } from './mapa/VelkaMapa.js';
 
-const SKUPINY = [['hlavne', 'Hlavné'], ['vedlajsie', 'Vedľajšie'], ['osobne', 'Osobné']], ZOSITY = [['indicie', 'Indície'], ['utoky', 'Útoky'], ['legenda', 'Legenda']], ZAMOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h1.500v12h-15V10zM9 10h6V7a3 3 0 0 0-6 0z"/></svg>';
+const SKUPINY = [['hlavne', 'Hlavné'], ['vedlajsie', 'Vedľajšie'], ['osobne', 'Osobné']], ZOSITY = [['indicie', 'Indície'], ['utoky', 'Útoky'], ['ciny', 'Činy'], ['legenda', 'Legenda']], ZAMOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h1.500v12h-15V10zM9 10h6V7a3 3 0 0 0-6 0z"/></svg>';
 const PRAZDNE = { vedlajsie: 'Ľudia, ktorí niečo potrebujú, majú nad hlavou zlatý znak.', osobne: 'Osobné úlohy patria iba tvojmu hrdinovi.' };
 const POPIS = { hotova: 'splnená', ponuka: 'nová úloha', ina: 'iná cesta', teraz: 'prebieha' };
 const LEGENDA = `<ul class="vm-leg">${[['hlavna teraz', 'ciel', 'Hlavná úloha, na ktorej si'], ['hlavna buduca', 'talk', 'Hlavná úloha, ktorá ešte len príde'], ['hlavna hotova', 'hotovo', 'Splnená úloha'], ['vedlajsia teraz', 'collect', 'Vedľajšia alebo osobná úloha'], ['ponuka ponuka', 'ponuka', 'Niekto má pre teba úlohu'], ['vedlajsia teraz', 'odmena', 'Vráť sa po odmenu']].map(([c, n, t]) => `<li><span class="vm-z ${c}"><i>${znakSvg(n)}</i></span>${t}</li>`).join('')}</ul><ul class="vm-leg">${['talk', 'kill', 'collect', 'interact', 'reach', 'escort'].map((n) => `<li><span class="vm-ik">${znakSvg(n)}</span>${SLOVO[n]}</li>`).join('')}</ul><p>Kde si ešte nebol, leží opar a z kraja vidno iba obrys. Rozplynie sa, keď tadiaľ prejdeš. Xavierova mapa ho nad svojím krajom zriedi a ukáže aj truhlice a vozy kupcov.</p>`;
@@ -39,7 +39,7 @@ export function kronikaScreen(g, done, O = {}) {
   const oznac = () => telo.querySelectorAll('.kr-k').forEach((e) => { const on = e.dataset.u === vyber?.id; e.classList.toggle('vybrana', on); if (on) e.scrollIntoView({ block: 'nearest' }); });
   function kresli() {
     R.querySelectorAll('[data-f]').forEach((e) => e.setAttribute('aria-pressed', e.dataset.f === skupina)); oko.disconnect(); rad.clear(); const L = moje(skupina);
-    if (!L) { telo.innerHTML = skupina === 'legenda' ? LEGENDA : ZAPISKY[skupina](g); detail.innerHTML = ''; telo.scrollTop = 0; return; }
+    if (!L) { telo.innerHTML = skupina === 'legenda' ? LEGENDA : ZAPISKY[skupina](g); detail.innerHTML = ''; telo.scrollTop = 0; telo.querySelectorAll('[data-farba]').forEach((e) => { e.onclick = () => { g.ext.ciny.prefarbi(e.dataset.farba); kresli(); }; }); return; }
     telo.innerHTML = `${skupina === 'osobne' ? `<p class="vm-stav">Osobné ${splnenych(L)}/${L.length}</p>` : ''}${skupina === 'hlavne' && !g.quests.current || skupina === 'vedlajsie' ? ZAPISKY.navyse(g) : ''}<div class="kr-karty">${L.map(karta).join('')}</div>`; telo.scrollTop = 0;
     telo.querySelectorAll('[data-u]').forEach((e) => { e.onclick = () => { g.audio.play('ui'); zvol(najdi(e.dataset.u)); M.ukaz(naMape(vyber)); }; }); telo.querySelectorAll('.kr-foto').forEach((e) => oko.observe(e)); ukazDetail(); oznac();
   }
