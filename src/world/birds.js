@@ -45,7 +45,7 @@ export class Birds {
     this.scene = scene; this.g = game; this.list = []; this.keeper = null; this.coo = 3;
     for (const [kind, n] of FLOCKS[id]) for (let i = 0; i < n; i++) { const o = makeBird(kind, i), b = { kind, o, k: KIND[kind], pos: o.position, vel: new THREE.Vector3(), to: new THREE.Vector3(), mode: 'fly', t: 0, f: 1, ph: R() * 9, yaw: R() * TAU, hop: 0 }; scene.add(o); this.aim(b); b.pos.copy(b.to); this.aim(b); this.list.push(b); }
     // zatúlané holuby sedia na okraji zvonice, kým ich nevyplaší zvon; pri chovateľovi ich o toľko chýba
-    const P = game.veza?.perches ?? []; this.away = P.length > 0; for (let n = P.length; n--;) { const i = this.list.findIndex((b) => b.kind === 'pigeon'); if (i < 0) break; this.drop(this.list.splice(i, 1)[0].o); }
+    const P = game.veza?.miesta() ?? []; this.away = P.length > 0; for (let n = game.veza?.chyba ?? 0; n--;) { const i = this.list.findIndex((b) => b.kind === 'pigeon'); if (i < 0) break; this.drop(this.list.splice(i, 1)[0].o); }
     for (const [i, p] of P.entries()) { const o = makeBird('pigeon', i + 1), b = { kind: 'pigeon', o, k: KIND.pigeon, pos: o.position, vel: new THREE.Vector3(), to: new THREE.Vector3(p.x, p.y, p.z), mode: 'sit', t: 1e9, f: 0, ph: R() * 9, yaw: p.yaw, face: p.yaw, hop: 0, stray: true }; b.pos.copy(b.to); scene.add(o); this.list.push(b); }
     if (id === 'mesto') { this.pet = makeBird('pigeon', 2); this.pet.scale.setScalar(0.8); scene.add(this.pet); }
   }
@@ -60,12 +60,12 @@ export class Birds {
     if (this.away) return false; this.away = true; const L = this.list.filter((b) => b.kind === 'pigeon').slice(0, P.length); for (const [i, b] of L.entries()) { const p = P[i]; b.stray = b.flight = true; b.to.set(p.x, p.y, p.z); b.face = p.yaw; b.walk = false; b.land = true; b.mode = 'fly'; b.vel.set((R() - 0.5) * 3, 4 + R() * 2, (R() - 0.5) * 3); } return L.length > 0;
   }
   drop(o) { this.scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); }); }
-  /** Zvon vyplašil zatúlané holuby: vyletia do výšky, opíšu oblúk a zamieria k chovateľovi. */
-  release() { let i = 0; for (const b of this.list) if (b.stray) { b.stray = b.flight = false; if (b.mode === 'fly') { this.aim(b, true); continue; } b.t = i++ * 0.12; b.flee = true; } }
+  /** Zatúlané holuby sa zdvihnú. So smerom `kam` [x, z] odletia preč z kraja, bez neho opíšu oblúk a zamieria k chovateľovi. */
+  release(kam) { let i = 0; for (const b of this.list) if (b.stray) { if (kam) { b.kam = kam; b.t = i++ * 0.15; continue; } b.stray = b.flight = false; if (b.mode === 'fly') { this.aim(b, true); continue; } b.t = i++ * 0.12; b.flee = true; } }
   update(dt, time) {
     const h = this.g.hero.pos, cam = this.g.camera.position;
     for (const b of this.list) {
-      const { o, k, pos } = b, scare = !b.stray && Math.hypot(pos.x - h.x, pos.z - h.z) < k.fear && Math.abs(pos.y - h.y) < 6;
+      if (b.kam) { this.odlet(b, dt, h, cam); continue; } const { o, k, pos } = b, scare = !b.stray && Math.hypot(pos.x - h.x, pos.z - h.z) < k.fear && Math.abs(pos.y - h.y) < 6;
       if (b.mode === 'sit') {
         b.t -= dt; b.hop -= dt; if (b.hop < -0.9 - (b.ph % 1)) { b.hop = 0.26; b.yaw += (R() - 0.5) * 2; b.walk = !b.stray && R() < 0.6; if (b.stray) b.yaw = b.face + (R() - 0.5) * 0.8; } const u = b.hop > 0 ? b.hop / 0.26 : 0; if (u && b.walk) { const x = pos.x + Math.sin(b.yaw) * dt * 0.9, z = pos.z + Math.cos(b.yaw) * dt * 0.9; if (!this.g.zoneMap.solidAt(W.set(x, b.to.y + 0.1, z), 'hero')) { pos.x = x; pos.z = z; b.to.y = this.g.zoneMap.heightAt(x, z); } }
         pos.y = b.to.y + (b.walk ? Math.sin(u * Math.PI) * 0.09 * k.size : 0); b.f = Math.max(0, b.f - dt * 5); const peck = !u && Math.sin(time * 1.3 + b.ph) > 0.55 ? 1 : 0; b.peck = (b.peck ?? 0) + (peck - (b.peck ?? 0)) * Math.min(1, dt * 9); o.in.rotation.x = b.peck * (0.55 + Math.sin(time * 13 + b.ph) * 0.16); o.head.rotation.y = peck ? 0 : Math.round(Math.sin(time * 0.9 + b.ph * 3) * 1.4) * 0.5; o.rotation.set(0, b.yaw, 0, 'YXZ');
@@ -80,6 +80,9 @@ export class Birds {
       const glide = b.kind !== 'song' && b.vel.y < 0.4 && Math.sin(time * 0.7 + b.ph) > 0.1 && !b.land; b.w = (b.w ?? b.ph) + dt * k.flap * (glide ? 0.12 : 1); o.pose(b.f, glide ? 0.14 + Math.sin(time * 2 + b.ph) * 0.06 : 0.15 + Math.sin(b.w) * 0.85); o.visible = pos.distanceTo(cam) < 70;
     }
     if (this.pet) { const n = (this.keeper ??= this.g.npcs.find((x) => x.id === 'ynudu')), p = this.pet; p.visible = !!n?.rig.group.visible; if (p.visible) { n.rig.b.armL.getWorldPosition(p.position); p.position.y += 0.075; p.position.x -= Math.cos(n.yaw) * 0.035; p.position.z += Math.sin(n.yaw) * 0.035; p.rotation.y = n.yaw + 0.25; p.head.rotation.y = Math.round(Math.sin(time * 0.8) * 1.5) * 0.45; p.in.rotation.x = Math.sin(time * 2.1) * 0.03; const f = Math.max(0, Math.sin(time * 0.37) * 12 - 11.2); p.pose(f, Math.sin(time * 26) * 0.6); } if (n && n.pos.distanceTo(h) < 9 && (this.coo -= dt) < 0) { this.coo = 20 + R() * 35; this.g.audio.play('coo', n.pos, 0.8); } }
+  }
+  odlet(b, dt, h, cam) {
+    const { o, k, pos } = b; if (b.prec || (b.t -= dt) > 0) return; W.set(b.kam[0] * 8.5, pos.y - b.to.y < 11 ? 4.6 : 0.4, b.kam[1] * 8.5); b.vel.lerp(W, 1 - Math.exp(-dt * 2)); pos.addScaledVector(b.vel, dt); const yaw = Math.atan2(b.vel.x, b.vel.z); b.yaw += Math.atan2(Math.sin(yaw - b.yaw), Math.cos(yaw - b.yaw)) * Math.min(1, dt * 6); b.f = Math.min(1, b.f + dt * 6); o.rotation.set(-Math.atan2(b.vel.y, 8) * 0.7, b.yaw, 0, 'YXZ'); o.in.rotation.x = 0; b.w = (b.w ?? b.ph) + dt * k.flap; o.pose(b.f, 0.15 + Math.sin(b.w) * 0.85); o.visible = pos.distanceTo(cam) < 90; if (Math.hypot(pos.x - h.x, pos.z - h.z) > 85) { b.prec = true; o.visible = false; }
   }
   dispose() { for (const o of [...this.list.map((b) => b.o), this.pet]) if (o) { this.scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); }); } this.list = []; this.pet = null; }
 }

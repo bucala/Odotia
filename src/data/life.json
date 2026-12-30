@@ -497,15 +497,42 @@
   }
  },
  "wait": {
-  "u_tava": {"who": "zubaida", "text": "Pomôžu iba medové datle. Tri. Dve berie ako urážku."},
-  "u_koberec": {"who": "nadir", "text": "Modrú vlnu! Aj zelenú a bielu. Bez nich je celý svet iba piesok. A to nie je pravda. Však nie?"},
-  "u_hodiny": {"who": "sahira", "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov."},
-  "u_dzin": {"who": "dzin", "text": "Lampa má tri pečate. Kto ich nájde, tomu splním jedno želanie. Jedno. Mám tiež svoje hranice."},
-  "b_zbor": {"who": "kvak", "text": "Kvak! Voda je čistá, treba spievať! Ale zbor sa rozutekal. Bas, tenor aj ten tretí, čo iba otvára ústa."},
-  "b_zub": {"who": "hlbo", "text": "Hlbo smutný. Hlbo zub stratil. Jediný. Hlbo naň bol pyšný."},
-  "b_lavka": {"who": "rosnicka", "text": "Kvak, tíško. Po starej lávke by neprešla ani mucha so svedomím. A ja nosím dva hrnce."},
-  "o_obri": {"who": "grunda", "text": "Syr. Taký veľký, ako tvoj rytier. Tri ušli dolu svahom, keď sa zem triasla."},
-  "o_hrungar": {"who": "hrungar", "text": "Hrungar sa hanbí. Zanes mu roh. Naň sme spolu trúbili, keď padal prvý sneh."},
+  "u_tava": {
+   "who": "zubaida",
+   "text": "Pomôžu iba medové datle. Tri. Dve berie ako urážku."
+  },
+  "u_koberec": {
+   "who": "nadir",
+   "text": "Modrú vlnu! Aj zelenú a bielu. Bez nich je celý svet iba piesok. A to nie je pravda. Však nie?"
+  },
+  "u_hodiny": {
+   "who": "sahira",
+   "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov."
+  },
+  "u_dzin": {
+   "who": "dzin",
+   "text": "Lampa má tri pečate. Kto ich nájde, tomu splním jedno želanie. Jedno. Mám tiež svoje hranice."
+  },
+  "b_zbor": {
+   "who": "kvak",
+   "text": "Kvak! Voda je čistá, treba spievať! Ale zbor sa rozutekal. Bas, tenor aj ten tretí, čo iba otvára ústa."
+  },
+  "b_zub": {
+   "who": "hlbo",
+   "text": "Hlbo smutný. Hlbo zub stratil. Jediný. Hlbo naň bol pyšný."
+  },
+  "b_lavka": {
+   "who": "rosnicka",
+   "text": "Kvak, tíško. Po starej lávke by neprešla ani mucha so svedomím. A ja nosím dva hrnce."
+  },
+  "o_obri": {
+   "who": "grunda",
+   "text": "Syr. Taký veľký, ako tvoj rytier. Tri ušli dolu svahom, keď sa zem triasla."
+  },
+  "o_hrungar": {
+   "who": "hrungar",
+   "text": "Hrungar sa hanbí. Zanes mu roh. Naň sme spolu trúbili, keď padal prvý sneh."
+  },
   "ubrantal": {
    "who": "ubrantal",
    "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"
@@ -582,9 +609,49 @@
   ]
  },
  "chat": {
-  "zubaida": [{"till": "u_karavana", "lines": [{"who": "zubaida", "text": "Búrka konečne pustila cestu, ale lupiči tiež. Pomôžte mi dostať ťavy k oáze a ja vás dovediem k faraónovi."}]}],
-  "idris": [{"till": "u_studna", "lines": [{"who": "idris", "text": "Na dne je čierne zrkadlo. Slnko naň nikdy nedosiahlo. Ale na strechách sú tri medené, ešte po mojom dedovi."}]}, {"after": "u_studna", "till": "u_lafta", "lines": [{"who": "idris", "text": "Faraón vás už čaká. Keď sa v Záhare rozbije zrkadlo, vie o tom prvý."}]}],
-  "lafta": [{"till": "u_lafta", "lines": [{"who": "lafta", "text": "Odišiel k vám. To je moja hanba. Poslal som búrku ďalej, namiesto toho, aby som ju zastavil."}]}],
+  "zubaida": [
+   {
+    "till": "u_karavana",
+    "lines": [
+     {
+      "who": "zubaida",
+      "text": "Búrka konečne pustila cestu, ale lupiči tiež. Pomôžte mi dostať ťavy k oáze a ja vás dovediem k faraónovi."
+     }
+    ]
+   }
+  ],
+  "idris": [
+   {
+    "till": "u_studna",
+    "lines": [
+     {
+      "who": "idris",
+      "text": "Na dne je čierne zrkadlo. Slnko naň nikdy nedosiahlo. Ale na strechách sú tri medené, ešte po mojom dedovi."
+     }
+    ]
+   },
+   {
+    "after": "u_studna",
+    "till": "u_lafta",
+    "lines": [
+     {
+      "who": "idris",
+      "text": "Faraón vás už čaká. Keď sa v Záhare rozbije zrkadlo, vie o tom prvý."
+     }
+    ]
+   }
+  ],
+  "lafta": [
+   {
+    "till": "u_lafta",
+    "lines": [
+     {
+      "who": "lafta",
+      "text": "Odišiel k vám. To je moja hanba. Poslal som búrku ďalej, namiesto toho, aby som ju zastavil."
+     }
+    ]
+   }
+  ],
   "ubrantal": [
    {
     "lines": [
@@ -1751,7 +1818,12 @@
   "zone": "les",
   "chance": 0.2,
   "price": 100,
-  "mimo": ["svadba", "rad", "ticho", "arena"],
+  "mimo": [
+   "svadba",
+   "rad",
+   "ticho",
+   "arena"
+  ],
   "vidim": {
    "who": "pirri",
    "text": "Nehýbte sa. Medzi stromami stojí jednorožec. A nie, nič som nepila."
@@ -2976,12 +3048,12 @@
   "leteli": [
    {
     "who": "pirri",
-    "text": "Moje uši! Pozri, holuby letia rovno na námestie. Domov k svojmu chovateľovi, stavím chvost."
+    "text": "Moje uši! Počkaj, kam letia? Domov je opačným smerom. Tam je iba les!"
    }
   ],
   "vyplasene": [
-   "Holuby sa rozleteli",
-   "Letia domov k chovateľovi na námestie"
+   "Holuby odleteli",
+   "Preleteli mesto a zmizli smerom k lesu"
   ],
   "dar": "Dar od chovateľa holubov",
   "odmena": {
@@ -2994,7 +3066,53 @@
     "who": "pirri",
     "text": "Kráľ zakázal zvoniť. Mačkám to nikto nepovedal."
    }
-  ]
+  ],
+  "uzol": [
+   {
+    "who": "pirri",
+    "text": "Uzol je zaliaty smolou. Ani pazúrom s ním nepohnem. Pytliak v lese by mohol mať poriadny nôž."
+   }
+  ],
+  "zasmoleny": [
+   "Uzol je zaliaty smolou",
+   "Treba nôž, ktorý sa nezalepí"
+  ],
+  "pytliak": "lubor",
+  "cakanie": 3,
+  "les": {
+   "zone": "les",
+   "pos": [
+    47,
+    -38
+   ],
+   "r": 11,
+   "nasli": [
+    {
+     "who": "pirri",
+     "text": "Tam sú! Päť tučných holubov a medzi nami ani jeden plot. Dobre, dobre. Iba ich počítam."
+    }
+   ],
+   "domov": [
+    {
+     "who": "pirri",
+     "text": "Letia domov, všetkých päť. Rovno k Ynuduovi, stavím chvost."
+    }
+   ],
+   "toast": [
+    "Holuby letia domov",
+    "Zastav sa u chovateľa Ynudua"
+   ]
+  },
+  "oznam": {
+   "zvon_noz": [
+    "Lovecký nôž",
+    "Prereže aj zasmolený uzol"
+   ],
+   "pistalka": [
+    "Píšťalka z bazového dreva",
+    "Holuby sedia na čistine severne od Zakliateho jazera"
+   ]
+  }
  },
  "hrbol": {
   "prazdny": [
@@ -3031,8 +3149,14 @@
   "oddych": "Družina si oddýchla"
  },
  "mraz": {
-  "zaves": [-12, -55.4],
+  "zaves": [
+   -12,
+   -55.4
+  ],
   "vyska": 3.1,
-  "ubrantal": [-54, -34]
+  "ubrantal": [
+   -54,
+   -34
+  ]
  }
 }

@@ -43,7 +43,7 @@ Hra sa sústredí na 4-člennú partiu (**Belle, Gadin, Mussuh + Pirri**). Hrá�
   * `bleskove_paste` (rýchle elektrické kombo na blízko)
 * **Bonusová abilita:** `neviditelnost` (stealth, strata aggra nepriateľov)
 * **Obrana:** `carovne_steny` (vytvorenie bariéry proti projektilom a útokom)
-* **Super útok:** `premena_na_draka` (časovo obmedzená transformácia s vysokým DPS a lietaním/ohnivým dychom)
+* **Super útok:** `hnev_lesa` (obrie kvety zo zeme chytia nepriateľov). `premena_na_draka` (lietanie a ohnivý dych) je kúzlo `m_k_drak`, na ktoré si Mussuh spomenie až po `m19` (`src/quests/Drak.js`)
 
 #### 3. Belle (Princezná na úteku)
 * **Pohlavie:** Žena
@@ -132,6 +132,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * Osobná úloha má v `quests.json` pole `hero` a všade sa počíta zvlášť od vedľajších (`osobna` v `src/quests/Dennik.js`). Spev Ray má časy veršov v `src/data/spev.json`; pri výmene skladby ich treba prepísať. Kto má v Ráde palicu, určuje `src/world/palice.js`.
 * Úloha môže mať `needs` (jedno id alebo zoznam); hlavná úloha s `needs` sa ukáže až po nich. Miesto v príbehu sa vždy hľadá podľa id, nikdy podľa čísla kroku. Cieľ `bring` hlási súbor úlohy cez `quest:bring` s tagom, svoje miesta na mapu dáva cez `kamUlohy(q)` a text kroku cez `popis(id)`.
 * Dáma pána Gelerta: pravidlá a súper `src/quests/dama.js`, stávky `src/quests/stavky.js`, obrazovka `src/ui/Dama.js`, sumy, úrovne a hlášky `src/data/dama.json`. Rozohraná partia je v `life.dama`. Lávka v bažinách `src/world/lavka.js`, úlohy bažín `src/quests/Baziny.js`, obri a roh `src/quests/Obri.js`.
+* Ballrok nikdy nezomrie. Bez draka porazí každého, s drakom (príznak `drak`) sa dá zahnať pod lávu (`ballrok_zahnany`, čísla v `secrets.json` → `abyss.drak`). Holubia línia (`src/quests/Veza.js`): uzol → nôž od pytliaka → zvon → holuby v lese → píšťalka po troch hlavných úlohách → zbroj.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
 * **Otvorený svet** (mesto, les, hrad, bažiny, mráz, púšť, zátoka): poloha a otočenie krajov v `src/data/svet.json`, prevod súradníc iba v `src/world/svet.js`. Hrdina je vždy v súradniciach kraja, v ktorom stojí; sused stojí vedľa ako otočená skupina a na hranici ich vymení `src/world/Otvoreny.js`. Stavba kraja (`postav`) aj jeho obyvatelia (`src/quests/Obsah.js`) sú generátory: po každom väčšom kuse patrí `yield`, pri prechode nesmie hra stáť nad 50 ms. Čo má `enter` drahý, dostane aj `*po(id)`. Modely postáv a zvierat, ktoré v kraji stoja hneď po vstupe, musia byť aj v `predstav` (prvé vyrobenie zvieraťa trvá stovky ms). Výšky celého sveta sú v `src/world/krajina.js`, bod patrí najbližšiemu kraju. Nízka kvalita a telefón prechádzajú krátkou hmlou. Medzikraje `medzikraje.js`, siluety a more `pozadie.js`, Skalný veniec `veniec.js`; brány (mreža po `a_skuska`, balvany po `l_cesta`, búrka po `z_ozveny`, pečať po konci príbehu) `brany.js` a pole `spoje` vo `svet.json`; rázcestníky `src/quests/Razcestnik.js`. Uložené je iba `life.svet` (objavené značky a odznené hlášky).

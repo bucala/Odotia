@@ -14,7 +14,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 test('hrateľné postavy majú 3 útoky, bonus, obranu a super podľa špecifikácie', () => {
   const spec = {
     gadin: ['bodnutie', 'drvivy_sek', 'hodenie_meca', 'superrychlost', 'stit', 'rozziarenie_meca_a_stitu'],
-    mussuh: ['ohniva_gula', 'tornado', 'bleskove_paste', 'neviditelnost', 'carovne_steny', 'premena_na_draka'],
+    mussuh: ['ohniva_gula', 'tornado', 'bleskove_paste', 'neviditelnost', 'carovne_steny', 'hnev_lesa'],
     belle: ['strela', 'dashkick', 'vybusna_strela', 'neznicitelna_korunka', 'korunka', 'dazd_sipov'],
   };
   for (const id of PLAYABLE) assert.deepEqual(SLOTS.map((s) => characters[id].abilities[s].id), spec[id]);

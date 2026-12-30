@@ -158,7 +158,11 @@
     {"who": "bistusk", "text": "Hlupáci. Ja som to Srdce držal. Kto ho bude držať teraz?"},
     {"who": "smilenus", "text": "Ja."},
     {"who": "gadin", "text": "To bol Smilenusov hlas. Išiel spoza bariéry."},
-    {"who": "belle", "text": "Denník mal pravdu. Misa je plná. Poďme, kým z neho ešte niečo zostalo."}
+    {"who": "belle", "text": "Denník mal pravdu. Misa je plná. Poďme, kým z neho ešte niečo zostalo."},
+    {"who": "mussuh", "text": "Strážca lesa ma ako chlapca naučil jednu podobu. A potom mi zakázal si na ňu spomenúť. Ten zákaz práve zhasol."},
+    {"who": "pirri", "text": "Povedz, že je to mačka."},
+    {"who": "mussuh", "text": "Drak."},
+    {"who": "pirri", "text": "Vždy ten drak. Mačku si nezapamätá nikto."}
   ],
   "smilenus_siena": [
     {"who": "smilenus", "text": "Dievča s korunkou, plechový rytier, lesný žobrák a mačka. Toto je tá slávna vzbura?"},
@@ -220,6 +224,13 @@
     {"who": "strazca", "text": "Varoval som ťa. Popol z tvojich vecí je ešte teplý."},
     {"who": "strazca", "text": "Nič sa nezmenilo. Ballrok vyhrá znova a znova prídeš o všetko.", "choices": [{"text": "Máš pravdu. Odchádzam.", "next": [{"who": "strazca", "text": "Prvé múdre slovo, čo tu počujem za sto rokov."}]}, {"text": "Aj tak chcem vojsť.", "next": [{"who": "strazca", "text": "Poviem to druhý raz a naposledy. Prehráš. Vždy. A celý inventár zhorí s tebou.", "choices": [{"text": "Nie. Vraciam sa.", "next": [{"who": "strazca", "text": "Dobre. Ži."}]}, {"text": "Otvor. Viem, že zomriem a prídem o všetku výbavu.", "actions": [{"do": "travel", "to": "priepast"}], "next": [{"who": "strazca", "text": "Potom choď. Na tvoje meno si nespomeniem."}]}]}]}]}
   ],
+  "brana_drak": [
+    {"who": "strazca", "text": "Cítim na vás dračí oheň. Taký tu nestál tisíc rokov."},
+    {"who": "strazca", "text": "Ballroka nezabijete. Ale starší oheň ho vie zahnať späť pod lávu. Ak však láva vystúpi skôr, zhoríte aj s výbavou ako všetci pred vami.", "choices": [{"text": "Ešte nie. Odchádzam.", "next": [{"who": "strazca", "text": "Dobre. Ži."}]}, {"text": "Otvor. Ideme s drakom.", "actions": [{"do": "travel", "to": "priepast"}], "next": [{"who": "strazca", "text": "Choďte. Toto by som raz rád videl."}]}]}
+  ],
+  "brana_ticho": [
+    {"who": "strazca", "text": "Počúvaj. Nič nepočuť. Prvý raz po tisíc rokoch nemám koho varovať."}
+  ],
   "ballrok_uvod": [
     {"who": "ballrok", "text": "Ďalší. Tisíc rokov prichádzajú a tisíc rokov sa nikto nenaučil čítať nápisy."},
     {"who": "pirri", "text": "Chcem, aby bolo zapísané, že som bola proti."},
@@ -241,7 +252,8 @@
   ],
   "bohus_dane_done": [
     {"who": "bohus", "text": "Vraj odišli. A vraj veľmi rýchlo. Čo ti poviem, zdravý vzduch."},
-    {"who": "bohus", "text": "Tu máš niečo od nás všetkých. Poskladali sme sa. Dokonca aj Imrich."}
+    {"who": "bohus", "text": "Tu máš niečo od nás všetkých. Poskladali sme sa. Dokonca aj Imrich."},
+    {"who": "bohus", "text": "A ešte niečo, čo sa pri pive nahlas nehovorí. Ynudova stará mama ušila z holubieho peria zbroj, ľahkú ako dych. Vraj ju raz dostane ten, kto mu prinavráti zatúlané holuby."}
   ],
   "clupko": [
     {"who": "clupko", "text": "Bŕŕ, kľúk. Ropušiaci mi rozniesli hrnčeky! Štyri hrnčeky s viečkami! Každý bol darček od jednej kvapky dažďa."},
@@ -340,6 +352,19 @@
     {"who": "filip", "text": "Tu to je. Had ide až za vlkom. A koruna vychádza posledná, keď už všetci spia."},
     {"who": "pirri", "text": "Vlk, čln, koruna, had a jeleň. Päť hviezd a ani jedna ryba."},
     {"who": "filip", "text": "Kruh kameňov stojí v Mrazivom kraji, na východ od Spiaceho jazera. Učeň napísal, že kto ich zobudí správne, tomu sa otvorí obloha. Pod zemou."}
+  ],
+  "ynudu_les": [
+    {"who": "ynudu", "text": "Počul som zvon! A potom som videl svoje holuby. Preleteli mi rovno nad hlavou a ani nespomalili."},
+    {"who": "ynudu", "text": "Od strachu mieria do lesa. Stará mama mala na také chvíle píšťalku z bazového dreva. Bude niekde pod vrecami hrachu. Dajte mi čas, kým ju nájdem."}
+  ],
+  "ynudu_pistalka": [
+    {"who": "ynudu", "text": "Našiel som ju! Bola až pod tretím vrecom. Pískajte zhlboka a potichu, inak vám priletí aj sova."},
+    {"who": "ynudu", "text": "Pocestní vraj videli moje holuby na čistine severne od Zakliateho jazera."},
+    {"who": "pirri", "text": "Píšťalka, na ktorú priletia vtáky. Konečne niekto myslel aj na mačky."}
+  ],
+  "lubor_noz": [
+    {"who": "lubor", "text": "Zaliate smolou? To je zvonársky uzol. Obyčajný nôž sa v ňom zalepí a zlomí."},
+    {"who": "lubor", "text": "Vezmi si môj lovecký. Čepeľ natieram jelením lojom, smola sa jej nechytí. A keď ten zvon zaspieva, chcem ho počuť až sem."}
   ],
   "ynudu_dakuje": [
     {"who": "ynudu", "text": "Jeden, dva, tri, štyri, päť! Všetci sú doma! Takže ten zvon bol od vás. Hrášok mi od radosti skoro spadol z pleca."},

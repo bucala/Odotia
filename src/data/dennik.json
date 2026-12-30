@@ -18,6 +18,16 @@
       { "ked": "flag:cit_poludnie", "od": "Značka na južnom okraji mesta", "text": "Päť vyrytých kladív." },
       { "ked": "flag:cit_vecer", "od": "Značka na západnom okraji mesta", "text": "Tri vyryté kladivá." }
     ] },
+    { "id": "zbroj", "nazov": "Zbroj ľahká ako dych", "kraj": "mesto", "hotovo": "holubia_zbroj", "zapisy": [
+      { "ked": "flag:cit_zbroj", "od": "Krčmár Bohuš", "text": "Ynudova stará mama ušila z holubieho peria zbroj. Vraj ju raz dostane ten, kto mu prinavráti zatúlané holuby." },
+      { "ked": "flag:ynudu_prosba", "od": "Chovateľ Ynudu", "text": "Päť holubov sedí na kostolnej veži. Vyplašilo by ich iba niečo naozaj hlasné." },
+      { "ked": "flag:zvon_uzol", "od": "Na kostolnej veži", "text": "Povraz na srdci zvona je zaliaty smolou. Pytliak Ľubor v lese by mohol mať poriadny nôž." },
+      { "ked": "flag:zvon_noz", "od": "Pytliak Ľubor", "text": "Jeho nôž je natretý jelením lojom, smola sa ho nechytí." },
+      { "ked": "flag:holuby_let", "od": "Po prvom údere zvona", "text": "Holuby neodleteli domov. Zmizli smerom k lesu." },
+      { "ked": "flag:pistalka_slub", "od": "Chovateľ Ynudu", "text": "Hľadá píšťalku po starej mame. Potrebuje čas, treba sa u neho zastaviť neskôr." },
+      { "ked": "flag:pistalka", "od": "Chovateľ Ynudu", "text": "Píšťalka je na svete. Holuby videli na čistine severne od Zakliateho jazera." },
+      { "ked": "flag:holuby_doma", "od": "Na čistine", "text": "Holuby letia domov. Ynudu sa poteší." }
+    ] },
     { "id": "hodiny", "nazov": "Hodiny bez tieňa", "kraj": "pust", "hotovo": "hodiny_bezia", "zapisy": [
       { "ked": "mam:u_hodiny", "od": "Sahira", "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov." }
     ] }
