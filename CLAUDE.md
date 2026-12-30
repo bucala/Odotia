@@ -124,6 +124,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * `src/data/` údaje (postavy, úlohy, dialógy, oblasti, konce), `src/quests/` príbeh a jednotlivé príhody, `src/combat/` boj, `src/world/` oblasti a kolízie, `src/render/` postavy a grafika, `src/ui/` obrazovky, `src/core/` zvuk, ovládanie, ukladanie, prihlásenie a aktualizácie.
 * Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj. Doplnky hrania sa pripájajú v `src/quests/Rozsirenia.js`.
 * Údaje doplnkov: `dalej.json` (aréna, Nová hra+, po príbehu, následky volieb), `cesty.json`, `spolu.json`, `dielna.json`, `dennik.json`, `pocasie.json`.
+* Osobná úloha má v `quests.json` pole `hero` a všade sa počíta zvlášť od vedľajších (`osobna` v `src/quests/Dennik.js`). Spev Ray má časy veršov v `src/data/spev.json`; pri výmene skladby ich treba prepísať. Kto má v Ráde palicu, určuje `src/world/palice.js`.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
 * **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (odfotí oblasti v hre do `src/assets/mapa/`, obnoví `snimky.json` a `plany.json`; iba niektoré: `node tools/mapa/foto.mjs les krajina`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.

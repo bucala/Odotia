@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { medziStromami, miestoVPrirode } from '../src/world/volne.js';
+import { CollisionMap } from '../src/world/CollisionMap.js';
+import fs from 'node:fs';
 import { characters, enemies, items, life, quests, stepOf, zones } from '../src/data/index.js';
 import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -30,9 +33,17 @@ test('nájdené stopy sa po návrate neukážu znova a pred úlohou Kradoš neza
   g.life = {}; g.quests.step = 0; assert.ok(!g.thief.offers('xavier') && !g.thief.talk('xavier', {})); stepOf(life.kradez.after); assert.ok(enemies.upir.boss && enemies.upir.name === 'Kradoš');
 });
 
-test('jednorožec sa ukáže v pätine príchodov do lesa a nikde inde', (t) => {
-  const g = game(), U = g.unicorn, seen = []; U.spawn = () => seen.push(1); let r = 0; t.mock.method(Math, 'random', () => (r++ % 100) / 100); for (let i = 0; i < 100; i++) U.enter('les'); assert.equal(seen.length, 20); for (let i = 0; i < 100; i++) U.enter('hrad'); assert.equal(seen.length, 20); assert.ok(life.jednorozec.spots.length >= 5);
+test('jednorožec sa losuje v pätine príchodov do každého kraja, na slávnosti a v aréne nie', (t) => {
+  const g = game(), U = g.unicorn; let n = 0, r = 0; t.mock.method(Math, 'random', () => (r++ % 100) / 100); for (const kde of ['les', 'hrad']) { n = 0; for (let i = 0; i < 100; i++) { U.enter(kde); n += U.ma; } assert.equal(n, 20, kde); } for (const kde of life.jednorozec.mimo) for (let i = 0; i < 100; i++) { U.enter(kde); assert.ok(!U.ma); } assert.equal(life.jednorozec.spots, undefined);
 });
+test('jednorožec: mimo lesa iba medzi dvadsiatimi stromami, nikdy pri hráčovi, pri bráne, v dome ani vo vode', () => {
+  const mapa = (vyska = () => 0) => { const m = new CollisionMap({ bounds: { x: 60, z: 60 } }); m.heightAt = vyska; return m; }, zona = (stromy) => ({ meshes: [{ userData: {} }, { userData: { stromy } }] }), H = { x: -40, z: 0 }, brany = [[30, 30]], domy = [{ pos: [0, 40, 0], size: [8, 8] }], M = mapa();
+  const haj = (n, x, z) => Array.from({ length: n }, (_, i) => [x + Math.sin(i * 2.4) * (2 + i * 0.5), 0, z + Math.cos(i * 2.4) * (2 + i * 0.5), 1, 0]), kde = (o) => miestoVPrirode({ id: 'hrad', zona: zona([]), map: M, hrdina: H, les: false, brany, domy, ...o });
+  for (let i = 0; i < 20; i++) assert.equal(kde({ zona: zona(haj(19, 20, -10)) }), null);
+  const S = haj(24, 20, -10); let ukazal = 0; for (let i = 0; i < 80; i++) { const p = kde({ zona: zona(S) }); if (!p) continue; ukazal++; assert.ok(S.filter((s) => Math.hypot(s[0] - p[0], s[2] - p[1]) <= 25).length >= 20); assert.ok(medziStromami(S, ...p)); } assert.ok(ukazal > 60);
+  let volne = 0; for (let i = 0; i < 80; i++) { const p = kde({ id: 'les', les: true, map: mapa((x) => (x > 20 ? -2 : 0)) }); if (!p) continue; volne++; assert.ok(Math.hypot(p[0] - H.x, p[1] - H.z) > 18); assert.ok(Math.hypot(p[0] - 30, p[1] - 30) > 14); assert.ok(Math.hypot(p[0], p[1] - 40) > 7); assert.ok(p[0] <= 20, 'vo vode'); } assert.ok(volne > 60);
+});
+test('Fusal pribehne iba v lese, mimo neho po dare poradí Pirri', () => { const src = fs.readFileSync(new URL('../src/quests/Unicorn.js', import.meta.url), 'utf8'); assert.match(src, /if \(!this\.fusal && this\.vLese\) this\.call/); });
 test('roh kúpi iba zachránená rodina, raz a za sto mincí', () => {
   const g = game({ life: { roh: 1 } }), U = g.unicorn, n = { id: 'quv' }; g.zone.id = 'hrad'; assert.ok(!U.offer(n)); g.quests.side.s_fusal = { state: 'active' }; assert.ok(!U.offer(n)); g.quests.side.s_fusal.state = 'done'; assert.ok(!U.offer({ id: 'radim' })); for (const id of ['fusal', 'quv', 'nolkin', 'tukta', 'ho']) assert.ok(U.offer({ id }), id);
   U.sell(); assert.deepEqual([g.bag.coins, g.life.roh], [100, 0]); U.sell(); assert.equal(g.bag.coins, 100); assert.ok(!U.offer(n)); const q = quests.side.find((s) => s.id === 's_fusal'); assert.equal(q.title, 'Fusalova rodina');

@@ -394,6 +394,8 @@
     {"who": "ema", "text": "Ideš neskoro na večeru, braček. Asi o tridsať rokov."},
     {"who": "pirri", "text": "Tridsať? Veď má bradu ako dedko!"},
     {"who": "mussuh", "text": "Les si za každé kúzlo vezme kúsok mladosti. A ja som čaroval rád."},
+    {"who": "ema", "text": "Mama ti na ten tanier vyškrabala meno. To prvé. Chceš ho vedieť?"},
+    {"who": "mussuh", "text": "Povedz mi ho potichu. Kto čaruje, svojho mena sa vzdal. Nahlas ho už nosiť nemôžem."},
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
@@ -796,7 +798,7 @@
     {"who": "belle", "text": "Zaplatíme. Ale nie zlatom."},
     {"if": "vargo_zije", "who": "vargo", "text": "Neprišli ste sem sami, princezná. Dlhujem vám jeden život. Svoj."},
     {"if": "morvan_zije", "who": "morvan", "text": "Raz som bránu otvoril. Toto mólo neotvorím nikomu."},
-    {"if": "radko_pusteny", "who": "radko", "text": "Aj ja som tu! Stále sa trafím. Teraz už do správnych ľudí."},
+    {"if": "radko_pusteny", "who": "radko", "text": "Aj ja som tu! Rodina je v bezpečí a ja sa stále trafím. Teraz už do správnych ľudí."},
     {"if": "morvan_vyhnany", "who": "marina", "text": "S Rohanom je aj rytier v čiernom. Vraj ho z hradu vyhnali a teraz slúži tomu, kto platí."},
     {"if": "morvan_vyhnany", "who": "gadin", "text": "Morvan. Tak predsa sme sa ešte raz stretli."}
   ],
@@ -860,6 +862,10 @@
     {"who": "fatamorgana", "text": "Khe, khe! Moje klony rozohnal za jedno popoludnie. Hlasujem za.", "if": "klony_porazene"},
     {"who": "fatamorgana", "text": "Khe, khe! Starý strážca o ňom rozprával skôr, než zhorel. Hlasujem za.", "if": "!klony_porazene"},
     {"who": "folokto", "text": "Rád má jednu stoličku prázdnu. Sedával na nej strážca lesa."},
+    {"who": "folokto", "text": "Každý z nás sa vzdal mena skôr, než zažal prvú iskru. Vy ste to spravili tiež. Pamätáte si to svoje?"},
+    {"who": "mussuh", "text": "Pamätá si ho moja sestra. U nej je v bezpečí.", "if": "povod_hotovo"},
+    {"who": "mussuh", "text": "Nie. Ale voda si vraj pamätá všetko.", "if": "!povod_hotovo"},
+    {"who": "caltik", "text": "Pôvodné meno nezapisujem. To je jediná kolónka, ktorú nechávam prázdnu."},
     {"who": "bistusk_duch", "text": "Vyhoďte ma, ak chcete. Prišiel som iba povedať, že odteraz patrí jemu.", "rad": "duch"},
     {"who": "mussuh", "text": "Bistusk."},
     {"who": "bistusk_duch", "text": "Prvý raz po rokoch počujem les, a nie jeho. Ten hlas stíchol.", "if": "!domov"},
