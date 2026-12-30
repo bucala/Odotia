@@ -41,5 +41,8 @@
   {"id": "t_dlh", "on": "tab:full", "cooldown": 60, "do": [{"do": "bark", "who": "bohus", "text": "Doska je plná, priateľu. Najprv splátka, potom pena."}]},
   {"id": "t_tmar", "on": "area:enter", "match": {"area": "stred"}, "step": "f_tmar", "repeat": true, "unlessFlag": "final", "do": [{"do": "dialogue", "id": "tmar_ponuka"}]},
   {"id": "t_ticho", "on": "zone:enter", "match": {"zone": "ticho"}, "do": [{"do": "bark", "who": "pirri", "text": "Je tu také ticho, že počujem vlastné fúzy."}]},
-  {"id": "t_chodba", "on": "zone:enter", "match": {"zone": "mesto"}, "step": "t_noc", "do": [{"do": "bark", "who": "pirri", "text": "Tajná chodba kráľovnej. Pavučín plno, ale vedie domov."}]}
+  {"id": "t_chodba", "on": "zone:enter", "match": {"zone": "mesto"}, "step": "t_noc", "do": [{"do": "bark", "who": "pirri", "text": "Tajná chodba kráľovnej. Pavučín plno, ale vedie domov."}]},
+  {"id": "t_veniec", "on": "svet:veniec", "do": [{"do": "bark", "who": "pirri", "text": "Skala, skala a zase skala. Ani mačka tadiaľ neprejde. A to som to skúsila iba očami."}]},
+  {"id": "t_pecat", "on": "svet:pecat", "do": [{"do": "bark", "who": "pirri", "text": "Zapečatená. Kráľ nechce, aby niekto videl more. Mne to vôbec neprekáža."}]},
+  {"id": "t_burka", "on": "svet:burka", "do": [{"do": "bark", "who": "pirri", "text": "Piesok v srsti? Ani za rybu. Počkajme, kým sa ten vietor unaví."}]}
 ]

@@ -1,21 +1,27 @@
 {
-  "_": "Otvorený svet. Údaje krajov ostávajú v ich vlastných súradniciach; `kraje` hovorí iba to, kde kraj vo svete leží (stred v metroch, sever je −z) a o koľko stupňov je otočený. Prevod robí `src/world/svet.js`. `spoje` sú medzikraje: `hranica` je čiara x vo svete, na ktorej sa kraje vymenia, `chodniky` idú vo svetových súradniciach.",
-  "kraje": { "les": { "pos": [0, 0], "rot": 0 }, "mraz": { "pos": [-214, -26], "rot": 90 } },
+  "_": "Otvorený svet. Údaje krajov ostávajú v ich vlastných súradniciach; `kraje` hovorí iba to, kde kraj vo svete leží (stred v metroch, sever je −z), o koľko stupňov je otočený a o koľko metrov vyššie stojí (`vys`). Prevod robí `src/world/svet.js`. Každý bod sveta patrí kraju, ktorý je k nemu najbližšie; iba les a mráz majú hranicu určenú čiarou x (`hranica`). `spoje` sú medzikraje: `chodniky` idú vo svetových súradniciach [x, z, výška], `sirka` je polovica priechodu, `after` a `flag` hovoria, kedy sa brána otvorí.",
+  "kraje": {
+    "les": {"pos": [0, 0], "rot": 0},
+    "mraz": {"pos": [-214, -26], "rot": 90},
+    "mesto": {"pos": [-4, 186], "rot": 0},
+    "hrad": {"pos": [12, -201], "rot": 0, "vys": 14},
+    "baziny": {"pos": [150, 140], "rot": 225},
+    "pust": {"pos": [290, -60], "rot": 0},
+    "pristav": {"pos": [-4, 320], "rot": 180}
+  },
   "nacitaj": 60,
   "uvolni": 140,
   "prelinanie": 40,
   "navrat": 40,
-  "rozpocet": { "pokoj": 4, "chvat": 11 },
+  "rozpocet": {"pokoj": 4, "chvat": 11},
+  "razcestniky": {"mesto": [5, -47, 180], "les": [12, 30, 200], "hrad": [6.4, 73, 180], "baziny": [4.6, 73, 180], "mraz": [4.6, 73, 180], "pust": [-95, 36, 90], "pristav": [4.6, 38, 180]},
   "spoje": [
-    {
-      "id": "les_mraz", "a": "les", "b": "mraz", "hranica": -116.779, "sirka": 8.5,
-      "chodniky": [
-        [[-88, -2], [-99, -5], [-109, -12], [-119, -20], [-130, -25], [-142, -26]],
-        [[-85, -58], [-97, -61], [-110, -60], [-122, -54], [-134, -46], [-146, -40]],
-        [[-122, -54], [-126, -44], [-124, -33], [-122, -22]]
-      ],
-      "potok": [[-125, -63], [-122.5, -54], [-126, -44], [-123.5, -34], [-125, -24], [-123, -13]],
-      "vozik": [-106.5, -16.5, 215]
-    }
+    {"id": "les_mraz", "a": "les", "b": "mraz", "hranica": -116.779, "sirka": 8.5, "chodniky": [[[-88, -2], [-99, -5], [-109, -12], [-119, -20], [-130, -25], [-142, -26]], [[-85, -58], [-97, -61], [-110, -60], [-122, -54], [-134, -46], [-146, -40]], [[-122, -54], [-126, -44], [-124, -33], [-122, -22]]], "potok": [[-125, -63], [-122.5, -54], [-126, -44], [-123.5, -34], [-125, -24], [-123, -13]], "vozik": [-106.5, -16.5, 215]},
+    {"id": "les_mesto", "a": "les", "b": "mesto", "after": "a_skuska", "sirka": 7, "brana": {"druh": "mreza", "kraj": "mesto", "pos": [0, -66]}, "chodniky": [[[-4, 95, 0.4], [-6, 103, 0.6], [-7, 110, 0.6], [-4, 117, 0.2], [-4, 127, 0]]]},
+    {"id": "les_hrad", "a": "les", "b": "hrad", "after": "l_cesta", "sirka": 2.7, "brana": {"druh": "balvany", "kraj": "les", "pos": [12, -100.4]}, "chodniky": [[[12, -90, 0.6], [12, -98.6, 1.4], [29, -101, 4.2], [33.5, -103.2, 5], [29, -105.4, 5.8], [-3, -107.6, 9.8], [-7.5, -109.9, 10.6], [-3, -112.2, 11.4], [9, -113.8, 13.4], [12, -117, 13.9], [12, -125, 14]]]},
+    {"id": "les_baziny", "a": "les", "b": "baziny", "sirka": 7.5, "chodniky": [[[60, 62, 0.6], [69, 68, 0.6], [78, 75, 0.45], [86, 77, 0.35], [92, 82, 0.35], [99, 89, 0.3]]]},
+    {"id": "les_pust", "a": "les", "b": "pust", "after": "z_ozveny", "sirka": 8.5, "brana": {"druh": "burka", "kraj": "les", "pos": [168, -39], "r": 24}, "chodniky": [[[136, -46, 0.7], [150, -46, 0.8], [164, -41, 1], [176, -34, 0.8], [188, -30, 0.6], [196, -30, 0.5]]]},
+    {"id": "baziny_pust", "a": "baziny", "b": "pust", "after": "z_ozveny", "sirka": 7, "brana": {"druh": "burka", "kraj": "baziny", "pos": [198, 68], "r": 22}, "chodniky": [[[190, 82, 0.3], [199, 68, 0.5], [205, 52, 0.9], [214, 36, 1.1], [228, 24, 0.8], [238, 14, 0.5]]]},
+    {"id": "mesto_pristav", "a": "mesto", "b": "pristav", "flag": "po_pribehu", "sirka": 7, "brana": {"druh": "pecat", "kraj": "mesto", "pos": [0, 66]}, "chodniky": [[[-4, 243, 0], [-4, 253, 0.1], [-8, 262, 0.6], [-5, 270, 0.5], [-4, 277, 0.35], [-4, 284, 0.3]]]}
   ]
 }

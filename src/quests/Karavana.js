@@ -1,3 +1,4 @@
+import { naraz } from '../world/kit.js';
 import { dist2, yawTo } from '../core/math.js';
 import P from '../data/pust.json' with { type: 'json' };
 import { Critter } from './Critter.js';
@@ -14,11 +15,12 @@ export class Karavana {
   get ide() { const q = this.g.quests; return this.tu && q.started && q.here?.id === U; }
   get stav() { return (this.g.life.karavana ??= { s: 0, n: 0 }); }
 
-  enter(id) {
+  enter(id) { naraz(this.po(id)); }
+  *po(id) {
     this.tu = id === 'pust'; if (!this.tu) return; const g = this.g, hotovo = g.quests.step > g.quests.data.main.findIndex((q) => q.id === U), S = this.stav; this.boj = this.placha = this.vodkyna = null;
     for (const [i, model] of ['tava', 'halva', 'tava'].entries()) {
       if (model === 'halva' && g.flags.halva_moja) continue; const at = hotovo ? OAZA[i] : S.s > 0 ? Object.values(naTrase(S.s - ODSTUP * (i + 1), V)) : ZACIATOK[i];
-      const t = Object.assign(new Critter(g, { model, id: model === 'halva' ? 'halva' : `tava${i}`, at, home: [...at, 2.2], speed: 0.8, run: 6.5, radius: 0.8, push: 0.8, keep: true, far: 95, call: ['tava', 22, 60, 0.7] }), { i, bod: { x: 0, z: 0 } }); t.yaw = hotovo ? i * 1.9 : 1.2; this.tavy.push(t);
+      const t = Object.assign(new Critter(g, { model, id: model === 'halva' ? 'halva' : `tava${i}`, at, home: [...at, 2.2], speed: 0.8, run: 6.5, radius: 0.8, push: 0.8, keep: true, far: 95, call: ['tava', 22, 60, 0.7] }), { i, bod: { x: 0, z: 0 } }); t.yaw = hotovo ? i * 1.9 : 1.2; this.tavy.push(t); yield;
     }
     if (hotovo) return; const p = S.s > 0 ? naTrase(S.s, V) : { x: K.cesta[0][0], z: K.cesta[0][1] }, d = g.zone.def.npcs.find((n) => n.id === 'zubaida'); this.vodkyna = g.addNpc({ ...d, pos: [p.x, p.z, -60] }, p); if (this.vodkyna.col) g.zoneMap.removeStatic(this.vodkyna.col); this.vodkyna.col = null;
   }

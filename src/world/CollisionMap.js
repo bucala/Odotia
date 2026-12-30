@@ -44,7 +44,7 @@ export class CollisionMap {
     const b = this.bounds;
     if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { if (b.spoj) b.spoj(p, r, p.x * R / d, p.z * R / d); else { p.x *= R / d; p.z *= R / d; } } }
     else if (b.walk) this.clampWalk(p, r, b.walk);
-    else { p.x = clamp(p.x, -b.x + r, b.x - r); p.z = clamp(p.z, -b.z + r, b.z - r); }
+    else { const x = clamp(p.x, -b.x + r, b.x - r), z = clamp(p.z, -b.z + r, b.z - r); if (x !== p.x || z !== p.z) { if (b.spoj) b.spoj(p, r, x, z); else { p.x = x; p.z = z; } } }
     return p;
   }
 

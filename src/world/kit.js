@@ -79,6 +79,8 @@ function pieces(list, max) {
 /** Zbiera statickú geometriu podľa materiálu a na konci ju zlúči do pár meshov. */
 export class Kit {
   constructor(map, seed = 1) { this.map = map; this.parts = {}; this.r = rng(seed); this.lights = []; this.group = new THREE.Group(); this.tick = []; this.stack = [new THREE.Matrix4()]; this.models = {}; this.q = rng(seed + 991); this.yaw = 0; this.ox = 0; this.oz = 0; }
+  /** To isté ako `at` pre stavbu po častiach. */
+  *vnutri(x, y, z, yaw, gen) { let it; const { yaw: Y, ox, oz } = this; this.at(x, y, z, yaw, () => { it = [this.stack.at(-1), this.yaw, this.ox, this.oz]; }); this.stack.push(it[0]); [, this.yaw, this.ox, this.oz] = it; yield* gen(); this.stack.pop(); this.yaw = Y; this.ox = ox; this.oz = oz; }
   /** Lokálny súradnicový systém: všetko vo fn sa posunie a otočí. */
   at(x, y, z, yaw, fn) { const m = new THREE.Matrix4().compose(V.set(x, y, z), Q.setFromEuler(E.set(0, yaw, 0)), ONE), prev = { yaw: this.yaw, ox: this.ox, oz: this.oz }; const s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.ox += x * c + z * s; this.oz += -x * s + z * c; this.yaw += yaw; this.stack.push(this.stack.at(-1).clone().multiply(m)); fn(this); this.stack.pop(); Object.assign(this, prev); }
   world(x, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return [this.ox + x * c + z * s, this.oz - x * s + z * c]; }

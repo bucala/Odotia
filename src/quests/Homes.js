@@ -1,10 +1,12 @@
 import { dist2 } from '../core/math.js';
+import { naraz } from '../world/kit.js';
 import { Street, makeHome } from '../world/home.js';
 
 /** Domy, do ktorých sa dá vojsť: dvere, spoločníci čakajúci pred nimi a jedna vec, ktorá sa dá vnútri spraviť. */
 export class Homes {
   constructor(game) { this.g = game; this.list = []; this.now = null; }
-  enter() { const g = this.g; this.list = (g.zone.def.homes ?? []).map((h) => makeHome(h, g.zoneMap, g.scene, g.zone.lights)); if (!this.list.length) return; this.street = new Street(this.list, g.scene); for (const h of this.list) if (h.locked && (h.c.kuzlo ? g.flags[h.c.kuzlo] : g.usedProps[`zamok:${h.c.id}`])) h.unlock(); }
+  enter() { naraz(this.po()); }
+  *po() { const g = this.g; this.list = []; for (const h of g.zone.def.homes ?? []) { this.list.push(makeHome(h, g.zoneMap, g.scene, g.zone.lights)); yield; } if (!this.list.length) return; this.street = new Street(g.scene); yield* this.street.postav(this.list); for (const h of this.list) if (h.locked && (h.c.kuzlo ? g.flags[h.c.kuzlo] : g.usedProps[`zamok:${h.c.id}`])) h.unlock(); }
   clear() { for (const h of this.list) h.remove(); this.street?.remove(); this.street = null; this.list = []; this.now = null; }
   of(id) { return this.list.find((h) => h.c.id === id); }
   /** Vidno do domu, kde NPC býva? Zvonku ho cez zatvorené dvere ani neosloviť. */

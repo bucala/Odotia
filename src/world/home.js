@@ -227,10 +227,12 @@ function mould(c) {
 
 /** Vonkajšok všetkých domov zliaty do pár meshov. Dom, pri ktorom hrdina stojí, sa v ňom vynechá a nahradí ho skutočný s otvárateľnými dverami. */
 export class Street {
-  constructor(homes, scene, size = 46) {
-    this.scene = scene; this.meshes = []; const by = new Map(), M = new THREE.Matrix4();
-    for (const h of homes) { h.slots = []; const add = (g, m) => { for (const o of g.children) { if (!o.isMesh) continue; const key = `${o.material.uuid}|${Math.floor(h.x0 / size)}|${Math.floor(h.z0 / size)}`; if (!by.has(key)) by.set(key, { mat: o.material, list: [] }); by.get(key).list.push({ h, g: o.geometry.clone().applyMatrix4(m) }); } }; const m = h.mould; add(m.shell, h.matrix); add(m.hat, h.matrix); add(m.door, M.makeTranslation(m.hinge[0], 0, m.hinge[1]).premultiply(h.matrix)); }
-    for (const { mat, list } of by.values()) { const mesh = new THREE.Mesh(mergeGeometries(list.map((x) => x.g)), mat); mesh.castShadow = mat !== material('glow'); mesh.receiveShadow = true; scene.add(mesh); this.meshes.push(mesh); let at = 0; for (const { h, g } of list) { const n = g.index.count, ix = mesh.geometry.index; h.slots.push({ ix, at, keep: ix.array.slice(at, at + n) }); at += n; g.dispose(); } }
+  constructor(scene) { this.scene = scene; this.meshes = []; }
+  /** Spojí steny všetkých domov do pár sietí. Po každom dome a každej sieti je miesto na prestávku. */
+  *postav(homes, size = 46) {
+    const { scene } = this, by = new Map(), M = new THREE.Matrix4();
+    for (const h of homes) { h.slots = []; const add = (g, m) => { for (const o of g.children) { if (!o.isMesh) continue; const key = `${o.material.uuid}|${Math.floor(h.x0 / size)}|${Math.floor(h.z0 / size)}`; if (!by.has(key)) by.set(key, { mat: o.material, list: [] }); by.get(key).list.push({ h, g: o.geometry.clone().applyMatrix4(m) }); } }; const m = h.mould; add(m.shell, h.matrix); add(m.hat, h.matrix); add(m.door, M.makeTranslation(m.hinge[0], 0, m.hinge[1]).premultiply(h.matrix)); yield; }
+    for (const { mat, list } of by.values()) { const mesh = new THREE.Mesh(mergeGeometries(list.map((x) => x.g)), mat); mesh.castShadow = mat !== material('glow'); mesh.receiveShadow = true; scene.add(mesh); this.meshes.push(mesh); let at = 0; for (const { h, g } of list) { const n = g.index.count, ix = mesh.geometry.index; h.slots.push({ ix, at, keep: ix.array.slice(at, at + n) }); at += n; g.dispose(); } yield; }
   }
   static hide(h, on) { for (const s of h.slots) { if (on) s.ix.array.fill(0, s.at, s.at + s.keep.length); else s.ix.array.set(s.keep, s.at); s.ix.addUpdateRange(s.at, s.keep.length); s.ix.needsUpdate = true; } }
   remove() { for (const m of this.meshes) { this.scene.remove(m); m.geometry.dispose(); } }
