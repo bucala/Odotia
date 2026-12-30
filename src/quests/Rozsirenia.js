@@ -2,7 +2,7 @@ import { DIELNA, korist, naPase, uvar, vylepsi } from './Dielna.js';
 import { ROZKAZY, dalsiRozkaz } from '../combat/rozkazy.js';
 import { nasob, preco, uprav, vratit, cestyPre } from '../combat/cesty.js';
 import spolu from '../data/spolu.json' with { type: 'json' };
-import { dennikScreen } from '../ui/Dennik.js';
+import { kronikaScreen } from '../ui/Kronika.js';
 import { Pocasie } from '../render/pocasie.js';
 import { Stopy } from '../render/stopy.js';
 import { Film } from '../render/Film.js';
@@ -62,7 +62,7 @@ export class Rozsirenia {
   /** Po obyčajnom rozhovore: kto má dielňu, ten ju otvorí. */
   poReci(n) { const g = this.g; if (DIELNA.varenie.includes(n.id)) { this.kotlik = n.id; this.otvor((d) => kotlikScreen(g, d)); return true; } for (const d of this.diely) if (d.poReci?.(n)) return true; return false; }
   otvor(f) { const g = this.g; if (g.state !== 'play' || g.dialogue.active) return; g.halt(); f(() => g.resume()); }
-  dennik(k) { this.otvor((d) => dennikScreen(this.g, d, k)); }
+  dennik(k) { this.otvor((d) => kronikaScreen(this.g, d, { karta: k })); }
 
   // ---- rozkazy --------------------------------------------------------------
   rozkaz(r, ticho) { const g = this.g; r ??= dalsiRozkaz(g.combat.rozkaz); g.combat.rozkaz = g.life.rozkaz = r; g.audio.play('ui'); this.panel(); if (!ticho) g.hud.toast(ROZKAZY[r].popis, `Rozkaz: ${ROZKAZY[r].nazov}`); }

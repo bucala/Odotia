@@ -37,7 +37,7 @@ import { transfer } from './core/prenos.js';
 import { Update } from './core/update.js';
 import { Cloud } from './core/cloud.js';
 import { GFX, LAMPS, SHADOW } from './render/gfx.js';
-import { mapaScreen } from './ui/mapa/VelkaMapa.js';
+import { kronikaScreen } from './ui/Kronika.js';
 import { bagScreen, lockScreen, lootScreen, shopScreen, tavernScreen, traderScreen } from './ui/Chest.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -269,7 +269,7 @@ export class Game {
   openBag() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); bagScreen(this, () => this.resume()); }
   openTrader(who) { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); traderScreen(this, who, () => this.resume()); }
   /** Mapa kraja; bez kúpenej mapy iba pripomenie, kde sa dá zohnať. */
-  openMap() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); mapaScreen(this, () => this.resume()); }
+  openMap() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); kronikaScreen(this, () => this.resume()); }
   openShop() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); shopScreen(this, () => this.resume()); }
   openTavern() { if (this.state !== 'play' || this.dialogue.active) return; this.halt(); tavernScreen(this, () => this.resume()); }
   openLock(v) { if (this.state !== 'play') return; this.halt(); lockScreen(this, v, () => this.resume()); }

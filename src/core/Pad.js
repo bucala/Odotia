@@ -3,7 +3,7 @@ export const BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MEN
 /** [akcia, názov, kláves na klávesnici, predvolené tlačidlo]. */
 export const ACTIONS = [
   ['a1', 'Základný útok', '1', 'RT'], ['a2', 'Druhý útok', '2', 'X'], ['a3', 'Tretí útok', '3', 'Y'], ['bonus', 'Bonusová abilita', 'Q', 'RB'], ['defense', 'Obrana', 'F', 'LT'], ['super', 'Super útok', 'R', 'LB'],
-  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok, v lete rýchle klesanie', 'Medzerník', 'B'], ['jump', 'Skok, držaním let', 'Ctrl / C', 'DOWN'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Mapa kraja', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
+  ['use', 'Rozhovor, zobrať, použiť', 'E', 'A'], ['dodge', 'Úskok, v lete rýchle klesanie', 'Medzerník', 'B'], ['jump', 'Skok, držaním let', 'Ctrl / C', 'DOWN'], ['run', 'Šprint', 'Shift', 'LS'], ['horse', 'Privolať koňa', 'H', 'LEFT'], ['bag', 'Výbava', 'I', 'RIGHT'], ['up', 'Vylepšenia', 'U', 'UP'], ['map', 'Kronika sveta', 'M', 'VIEW'], ['zoom', 'Vzdialenosť kamery', 'Koliesko', 'RS'], ['pause', 'Pauza', 'P', 'MENU'],
 ];
 /** Akcie bez vlastného tlačidla: podržaním tlačidla inej akcie. */
 export const HOLD = { bag: 'KeyT', map: 'KeyJ', up: 'KeyG' }, HOLD_OF = { order: 'bag', note: 'map', potion: 'up' }, HOLD_T = 0.38;
@@ -30,7 +30,7 @@ export function glyph(b, fam = 'xbox') {
   return `<span class="gp ${kind} ${fam} g-${b}${b === 'LS' || b === 'RS' ? ' push' : ''}" role="img" aria-label="${SAY[b] ?? b}">${inner}</span>`;
 }
 
-const SCROLL = '.setbody', FOCUS = 'button:not([disabled]),input:not([disabled]),select,textarea,a[href],label.pickfile', shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; };
+const SCROLL = '.setbody, .vm-telo', FOCUS = 'button:not([disabled]),input:not([disabled]),select,textarea,a[href],label.pickfile', shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; };
 export class Pad {
   constructor(game) {
     this.g = game; this.cfg = tidy(game.prefs.pad); this.on = false; this.fam = 'xbox'; this.name = ''; this.was = []; this.move = { x: 0, y: 0 }; this.rep = 0; this.sprint = false; this.index = null;
@@ -75,7 +75,7 @@ export class Pad {
   focus(e) { document.querySelector('.padfocus')?.classList.remove('padfocus'); if (!e) return; e.classList.add('padfocus'); e.focus?.({ preventScroll: true }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
   hold(on) { if (this.tense === on) return; this.tense = on; dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'Space' })); }
   menu(dt, hit, L, R) {
-    const root = document.getElementById('screen'), g = this.g, back = () => { const e = root.querySelector('.menu [data-a=ok], .menu [data-a=no], .menu [data-a=back], .menu [data-a=n]'); if (e) e.click(); else if (g.state === 'pause' && g.resumable) g.resume(); };
+    const root = document.getElementById('screen'), g = this.g, back = () => { const e = root.querySelector('.menu [data-a=ok], .menu [data-a=no], .menu [data-a=back], .menu [data-a=n], .kr-hore [data-a=ok]'); if (e) e.click(); else if (g.state === 'pause' && g.resumable) g.resume(); };
     const lock = root.querySelector('.panel.lock'); if (lock && g.lockNow) { const x = L.x || (this.held.RIGHT ? 0.6 : 0) - (this.held.LEFT ? 0.6 : 0); if (x) g.lockNow.move(x * dt * 70); this.hold(this.held.A || this.held.RT); if (hit.B) { this.hold(false); back(); } return; } this.hold(false);
     if (this.mapa && root.querySelector('.vmapa')) { this.mapa(R, dt, (this.held.RT ? 1 : 0) - (this.held.LT ? 1 : 0)); R = { x: 0, y: 0 }; }
     if (hit.B) return back(); if (g.state === 'pause' && g.resumable && (hit[this.cfg.map.pause])) return g.resume();

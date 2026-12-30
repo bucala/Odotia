@@ -5,6 +5,10 @@ import { rng } from '../../core/math.js';
 import { BUNKA, POCET, rozbal, stredBunky, vidno } from '../../quests/Prieskum.js';
 import { vKraji, zaKrajom } from './kraj.js';
 
+let latka = null; const DREVO = new URL('../../assets/povrch/wood_c_512.webp', import.meta.url).href;
+/** Drevo rámu a tabuliek je to isté, z akého sú v hre stoly a debny. Bez neho sa kreslí jednou farbou. */
+export async function drevo() { if (latka) return; const i = new Image(); i.src = DREVO; try { await i.decode(); latka = i; } catch { /* nabudúce sa skúsi znova */ } }
+const doska = (g, m = 26) => { if (!latka) return '#6b4524'; const p = g.createPattern(latka, 'repeat'); p.setTransform(new DOMMatrix().scale(m / latka.width)); return p; };
 /** Rozmery listu v metroch: [x0, z0, šírka, výška]. */
 export const LIST = MAPA.list;
 /** Poloha krajov na liste: [x, z, mierka]. Nadväzujú na seba tak ako prechody v hre. */
@@ -44,7 +48,11 @@ const klenot = (g, x, z, r) => { const f = g.createLinearGradient(x, z - r, x, z
 /** Rám a kompas. Ležia nad oparom, lebo k miestam nepatria. */
 export function ram(S) {
   const [x0, z0, W, H] = LIST, [c, g] = papier(S); const v = g.createRadialGradient(W / 2, H / 2, W * 0.42, W / 2, H / 2, H * 0.72); v.addColorStop(0, '#0b0e1600'); v.addColorStop(1, '#0b0e16b8'); g.fillStyle = v; g.fillRect(0, 0, W, H); g.translate(-x0, -z0);
-  for (const [w, f, o] of [[5, '#12151f', 2.5], [1.5, '#a37c3c', 5.6], [0.5, '#f0d28c', 5.6], [0.4, '#c9a45e', 8.2]]) { g.lineWidth = w; g.strokeStyle = f; g.strokeRect(x0 + o, z0 + o, W - o * 2, H - o * 2); } for (const x of [x0 + 6.500, x0 + W / 2, x0 + W - 6.500]) for (const z of [z0 + 6.500, z0 + H - 6.500]) klenot(g, x, z, 4.6);
+  const B = 13, okraj = () => { g.beginPath(); g.rect(x0, z0, W, H); g.rect(x0 + B, z0 + B, W - B * 2, H - B * 2); }; g.save(); g.shadowColor = '#000'; g.shadowBlur = 9 * S; okraj(); g.fillStyle = '#3a2413'; g.fill('evenodd'); g.restore(); okraj(); g.fillStyle = doska(g, 70); g.fill('evenodd'); g.fillStyle = 'rgba(46,24,8,.42)'; g.fill('evenodd');
+  for (const [w, f, o] of [[1.4, '#1d1007', 0.7], [0.7, '#c08a4a', 1.9], [0.9, '#1d1007', B - 0.4], [0.6, '#d8a25c', B - 1.4]]) { g.lineWidth = w; g.strokeStyle = f; g.strokeRect(x0 + o, z0 + o, W - o * 2, H - o * 2); }
+  // rezaný pletenec: tmavá ryha a svetlá hrana vedľa nej
+  for (const [d, f, w] of [[0, '#1d1007', 1.1], [0.55, '#d39a56', 0.45]]) { g.strokeStyle = f; g.lineWidth = w; for (const fz of [0, Math.PI]) { for (const s of [z0 + B / 2, z0 + H - B / 2]) { g.beginPath(); for (let q = 14; q <= W - 14; q += 1) g.lineTo(x0 + q, s + d + Math.sin((q - 14) / (W - 28) * Math.PI * 60 + fz) * 2.5); g.stroke(); } for (const s of [x0 + B / 2, x0 + W - B / 2]) { g.beginPath(); for (let q = 14; q <= H - 14; q += 1) g.lineTo(s + d + Math.sin((q - 14) / (H - 28) * Math.PI * 48 + fz) * 2.5, z0 + q); g.stroke(); } } }
+  for (const x of [x0 + B / 2, x0 + W / 2, x0 + W - B / 2]) for (const z of [z0 + B / 2, z0 + H - B / 2]) { g.fillStyle = '#2a180b'; g.fillRect(x - 6, z - 6, 12, 12); klenot(g, x, z, 4.6); }
   const [x, z] = [x0 + 44, z0 + 50]; g.save(); g.shadowColor = '#000a'; g.shadowBlur = 5 * S; g.fillStyle = '#141824e6'; g.beginPath(); g.arc(x, z, 21, 0, 7); g.fill(); g.restore(); prstenec(g, x, z, 21, 21);
   for (let i = 0; i < 8; i++) { const hlavny = !(i % 2), R = hlavny ? 27 : 14; g.save(); g.translate(x, z); g.rotate(i * Math.PI / 4); for (const s of [1, -1]) { g.beginPath(); g.moveTo(0, -R); g.lineTo(s * R * 0.16, -R * 0.2); g.lineTo(0, 0); g.closePath(); g.fillStyle = !i ? (s > 0 ? '#1d5fae' : '#8fcdf8') : s > 0 ? '#8a6a34' : '#f0d28c'; g.fill(); } g.restore(); } klenot(g, x, z, 3.4);
   napis(g, 'S', x, z - 33, 11, '#f6e6bc'); return c;
@@ -52,11 +60,19 @@ export function ram(S) {
 /** Svetlý nápis s tmavým obrysom, čitateľný na snehu aj v lese. */
 export function napis(g, s, x, z, v, col = '#fbf0d2') { g.font = `700 ${v}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = v * 0.4; g.strokeStyle = 'rgba(12,13,20,.82)'; g.strokeText(s, x, z); g.fillStyle = col; g.fillText(s, x, z); }
 export const kdeStuha = (z) => { const [a, b, k] = POLOHA[z], [p, q] = MAPA.kraje[z]?.stuha ?? [0, 27 / k]; return [a + p * k, b + q * k]; };
-/** Názov kraja na tabuľke, akú majú aj tlačidlá v hre. */
+/** Názov kraja vypálený do drevenej cedule na dvoch klincoch. */
 export function stuha(g, text, x, z, w = 74) {
-  const v = w * 0.105, h = v * 1.02, max = w * 1.05; g.save(); g.font = `700 ${v}px Cinzel, Georgia, serif`; const t = g.measureText(text).width, s = Math.min(1, max / t), b = t * s / 2 + v * 0.7, e = h * 0.8; g.beginPath(); g.moveTo(x - b, z - h); g.lineTo(x + b, z - h); g.lineTo(x + b + e, z); g.lineTo(x + b, z + h); g.lineTo(x - b, z + h); g.lineTo(x - b - e, z); g.closePath();
-  const f = g.createLinearGradient(0, z - h, 0, z + h); f.addColorStop(0, '#343b4e'); f.addColorStop(0.5, '#1c2130'); f.addColorStop(1, '#10131d'); g.shadowColor = '#000b'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = f; g.fill(); g.shadowColor = 'transparent'; for (const [q, c] of [[v * 0.24, '#7d5e2c'], [v * 0.09, '#f0d28c']]) { g.lineWidth = q; g.strokeStyle = c; g.stroke(); } for (const q of [1, -1]) klenot(g, x + q * (b + e), z, v * 0.3);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(x, z + v * 0.05); g.scale(s, s); g.fillStyle = '#0a0c12'; g.fillText(text, 0, v * 0.09); g.fillStyle = '#f6e2b0'; g.fillText(text, 0, 0); g.restore();
+  const v = w * 0.105, h = v * 0.98, max = w * 1.05; g.save(); g.font = `700 ${v}px Cinzel, Georgia, serif`; const t = g.measureText(text).width, s = Math.min(1, max / t), b = t * s / 2 + v * 1.5; g.beginPath(); for (const [p, q] of [[-1, -0.94], [-0.3, -1.03], [0.4, -0.95], [1, -1.02], [1.012, 0.2], [0.99, 0.96], [0.2, 1.03], [-0.5, 0.95], [-1.01, 1.02], [-0.99, 0]]) g.lineTo(x + b * p, z + h * q); g.closePath();
+  g.shadowColor = '#000c'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = '#7a5330'; g.fill(); g.shadowColor = 'transparent'; g.save(); g.clip(); g.translate(x, z); g.fillStyle = doska(g, 34); g.fillRect(-b * 1.1, -h * 1.1, b * 2.2, h * 2.2); const f = g.createLinearGradient(0, -h, 0, h); f.addColorStop(0, 'rgba(255,214,150,.34)'); f.addColorStop(0.25, 'rgba(255,214,150,.12)'); f.addColorStop(1, 'rgba(30,14,4,.45)'); g.fillStyle = f; g.fillRect(-b * 1.1, -h * 1.1, b * 2.2, h * 2.2); g.restore();
+  for (const [q, c] of [[v * 0.16, '#2a1709'], [v * 0.05, '#d8a868']]) { g.lineWidth = q; g.strokeStyle = c; g.stroke(); } for (const q of [1, -1]) { g.fillStyle = '#1b1210'; g.beginPath(); g.arc(x + q * (b - v * 0.6), z, v * 0.15, 0, 7); g.fill(); g.fillStyle = '#c9b8a0'; g.beginPath(); g.arc(x + q * (b - v * 0.6) - v * 0.04, z - v * 0.05, v * 0.06, 0, 7); g.fill(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(x, z + v * 0.05); g.scale(s, s); g.lineWidth = v * 0.2; g.lineJoin = 'round'; g.strokeStyle = 'rgba(22,10,3,.85)'; g.strokeText(text, 0, 0); g.fillStyle = '#ffe9bd'; g.fillText(text, 0, 0); g.restore();
+}
+const OBRYSY = {};
+/** Kraj, v ktorom hrdina ešte nebol, je v hmle iba vyrezaný obrys. */
+export function obrys(g, id, B) {
+  const [a, b] = POLOHA[id], N = 1.5; const R = B.r ?? (B.walk ? 140 : Math.max(B.x, B.z)), n = Math.ceil((R + 12) * 2 * N);
+  const c = (OBRYSY[id] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), I = q.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = zaKrajom(id, B, (i + 0.5 - n / 2) / N, (j + 0.5 - n / 2) / N), t = Math.max(0, 1 - Math.abs(d) / 1.5), u = Math.max(0, 1 - Math.abs(d + 1.9) / 1.1), k = (j * n + i) * 4; const s = u > t; I.data[k] = s ? 236 : 34; I.data[k + 1] = s ? 226 : 30; I.data[k + 2] = s ? 204 : 38; I.data[k + 3] = d < -3 ? 18 : Math.min(1, Math.max(t * 1.5, u)) * 215; } q.putImageData(I, 0, 0); return c; })());
+  g.drawImage(c, a - n / 2 / N, b - n / 2 / N, n / N, n / N);
 }
 
 /** Opar: hustota 0 až 1 pre políčko po štyroch metroch. `redsi` je kraj, ku ktorému má hrdina Xavierovu mapu. */

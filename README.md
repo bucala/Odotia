@@ -8,13 +8,13 @@
 
 <a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
 
-[Prvé rozhodnutie](#prvé-rozhodnutie) · [Mapa](#mapa-kráľovstva) · [Ovládanie](#ovládanie) · [Grafika a hudba](#grafika-a-hudba) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
+[Prvé rozhodnutie](#prvé-rozhodnutie) · [Kronika sveta](#kronika-sveta) · [Ovládanie](#ovládanie) · [Grafika a hudba](#grafika-a-hudba) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
 
 </div>
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 55 úloh. Popri ňom je 35 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 55 úloh. Popri ňom je 35 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -94,13 +94,21 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 
 </details>
 
-## Mapa kráľovstva
+## Kronika sveta
 
-Klávesom <kbd>M</kbd>, tlačidlom **View** alebo ťuknutím na minimapu otvoríš veľkú mapu. Skladá sa zo skutočných záberov hry zhora, takže les, hrad, sneh aj strechy majú na nej rovnaké farby ako vo svete. Ťahaním ju posúvaš, kolieskom alebo dvoma prstami približuješ.
+Klávesom <kbd>M</kbd> alebo <kbd>J</kbd>, tlačidlom **View** alebo ťuknutím na minimapu otvoríš Kroniku sveta: karty úloh a veľkú mapu na jednej obrazovke. Hore vidíš, koľko úloh máš za sebou.
 
-* **Opar** leží všade, kde si ešte nebol, a rozplýva sa, keď tadiaľ prejdeš.
+![Kronika sveta s kartami úloh a mapou](docs/obrazky/kronika.jpg)
+
+* **Karty** sú v troch skupinách: Hlavné, Vedľajšie a Osobné. Úloha, o ktorej ešte nevieš, leží rubom hore.
+* **Zošity** Indície, Útoky a Legenda si píšu, čo si čítal a počul, a vysvetlia znaky.
+* Ťuknutím na kartu sa mapa presunie na miesto úlohy, ťuknutím na značku na mape sa nájde jej karta. Na telefóne si mapu môžeš zväčšiť na celú obrazovku.
+
+Mapa sa skladá zo skutočných záberov hry zhora, takže les, hrad, sneh aj strechy majú na nej rovnaké farby ako vo svete. Ťahaním ju posúvaš, kolieskom alebo dvoma prstami približuješ.
+
+* **Opar** leží všade, kde si ešte nebol, a rozplýva sa, keď tadiaľ prejdeš. Z kraja, do ktorého si ešte nevošiel, vidno iba obrys.
 * **Hlavné úlohy** sú na nej všetky: zlatý erb je tá, na ktorej si, sivé znaky ešte len prídu a zelené máš za sebou.
-* **Vedľajšie úlohy** majú modrý kosoštvorec, ľudia s novou úlohou výkričník. Vedľajšiu úlohu si môžeš na mape pripnúť a ukazovateľ ťa povedie k nej.
+* **Vedľajšie úlohy** majú modrý kosoštvorec, ľudia s novou úlohou výkričník. Vedľajšiu úlohu si môžeš v kronike pripnúť a ukazovateľ ťa povedie k nej.
 * Rovnaké znaky vidíš nad postavami, súpermi a predmetmi vo svete, v ukazovateli cieľa aj na minimape.
 
 ```mermaid
@@ -325,9 +333,9 @@ Mussuh zostarol kúzlami, nie rokmi, a Belle je preňho ako vnučka. Romantiku n
 | <kbd>Ctrl</kbd> alebo <kbd>C</kbd> | skok; s holubou zbrojou alebo ako drak lietaš, kým držíš, po pustení klesáš |
 | <kbd>E</kbd> | rozhovor, zobrať, použiť |
 | <kbd>I</kbd>, <kbd>U</kbd>, <kbd>P</kbd> | výbava, vylepšenia, pauza |
-| <kbd>M</kbd>, <kbd>H</kbd> | veľká mapa kráľovstva, privolať koňa alebo zosadnúť |
-| <kbd>J</kbd> | denník s úlohami, indíciami a zoznamom spoločných útokov |
-| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne (aj ikona vedľa denníka) |
+| <kbd>M</kbd>, <kbd>H</kbd> | Kronika sveta s veľkou mapou, privolať koňa alebo zosadnúť |
+| <kbd>J</kbd> | Kronika sveta: karty úloh, indície, spoločné útoky a mapa |
+| <kbd>T</kbd> | rozkaz družine: Voľne, Útoč, Bráň, Pri mne (aj ikona vedľa kroniky) |
 | <kbd>G</kbd> | vypiť elixír z opaska |
 
 </details>
@@ -345,8 +353,8 @@ Pripoj ovládač káblom alebo cez Bluetooth a stlač na ňom ľubovoľné tlač
 | **A** / **B** | rozhovor a použitie, inak skok / úskok |
 | stlačenie ľavej / pravej páčky | šprint / vzdialenosť kamery |
 | kríž hore / vpravo / vľavo / dole | vylepšenia / výbava / kôň / skok |
-| **View** / **Menu** | mapa kráľovstva / pauza |
-| podržať tlačidlo výbavy / mapy / vylepšení | rozkaz družine / denník / elixír |
+| **View** / **Menu** | Kronika sveta / pauza |
+| podržať tlačidlo výbavy / mapy / vylepšení | rozkaz družine / kronika / elixír |
 
 Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj citlivosť, mŕtva zóna páčok a vibrácie.
 
