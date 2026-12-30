@@ -497,6 +497,10 @@
   }
  },
  "wait": {
+  "u_tava": {"who": "zubaida", "text": "Pomôžu iba medové datle. Tri. Dve berie ako urážku."},
+  "u_koberec": {"who": "nadir", "text": "Modrú vlnu! Aj zelenú a bielu. Bez nich je celý svet iba piesok. A to nie je pravda. Však nie?"},
+  "u_hodiny": {"who": "sahira", "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov."},
+  "u_dzin": {"who": "dzin", "text": "Lampa má tri pečate. Kto ich nájde, tomu splním jedno želanie. Jedno. Mám tiež svoje hranice."},
   "b_zbor": {"who": "kvak", "text": "Kvak! Voda je čistá, treba spievať! Ale zbor sa rozutekal. Bas, tenor aj ten tretí, čo iba otvára ústa."},
   "b_zub": {"who": "hlbo", "text": "Hlbo smutný. Hlbo zub stratil. Jediný. Hlbo naň bol pyšný."},
   "b_lavka": {"who": "rosnicka", "text": "Kvak, tíško. Po starej lávke by neprešla ani mucha so svedomím. A ja nosím dva hrnce."},
@@ -578,6 +582,9 @@
   ]
  },
  "chat": {
+  "zubaida": [{"till": "u_karavana", "lines": [{"who": "zubaida", "text": "Búrka konečne pustila cestu, ale lupiči tiež. Pomôžte mi dostať ťavy k oáze a ja vás dovediem k faraónovi."}]}],
+  "idris": [{"till": "u_studna", "lines": [{"who": "idris", "text": "Na dne je čierne zrkadlo. Slnko naň nikdy nedosiahlo. Ale na strechách sú tri medené, ešte po mojom dedovi."}]}, {"after": "u_studna", "till": "u_lafta", "lines": [{"who": "idris", "text": "Faraón vás už čaká. Keď sa v Záhare rozbije zrkadlo, vie o tom prvý."}]}],
+  "lafta": [{"till": "u_lafta", "lines": [{"who": "lafta", "text": "Odišiel k vám. To je moja hanba. Poslal som búrku ďalej, namiesto toho, aby som ju zastavil."}]}],
   "ubrantal": [
    {
     "lines": [

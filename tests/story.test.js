@@ -18,6 +18,8 @@ test('hlavná línia sa dá dohrať iba udalosťami zo sveta', () => {
       else if (o.type === 'reach') bus.emit('area:enter', { area: o.area });
       else if (o.type === 'talk') bus.emit('npc:talked', { npc: o.npc });
       else if (o.type === 'waves') bus.emit('quest:waves', {});
+      else if (o.type === 'bring') bus.emit('quest:bring', { tag: o.tag });
+      else if (o.type === 'flag') bus.emit('flag:set', { flag: o.flag });
       else bus.emit('prop:used', { prop: { tag: o.tag } });
     }
     assert.ok(q.step > step, `úloha ${quests.main[step].id} sa zasekla`);
@@ -70,7 +72,7 @@ test('po porážke Smilenusa sa Tmar naozaj postaví hráčovi', () => {
 test('scenár: osudy Varga a Morvana v dobrom konci sa riadia rozhodnutiami hráča', () => {
   const T = (flags, hope = 5) => resolveEnding({ won: true, path: 'spolu', hope, flags }, endings).text.join(' ');
   assert.match(T({ vargo_zije: true, morvan_zije: true }), /Lujza ich rozdávala.*Morvan strážil bránu/); assert.match(T({ vargo_mrtvy: true, morvan_vyhnany: true }, 0), /popraviť.*Gadin po večeroch/); assert.doesNotMatch(T({ vargo_mrtvy: true, morvan_vyhnany: true }), /Lujza|strážil bránu/);
-  const flags = new Set([...JSON.stringify([dialogues, quests]).match(/"flag":"\w+"/g), ...JSON.stringify(zones).match(/"raise":"\w+"/g).map((f) => f.replace('raise', 'flag')), '"flag":"rad_vstup"' /* scéna Rádu, src/quests/Rad.js */]); for (const f of endings.GOOD_ENDING.fates) assert.ok(flags.has(`"flag":"${f.flag}"`), f.flag);
+  const flags = new Set([...JSON.stringify([dialogues, quests]).match(/"flag":"\w+"/g), ...JSON.stringify(zones).match(/"raise":"\w+"/g).map((f) => f.replace('raise', 'flag')), '"flag":"lafta_poznany"' /* zdvihne ho koniec úlohy u_lafta, src/quests/Pust.js */, '"flag":"rad_vstup"' /* scéna Rádu, src/quests/Rad.js */]); for (const f of endings.GOOD_ENDING.fates) assert.ok(flags.has(`"flag":"${f.flag}"`), f.flag);
 });
 
 test('rozhovory na ceste: idú podľa voľby v hrobke, iba v pokoji a striedajú sa', () => {

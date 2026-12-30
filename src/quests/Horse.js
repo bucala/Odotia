@@ -5,21 +5,27 @@ import { animateBeast } from '../render/anim.js';
 import { balance, openAir } from './ride.js';
 import { GLADES } from '../world/forest.js';
 import { Critter } from './Critter.js';
+import pust from '../data/pust.json' with { type: 'json' };
 
 const STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
 /** Kone družiny; hrdina sedí na mustangovi. */
-const COATS = { gadin: 'vranik', mussuh: 'sivko', belle: 'ryzak' }, SEAT = 0.6, WALK = 10.4, RUN = 13.8;
+const COATS = { gadin: 'vranik', mussuh: 'sivko', belle: 'ryzak' }, SEAT = 0.6, SEDLO = 0.98, WALK = 10.4, RUN = 13.8;
 
 /** Mustang: naháňanie na pláni, skrotenie, privolanie a jazda celej družiny. */
 export class Horse {
   constructor(game) { this.g = game; this.on = false; this.mounts = new Map(); this.k = 0; this.v = 0; }
   get cfg() { return this.g.data.life.mustang; }
-  get owned() { return !!this.g.life.kon; }
+  get owned() { return !!this.g.life.kon || this.halvina; }
+  get halvina() { return !!this.g.flags.halva_moja; }
+  /** Na kom sa jazdí: v púšti príde Halva sama, inde iba keď si ju hráč vyberie vo výbave alebo keď ešte nemá mustanga. */
+  get zviera() { const g = this.g; return this.halvina && (!g.life.kon || (g.life.jazda ? g.life.jazda === 'halva' : g.zone?.id === 'pust')) ? 'halva' : 'mustang'; }
+  hlas(v, at = null, tava = this.zviera === 'halva') { if (tava) this.g.audio.play('tava', at, v); else this.g.audio.play('rzanie', at, v); }
+  vyber(kto) { const g = this.g; g.life.jazda = kto; this.off(true); this.drop(this.free); this.free = null; g.save(); this.call(); }
   /** Vonku: pod holým nebom, nie v dome, na nádvoriach hradu áno, v sieňach nie. */
   get outside() { return openAir(this.g); }
 
   enter(id) {
-    const g = this.g, keep = this.keep; this.keep = false; this.last = null; if (keep && this.owned && this.outside) this.mount(null, true); if (id !== 'les' || this.owned) return; const [x, z, r] = GLADES.mustang;
+    const g = this.g, keep = this.keep; this.keep = false; this.last = null; if (keep && this.owned && this.outside) this.mount(null, true); if (id !== 'les' || this.g.life.kon) return; const [x, z, r] = GLADES.mustang;
     this.wild = new Critter(g, { model: 'mustang', id: 'mustang', home: [x, z, r - 6], speed: 1.2, run: 11, radius: 0.8, push: 0, keep: true, far: 110, call: ['frkanie', 25, 70, 0.8] }); this.runs = 0; this.tired = 0;
   }
   clear() { this.off(true); this.drop(this.free); this.free = null; this.wild?.dispose(); this.wild = null; }
@@ -56,8 +62,8 @@ export class Horse {
   // ---- privolanie a jazda ----------------------------------------------------
   toggle() { if (this.rodeo || this.g.state !== 'play' || this.g.dialogue.active) return; if (this.on) this.off(); else this.call(); }
   call() {
-    const g = this.g, h = g.hero; if (!this.owned) { if (g.zone.id === 'les') g.hud.toast('Pasie sa na pláni na východe', 'Mustanga treba najprv chytiť'); return; } if (this.on || this.free?.come || !h.active || h.form || g.dialogue.active) return; if (!this.outside) { g.hud.toast('Skús to vonku', 'Sem kôň nemôže'); return; }
-    g.audio.play('piskanie'); if (!this.free) { const f = (this.free = this.make('mustang')), a = g.camYaw + Math.PI + (Math.random() - 0.5); f.pos.set(h.pos.x + Math.sin(a) * 20, 0, h.pos.z + Math.cos(a) * 20); g.zoneMap.resolve(f.pos, 0.8); g.zoneMap.ground(f.pos); f.yaw = yawTo(f.pos, h.pos); f.v = 8; } this.free.come = 1; this.free.t = 0; setTimeout(() => this.free?.come && g.audio.play('rzanie', this.free.pos, 0.8), 500);
+    const g = this.g, h = g.hero, model = this.zviera; if (!this.owned) { if (g.zone.id === 'les') g.hud.toast('Pasie sa na pláni na východe', 'Mustanga treba najprv chytiť'); return; } if (this.on || this.free?.come || !h.active || h.form || g.dialogue.active) return; if (!this.outside) { g.hud.toast('Skús to vonku', 'Sem kôň nemôže'); return; }
+    g.audio.play('piskanie'); if (!this.free) { const f = (this.free = this.make(model)), a = g.camYaw + Math.PI + (Math.random() - 0.5); f.pos.set(h.pos.x + Math.sin(a) * 20, 0, h.pos.z + Math.cos(a) * 20); g.zoneMap.resolve(f.pos, 0.8); g.zoneMap.ground(f.pos); f.yaw = yawTo(f.pos, h.pos); f.v = 8; } this.free.come = 1; this.free.t = 0; setTimeout(() => this.free?.come && this.hlas(0.8, this.free.pos), 500);
   }
   /** Voľný kôň: na zapískanie dobehne, po zosadnutí chvíľu čaká. */
   loose(dt) {
@@ -66,7 +72,7 @@ export class Horse {
     const S = 0.75 + h.radius; if (!f.come && d < S && d > 0.01) { h.pos.x = f.pos.x + (h.pos.x - f.pos.x) / d * S; h.pos.z = f.pos.z + (h.pos.z - f.pos.z) / d * S; }
   }
   mount(f, quiet) {
-    const g = this.g, h = g.hero; if (this.on || !h?.active || h.form) return; this.on = true; this.heading = h.yaw; this.v = f?.v ?? 0; this.k = quiet ? 1 : 0; h.queue = []; h.lockT = 0; h.anim = null; h.dash = null; if (f) { h.yaw = this.heading = f.yaw; h.pos.copy(f.pos); this.free = null; } this.mounts.set(h, f ?? this.make('mustang')); h.ride = 1; if (!quiet) { g.audio.play('dodge'); g.audio.play('rzanie', null, 0.5); } this.team();
+    const g = this.g, h = g.hero; if (this.on || !h?.active || h.form) return; this.on = true; this.heading = h.yaw; this.v = f?.v ?? 0; this.k = quiet ? 1 : 0; h.queue = []; h.lockT = 0; h.anim = null; h.dash = null; if (f) { h.yaw = this.heading = f.yaw; h.pos.copy(f.pos); this.free = null; } this.mounts.set(h, f ?? this.make(this.zviera)); h.ride = 1; if (!quiet) { g.audio.play('dodge'); this.hlas(0.5); } this.team();
   }
   /** Družina má vlastné kone; v boji zosadne a bojuje pešo. */
   team() {
@@ -80,7 +86,7 @@ export class Horse {
   }
   /** Riadenie: kôň sa nezatočí na mieste, zrýchľuje a spomaľuje postupne. */
   steer(dt, dir, run) {
-    const h = this.g.hero, n = Math.min(1, dir.length()), top = (run ? RUN : WALK) * h.stat('speed') * n; this.v = damp(this.v, top, top > this.v ? 1.9 : 3.2, dt); if (n > 0.08) { const a = angDiff(this.heading, Math.atan2(dir.x, dir.z)), rate = 5.2 - Math.min(2.4, this.v * 0.17); this.heading += clamp(a, -rate * dt, rate * dt); this.turn = damp(this.turn ?? 0, clamp(a, -1, 1), 5, dt); if (Math.abs(a) > 1.9) this.v = Math.min(this.v, 4); } else this.turn = damp(this.turn ?? 0, 0, 5, dt);
+    const h = this.g.hero, n = Math.min(1, dir.length()), top = (run ? RUN : WALK) * h.stat('speed') * n * (this.mounts.get(h)?.rig.kind === 'tava' ? (this.g.zone.id === 'pust' ? pust.halva.pust : pust.halva.inde) : 1); this.v = damp(this.v, top, top > this.v ? 1.9 : 3.2, dt); if (n > 0.08) { const a = angDiff(this.heading, Math.atan2(dir.x, dir.z)), rate = 5.2 - Math.min(2.4, this.v * 0.17); this.heading += clamp(a, -rate * dt, rate * dt); this.turn = damp(this.turn ?? 0, clamp(a, -1, 1), 5, dt); if (Math.abs(a) > 1.9) this.v = Math.min(this.v, 4); } else this.turn = damp(this.turn ?? 0, 0, 5, dt);
     if (h.speedNow < this.v * 0.4 && this.v > 5 && this.k >= 1) this.v = damp(this.v, 2.5, 7, dt); h.move.set(Math.sin(this.heading) * this.v, 0, Math.cos(this.heading) * this.v);
   }
   near(t) {
@@ -92,12 +98,12 @@ export class Horse {
 
   tick(dt) {
     const g = this.g, h = g.hero; this.hunt(dt); this.loose(dt); if (this.rodeo) this.k = Math.min(1, this.k + dt * 3.2); if (!this.on) return; this.k = Math.min(1, this.k + dt * 3.2);
-    if (!h.active || h.form || h.stunT > 0 || g.wedding.here) return this.off(); if (!this.outside) { const night = g.thief.night, home = g.homes.now; this.off(); if (!night && !home) g.hud.toast('Kôň počká vonku', 'Do siene sa nejazdí'); return; } this.team();
+    if (!h.active || h.form || h.stunT > 0 || g.wedding.here) return this.off(); if (!this.outside) { const night = g.thief.night, home = g.homes.now; this.off(); if (!night && !home) g.hud.toast(this.zviera === 'halva' ? 'Halva počká vonku' : 'Kôň počká vonku', 'Do siene sa nejazdí'); return; } this.team();
   }
   /** Výška sedla a hojdanie; volá sa pri kreslení každej postavy. */
   sit(c, o) {
     const g = c.view.group; if (c.pillion && this.on) { const h = this.g.hero, y = h.vy ?? h.yaw, m = this.mounts.get(h); g.position.set(h.pos.x - Math.sin(y) * 0.62, h.pos.y + 1.4 * this.k + this.bob(m), h.pos.z - Math.cos(y) * 0.62); g.rotation.y = y; o.speed = 0; o.idle = 9; o.look = undefined; return; }
-    const wild = this.rodeo && c === this.g.hero, m = wild ? this.wild : this.mounts.get(c); if (!m) return; const k = c === this.g.hero ? this.k : (m.k = Math.min(1, (m.k ?? 1) + 0.05)); o.speed = 0; o.ride = o.saddle = true; g.rotation.order = 'YXZ'; const rear = wild ? this.wild.rear ?? 0 : 0; g.position.y += SEAT * k + Math.sin(k * Math.PI) * 0.7 + this.bob(m) + rear * 0.35; g.rotation.x = -rear * 0.4 + (wild ? 0 : clamp((c.speedNow ?? 0) * 0.011, 0, 0.14)); g.rotation.z = wild ? -this.rodeo.b * 0.75 : 0;
+    const wild = this.rodeo && c === this.g.hero, m = wild ? this.wild : this.mounts.get(c); if (!m) return; const k = c === this.g.hero ? this.k : (m.k = Math.min(1, (m.k ?? 1) + 0.05)); o.speed = 0; o.ride = o.saddle = true; g.rotation.order = 'YXZ'; const rear = wild ? this.wild.rear ?? 0 : 0; g.position.y += (m.rig?.kind === 'tava' ? SEDLO : SEAT) * k + Math.sin(k * Math.PI) * 0.7 + this.bob(m) + rear * 0.35; g.rotation.x = -rear * 0.4 + (wild ? 0 : clamp((c.speedNow ?? 0) * 0.011, 0, 0.14)); g.rotation.z = wild ? -this.rodeo.b * 0.75 : 0;
   }
   bob(m) { return m?.rig ? Math.abs(Math.sin(m.rig.phase)) * 0.05 * Math.min(1, (m.pace ?? 0) / 4) : 0; }
   view(dt) {

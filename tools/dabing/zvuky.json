@@ -1,5 +1,8 @@
 {
  "zvuky": {
+  "step_piesok": {"v": 0.036, "do": 3800, "z": [["step_piesok1", 1.27, 1.5], ["step_piesok1", 1.84, 2.1], ["step_piesok1", 2.49, 2.76], ["step_piesok1", 3.13, 3.4], ["step_piesok1", 3.76, 4.06], ["step_piesok1", 4.48, 4.72], ["step_piesok1", 5.08, 5.32], ["step_piesok1", 5.72, 5.96], ["step_piesok1", 6.44, 6.66], ["step_piesok1", 7.1, 7.32]]},
+  "tava": {"v": 0.12, "od": 70, "z": [["tava1", 1.85, 3.57], ["tava1", 7.14, 8.45], ["tava1", 9.5, 10.9]]},
+  "kamen": {"v": 0.1, "do": 5000, "z": [["kamen1", 0.8, 1.75], ["kamen1", 1.65, 2.7], ["kamen1", 5.4, 6.55], ["kamen1", 6.5, 7.72]]},
   "step_kamen": {"v": 0.045, "do": 2600, "z": [["n_step_kamen1", 0.96, 1.21], ["n_step_kamen1", 1.67, 1.92], ["n_step_kamen1", 2.42, 2.67], ["n_step_kamen1", 3.42, 3.67], ["n_step_kamen1", 4.16, 4.41], ["n_step_kamen1", 5.13, 5.38], ["n_step_kamen1", 5.88, 6.13], ["n_step_kamen1", 7.66, 7.91], ["n_step_kamen1", 8.61, 8.86]]},
   "step_trava": {"v": 0.036, "do": 4200, "z": [["n_step_trava1", 0.17, 0.42], ["n_step_trava1", 0.78, 1.03], ["n_step_trava1", 1.62, 1.88], ["n_step_trava1", 3.23, 3.48], ["n_step_trava1", 4.25, 4.5], ["n_step_trava1", 5.14, 5.39], ["n_step_trava1", 5.95, 6.2], ["n_step_trava1", 6.71, 6.96], ["n_step_trava1", 8.41, 8.66]]},
   "step_hlina": {"v": 0.04, "do": 3000, "z": [["n_step_hlina1", 0.33, 0.58], ["n_step_hlina1", 1.57, 1.82], ["n_step_hlina1", 2.63, 2.88], ["n_step_hlina1", 3.18, 3.43], ["n_step_hlina1", 4.12, 4.37], ["n_step_hlina1", 5.5, 5.75], ["n_step_hlina1", 7.09, 7.34], ["n_step_hlina1", 7.9, 8.14], ["n_step_hlina1", 8.83, 9.08]]},

@@ -100,7 +100,7 @@ test('hrad má trónnu sieň s novými komnatami a služobníctvom', () => {
 test('nové repliky sú medzi nahrávanými', () => { const T = new Set([...allLines()].map((l) => (Array.isArray(l) ? l.at(-1) : l)).map((l) => `${l.who}|${l.text}`)); for (const t of life.tavern.say) assert.ok(T.has(`${life.tavern.npc}|${t}`)); for (const j of life.jester.jokes) for (const l of j) assert.ok(T.has(`sasko|${l.text}`)); });
 
 test('každá postava a každý nepriateľ má svoj model', () => {
-  const src = readFileSync(new URL('../src/render/models.js', import.meta.url), 'utf8'), body = src.slice(src.indexOf('const CATALOG'), src.indexOf('const KIND')), has = (m) => new RegExp(`(^|[\\s,{])['"]?${m}['"]?(\\(|:|,)`, 'm').test(body);
+  const src = readFileSync(new URL('../src/render/models.js', import.meta.url), 'utf8'), body = src.slice(src.indexOf('const CATALOG'), src.indexOf('const KIND')) + ['pustne', 'prisery'].map((f) => { const t = readFileSync(new URL(`../src/render/${f}.js`, import.meta.url), 'utf8'); return t.slice(t.search(/export const PUSTNE|export const PRISERY/)); }).join(', '), has = (m) => new RegExp(`(^|[\\s,{])['"]?${m}['"]?(\\(|:|,)`, 'm').test(body);
   const used = [...Object.values(zones).flatMap((z) => z.npcs ?? []), ...Object.values(enemies)].flatMap((x) => [x.model, x.form?.model]).filter(Boolean); assert.ok(used.length > 50); assert.ok(!has('bohus'));
   for (const m of new Set(used)) assert.ok(has(m), m);
 });

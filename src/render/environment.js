@@ -27,7 +27,7 @@ export const MOODS = {
 };
 
 const SKY_FRAG = `
-varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb,uHaze; uniform sampler2D uTap; uniform float uTime,uCover,uNoSun,uKraj,uSneh,uDial,uOpar,uMore;
+varying vec3 vDir; uniform vec3 uTop,uMid,uLow,uSun,uSunC,uCa,uCb,uHaze; uniform sampler2D uTap; uniform float uTime,uCover,uNoSun,uKraj,uSneh,uDial,uOpar,uMore,uHv;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.52;}return s;}
@@ -45,6 +45,7 @@ void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,norm
  vec2 p=d.xz/(d.y+.16)*1.25; float t=uTime*.006; float q=fb(p+vec2(t,t*.4)+fb(p*1.7+t)*.9); float m=smoothstep(uCover,uCover+.3,q)*smoothstep(.0,.13,d.y);
  float lit=smoothstep(.0,.3,q-fb(p+uSun.xz*.22+vec2(t,t*.4)+fb(p*1.7+t)*.9)+.12); vec3 cc=mix(uCa,uCb,lit*(.45+.55*pow(s,1.5))); c=mix(c,cc,m*.88);
  float st=step(.9975,h(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.35,.8,y)*(1.-m); c+=st*.5*(1.-uNoSun);
+ /* nad púšťou je v noci najviac hviezd: tri veľkosti a svetlý pás naprieč oblohou */ if(uHv>.01&&d.y>0.){ vec2 g=d.xz/(d.y+.55), gx=g*150., gy=g*62.; float a=h(floor(gx)), b=h(floor(gy)+9.), pas=exp(-pow(dot(g,vec2(.62,.78))*2.6+.25+(n(g*3.)-.5)*.7,2.)), dw=smoothstep(.02,.2,d.y)*(1.-m); vec2 r1=fract(gx)-.5, r2=fract(gy)-.5; c+=uHv*dw*(vec3(.92,.95,1.)*step(.972-pas*.03,a)*smoothstep(.45,.05,length(r1))*(.35+.65*h(floor(gx)+3.))+mix(vec3(.7,.82,1.),vec3(1.,.86,.66),h(floor(gy)+5.))*step(.988,b)*(smoothstep(.2,.0,length(r2))*1.6+smoothstep(.5,.1,length(r2))*.22)*(.75+.25*sin(uTime*2.2+b*900.))+vec3(.16,.18,.30)*pas*(.35+.65*fb(g*4.))); }
  c=mix(range(c,d),c,uMore*smoothstep(-.06,.22,-normalize(d.xz).y)); gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -54,7 +55,7 @@ const SX = new THREE.Vector3(), SY = new THREE.Vector3();
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
-    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 }, uHaze: { value: new THREE.Color() }, uTap: { value: null }, uKraj: { value: 0 }, uSneh: { value: 0 }, uDial: { value: 0.0001 }, uOpar: { value: 0.5 }, uMore: { value: 0 } });
+    const u = (this.u = { uTop: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uCa: { value: new THREE.Color() }, uCb: { value: new THREE.Color() }, uTime: { value: 0 }, uCover: { value: 0.5 }, uNoSun: { value: 0 }, uHaze: { value: new THREE.Color() }, uTap: { value: null }, uKraj: { value: 0 }, uSneh: { value: 0 }, uDial: { value: 0.0001 }, uOpar: { value: 0.5 }, uMore: { value: 0 }, uHv: { value: 0 } });
     this.krajina = new THREE.TextureLoader().loadAsync(krajina).then((t) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; u.uTap.value = t; u.uKraj.value = 1; if (this.mood) this.odlesky(this.mood); }, () => {}); /* bez obrázka ostane čistá obloha */
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
@@ -67,7 +68,7 @@ export class Environment {
   }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
-    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; u.uMore.value = m.more ?? 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
+    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; u.uMore.value = m.more ?? 0; u.uHv.value = 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
     this.sun.color.set(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.set(m.hemi[0]); this.hemi.groundColor.set(m.hemi[1]); this.hemi.intensity = m.hemi[2];
     this.scene.fog = new THREE.FogExp2(m.fog[0], m.fog[1]); this.renderer.toneMappingExposure = m.exposure; this.odlesky(m);
   }

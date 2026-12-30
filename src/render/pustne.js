@@ -46,7 +46,7 @@ const prak = (b) => { for (const s of [1, -1]) b.add(tube([[HX, HY, 0.02], [HX +
 const saty = (b, telo, plast, o = {}) => { villager(b, { top: telo, bottom: o.nohavice ?? telo, female: 1, robeC: telo, trim: o.lem ?? G }); if (plast) { skirt(b, plast, [[1.03, 0.176, 0.146], [0.12, 0.31, 0.29]], { folds: 7, open: 0.55, trim: o.lem ?? G }); overTorso(b, 0.02, plast, CLOTH, { y0: 0.98, y1: 1.46, cut: 0.22 }); } };
 /** Šatka cez nos a ústa. */
 const ruska = (b, c) => { b.add(surf((u, v) => { const a = (u - 0.5) * 3.7, R = 0.083 + v * 0.018 + Math.sin(v * 9 + u * 5) * 0.0018; return [Math.sin(a) * R, 1.668 - v * 0.125 - Math.cos(a) * 0.004, Math.cos(a) * (0.112 + v * 0.006) + 0.004 - (Math.abs(a) > 1.4 ? 0.01 : 0)]; }, 40, 10), 'head', c, CLOTH); scarf(b, c, { r: 0.096, n: 3, y: 1.5 }); };
-const PLET = { hneda: '#c08a5e', bronz: '#b4784c', svetla: '#d0a074' };
+const PLET = { hneda: '#b99878', bronz: '#ad8866', svetla: '#cdb094' };
 
 /** Obyvatelia Záharu, karaváný a lupiči. */
 export const PUSTNE = {

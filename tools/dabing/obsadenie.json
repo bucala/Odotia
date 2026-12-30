@@ -47,7 +47,7 @@
   "Ray": "HGe2L42tUAoXcydzmnXb",
   "Folokto": "TYKkxcYEUz6JNOGhbdpx",
   "Ubrantal": "L8J3r72dR5tnW2JS1xzJ",
-  "Daniel": "Dof3TAuZ495JeVxdyxoQ"
+  "Daniel": "Dof3TAuZ495JeVxdyxoQ", "Lafta": "UtSQeDPMzY6Cedw7MkH4"
  },
  "postavy": {
   "pirri": ["Pirri", 1.04],
@@ -179,6 +179,14 @@
   "epolea": ["Ingrida", 1.02],
   "jagan": ["Rasto", 0.87],
   "caltik": ["Dusko", 1.09],
-  "bistusk_duch": ["Demon", 1.0]
+  "bistusk_duch": ["Demon", 1.0],
+  "zubaida": ["Ivana", 0.96],
+  "idris": ["Tibor", 0.99],
+  "lafta": ["Lafta", 1.0],
+  "sahira": ["Simona", 1.05],
+  "nadir": ["Dianka", 1.17],
+  "dzin": ["Dusan", 0.97, "echo"],
+  "kolos": ["Obor", 0.8, "dark"],
+  "zstraz": ["Jaro", 0.93]
  }
 }

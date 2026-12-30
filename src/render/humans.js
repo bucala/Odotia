@@ -43,9 +43,10 @@ function compact(g) { // vyhodí nepoužité body
   const cp = (a) => { const s = a.itemSize, r = new a.array.constructor(n * s); for (let i = 0; i < N; i++) if (map[i] >= 0) for (let k = 0; k < s; k++) r[map[i] * s + k] = a.array[i * s + k]; return new THREE.BufferAttribute(r, s, a.normalized); };
   for (const k in g.attributes) g.setAttribute(k, cp(g.attributes[k])); if (g.morphAttributes.position) g.morphAttributes.position = g.morphAttributes.position.map(cp); g.setIndex(new THREE.BufferAttribute(o, 1)); return g;
 }
+const low = () => (shared.low ??= { idx: arr('low.idx'), si: arr('low.si'), sw: arr('low.sw'), reg: arr('low.reg') });
 /** Základ odevu: telo odsadené smerom von. off(x,y,z,reg) vracia hrúbku alebo null, ak tam odev nie je. */
 export function garment(id, bones, off, div = 0) {
-  let S = (shared.low ??= { idx: arr('low.idx'), si: arr('low.si'), sw: arr('low.sw'), reg: arr('low.reg') }), p = pos(id + '.low'), n = weldNormals(p, S.idx); if (div) [S, p, n] = refine(S, p, n, div, off); const N = p.length / 3, d = new Array(N), idx = [];
+  let S = low(), p = pos(id + '.low'), n = weldNormals(p, S.idx); if (div) [S, p, n] = refine(S, p, n, div, off); const N = p.length / 3, d = new Array(N), idx = [];
   for (let i = 0; i < N; i++) d[i] = off(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], S.reg[i], n[i * 3 + 2]);
   for (let i = 0; i < S.idx.length; i += 3) { const a = S.idx[i], b = S.idx[i + 1], c = S.idx[i + 2]; if (d[a] !== null && d[b] !== null && d[c] !== null) idx.push(a, b, c); }
   for (let i = 0; i < N; i++) { const t = d[i] ?? 0; for (let k = 0; k < 3; k++) p[i * 3 + k] += n[i * 3 + k] * t; }
@@ -61,14 +62,14 @@ function refine(S, p, n, div, off) {
   return [{ idx: I, si: SI, sw: SW, reg: R }, Float32Array.from(P), Float32Array.from(Nn)];
 }
 /** Telo s normálami; body sú aj zoradené podľa výšky, takže najbližší sa nehľadá v celej postave. */
-function skinned(id) { const k = '$' + id; return (shared[k] ??= (() => { const p = pos(id + '.low'); return { p, n: weldNormals(p, shared.low.idx), y: Uint32Array.from({ length: p.length / 3 }, (_, i) => i * 3).sort((a, b) => p[a + 1] - p[b + 1]) }; })()); }
+function skinned(id) { const k = '$' + id; return (shared[k] ??= (() => { const p = pos(id + '.low'); return { p, n: weldNormals(p, low().idx), y: Uint32Array.from({ length: p.length / 3 }, (_, i) => i * 3).sort((a, b) => p[a + 1] - p[b + 1]) }; })()); }
 /** Posunie body dielu von z tela, aby odev spod neho nepresvital. */
 export function drape(g, id, gap) {
-  const S = shared.low, B = skinned(id), P = B.p, Y = B.y, p = g.attributes.position, v = new THREE.Vector3();
+  const S = low(), B = skinned(id), P = B.p, Y = B.y, p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); for (let it = 0; it < 2; it++) { let b = 0.0081, m = -1; let lo = 0, hi = Y.length; while (lo < hi) { const c = (lo + hi) >> 1; if (P[Y[c] + 1] < v.y - 0.0901) lo = c + 1; else hi = c; } for (; lo < Y.length; lo++) { const j = Y[lo], dy = P[j + 1] - v.y; if (dy > 0.09) break; const d = (P[j] - v.x) ** 2 + dy * dy + (P[j + 2] - v.z) ** 2; if (d < b || (d === b && j < m)) { b = d; m = j; } } if (m < 0 || S.reg[m / 3] === 6) break; const h = (v.x - P[m]) * B.n[m] + (v.y - P[m + 1]) * B.n[m + 1] + (v.z - P[m + 2]) * B.n[m + 2]; if (h >= gap) break; v.x += B.n[m] * (gap - h); v.y += B.n[m + 1] * (gap - h); v.z += B.n[m + 2] * (gap - h); } p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g;
 }
 /** Predná (alebo zadná) plocha trupu v bode x,y – na výšivky a spony. */
-export function surfaceZ(id, x, y, side = 1) { const S = shared.low, B = skinned(id); let sw = 0, sz = 0; for (let j = 0; j < B.p.length; j += 3) { if (B.p[j + 2] * side < 0 || S.reg[j / 3] > 4) continue; const d = (B.p[j] - x) ** 2 + (B.p[j + 1] - y) ** 2; if (d < 0.0036) { const w = 1 / (d + 0.0001) ** 1.5; sw += w; sz += w * B.p[j + 2]; } } return sw ? sz / sw : 0.1 * side; }
+export function surfaceZ(id, x, y, side = 1) { const S = low(), B = skinned(id); let sw = 0, sz = 0; for (let j = 0; j < B.p.length; j += 3) { if (B.p[j + 2] * side < 0 || S.reg[j / 3] > 4) continue; const d = (B.p[j] - x) ** 2 + (B.p[j + 1] - y) ** 2; if (d < 0.0036) { const w = 1 / (d + 0.0001) ** 1.5; sw += w; sz += w * B.p[j + 2]; } } return sw ? sz / sw : 0.1 * side; }
 /** Hrubé pancierové rukavice / vlastná farba rúk z podrobnej siete. */
 export function handGeometry(id, bones, t = 0.006, which = true) { const g = skinGeometry(id, bones, { head: false, hands: which }), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * t, p.getY(i) + n.getY(i) * t, p.getZ(i) + n.getZ(i) * t); const w = g.attributes.skinWeight, f = new Float32Array(w.array.length); for (let i = 0; i < f.length; i++) f[i] = w.array[i] / 255; g.setAttribute('skinWeight', new THREE.BufferAttribute(f, 4)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.count * 2), 2)); return g; }
 

@@ -399,7 +399,7 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
-    "gelert": "Skákanie je povinné. V dáme aj v živote.",
+    "zubaida": "Všetky ťavy, všetky vaky a všetky nohy. Vitajte v Oáze Dvoch mesiacov. Jeden je na nebi, druhý vo vode.", "idris": "Počujete? To nie je šepot. To je voda.", "lafta": "Keď ho stretnete, povedzte mu, že ten chlapec sa ešte stále pozerá pod stôl.", "nadir": "Babka vás prikreslila! Ste tu, pri okraji. Mačka je najväčšia.", "sahira": "Tieto hodiny ukazujú čas tisíc rokov. Od detstva môjho deda sa však mýlia. Presne o jedného hosťa.", "dzin": "Áno, áno, tri želania. Zlato, sláva, krajší nos. Tristo rokov to isté. Ďalší, prosím.", "lafta_svadba": "Krásna svadba. Trochu málo piesku, ale to sa dá zariadiť.", "gelert": "Skákanie je povinné. V dáme aj v živote.",
     "grunda": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie.",
     "hrungar": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč.",
     "marina": "More dnes dýcha pokojne. To znamená, že niečo chystá.",
@@ -574,7 +574,9 @@
     {"who": "gadin", "text": "Jednej noci zmizol. Bol som vtedy iba páža. Kráľ povedal, že ho vyhnal, a viac o ňom nikdy nehovoril."},
     {"who": "mussuh", "text": "Stratil telo a ostal mu iba hlas. Taký človek nepotrebuje meč. Požičia si cudzie ruky."},
     {"who": "snezka", "text": "Má meno a to meno ho páli. Kto ho vysloví nahlas, toho už tak ľahko neoklame. Choďte za Hrungarom. Aj jemu šepkal."},
-    {"who": "belle", "text": "Smilenus. Vargo. Bistusk. Koľkí z nich by boli dobrí, keby im niekto nešepkal?"}
+    {"who": "belle", "text": "Smilenus. Vargo. Bistusk. Koľkí z nich by boli dobrí, keby im niekto nešepkal?"},
+    {"who": "snezka", "text": "U nás je studený. Ale v teple, za stepou, ho poznali skôr než vy. Spýtajte sa tých, čo majú viac piesku než slov."},
+    {"who": "pirri", "text": "Najprv sneh, potom piesok. Moje labky žiadajú vysvetlenie."}
   ],
   "bernard_host": [
     {"who": "bernard", "text": "Princezná. Večera sa podáva o siedmej. Prestieram pre kráľa, pre mága a pre hosťa, ktorý nemá tieň."},
@@ -944,5 +946,83 @@
     {"who": "majster_to", "text": "Štyristo. Ale nechcel som ťa opravovať pred novým.", "if": "!domov"},
     {"who": "mussuh", "text": "Celý život som vítal stoly. Prvý raz ma vítajú stoličky.", "rad": "sadni"},
     {"who": "pirri", "text": "Zasadnutie sa končí. Kde je tu večera?"}
+  ],
+  "u_karavana": [
+    {"who": "zubaida", "text": "Stojte! Aha, vy ste od Džafara. Voniate po škorici a po dlhoch. Som jeho sestra Zubaida."},
+    {"who": "pirri", "text": "On má sestru? Chudák sestra."},
+    {"who": "zubaida", "text": "Búrka konečne pustila cestu, ale lupiči tiež. Pomôžte mi dostať ťavy k oáze a ja vás dovediem k faraónovi."},
+    {"who": "belle", "text": "Hľadáme človeka, ktorý nevrhal tieň. Vraj ho u vás poznali."},
+    {"who": "zubaida", "text": "O tom sa u nás nehovorí nahlas. Hovorí sa o ňom iba na poludnie."}
+  ],
+  "u_karavana_done": [
+    {"who": "zubaida", "text": "Všetky ťavy, všetky vaky a všetky nohy. Vitajte v Oáze Dvoch mesiacov. Jeden je na nebi, druhý vo vode."},
+    {"who": "gadin", "text": "Brnenie mám plné piesku."},
+    {"who": "pirri", "text": "A ja plné zuby. Doslova."}
+  ],
+  "u_studna": [
+    {"who": "idris", "text": "Tíško. Studňa počúva. Šesťdesiat rokov do nej nikto nespustil vedro."},
+    {"who": "mussuh", "text": "Vody je v nej dosť. Cítim ju. Prečo ju nepijete?"},
+    {"who": "idris", "text": "Lebo každý, kto sa nahol, počul, že sused mu ju vypije. Tak sme ju radšej zamkli pred všetkými."},
+    {"who": "belle", "text": "To nehovorí studňa. Ten hlas poznáme."},
+    {"who": "idris", "text": "Na dne je čierne zrkadlo. Slnko naň nikdy nedosiahlo. Ale na strechách sú tri medené, ešte po mojom dedovi."}
+  ],
+  "u_studna_done": [
+    {"who": "idris", "text": "Počujete? To nie je šepot. To je voda."},
+    {"who": "pirri", "text": "Mokrá, hlučná a všade. Gratulujem."},
+    {"who": "idris", "text": "Faraón vás už čaká. Keď sa v Záhare rozbije zrkadlo, vie o tom prvý."}
+  ],
+  "u_lafta": [
+    {"who": "lafta", "text": "Pristúpte, deti severu. Slnko ma prebúdza, piesok ma ukladá a vy mi kazíte raňajky."},
+    {"who": "pirri", "text": "Konečne niekto, kto má správne priority."},
+    {"who": "lafta", "text": "Mačka! Prečo stojí? Prineste jej vankúš! Aj s vankúšom pod vankúš!"},
+    {"who": "pirri", "text": "Zostávam. Naozaj. Príďte po mňa o rok."},
+    {"who": "belle", "text": "Vznešený faraón, hľadáme hosťa bez tieňa."},
+    {"who": "lafta", "text": "Bol som chlapec. Sedel vedľa môjho otca a rozprával o hviezdach. Nádherne rozprával. Iba ja som sa pozrel pod stôl."},
+    {"who": "lafta", "text": "Každý tam mal tieň. Otec, psy, aj misa s datľami. On nie. Povedal som to nahlas a otec ho dal vyviesť do piesku."},
+    {"who": "mussuh", "text": "Prekukol ho chlapec, lebo sa mu ešte nemal čo báť našepkať."},
+    {"who": "lafta", "text": "Odišiel k vám. To je moja hanba. Poslal som búrku ďalej, namiesto toho, aby som ju zastavil."}
+  ],
+  "u_lafta_zem": [
+    {"who": "lafta", "text": "Môj strážca! Šesťdesiat rokov ani nežmurkol! Čo mu kto povedal?"}
+  ],
+  "u_lafta_done": [
+    {"who": "lafta", "text": "V hrudi mal zrkadlo. V hrudi! A ja som mu každý rok dával leštiť iba nohy."},
+    {"who": "lafta", "text": "Som vám dlžný. Faraón nemá rád dlhy, sú ťažšie než pyramída. Čo si odo mňa vezmete?", "choices": [{"text": "Vašich strážcov. Ideme na hrad.", "set": {"flag": "lafta_straz"}, "actions": [{"do": "xp", "n": 120}], "next": [{"who": "lafta", "text": "Dostanete dvoch najlepších. Vráťte mi ich celých a pokiaľ možno opálených."}]}, {"text": "Nechajte ich pri studniach. Ľudia ich potrebujú viac.", "set": {"flag": "lafta_priatel"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "lafta", "text": "Prišli ste si po vojsko a odchádzate bez neho. Môj otec by vás posadil vedľa seba. A ja vás vidím aj s tieňom."}]}]},
+    {"who": "lafta", "text": "Keď ho stretnete, povedzte mu, že ten chlapec sa ešte stále pozerá pod stôl."}
+  ],
+  "u_tava": [
+    {"who": "zubaida", "text": "Halva si ľahla a odmieta vstať. Vraj som sa jej ráno zle pozdravila."},
+    {"who": "pirri", "text": "Rozumiem jej. Hovorte jej pani Halva."},
+    {"who": "zubaida", "text": "Pomôžu iba medové datle. Tri. Dve berie ako urážku."}
+  ],
+  "u_tava_done": [
+    {"who": "zubaida", "text": "Stojí! A díva sa na vás, akoby ste boli jej. Asi už ste."},
+    {"who": "pirri", "text": "Fľuje. Som rada, že na teba."}
+  ],
+  "u_koberec": [
+    {"who": "nadir", "text": "Psst! Babka tká koberec o celom svete. Ale vietor jej odniesol more, les aj sneh!"},
+    {"who": "gadin", "text": "Odniesol more?"},
+    {"who": "nadir", "text": "Modrú vlnu! Aj zelenú a bielu. Bez nich je celý svet iba piesok. A to nie je pravda. Však nie?"}
+  ],
+  "u_koberec_done": [
+    {"who": "nadir", "text": "Babka vás prikreslila! Ste tu, pri okraji. Mačka je najväčšia."},
+    {"who": "pirri", "text": "Babka má oko na mierku."}
+  ],
+  "u_hodiny": [
+    {"who": "sahira", "text": "Tieto hodiny ukazujú čas tisíc rokov. Od detstva môjho deda sa však mýlia. Presne o jedného hosťa."},
+    {"who": "mussuh", "text": "Posunul ich on. Aby nikto nevidel, kedy odišiel."},
+    {"who": "sahira", "text": "Ráno ukazuje na vtáka, čo spieva prvý. Poludnie na oko, čo sa nezatvára. Večer na loď, čo pláva domov."}
+  ],
+  "u_hodiny_done": [
+    {"who": "sahira", "text": "Bežia! Podľa nich odišiel hneď po večeri. Ani len nepoďakoval."},
+    {"who": "pirri", "text": "Vedela som, že je zlý. Ale že až takto."}
+  ],
+  "u_dzin": [
+    {"who": "dzin", "text": "Áno, áno, tri želania. Zlato, sláva, krajší nos. Tristo rokov to isté. Ďalší, prosím."},
+    {"who": "pirri", "text": "Ten je unavenejší než ja."},
+    {"who": "dzin", "text": "Lampa má tri pečate. Kto ich nájde, tomu splním jedno želanie. Jedno. Mám tiež svoje hranice."}
+  ],
+  "u_dzin_done": [
+    {"who": "dzin", "text": "Tak hovorte. A prosím, nech to nie je nos.", "choices": [{"text": "Želám si, aby si bol voľný.", "set": {"flag": "dzin_volny"}, "actions": [{"do": "hope", "n": 1}, {"do": "xp", "n": 220}], "next": [{"who": "dzin", "text": "Toto… toto ešte nikto. Idem si ľahnúť na oblak. Ďakujem. Naozaj."}]}, {"text": "Želám si mince.", "set": {"flag": "dzin_mince"}, "next": [{"who": "dzin", "text": "Klasika. Tu sú. Lampu zavrite potichu, prosím."}]}]}
   ]
 }
