@@ -23,4 +23,6 @@ export const SLOTS = ['a1', 'a2', 'a3', 'bonus', 'defense', 'super'];
 export { characters, enemies, upgrades, zones, quests, dialogues, triggers, endings, difficulty, allies, items, secrets, romance, life, shadow, tajomstva, cloud, zmeny, rad };
 /** Poradie hlavnej úlohy podľa id. `after` v zónach znamená „po jej splnení“. */
 export const stepOf = (id) => { const i = quests.main.findIndex((q) => q.id === id); if (i < 0) throw new Error(`Neznáma úloha: ${id}`); return i; };
+/** Koľko úloh má príbeh po svoj koniec. Úlohy, ktoré čakajú na vedľajšiu, patria až za neho. */
+export const PRIBEH = quests.main.filter((q) => !q.needs).length;
 export const reached = (step, after) => !after || step > stepOf(after);

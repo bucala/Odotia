@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
+import { UL2 } from './ulohy.mjs';
 
 // Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
 const part = process.argv[2]; if (!part) { const all = ['svet', 'pribeh', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
@@ -13,14 +14,16 @@ const need = createRequire(import.meta.url), load = () => { try { return need('p
 const server = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await server.listen(); const url = `http://localhost:${server.httpServer.address().port}/`;
 const browser = await load().chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] }), bad = [], t0 = Date.now();
 const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
-const open = async () => { const p = await ctx.newPage(); p.on('pageerror', (e) => bad.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.odotia?.state === 'menu', null, { timeout: 40000 }); return p; };
+/** Stroj na GitHube kreslí procesorom a tri časti bežia naraz: samo otvorenie druhej karty vie trvať aj minútu. Limit má chytiť zaseknutie, nie pomalosť. */
+const CAKAJ = 180000; ctx.setDefaultTimeout(CAKAJ);
+const open = async () => { const p = await ctx.newPage(); p.on('pageerror', (e) => bad.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.odotia?.state === 'menu', null, { timeout: CAKAJ }); return p; };
 /** Hra bez čakania na efekty: snímky sa púšťajú ručne, aby výsledok nezávisel od rýchlosti stroja. */
 const start = (p, o) => p.evaluate(async (o) => { const g = odotia; g.fast = true; g.setQuality('low'); g.loop = () => {}; g.hud.toast = (a, b) => (window.toasts ??= []).push(b); await g.begin({ side: {}, flags: {}, hero: 'gadin', ...o }); for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); }, o);
 const kept = (p) => p.evaluate(() => JSON.parse(localStorage['odotia-hraci-v1']).list[0].save), hide = (p, on) => p.evaluate((on) => { Object.defineProperty(document, 'hidden', { value: on, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, on);
 const check = async (name, fn) => { const t = Date.now(); try { await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.log(`ZLE  ${name}\n     ${e.message}`); } };
 
-/** Skúška oblastí nepotrebuje veľké povrchy; softvérová karta by ich nahrávala minúty. */
-const TINY = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvA8AAAAdQwAL2v/+BiOh/AAA=', 'base64'); if (part === 'svet') await ctx.route(/\.webp$/, (r) => r.fulfill({ contentType: 'image/webp', body: TINY }));
+/** Skúška oblastí a postupu nepotrebuje veľké povrchy; softvérová karta by ich nahrávala minúty. */
+const TINY = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvA8AAAAdQwAL2v/+BiOh/AAA=', 'base64'); if (part !== 'pribeh') await ctx.route(/\.webp$/, (r) => r.fulfill({ contentType: 'image/webp', body: TINY }));
 const p = await open(); await start(p, { zone: 'mesto', step: 20 });
 if (part === 'svet') {
 await p.addStyleTag({ content: 'body { display: none !important; }' }); // bez grafickej karty by skladanie stránky trvalo dlhšie než celá skúška; hra kreslí do pamäte
@@ -68,6 +71,12 @@ await check('pauza ukáže meranie plynulosti', async () => {
   assert.ok(r.live >= 2, `snímok ${r.live}`); assert.match(r.text, /Plynulosť[^]*Brzdí procesor[^]*30 z 60/); assert.equal(r.err, 0);
 });
 await check('plné úložisko hráča hneď upozorní', async () => { const r = await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('plné'); }; toasts.length = 0; odotia.save(); odotia.save(); Storage.prototype.setItem = f; const l = [...toasts]; odotia.save(); return [l, odotia.unsaved]; }); assert.deepEqual(r, [['Postup sa nedá uložiť'], null]); });
+await check('dáma: stávka sa odloží, partia prežije nové načítanie a výhra ju vyplatí', async () => {
+  await start(p, { zone: 'pristav', step: 999, flags: { oliver_hotovo: true }, life: { epilog: 'GOOD_ENDING' } }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.zacni), { klavesy: [25, 27], mince: 10, zostala: true, stav: 'play' }); const s = await kept(p); assert.ok(s.life.dama.hra); await start(p, s); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.dohraj), { pred: [10, 50, true], skok: 1, vyhra: true, mince: 110, uloha: 'done', ihla: true });
+});
+await check('zbor, lávka, syry, mier s obrami a Hrungarov roh sa dajú dokončiť', async () => {
+  await start(p, { zone: 'mesto', step: 30 }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.kraje), { zbor: 'return', znacka: 'Opraviť lávku', lavka: 'return', ostala: true, syry: 'return', mier: true, roh: 'Položiť Hrungarov roh', odkaz: 'return' }); await start(p, { zone: 'mesto', step: 20 });
+});
 }
 await check('v konzole nie je žiadna chyba', async () => assert.deepEqual(bad, []));
 console.log(`Spolu ${((Date.now() - t0) / 1000).toFixed(0)} s`); await browser.close(); await server.close(); process.exit();

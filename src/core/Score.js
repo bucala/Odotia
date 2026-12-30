@@ -2,11 +2,12 @@ import music from '../data/music.json' with { type: 'json' };
 import { grab } from './net.js';
 
 /** Čo má práve hrať: záver, boss, boj, kapela, alebo miesto. */
-export function wanted({ zone, home, fight, boss, end, band }) {
+export function wanted({ zone, home, fight, boss, end, band, stol }) {
   if (end) return { list: music.places[music.endings[end]] ?? music.places.zly, kind: 'end' };
   if (boss) return { list: [music.boss], kind: 'fight' };
   if (fight) return { list: [music.fight[zone] ?? 'boj1'], kind: 'fight' };
   if (band) return { list: [band], kind: 'calm' };
+  if (stol) return { list: music.places.dama, kind: 'calm' };
   return { list: music.places[home === 'krcma' ? 'krcma' : zone] ?? music.places.menu, kind: 'calm' };
 }
 const LINGER = 4, SEAM = 2.6, FIERCE = new Set([music.boss, ...Object.values(music.fight)]);

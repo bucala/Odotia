@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 50 úloh. Popri ňom je 25 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 52 úloh. Popri ňom je 31 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -136,7 +136,7 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 * **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby s celým naspievaným textom a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
 * **Školák Robko** pribudol v Icbonovej triede.
-* **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
+* **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Prvý raz ťa sem privedie hlavná úloha *Skúška piesku*: tri ľahšie vlny, a potom sa otvorí Severná brána. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -149,7 +149,7 @@ Keď sa dostaneš hlboko do hradu, mesto ťa zavolá späť. Prídu tiene, treba
 </details>
 
 <details name="zona">
-<summary><b>Čarovný les</b> (6 úloh a 4 vedľajšie, Mussuh má ďalšie tri)</summary>
+<summary><b>Čarovný les</b> (6 úloh a 6 vedľajších, Mussuh má ďalšie tri)</summary>
 
 <img src="docs/obrazky/les.jpg" alt="Čarovný les" width="100%">
 
@@ -160,6 +160,8 @@ Povstalecká osada, Zakliate jazero a Zasnežená hora obrov. Medzi stromami spi
 Hlboko v lese býva **bosorka Fatamorgana**. Smilenus ju chce dostať, preto okolo domu nastražila čeľuste, klady na reťaziach, sliz, výbušné huby a čarovné kruhy. Pasca hrdinu zraní, ale nikdy nezabije. Úlohu dá pytliak Ľubor. Dom strážia štyri klony na metlách s fľašou elixíru, mäsožravými kvetmi a kúzlom čáry-máry-fuk. Kto ich porazí, dostane kompas na truhlice.
 
 Pri Zakliatom jazere stojí **zrúcaný mlyn** s veľkým kolesom. Kto hrá za Mussuha, nájde v lese a na Nádvorí učencov štyri úlohy o tom, odkiaľ sa starý čarodej vzal. S Pirri sa o tom rozprávajú aj cestou.
+
+Keď obri prestanú strážiť cestu, pod horou zapáli oheň **obryňa Grunda**. Tri syry veľké ako rytier jej ušli dolu svahom a treba ich dokotúľať na večeru. Sýti obri potom na nikoho neútočia, kým ich sám neudrieš. Kráľ obrov Hrungar má zasa odkaz pre mladšieho brata v Mrazivom kraji.
 
 Na samom okraji lesa trčí zo svahu **hrbol lesného škriatka Fusala** s dvierkami po kolená. Kým nepomôžeš jeho rodine, je v ňom tma. Potom sa z neho dymí a malý Ho ťa kýchacím práškom zmenší, aby si sa dnu zmestil. Hrbol má tri poschodia a každé je nakrivo.
 
@@ -172,11 +174,15 @@ Ubrániš osadu pred prepadom, pozbieraš mesačné kamene, porozprávaš sa s d
 </details>
 
 <details name="zona">
-<summary><b>Bažiny</b> (2 úlohy a 3 vedľajšie)</summary>
+<summary><b>Bažiny</b> (2 úlohy a 6 vedľajších)</summary>
 
 <img src="docs/obrazky/baziny.jpg" alt="Bažova bahnová pevnosť v bažinách" width="100%">
 
 Lávky cez mokrade, obrie huby a bahnová pevnosť, kde vládne ropuší pán Bažo. Väčšina jeho ropušiakov a bahniakov útočí, no nie všetci sú zlí: žabí prievozník Kvak partiu uzdraví a Hlbo pridá ochranný obklad. Vodník Čľupko, bludička Iskra a kuchárka Rosnička potrebujú pomoc.
+
+* **Žabí zbor:** Kvakovi sa rozutekali traja speváci. Žaba ide za tebou, iba kým nebežíš.
+* **Hlbov zub:** leží v jednej z troch kôp bahna. V ďalších dvoch niekto spí.
+* **Lávka pre Rosničku:** z troch dubových dosiek opravíš lávku medzi Žabím prístavom a kuchyňou. Ostane ako skratka.
 
 <details>
 <summary>Odhaliť dej (prezradí príbeh)</summary>
@@ -266,11 +272,13 @@ Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu
 </details>
 
 <details name="zona">
-<summary><b>Prístav Tichá zátoka</b> (4 vedľajšie, po konci príbehu)</summary>
+<summary><b>Prístav Tichá zátoka</b> (posledná úloha a 5 vedľajších, po konci príbehu)</summary>
 
 <img src="docs/obrazky/pristav.jpg" alt="Prístav Tichá zátoka s majákom" width="100%">
 
 Otvorí sa, keď po dobrom konci zvolíš *Hrať ďalej po príbehu*. Maják zhasol, lode nevyplávajú a pri móle kotví čierna plachta. Kto ti na móle pomôže, záleží na tom, koho si cestou ušetril. Pirri tu nájde niekoho, na koho čaká veľmi dlho.
+
+Pri pníkovom stole s výhľadom na more sedí **pán Hráč Gelert** a hrá **dámu** na doske 6 × 6. Má tri úrovne, dorovná stávku v minciach, rude aj bylinách a kto nemá nič, hrá s ním o čaj. Skákať sa musí a keď ostanú iba dámy proti dáme, je remíza. Rozohraná partia sa ukladá a dá sa odložiť. Hrá sa myšou, prstom aj šípkami a <kbd>Enter</kbd>.
 
 </details>
 
@@ -405,7 +413,7 @@ Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kva
 
 <img src="docs/obrazky/krcma.jpg" alt="Krčma U deravého štítu pri svetle sviečok" width="100%">
 
-Hra má 18 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, Sieň šepotu a svadba. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
+Hra má 19 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, Sieň šepotu, svadba a Gelertov stôl. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
 
 </details>
 

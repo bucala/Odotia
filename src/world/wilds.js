@@ -4,6 +4,7 @@ import { mimoDomov, srovnaj, stanDnu } from './pribytky.js';
 import { stones } from './teren.js';
 import { CollisionMap } from './CollisionMap.js';
 import { BOG, ICE, POOLS, pathDist, points } from './paths.js';
+import { lavka } from './lavka.js';
 import { TAU, fbm, lerp, rng, smooth } from '../core/math.js';
 
 const TUBE = (pts, r0, r1, seg = 8, rad = 6) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, seg, 1, rad), p = g.attributes.position, P = c.getSpacedPoints(seg); for (let i = 0; i <= seg; i++) for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j, r = r0 + (r1 - r0) * (i / seg); p.setXYZ(k, P[i].x + (p.getX(k) - P[i].x) * r, P[i].y + (p.getY(k) - P[i].y) * r, P[i].z + (p.getZ(k) - P[i].z) * r); } g.computeVertexNormals(); return g; };
@@ -16,7 +17,7 @@ const MUD = '#8a6c48', MUD2 = '#6e5538';
 export function baziny(def) {
   const r = rng(61), FX = 0, FZ = -36, FR = 21, pd = (x, z) => pathDist(x, z, BOG);
   const H = srovnaj(def, (x, z) => { const R = Math.hypot(x, z), calm = smooth(1.5, 7, pd(x, z)); let h = (fbm(x * 0.06 + 30, z * 0.06 + 30, 3) - 0.52) * 2.4 * calm; h = lerp(h, 0.12, smooth(FR + 6, FR - 1, Math.hypot(x - FX, z - FZ))); for (const [a, b, q] of POOLS) h = lerp(h, -2.2, smooth(q + 1.6, q - 2, Math.hypot(x - a, z - b))); return h + smooth(82, 130, R) * 20 * (0.4 + fbm(x * 0.03 + 7, z * 0.03 + 7, 3)); });
-  const map = new CollisionMap({ bounds: { r: 82 }, height: H }), k = new Kit(map, 19); for (const [x, z, q] of POOLS) map.add({ x, z, r: q - 0.4, h: 0.1 });
+  const map = new CollisionMap({ bounds: { r: 82 }, height: H }), k = new Kit(map, 19); for (const [x, z, q] of POOLS) map.add({ x, z, r: q - 0.4, h: 0.1 }); lavka(map, k);
   const ground = terrain({ size: 280, seg: 200, layers: ['grass', 'dirt', 'rock', 'dirt'], height: H, weights: (x, z) => { const f = smooth(FR + 5, FR - 2, Math.hypot(x - FX, z - FZ)), p = smooth(2.8, 1.1, pd(x, z) + (fbm(x * 0.5 + 5, z * 0.5 + 5, 2) - 0.5) * 1.6), m = smooth(-0.1, -0.7, H(x, z)), d = Math.max(f, p, m); return [1 - d, d, 0, 0]; }, tint: (c, x, z) => { const m = smooth(0, -0.8, H(x, z)); c.set('#a8b078').lerp(new THREE.Color('#6a5a3a'), m * 0.7); } });
   const at = (x, z, fn, yaw = 0) => k.at(x, H(x, z), z, yaw, fn), avoid = points(def), free = (x, z, a = 3, p = 2.6) => pd(x, z) > p && Math.hypot(x - FX, z - FZ) > FR + 3 && !avoid.some((q) => Math.hypot(q[0] - x, q[1] - z) < a), wet = (x, z, a = 0) => POOLS.some(([X, Z, q]) => Math.hypot(X - x, Z - z) < q + a);
   // mŕtve stromy s visiacim machom

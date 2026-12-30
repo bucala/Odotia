@@ -38,8 +38,8 @@ test('zrušená oblasť, vedľajšia úloha a vylepšenie hru nezablokujú', () 
 });
 
 test('po dohranom príbehu sa pokračuje stavom pred finále alebo novou kapitolou', () => {
-  const end = at('s_slub', { quest: undefined, step: ids.length, done: ids }); assert.equal(transfer(end, data), null); assert.equal(transfer({ ...end, back: at('m20') }, data).save.quest, 'm20');
-  assert.equal(transfer(end, next({ add: [ids.length, { id: 'kapitola2', zone: 'mesto', title: 'x', objective: { type: 'reach' } }] })).save.quest, 'kapitola2');
+  const kon = ids.indexOf('p_slub'), end = at('s_slub', { quest: undefined, step: kon, done: ids.slice(0, kon) }); assert.equal(transfer(end, data), null); assert.equal(transfer({ ...end, back: at('m20') }, data).save.quest, 'm20');
+  assert.equal(transfer(end, next({ add: [kon, { id: 'kapitola2', zone: 'mesto', title: 'x', objective: { type: 'reach' } }] })).save.quest, 'kapitola2');
 });
 
 test('postup z novšej verzie stará stránka neotvorí, neprepíše ani neodošle', async () => {

@@ -399,6 +399,9 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
+    "gelert": "Skákanie je povinné. V dáme aj v živote.",
+    "grunda": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie.",
+    "hrungar": "Hrungar… zase počuje… svoju horu. Čierny hlas je preč.",
     "marina": "More dnes dýcha pokojne. To znamená, že niečo chystá.",
     "elian": "Pozor na schody. Je ich sto dvanásť a každý ma pozná po mene.",
     "johana": "Samko chce loď a Gadin chce svet. A ja chcem, aby si aspoň raz obaja umyli ruky.",
@@ -542,6 +545,7 @@
     {"who": "radim", "text": "Tak takto vyzerá mesto, keď sa prestane báť."},
     {"who": "belle", "text": "Nechcem vás tu nechať samých."},
     {"who": "radim", "text": "Nie sme sami, princezná. To je ten rozdiel. Choďte do lesa za povstalcami. Ulice podržíme my."},
+    {"who": "radim", "text": "Kým pôjdete do lesa, zastavte sa u Gustáva. Aréna si pamätá každého, kto padol za Alwina. Nech si zapamätá aj vás. Živých.", "if": "!arena_tri"},
     {"who": "ynudu", "text": "Moje holuby! Päť ich ten krik vyplašil a sú preč!"},
     {"who": "peter", "text": "Kým pôjdete, ešte niečo. Zvon v kostolnej veži nie je zakliaty ani prasknutý. Zvonár Štefan mu potajomky obviazal srdce, aby ho kráľ nedal roztaviť na meče."},
     {"who": "peter", "text": "Preto iba duní. Vyjdite hore, rozviažte povraz a zaspieva ako kedysi. Dnes sa ho už báť nemusíme."},
@@ -846,6 +850,65 @@
     {"who": "pirri", "text": "Môžem ho poškriabať? Trochu?"},
     {"who": "hugo", "text": "Čísla predsa len majú svedomie. Moje ma nenechalo spať. Tu je všetko, čo mi za vás dali. A úroky. Úroky viem počítať."},
     {"who": "belle", "text": "Úroky by stačili aj bez zrady, Hugo. Ale ďakujem."}
+  ],
+  "a_skuska": [
+    {"who": "gustav", "text": "Tri vlny. Nie preto, aby ste zvíťazili. Preto, aby ste vedeli, kto vám kryje chrbát."}
+  ],
+  "a_skuska_done": [
+    {"who": "gustav", "text": "Štyria ste vošli a štyria odchádzate. To sa v tomto piesku nestáva často."},
+    {"who": "pirri", "text": "Ja som sedela na tribúne. Ale duchom som bojovala."}
+  ],
+  "b_zbor": [
+    {"who": "kvak", "text": "Kvak! Voda je čistá, treba spievať! Ale zbor sa rozutekal. Bas, tenor aj ten tretí, čo iba otvára ústa."},
+    {"who": "pirri", "text": "Tri žaby. A ja ich nesmiem zjesť. Toto je skúška charakteru."}
+  ],
+  "b_zbor_done": [
+    {"who": "kvak", "text": "Počuješ? Kvak kvak kvááák! Takto znie šťastná voda!"},
+    {"who": "pirri", "text": "Znie presne ako nešťastná voda."}
+  ],
+  "b_zub": [
+    {"who": "hlbo", "text": "Hlbo smutný. Hlbo zub stratil. Jediný. Hlbo naň bol pyšný."},
+    {"who": "belle", "text": "Nájdeme ho, Hlbo. Kde si ho mal naposledy?"},
+    {"who": "hlbo", "text": "V ústach."}
+  ],
+  "b_zub_done": [
+    {"who": "hlbo", "text": "Zub! Hlbo zase krásny. Hlbo sa bude smiať. Opatrne."},
+    {"who": "pirri", "text": "Je z kameňa. Nehovorte mu to."}
+  ],
+  "b_lavka": [
+    {"who": "rosnicka", "text": "Kvak, tíško. Po starej lávke by neprešla ani mucha so svedomím. A ja nosím dva hrnce."},
+    {"who": "gadin", "text": "Mám meč, ale s doskami si poradím tiež."}
+  ],
+  "b_lavka_done": [
+    {"who": "rosnicka", "text": "Nevŕzga, nehojdá sa a unesie aj mňa s guľášom. Teraz sa muchy konečne podávajú teplé."},
+    {"who": "pirri", "text": "Ďakujem, my sme jedli. Minulý rok."}
+  ],
+  "o_obri": [
+    {"who": "grunda", "text": "Obri cestu nestrážia. Obri majú hlad. Celé roky ich hlas kŕmil strachom a strach nezasýti."},
+    {"who": "belle", "text": "Čo jedia obri?"},
+    {"who": "grunda", "text": "Syr. Taký veľký, ako tvoj rytier. Tri ušli dolu svahom, keď sa zem triasla."}
+  ],
+  "o_obri_done": [
+    {"who": "grunda", "text": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie."},
+    {"who": "pirri", "text": "Konečne porcia, ktorá ma berie vážne."}
+  ],
+  "o_hrungar": [
+    {"who": "hrungar", "text": "Hrungar má brata. Malého. Volá sa Yetoslav. Hrungar mu povedal… choď preč. Hlas to chcel."},
+    {"who": "mussuh", "text": "Yetoslav je tvoj malý brat?"},
+    {"who": "hrungar", "text": "Hrungar sa hanbí. Zanes mu roh. Naň sme spolu trúbili, keď padal prvý sneh."}
+  ],
+  "o_hrungar_done": [
+    {"who": "hrungar", "text": "Počuješ? Trúbi! Falošne. Vždy trúbil falošne."},
+    {"who": "pirri", "text": "Rodina. Jeden sa hanbí, druhý trúbi a všetci to počúvame."}
+  ],
+  "p_dama": [
+    {"who": "gelert", "text": "Dobrý večer. Gelert, hráč. Nie falošný, iba trpezlivý. Zahráte si so mnou dámu?"},
+    {"who": "pirri", "text": "Slušne oblečený cudzinec, čo si k sebe volá ľudí. Pije aspoň niečo?"},
+    {"who": "gelert", "text": "Čaj. Dve lyžičky medu. Viem, na koho myslíte. Ja, na rozdiel od neho, svojim súperom hovorím pravidlá vopred."},
+    {"who": "gelert", "text": "Hráme na šesť krát šesť polí. Keď obom ostanú iba dámy, je to remíza a každý si nechá, čo vsadil."}
+  ],
+  "p_dama_done": [
+    {"who": "gelert", "text": "Klobúk dole. Prehral som a bavil som sa. To druhé sa mi stáva častejšie."}
   ],
   "rad_uvod": [
     {"who": "folokto", "text": "Mussuh z mlyna pri jazere. Meškáte.", "if": "povod_hotovo"},

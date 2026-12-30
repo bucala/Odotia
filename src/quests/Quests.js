@@ -1,3 +1,6 @@
+const NIC = [];
+/** Kraj, v ktorom sa vedľajšia úloha práve odohráva: cieľ môže ležať inde než ten, kto ju zadal. */
+export const kraj = (q, s) => (s?.state === 'active' ? q.objective.zone ?? q.zone : q.zone);
 /** Hlavná dejová línia + vedľajšie questy. Postup riadia výhradne udalosti z EventBusu. */
 export class QuestSystem {
   constructor({ data, zones, bus, run }) {
@@ -8,9 +11,11 @@ export class QuestSystem {
     bus.on('prop:used', ({ prop }) => this.each(['collect', 'interact'], (o) => o.tag === prop.tag));
     bus.on('escort:out', ({ quest }) => this.each('escort', (o) => o === quest.objective));
     bus.on('flag:set', ({ flag }) => this.each('flag', (o) => o.flag === flag));
+    for (const t of ['waves', 'bring']) bus.on(`quest:${t}`, ({ tag }) => this.each(t, (o) => o.tag === tag)); // vlna v aréne, privedená žaba, dokotúľaný syr
     bus.on('npc:talked', ({ npc }) => this.each('talk', (o) => o.npc === npc));
   }
-  get current() { return this.data.main[this.step] ?? null; }
+  /** Hlavná úloha, ktorá je na rade. Kto čaká na vedľajšiu (`needs`), ten zatiaľ nemá žiadnu. */
+  get current() { const q = this.data.main[this.step]; return q && (!q.needs || this.side[q.needs]?.state === 'done') ? q : null; }
   /** Aktívny hlavný quest, ak patrí do tejto zóny. */
   get here() { const q = this.current; return q && q.zone === this.zone ? q : null; }
   need(o) { return o.type === 'kill' ? o.groups.reduce((n, g) => n + this.groupSize(g), 0) : o.count ?? 1; }
@@ -18,6 +23,7 @@ export class QuestSystem {
 
   enterZone(zone) { this.zone = zone; this.busy = false; this.begin(); }
   begin() {
+    for (let q; (q = this.current) && this.hotova?.(q);) { this.step++; this.bus.emit('quest:complete', { quest: q }); } // hrdina ju splnil skôr, než ju dostal
     this.progress = 0; this.started = !!this.here;
     if (this.here) { this.run(this.here.onStart ?? []); this.bus.emit('quest:start', { quest: this.here }); }
     this.bus.emit('quest:update', {});
@@ -27,7 +33,7 @@ export class QuestSystem {
     if (this.here && this.started && ok(this.here.objective)) { this.progress++; if (this.progress >= this.need(this.here.objective)) this.complete(); }
     for (const q of this.data.side) {
       const s = this.side[q.id];
-      if (s?.state === 'active' && q.zone === this.zone && ok(q.objective)) {
+      if (s?.state === 'active' && (q.objective.zone ?? q.zone) === this.zone && ok(q.objective)) {
         s.n++; if (s.n >= this.need(q.objective)) { s.state = 'return'; this.bus.emit('side:ready', { quest: q }); }
       }
     }
@@ -44,10 +50,10 @@ export class QuestSystem {
     return L.find((q) => q.zone === this.zone && this.side[q.id]?.state !== 'done' && this.side[q.id]?.state !== 'active' && this.moze(q));
   }
   /** Patrí úloha tomuto hrdinovi a dostal sa k nej už príbeh? */
-  moze(q) { return (!q.hero || q.hero === this.hero) && (!q.needs || this.side[q.needs]?.state === 'done') && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step); }
+  moze(q) { return (!q.hero || q.hero === this.hero) && (q.needs ? [].concat(q.needs) : NIC).every((id) => this.side[id]?.state === 'done') && (!q.requires || this.data.main.findIndex((m) => m.id === q.requires) < this.step); }
   startSide(q) { this.side[q.id] = { state: 'active', n: 0, ...(q.objective.type === 'escort' && { free: [], out: [] }) }; this.bus.emit('side:start', { quest: q }); this.bus.emit('quest:update', {}); }
-  finishSide(q) { this.side[q.id].state = 'done'; this.bus.emit('side:done', { quest: q }); this.bus.emit('quest:update', {}); }
-  get activeSide() { return this.data.side.filter((q) => q.zone === this.zone && ['active', 'return'].includes(this.side[q.id]?.state)); }
+  finishSide(q) { this.side[q.id].state = 'done'; this.bus.emit('side:done', { quest: q }); if (this.current?.needs === q.id) this.begin(); else this.bus.emit('quest:update', {}); }
+  get activeSide() { return this.data.side.filter((q) => ['active', 'return'].includes(this.side[q.id]?.state) && kraj(q, this.side[q.id]) === this.zone); }
 }
 
 /** Príznaky odvodené z príbehu: platia, keď je úloha splnená. Neukladajú sa, preto sedia aj v dávno rozohranej hre. */

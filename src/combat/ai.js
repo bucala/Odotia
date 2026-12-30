@@ -107,7 +107,7 @@ function enemy(c, dt, w) {
   c.ai.home ??= c.pos.clone();
   c.ai.pick = (c.ai.pick ?? 0) - dt;
   if (c.ai.pick <= 0 || !c.ai.target?.active || c.ai.target.invisible) { c.ai.pick = 0.4; c.ai.target = pickTarget(c, w); }
-  const t = c.ai.target;
+  const t = c.mier ? null : c.ai.target; // zmierený obor si nikoho nevšíma
   if (!t) {
     if (dist2(c.pos, c.ai.home) > 1.5) steer(c, c.ai.home, c.def.stats.speed * 0.45, w, 0.8); else c.move.set(0, 0, 0);
     return;

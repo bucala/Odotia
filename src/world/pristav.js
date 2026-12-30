@@ -46,6 +46,8 @@ export function pristav(def) {
   clnok(k, -18.2, -16, 0.15, '#3a6a80'); clnok(k, -18.4, -23, -0.1, '#8a3a34', { plach: '#e4d8bc' }); clnok(k, -10, -19, 0.2, '#6a8a4a'); clnok(k, -9.8, -27, 0.05, '#c89a4a', { plach: '#d8c0a0' }); clnok(k, 4, -22, 0.1, '#5a5a7a'); clnok(k, -26, 0.4, 1.2, '#7a6248', { y: 0.1 }); clnok(k, 22, 2, 2.2, '#4a7a78', { y: 0.05 }); lod(k, 15.6, -24, 0);
   // osada: lodenica; domčeky rybárov sú v zones.json (homes)
   at(-38, -1, () => { for (const s of [1, -1]) for (let i = 0; i < 4; i++) { k.box('wood', s * 3.2, 0, -4 + i * 2.7, 0.25, 4, 0.25, TMAVE); k.solid(s * 3.2, -4 + i * 2.7, 0.25, 4); } k.at(0, 0, 0, 0, () => k.roofGable(6.6, 9.4, 2.4, 4, 'roof', '#b0a498')); k.at(0, 0.9, 0, 0, () => { k.add('wood', trup(6.6, 1.3, 1), 0, 0.5, 0, 0, 0, 0, '#c0a070'); for (const a of [-1.8, 1.8]) k.box('wood', 0, -0.9, a, 1.6, 0.5, 0.25, TMAVE); }); k.solidBox(0, 0, 1.3, 3.2, 1.4); });
+  // pníkový stôl pána Gelerta: doska na pni, dva nízke pníky a výhľad na more
+  at(...STOL, () => { k.cyl('wood', 0, -0.1, 0, 0.42, 0.34, 0.82, '#6a4c32', 14); k.cyl('wood', 0, 0.68, 0, 0.62, 0.62, 0.08, '#a07c50', 28); k.box('wood', 0, 0.76, 0, 0.62, 0.035, 0.62, '#4a3448'); for (let i = 0; i < 36; i++) if ((Math.floor(i / 6) + i) % 2) k.box('wood', (i % 6 - 2.5) * 0.094, 0.793, (Math.floor(i / 6) - 2.5) * 0.094, 0.09, 0.006, 0.09, '#8a5aa8'); for (const [x, z, c] of [[1, 0, 0], [3, 0, 0], [2, 1, 0], [0, 1, 0], [2, 5, 1], [4, 5, 1], [1, 4, 1], [5, 4, 1]]) k.cyl('wood', (x - 2.5) * 0.094, 0.8, (z - 2.5) * 0.094, 0.036, 0.036, 0.024, c ? '#a878d0' : '#b8bcc8', 12); for (const z of [1.45, -1.45]) { k.cyl('wood', 0, -0.1, z, 0.34, 0.3, 0.56, '#7a5a3c', 14); k.cyl('wood', 0, 0.46, z, 0.31, 0.31, 0.02, '#b8925e', 20); k.solid(0, z, 0.3, 0.5); } k.cyl('stone', 0.46, 0.76, 0.3, 0.045, 0.035, 0.08, '#e8e0d0', 12); k.solid(0, 0, 0.6, 0.9); });
   for (const [x, z, y] of [[-24, 6.4, 0.1], [-4, 4.6, -0.1], [27, 6, 0.2]]) sietky(k, x, z, y); for (const [x, z, y, c] of [[-6, 15.5, Math.PI, '#2a6a7a'], [6.5, 15.8, Math.PI, '#a8443a']]) k.at(0, breh(x, z), 0, 0, () => k.stall(x, z, y, c));
   for (const [x, z, n] of [[-20.5, 11.5, 4], [11.5, 6, 3], [36, 16, 3], [-34, 6, 3]]) at(x, z, () => { for (let i = 0; i < n; i++) (i % 2 ? k.crate(Math.cos(i * 2) * 0.9, Math.sin(i * 2) * 0.9, 0.7, 0, i) : k.barrel(Math.cos(i * 2) * 0.9, Math.sin(i * 2) * 0.9)); });
   for (const [x, z] of [[-6.5, 6.8], [15, 8], [-28, 12.4], [31, 12.6], [3.6, 28]]) at(x, z, () => { k.cyl('wood', 0, 0, 0, 0.08, 0.06, 2.8, TMAVE, 7); k.box('wood', 0.3, 2.7, 0, 0.7, 0.07, 0.07, TMAVE); k.box('metal', 0.6, 2.25, 0, 0.26, 0.36, 0.26, '#3a3430'); k.light(0.6, 2.42, 0, '#ffc060', 1.3, false); k.solid(0, 0, 0.14, 2.6); });
@@ -62,6 +64,8 @@ export function pristav(def) {
   return { map, kit: k, meshes: [ground, more, trees(mimoDomov(def, L, 1)), grass(mimoDomov(def, G)), luc, plamen, mountains({ seed: 44, r0: 330, height: 90, snow: 0.2, y: -30, more: true })], majak: [luc, plamen] };
 }
 
+/** Kde stojí Gelertov stôl. */
+export const STOL = [22.5, 10.5];
 /** Aréna pamäti: kruh piesku, tribúny a na nich spomienky tých, čo tu bojovali pred nami. */
 export function arena(def) {
   const map = new CollisionMap({ bounds: def.bounds }), k = new Kit(map, 72), r = rng(909), R = 18, S = '#d8ccb8';

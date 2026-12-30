@@ -46,7 +46,8 @@
   "Brian": "8zZZVbHbPmbH2dgRv87g",
   "Ray": "HGe2L42tUAoXcydzmnXb",
   "Folokto": "TYKkxcYEUz6JNOGhbdpx",
-  "Ubrantal": "L8J3r72dR5tnW2JS1xzJ"
+  "Ubrantal": "L8J3r72dR5tnW2JS1xzJ",
+  "Daniel": "Dof3TAuZ495JeVxdyxoQ"
  },
  "postavy": {
   "pirri": ["Pirri", 1.04],
@@ -154,6 +155,8 @@
   "karol": ["MatusP", 0.93],
   "lucius": ["George", 1.06],
   "blazej": ["Brian", 0.93],
+  "grunda": ["Starena", 0.86, "dark"],
+  "gelert": ["Daniel", 0.95],
   "gustav": ["Robert", 0.93],
   "radko": ["MatusP", 1.06],
   "hugo": ["TomasF", 1.08],

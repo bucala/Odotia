@@ -17,6 +17,7 @@ const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 /** [dĺžka v sekundách, hlasitosť, recept, počet obmien] */
 export const SFX = {
   paw: [0.16, 0.35, (s) => { s.n(0, 0.03, 700, 300, 0.7, 'lowpass'); s.n(0.01, 0.02, 3800, 2500, 0.15); }, 3],
+  roh: [3.2, 0.9, (s) => { for (const [f, v] of [[110, 0.42], [165, 0.2], [220, 0.16], [330, 0.07]]) { s.t(0, 0.7, f * 0.92, f, v, 'sine', 0.12); s.t(0.6, 2.4, f, f * 1.335, v, 'sine', 0.1); } s.t(0.05, 2.9, 110, 147, 0.06, 'sawtooth', 0.2); s.n(0, 2.6, 300, 420, 0.07, 'bandpass', 2, 0.3); }, 2],
   pusa: [0.5, 0.5, (s) => { s.n(0, 0.05, 1800, 3600, 0.5, 'bandpass', 5, 0.02); s.t(0.05, 0.06, 700, 1900, 0.5, 'sine', 0.01); s.metal(0.1, hz(88), 0.35, 0.16, [1, 2.01]); s.metal(0.18, hz(93), 0.4, 0.14, [1, 2.01]); }, 2],
 };
 
@@ -25,7 +26,7 @@ const KINDS = {
   steps: ['step_kamen', 'step_trava', 'step_hlina', 'step_sneh', 'step_blato', 'step_voda', 'step_drevo', 'paw', 'stomp', 'clank', 'kopyto', 'skok', 'dopad'],
   amb: ['hammer', 'drip', 'moan', 'bubble', 'crack', 'bell', 'tupyzvon', 'krik', 'hrom'],
   animal: ['dog', 'hen', 'owl', 'pecker', 'howl', 'growl', 'bite', 'meow', 'purr', 'coo', 'flutter', 'somar', 'koza', 'kohut', 'krava', 'prasa', 'rzanie', 'frkanie', 'diviak', 'jelen', 'kvak', 'vrana', 'sykorka', 'drozd', 'pinka', 'cervienka', 'kukucka', 'cajka'],
-  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge', 'kridla', 'rozbi', 'crepy'],
+  weapon: ['swing', 'heavy', 'thrust', 'throw', 'hit', 'clang', 'hurt', 'smash', 'boom', 'kick', 'bow', 'fuse', 'volley', 'fire', 'magic', 'zap', 'wind', 'nova', 'buff', 'shieldup', 'crown', 'crystal', 'vanish', 'haste', 'hands', 'raise', 'quake', 'flasa', 'grunt', 'gruntf', 'die', 'roar', 'dodge', 'kridla', 'rozbi', 'crepy', 'roh'],
 };
 const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((n) => [n, k])));
 export const groupOf = (name) => KIND[name] ?? 'other';

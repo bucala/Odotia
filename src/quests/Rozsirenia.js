@@ -11,6 +11,9 @@ import { Arena } from './Arena.js';
 import { Nasledky } from './Nasledky.js';
 import { Pristav } from './Pristav.js';
 import { Hrbol } from './Hrbol.js';
+import { Baziny } from './Baziny.js';
+import { Obri } from './Obri.js';
+import { Gelert } from './Gelert.js';
 import { DomBosorky } from './DomBosorky.js';
 import { Mraz } from './Mraz.js';
 import { Rad } from './Rad.js';
@@ -24,7 +27,7 @@ import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game)]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.diely = [this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game), new Baziny(game), new Obri(game), (this.gelert = new Gelert(game))]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {
@@ -38,7 +41,10 @@ export class Rozsirenia {
   view(dt) { for (const d of this.diely) d.view?.(dt); }
   target() { for (const d of this.diely) { const t = d.target?.(); if (t) return t; } return null; }
   /** Krok viacdielnej vedľajšej úlohy pre zoznam úloh aj mapu. */
-  text(id) { return id === 's_kat' ? this.g.kat.text : this.mraz.text(id); }
+  text(id) { if (id === 's_kat') return this.g.kat.text; for (const d of this.diely) { const t = d.popis?.(id); if (t) return t; } return null; }
+  /** Miesta rozrobenej úlohy, ktorá má vlastný súbor, a najbližšie z nich pre lúč. */
+  kde(q) { for (const d of this.diely) { const L = d.kamUlohy?.(q); if (L) return L; } return null; }
+  kam(q) { const L = this.kde(q); if (!L?.length) return null; const h = this.g.hero.pos; let b = L[0]; for (const p of L) if (Math.hypot(p[0] - h.x, p[1] - h.z) < Math.hypot(b[0] - h.x, b[1] - h.z)) b = p; return { x: b[0], z: b[1], h: 2.5, beam: 1 }; }
   /** Čo stojí v denníku, keď už hlavná úloha nie je. */
   epilog() { return this.pristav.text(); }
   /** Pevný záber kamery: film s bossom alebo zasadnutie Rádu. */
@@ -47,8 +53,8 @@ export class Rozsirenia {
   /** Postava smie v oblasti padnúť bez následkov (aréna). */
   smrt() { for (const d of this.diely) if (d.smrt?.()) return true; return false; }
   /** Nová hra+ začína súpermi z konca príbehu a pridáva; v aréne rozhoduje aj číslo vlny. */
-  krok(step) { const g = this.g; return g.life.plus ? Math.max(step, g.data.quests.main.length - 1) : step; }
-  sila(m, boss) { return zosilni(m, boss, this.g.life.plus ?? 0, this.arena.tu ? this.arena.n : 0); }
+  krok(step) { const g = this.g; return g.life.plus ? Math.max(step, g.data.PRIBEH - 1) : step; }
+  sila(m, boss) { return this.arena.zlahci(zosilni(m, boss, this.g.life.plus ?? 0, this.arena.tu ? this.arena.n : 0)); }
   uvod() { if (!this.g.life.plus || this.g.flags.plus_uvod) return; this.g.raise('plus_uvod'); for (const l of dalej.plus.uvod) this.g.tell('bark', l); }
   /** Po obyčajnom rozhovore: kto má dielňu, ten ju otvorí. */
   poReci(n) { const g = this.g; if (DIELNA.varenie.includes(n.id)) { this.kotlik = n.id; this.otvor((d) => kotlikScreen(g, d)); return true; } for (const d of this.diely) if (d.poReci?.(n)) return true; return false; }

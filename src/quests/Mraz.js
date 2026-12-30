@@ -19,10 +19,9 @@ export class Mraz {
   /** Snežka po uspávanke už nehovorí, že Yetoslav počíta vločky. */
   snezka() { const n = this.g.npcs.find((x) => x.id === 'snezka'); if (n) n.idle = 'snezka_spi'; }
 
-  text(id) { const o = id === U && this.stav(U) === 'active' ? this.g.data.quests.side.find((q) => q.id === U).objective : null; return o ? (this.ma >= 3 ? o.text2 : o.text) : null; }
+  popis(id) { const o = id === U && this.stav(U) === 'active' ? this.g.data.quests.side.find((q) => q.id === U).objective : null; return o ? (this.ma >= 3 ? o.text2 : o.text) : null; }
   /** Kam vedie úloha na mape: k zvyšným cencúľom, s tromi k brlohu. */
-  kde(q) { if (q.id !== U || this.stav(U) !== 'active') return null; if (this.ma >= 3) return [this.cfg.zaves]; return this.g.data.zones.mraz.props.filter((p, i) => p.tag === TAG && !this.g.usedProps[`mraz:${i}`]).map((p) => p.pos); }
-  ciel(q) { const L = this.kde(q); if (!L) return null; const h = this.g.hero.pos; let b = L[0]; for (const p of L) if (Math.hypot(p[0] - h.x, p[1] - h.z) < Math.hypot(b[0] - h.x, b[1] - h.z)) b = p; return { x: b[0], z: b[1], h: 2.5, beam: 1 }; }
+  kamUlohy(q) { if (q.id !== U || this.stav(U) !== 'active') return null; if (this.ma >= 3) return [this.cfg.zaves]; return this.g.data.zones.mraz.props.filter((p, i) => p.tag === TAG && !this.g.usedProps[`mraz:${i}`]).map((p) => p.pos); }
 
   near(t) {
     const g = this.g; if (!this.tu || this.stav(U) !== 'active' || this.n < 3 || this.visia || g.yeti.angry || g.fighting) return; const [x, z] = this.cfg.zaves, d = Math.hypot(g.hero.pos.x - x, g.hero.pos.z - z);
