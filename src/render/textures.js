@@ -41,6 +41,8 @@ const RECIPES = {
   trail(u, v) { const g = f(u, v, 6, 14, 5), [d, id, c] = cells(u, v, 16, 71), st = id > 0.45 ? smooth(0.34, 0.14, c) : 0; return [...mix(mul([112, 96, 74], 0.55 + g * 0.8), [146, 138, 122], st * 0.85), g * 0.5 + st * 0.5]; },
   rock(u, v) { const g = f(u, v, 4, 16, 6), [d] = cells(u + g * 0.12, v + g * 0.1, 5, 80), r = 1 - Math.abs(f(u, v, 5, 25, 5) * 2 - 1); const k = 0.4 + g * 0.6 + r * 0.25; return [...mul(mix([96, 90, 86], [136, 126, 116], r), k * (0.7 + 0.3 * smooth(0, 0.12, d))), g * 0.5 + r * 0.4 + smooth(0, 0.1, d) * 0.2]; },
   snow(u, v) { const g = f(u, v, 4, 18, 5), h = n(u, v, 256, 5); return [...mul(mix([196, 208, 226], [240, 244, 250], g), 0.88 + h * 0.12), g * 0.8 + h * 0.2]; },
+  sand(u, v) { const g = f(u, v, 4, 19, 4), w = 0.5 + 0.5 * Math.sin((v * 26 + g * 3) * 6.283), h = n(u, v, 256, 6); return [...mul(mix([176, 146, 104], [206, 176, 130], g), 0.86 + w * 0.08 + h * 0.1), w * 0.6 + g * 0.4]; },
+  sandstone(u, v) { const [d, id] = bricks(u, v, 4, 6), g = f(u, v, 8, 3, 5), e = smooth(0.0, 0.008, d); return [...mul(mix([186, 156, 118], [206, 178, 138], id * 0.5 + g * 0.5), (0.8 + g * 0.3) * (0.78 + 0.22 * e)), e * 0.7 + g * 0.3]; },
   basalt(u, v) { const [d, id] = cells(u, v, 7, 90), g = f(u, v, 6, 27, 5), e = smooth(0.0, 0.1, d); return [...mix([26, 12, 12], mul(mix([54, 46, 52], [78, 66, 72], id), 0.55 + g * 0.8), e), e * 0.6 + g * 0.4]; },
   bark(u, v) { const g = f(u, v * 0.3, 14, 44, 4), h = n(u, v * 0.4, 40, 45); return [...mul([92, 72, 56], 0.4 + g * 0.6 + h * 0.3), g * 0.7 + h * 0.3]; },
   cloth(u, v) { const g = f(u, v, 8, 33, 5), h = n(u, v, 128, 12); return [255, 255, 255, g * 0.8 + h * 0.2]; },

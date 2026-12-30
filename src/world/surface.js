@@ -1,6 +1,6 @@
 import { clamp } from '../core/math.js';
 import { LES_PATHS, WILD_PATHS, WITCH_PATH, GLADES } from './forest.js';
-import { BOG, POOLS, onFarm, pathDist, streetDist } from './paths.js';
+import { BOG, POOLS, RISA, onFarm, pathDist, streetDist } from './paths.js';
 
 const LAKE = [52, 0, 25], WOODS = [...LES_PATHS, ...WITCH_PATH, ...WILD_PATHS];
 /** Povrch pod nohami podľa toho, čo je na danom mieste naozaj nakreslené. `o`: {height, areas, home}. */
@@ -11,6 +11,7 @@ export function surfaceAt(zone, x, z, { height = 0, areas, home } = {}) {
     case 'les': return height < -0.85 ? 'voda' : height > 6.5 && Math.hypot(x + 46, z + 42) < 55 ? 'sneh' : pathDist(x, z, WOODS) < 1.9 || Math.hypot(x + 22, z - 56) < 9 || Math.hypot(x - GLADES.polovnik[0], z - GLADES.polovnik[1]) < 4 ? 'hlina' : 'trava';
     case 'baziny': return height < -0.45 ? 'voda' : pathDist(x, z, BOG) < 1.6 || Math.hypot(x, z + 36) < 20 ? 'hlina' : height < -0.05 ? 'blato' : 'trava';
     case 'mraz': return 'sneh';
+    case 'pust': return Math.hypot(x - RISA.oaza[0], z - RISA.oaza[1]) < RISA.oaza[2] + 4 ? 'trava' : (x > RISA.mesto[0] && x < RISA.mesto[2] && z > RISA.mesto[1] && z < RISA.mesto[3]) || Math.hypot(x - RISA.nadvorie[0], z - RISA.nadvorie[1]) < 15 || Math.hypot(x - RISA.stlpy[0], z - RISA.stlpy[1]) < 11 || (Math.abs(x) < 15 && Math.abs(z + 60) < 9) ? 'kamen' : 'piesok';
     case 'pristav': return height < -0.62 ? 'voda' : z < 3 && z > -36 && (Math.abs(x + 14) < 2 || Math.abs(x - 8) < 2) ? 'drevo' : Math.hypot(x - 38, z + 14) < 12 ? 'kamen' : z < 4 ? 'hlina' : Math.abs(z - 10) < 3 || Math.abs(x) < 3 ? 'kamen' : 'trava';
     case 'arena': return 'hlina';
     case 'hrad': return areas?.has('zahrady') ? 'trava' : 'kamen';

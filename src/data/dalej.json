@@ -38,6 +38,7 @@
     "koniec": ["Po príbehu", "Kraj je voľný a je celý tvoj. Vyskúšaj arénu, hľadaj tajomstvá alebo začni Novú hru+."]
   },
   "nasledky": [
+    {"id": "lafta_straz", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "do": "m13", "ked": ["lafta_straz"], "spojenci": ["zstraz1", "zstraz2"], "titul": ["Tvoje rozhodnutie", "Faraónovi strážcovia prišli na pomoc"], "slova": [{"who": "zstraz", "text": "Faraón posiela pozdrav a dva meče. Meče sme my."}]},
     { "id": "radko_pomoc", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_pusteny"], "spojenec": "radko", "sekund": 300, "titul": ["Tvoje rozhodnutie", "Radko ti prišiel na pomoc"], "slova": [{ "who": "radko", "text": "V osade mi niekto rozviazal ruky. Dnes ich máte na svojej strane. Kryjem vám chrbát!" }] },
     { "id": "radko_zrada", "kraj": "hrad", "miesto": "nadvorie", "od": "m12", "ked": ["radko_vazen"], "prepad": ["lukostrelec", "lukostrelec", "vojak"], "priznak": "radko_prec", "titul": ["Tvoje rozhodnutie", "Radko ušiel a prezradil vás"], "slova": [{ "who": "radko", "text": "V osade ste ma nechali zviazaného! Naučil som sa rozväzovať uzly!" }] },
     { "id": "hugo_zrada", "kraj": "les", "miesto": "cesta_hrad", "od": "m10", "ked": ["hugo_ukryty"], "prepad": ["straz", "vojak", "lukostrelec"], "priznak": "hugo_prec", "titul": ["Tvoje rozhodnutie", "Hugo ťa predal stráži"], "slova": [{ "who": "vojak", "text": "Presne ako povedal Hugo! Idú severnou cestou! Na nich!" }, { "who": "pirri", "text": "Mám deti, hovoril. Schovajte ma, hovoril. Nabudúce rozhodujem ja." }] },
@@ -46,8 +47,11 @@
     { "id": "vargo_pomsta", "kraj": "hrad", "miesto": "kasarne", "od": "m12", "ked": ["vargo_mrtvy"], "prepad": ["straz", "straz"], "titul": ["Tvoje rozhodnutie", "Pomsta za kapitána"], "slova": [{ "who": "vojak", "text": "To sú oni! Za kapitána Varga!" }] }
   ],
   "rozlucka": { "radko": { "who": "radko", "text": "Teraz vám už nemôžem pomôcť. Musím ísť zachrániť svoju rodinu a utiecť s nimi, kým nás chytia. Držím vám palce a ešte raz ďakujem! S Bohom!" } },
-  "splatky": { "hugo_splatil": { "mince": 120 }, "stit_beriem": { "ruda": 4 }, "pirri_domov": { "mince": 100 }, "pirri_sprevod": { "mince": 100 } },
+  "tmar": { "priznak": "lafta_priatel", "pod": 0.55, "podiel": 0.08, "omracenie": 3, "slova": [{"who": "lafta", "text": "Pozri sa pod nohy, hvezdár! Ani dnes tam nič nemáš!"}] },
+  "splatky": { "dzin_mince": { "mince": 150 }, "hugo_splatil": { "mince": 120 }, "stit_beriem": { "ruda": 4 }, "pirri_domov": { "mince": 100 }, "pirri_sprevod": { "mince": 100 } },
   "spojenci": {
+    "zstraz1": { "z": "zstraz", "meno": "Faraónov strážca", "hp": 240, "drzi": 0, "posun": [-2.4, 1.2], "do": "m13" },
+    "zstraz2": { "z": "zstraz", "meno": "Faraónov strážca", "hp": 240, "drzi": 0, "posun": [2.4, 1.2], "do": "m13" },
     "radko": { "z": "lukostrelec", "meno": "Lukostrelec Radko", "kratko": "Radko", "hp": 150, "drzi": 9, "posun": [2.2, -3.6] },
     "vargo": { "z": "vargo", "meno": "Kapitán Vargo", "hp": 420, "drzi": 0, "posun": [-2.4, -1.4] },
     "morvan": { "z": "morvan", "meno": "Rytier Morvan", "hp": 420, "drzi": 0, "posun": [2.4, -1.4] }

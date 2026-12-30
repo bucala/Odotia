@@ -3,6 +3,7 @@ import { svadba, ticho } from './finale.js';
 import * as THREE from 'three';
 import { komnata } from './komnata.js';
 import { hviezdy, kaplnka, vyhna } from './taje.js';
+import { pust } from './pust.js';
 import { arena, pristav } from './pristav.js';
 import { nadvorie } from './nadvorie.js';
 import { Kit, grass, liquid, litter, material, mountains, terrain, trees } from './kit.js';
@@ -209,6 +210,6 @@ function menu() {
   return { map, kit: k, meshes: [ground, trees(list), grass(gr), mountains({ seed: 21, r0: 260, height: 150, snow: 0.4, y: -50 })] };
 }
 
-const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad };
+const BUILD = { menu, mesto, les, hrad, podsvetie, komnata, pivnica, priepast, baziny, mraz, ticho, svadba, hviezdy, kaplnka, vyhna, arena, pristav, hrbol, rad, pust };
 export function buildZone(id, def, scene) { const z = BUILD[id](def); z.kit.finish(scene, 9000); for (const m of z.meshes) scene.add(m); z.lights = z.kit.lights; z.dispose = () => { scene.remove(z.kit.group); z.kit.group.traverse((o) => o.geometry?.dispose()); for (const m of z.meshes) { scene.remove(m); m.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else for (const q of o.userData.tile ?? [o.geometry]) q?.dispose(); }); } }; return z; }
 export { material };

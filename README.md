@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 52 úloh. Popri ňom je 31 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 55 úloh. Popri ňom je 35 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a denník ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -108,6 +108,7 @@ flowchart LR
   M["Mesto pod hradom<br/>15 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>18 úloh"] --> P["Podsvetie<br/>3 úlohy"] --> T["Sieň šepotu<br/>2 úlohy"]
   L <--> B["Bažiny<br/>2 úlohy"]
   L <--> Y["Mrazivý kraj<br/>2 úlohy"]
+  L <--> U["Ríša faraóna Laftu<br/>3 úlohy"]
   H <--> M
   P --> K1(["Zlý koniec"])
   P --> K2(["Otvorený koniec"])
@@ -208,6 +209,20 @@ Zamrznuté ozveny si pamätajú, čo sa v kráľovstve stalo pred rokmi. Zamrznu
 Dve a pol minúty ťa naháňa cez všetky kraje, cestou rúca stromy a múry preskakuje. Do domu sa nezmestí. Jeho úder bolí, ale nezabije, a po treťom ste si kvit.
 
 </details>
+</details>
+
+<details name="zona">
+<summary><b>Ríša faraóna Laftu</b> (3 úlohy a 4 vedľajšie)</summary>
+
+<img src="docs/obrazky/pust.jpg" alt="Mesto Záhar v púšti a pyramída za ním" width="100%">
+
+Za Mustangovou pláňou sa začína piesok. Kým nemáš za sebou Zamrznuté ozveny, stojí tam búrka a otočí ťa späť. Potom sa dá prejsť k oáze, do mesta Záhar so súkom, k palácu, k pyramíde a do Stratených dún. Do každého domu sa dá vojsť. Cez deň sa nad pieskom chveje vzduch, v noci je tu zima a na oblohe najviac hviezd z celej hry.
+
+* **Karavána:** Zubaida vedie ťavy k oáze a po ceste číhajú lupiči. Nedá sa prehrať, splašená ťava počká, kým ju upokojíš.
+* **Studňa, ktorá mlčí:** v Záhare prestala tiecť voda. Tri medené zrkadlá na strechách vedia prečo. Keď dlho nepohneš z miesta, Pirri poradí.
+* **Faraón Lafta:** prijme ťa v paláci. Čo si od neho nakoniec vyžiadaš, pocítiš až oveľa neskôr.
+* **Vedľajšie úlohy:** ťava Halva, ktorá sa dá získať na jazdenie, koberec pre malú Nadir, slnečné hodiny bez tieňa a džin, ktorý má všetkého dosť.
+
 </details>
 
 <details name="zona">
@@ -413,7 +428,7 @@ Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kva
 
 <img src="docs/obrazky/krcma.jpg" alt="Krčma U deravého štítu pri svetle sviečok" width="100%">
 
-Hra má 19 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, Sieň šepotu, svadba a Gelertov stôl. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
+Hra má 21 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, púšť cez deň aj v noci, Sieň šepotu, svadba a Gelertov stôl. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
 
 </details>
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as data from '../src/data/index.js';
 import MAPA from '../src/data/mapa/mapa.json' with { type: 'json' };
 import snimky from '../src/data/mapa/snimky.json' with { type: 'json' };
@@ -44,4 +44,8 @@ test('mapa ukáže všetky hlavné úlohy, ale koniec príbehu neprezradí', () 
 test('pripnutá vedľajšia úloha vedie ukazovateľ a po skončení sa odopne', () => {
   const q = quests.side.find((x) => x.zone === 'mesto' && x.objective.type === 'collect'), n = { target: () => null }, g = { data, life: { sleduj: q.id }, quests: { side: { [q.id]: { state: 'active' } }, current: quests.main[0] }, zone: { id: 'mesto' }, hero: { pos: { x: 0, z: 0 } }, props: [{ tag: q.objective.tag, x: 9, z: 9 }, { tag: q.objective.tag, x: 2, z: 2 }], npcs: [], combat: { chars: [] }, thief: n, witch: n, escort: n, isOpen: () => true, findTarget: () => ({ x: 50, z: 50 }) }, U = new Ukazovatele(g);
   assert.deepEqual([U.ciel().x, U.druh, U.znak], [2, 'vedlajsia', 'collect']); g.zone.id = 'les'; assert.equal(U.ciel().z, zones.les.portals.find((p) => p.to === 'mesto').pos[1]); g.quests.side[q.id].state = 'done'; g.zone.id = 'mesto'; assert.equal(U.ciel().x, 50); assert.equal(U.druh, 'hlavna'); assert.ok(!g.life.sleduj);
+});
+test('truhlice na kúpenej mape majú súradnice, ktoré mapa číta', async () => {
+  const { Bag } = await import('../src/quests/Bag.js'), items = JSON.parse(readFileSync(new URL('../src/data/items.json', import.meta.url))); for (const c of new Bag(items, zones, 'gadin').chests) assert.ok(naListe([POLOHA[c.zone][0] + c.x, POLOHA[c.zone][1] + c.z]), c.id);
+  assert.match(readFileSync(new URL('../src/ui/mapa/VelkaMapa.js', import.meta.url), 'utf8'), /naList\(z, q\.x, q\.z\)/);
 });

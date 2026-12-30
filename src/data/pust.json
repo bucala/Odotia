@@ -1,0 +1,10 @@
+{
+  "_": "Ríša faraóna Laftu: hádanky, karavána a vietor. Riešenia hádaniek nikde v hre ani v README neprezrádzaj.",
+  "rada": { "po": 120, "slova": { "who": "pirri", "text": "Svetlo je ako mačka. Pôjde, kam chce, iba ak mu to dobre podstrčíš." } },
+  "karavana": { "rychlost": 2.3, "caka": 17, "prepady": [0.3, 0.68], "tlupy": [["lupic", "lupic", "lupicka"], ["lupic", "lupic", "lupicka", "lupicka"]], "cesta": [[-80, 29.5], [-68, 33.6], [-56, 38], [-46, 35], [-36, 30.8], [-22, 32], [-17.4, 37.6], [-19, 45.4]] },
+  "zrkadla": { "smerov": 8, "zaciatok": [3, 6, 2], "prizraky": [[27.4, 14.4], [44.4, 14.4], [26, -6.4], [46, -6.4], [36, -7.4]] },
+  "hodiny": { "znaky": ["kohút", "sova", "slnko", "mesiac", "loď", "had"], "riesenie": [0, 2, 4], "zaciatok": [3, 5, 1], "nazvy": ["Ranný", "Poludňajší", "Večerný"] },
+  "duny": { "ruiny": [[52, 80, 0.5], [69, 69, 2.1], [73, 55, 1.1]], "odkryte": 26, "zasypane": 13 },
+  "lampa": [60.5, 78, 215],
+  "halva": { "pust": 1.18, "inde": 0.8 }
+}

@@ -86,6 +86,7 @@ Prostredie je stredoveké kráľovstvo zasadené v horách. Rozdelenie herného 
 
 Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presný zoznam je v `src/data/zones.json`:
 * **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
+* **Ríša faraóna Laftu** (`pust`): púšť za Mustangovou pláňou, otvorí sa po `z_ozveny`. Svet `src/world/pust.js`, `zahar.js`, `risa.js`; príbeh `src/quests/Pust.js`, `Karavana.js`, `Zrkadla.js`; čísla v `src/data/pust.json`. Ľudia zo Záharu volajú Tmara „hosť bez tieňa“, jeho meno vyslovia iba hrdinovia. Riešenie hodín nikde neprezrádzaj.
 * **Pivnica Katovho domu** (`pivnica`, dom stojí na dolnom nádvorí hradu), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
 * **Hviezdna komora** (`hviezdy`), **Utopená kaplnka** (`kaplnka`), **Vyhňa prvého kráľa** (`vyhna`): supertajné miesta za hádankami (`src/data/tajomstva.json`). Riešenia hráčom nikde v hre ani v README neprezrádzaj.
 * **Aréna pamäti** (`arena`): vlny súperov z mesta. **Prístav Tichá zátoka** (`pristav`): iba po konci príbehu (`src/core/epilog.js`), z hlavných úloh je tam iba posledná `p_slub` (čaká na `p_vrak`) a `life.epilog` nesie id konca.
@@ -123,6 +124,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * `src/Game.js` spája všetko dokopy: krok hry, kreslenie, prechody medzi oblasťami, ukladanie.
 * `src/data/` údaje (postavy, úlohy, dialógy, oblasti, konce), `src/quests/` príbeh a jednotlivé príhody, `src/combat/` boj, `src/world/` oblasti a kolízie, `src/render/` postavy a grafika, `src/ui/` obrazovky, `src/core/` zvuk, ovládanie, ukladanie, prihlásenie a aktualizácie.
 * Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj. Doplnky hrania sa pripájajú v `src/quests/Rozsirenia.js`.
+* Úlohy vložené do príbehu berie `prenos.js` starým hrám ako splnené. Či ich hrdina naozaj prežil, treba zistiť podľa vlastného príznaku (napríklad `lafta_poznany`), nie podľa kroku.
 * Údaje doplnkov: `dalej.json` (aréna, Nová hra+, po príbehu, následky volieb), `cesty.json`, `spolu.json`, `dielna.json`, `dennik.json`, `pocasie.json`.
 * Osobná úloha má v `quests.json` pole `hero` a všade sa počíta zvlášť od vedľajších (`osobna` v `src/quests/Dennik.js`). Spev Ray má časy veršov v `src/data/spev.json`; pri výmene skladby ich treba prepísať. Kto má v Ráde palicu, určuje `src/world/palice.js`.
 * Úloha môže mať `needs` (jedno id alebo zoznam); hlavná úloha s `needs` sa ukáže až po nich. Miesto v príbehu sa vždy hľadá podľa id, nikdy podľa čísla kroku. Cieľ `bring` hlási súbor úlohy cez `quest:bring` s tagom, svoje miesta na mapu dáva cez `kamUlohy(q)` a text kroku cez `popis(id)`.

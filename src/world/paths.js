@@ -15,3 +15,7 @@ export const ICE = [[[0, 82], [0, 60], [-14, 50], [-28, 42]], [[0, 60], [24, 50]
 const STREETS = [[[-52, 4], [52, 4]], [[0, -62], [0, 62]], [[-24, 40], [-24, -36]], [[25, 40], [25, -36]]], MAIN = STREETS.slice(0, 2), SIDE = STREETS.slice(2);
 export const streetDist = (x, z) => Math.min(pathDist(x, z, MAIN) - 4.2, pathDist(x, z, SIDE) - 2.4, Math.hypot(x, z - 4) - 15.5);
 export const onFarm = (x, z) => x > -60 && x < -40.6 && z > 40.6 && z < 63;
+/** Cesty Ríše faraóna Laftu: karavánna trasa k oáze, ulice Záharu, pyramída, obelisky a duny. */
+export const PUST = [[[-106, 30], [-80, 30], [-56, 38], [-32, 42]], [[-32, 42], [-14, 30], [8, 23], [34, 23], [52, 23]], [[36, 23], [36, 12]], [[36, -6], [36, -18], [42, -30], [44, -44]], [[44, -42], [22, -56], [8, -60]], [[8, -60], [-20, -54], [-50, -50]], [[45, 23], [45, 40], [52, 56], [60, 72]], [[-32, 42], [-44, 6], [-52, -28], [-50, -50]]];
+/** Pevné miesta púšte: stred a polomer. Kód kraja, úlohy aj zvuky sa pýtajú sem. */
+export const RISA = { oaza: [-30, 44, 9], studna: [36, 3, 8], nadvorie: [44, -42, 15], palac: [0, -60], stlpy: [-52, -50, 12], duny: [62, 74, 20], mesto: [8, -18, 64, 40] };
