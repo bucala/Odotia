@@ -1,4 +1,5 @@
 import { strecha } from './strecha.js';
+import { listMaterial } from './krik.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
@@ -21,6 +22,7 @@ export function material(name) {
   if (name === 'glow') return (mats.glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true }));
   if (name === 'metal') return (mats.metal = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.85, roughness: 0.5 }));
   if (name === 'glazura') return (mats.glazura = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.05, side: THREE.DoubleSide }));
+  if (name === 'list') return (mats.list = listMaterial(wind));
   if (name === 'flag') return (mats.flag = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
   return (mats[name] = weathered(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), name));
 }
@@ -84,11 +86,11 @@ export class Kit {
   /** Lokálny súradnicový systém: všetko vo fn sa posunie a otočí. */
   at(x, y, z, yaw, fn) { const m = new THREE.Matrix4().compose(V.set(x, y, z), Q.setFromEuler(E.set(0, yaw, 0)), ONE), prev = { yaw: this.yaw, ox: this.ox, oz: this.oz }; const s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.ox += x * c + z * s; this.oz += -x * s + z * c; this.yaw += yaw; this.stack.push(this.stack.at(-1).clone().multiply(m)); fn(this); this.stack.pop(); Object.assign(this, prev); }
   world(x, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return [this.ox + x * c + z * s, this.oz - x * s + z * c]; }
-  add(mat, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, color = '#ffffff', { uv = true, vary = 0.12, ao = 0 } = {}) {
+  add(mat, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, color = '#ffffff', { uv = true, vary = 0.12, ao = 0, farby } = {}) {
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (uv) boxUV(g); M4.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), ONE); g.applyMatrix4(M4);
-    const p = g.attributes.position, n = p.count, c = new Float32Array(n * 3), base = new THREE.Color(color), k0 = 1 - vary + this.r() * vary * 2; let lo = Infinity, hi = -Infinity; if (ao) for (let i = 0; i < n; i++) { lo = Math.min(lo, p.getY(i)); hi = Math.max(hi, p.getY(i)); }
-    for (let i = 0; i < n; i++) { const k = k0 * (ao ? 1 - ao * (1 - (p.getY(i) - lo) / (hi - lo || 1)) : 1); c[i * 3] = base.r * k; c[i * 3 + 1] = base.g * k; c[i * 3 + 2] = base.b * k; }
+    const p = g.attributes.position, n = p.count, c = farby ?? new Float32Array(n * 3), base = new THREE.Color(color), k0 = 1 - vary + this.r() * vary * 2; let lo = Infinity, hi = -Infinity; if (ao) for (let i = 0; i < n; i++) { lo = Math.min(lo, p.getY(i)); hi = Math.max(hi, p.getY(i)); }
+    if (!farby) for (let i = 0; i < n; i++) { const k = k0 * (ao ? 1 - ao * (1 - (p.getY(i) - lo) / (hi - lo || 1)) : 1); c[i * 3] = base.r * k; c[i * 3 + 1] = base.g * k; c[i * 3 + 2] = base.b * k; }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.applyMatrix4(this.stack.at(-1)); (this.parts[this.plain ? mat + '|' : mat] ??= []).push(g); return this;
   }
   box(mat, x, y, z, w, h, d, color, ry = 0, o) { return this.add(mat, new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, 0, ry, 0, color, o); }

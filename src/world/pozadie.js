@@ -27,7 +27,9 @@ function vStvorci(id, X, Z, o = 0) { zoSveta(id, X, Z, A); return Math.max(Math.
 const T = { g: null };
 /** Vzdialená zem a stromy v opare celkom nezmiznú, inak by boli bledšie než skaly za nimi. */
 const opar = (m) => { m.customProgramCacheKey = () => 'odotia-pozadie'; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor=min(.74,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); }; return m; };
-const kuzel = (R, h, y) => new THREE.ConeGeometry(R, h, 6, 1, true).translate(0, y, 0), smrek = () => (T.g ??= mergeGeometries([kuzel(2.1, 4.4, 3.4), kuzel(1.35, 3.8, 6.4)]));
+/** Poschodie smreka: hviezdicovito rozstrapatené vetvy, ktoré na koncoch ovísajú. */
+const poschodie = (R, h, y, o) => { const p = [], n = 10; for (let i = 0; i < n; i++) for (const [a, r, v] of [[0, 0, h], [i + 1, 1, 0], [i, 1, 0]]) { const u = (a + o) / n * 6.283, q = r * R * (a % 2 ? 0.62 : 1); p.push(Math.sin(u) * q, y + v - (r && a % 2 ? -h * 0.16 : 0), Math.cos(u) * q); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flatMap((_, i) => (i % 9 ? [] : [p[i], p[i + 1], p[i + 2], p[i + 6], p[i + 7], p[i + 8], p[i + 3], p[i + 4], p[i + 5]])), 3)); g.computeVertexNormals(); return g; };
+const smrek = () => (T.g ??= mergeGeometries([[2.25, 2.7, 0.9, 0], [1.9, 2.5, 2.5, 0.5], [1.5, 2.3, 4, 0.2], [1.05, 2.1, 5.4, 0.7], [0.6, 1.9, 6.7, 0.4]].map((q) => poschodie(...q))));
 function stromy(L, tonovat) { const m = new THREE.InstancedMesh(smrek().clone(), opar(new THREE.MeshStandardMaterial({ roughness: 1 })), L.length), M = new THREE.Matrix4(); L.forEach(([x, z, s, c], i) => { m.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, vyskaSveta(x, z) - 0.4, z)); m.setColorAt(i, D.set(tonovat(x, z)).multiplyScalar(c)); }); m.computeBoundingSphere(); return m; }
 
 // ---- znaky krajov: podľa nich hrdina už z diaľky vidí, kam ide ------------------------------
