@@ -35,8 +35,8 @@ export class Nasledky {
     const g = this.g, c = this.druzi.find((x) => x.id === 'radko'); this.lucka = 0; if (!c) return; this.druzi = this.druzi.filter((x) => x !== c); g.combat.chars = g.combat.chars.filter((x) => x !== c); g.dropView(c); const a = yawTo(g.hero.pos, c.pos), n = g.addNpc({ id: 'radko', name: 'Radko', model: 'lukostrelec', silent: true, speed: 5, path: [[c.pos.x + Math.sin(a) * 26, c.pos.z + Math.cos(a) * 26]], pos: [c.pos.x, c.pos.z, a * 57.3] }, c.pos); this.odchod = { n, t: 4.5 }; this.riadky();
   }
   skus(area) { const g = this.g; if (!g.zone) return; const n = nasledok(dalej.nasledky, g.zone.id, area, g.quests.step, g.flags); if (n) this.caka = n; }
-  /** Čaká na pokojnú chvíľu, aby neprerušil boj ani rozhovor. */
-  tick(dt = 0) { this.cas(dt); this.pozdrav(); const g = this.g; if (!this.caka || g.fighting || g.dialogue.active || g.boss || g.quests.busy || g.moving) return; const n = this.caka; this.caka = null; this.spusti(n); }
+  /** Čaká na pokojnú chvíľu, aby neprerušil boj ani rozhovor. Spojenci sľúbení do bitky prídu priamo do nej, po nej by už bolo neskoro. */
+  tick(dt = 0) { this.cas(dt); this.pozdrav(); const g = this.g; if (!this.caka || ((g.fighting || g.boss) && !this.caka.spojenci) || g.dialogue.active || g.quests.busy || g.moving) return; const n = this.caka; this.caka = null; this.spusti(n); }
   spusti(n) {
     const g = this.g; if (g.flags[`n_${n.id}`]) return; g.raise(`n_${n.id}`); if (n.priznak) g.raise(n.priznak); g.hud.toast(...n.titul); for (const l of n.slova) g.tell('bark', l); if (n.spojenec) { if (n.sekund) g.life.radko = { t: n.sekund }; this.spojenec(n.spojenec); } for (const id of n.spojenci ?? []) this.spojenec(id); if (n.dar) this.dar(n.dar);
     (n.prepad ?? []).forEach((t, i) => { const a = g.hero.yaw + (i - 1) * 0.7, p = g.hero.pos, e = g.spawnEnemy(t, p.x + Math.sin(a) * 11, p.z + Math.cos(a) * 11, 'nasledok'); e.ai.awake = true; g.fx.dust(e.pos.clone(), 1, 8); }); g.audio.play(n.prepad ? 'horn' : 'quest'); g.save(); this.skus(n.miesto); // na tom istom mieste môže čakať aj ďalší

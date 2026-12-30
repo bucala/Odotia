@@ -1104,7 +1104,7 @@
     "npcs": [{"id": "perla", "name": "Kapitánka Perla", "model": "perla", "pos": [-25, 31.6, 120]}, {"id": "makakus", "name": "Makakus Prvý, kráľ všetkého, čo visí", "model": "makakus", "pos": [-25.4, -14.1, 32], "scale": 1.12}, {"id": "babka_op", "name": "Stará opica Uka", "model": "babka_op", "pos": [17.5, 13, 200], "scale": 0.86}],
     "props": [],
     "barriers": [],
-    "portals": [{"id": "z_ostrova", "to": "baziny", "pos": [3.4, 50.4], "yaw": 3.14, "lod": true, "label": "Nasadnúť do Kvakovej loďky do bažín", "back": true, "arrive": [-7.4, 61.6, 100]}, {"id": "do_jaskyne", "to": "jaskyna", "pos": [37.2, -23], "yaw": 1.57, "label": "Vojsť do Opičej jaskyne", "back": true, "flag": "opice_dvere", "arrive": [0, 14.5, 180]}],
+    "portals": [{"id": "z_ostrova", "to": "baziny", "pos": [3.4, 50.4], "yaw": 3.14, "lod": true, "label": "Nasadnúť do Kvakovej loďky do bažín", "back": true, "arrive": [-7.4, 61.6, 100]}, {"id": "do_jaskyne", "to": "jaskyna", "pos": [37.2, -23], "yaw": 90, "label": "Vojsť do Opičej jaskyne", "back": true, "flag": "opice_dvere", "arrive": [0, 14.5, 180]}],
     "groups": {"kraby": [["krab", 42, 14], ["krab", 45, 6], ["krab", 41, 1], ["krab", 44, -4], ["krab_stary", 46, 3]]},
     "ambient": []
   },

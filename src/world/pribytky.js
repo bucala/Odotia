@@ -4,10 +4,10 @@ import { TAU, fbm, lerp, smooth } from '../core/math.js';
 import { bench, bed, candle, hearth, homeAt, jar, loaf, pot, rug, shelf, table } from './home.js';
 
 const dummy = { add() {} }, DARK = '#5e4430', OAK = '#8a6844', VLNA = ['#a8443a', '#3a6a80', '#c89a4a', '#5a7a4a', '#7a4a7a', '#d8ccb0'];
-/** Pod domami s `rovno` je terén rovný, aby podlaha nevisela vo svahu. */
-export function srovnaj(def, H) {
+/** Pod domami s `rovno` je terén rovný, aby podlaha nevisela vo svahu. S `terasy` sa zahladia iba drobné nerovnosti a schody či múry terás ostanú. */
+export function srovnaj(def, H, terasy) {
   const L = (def.homes ?? []).filter((h) => h.rovno).map((h) => [h.pos[0], h.pos[1], H(h.pos[0], h.pos[1]), Math.max(...h.size) / 2 * (h.size[0] === h.size[1] ? 1.05 : 1.3)]); if (!L.length) return H;
-  return (x, z) => { let h = H(x, z); for (let i = 0; i < L.length; i++) { const p = L[i], d = Math.hypot(x - p[0], z - p[1]); if (d < p[3] + 4.5) h = lerp(h, p[2], smooth(p[3] + 4.5, p[3] + 1.4, d)); } return h; };
+  return (x, z) => { let h = H(x, z); for (let i = 0; i < L.length; i++) { const p = L[i], d = Math.hypot(x - p[0], z - p[1]); if (d < p[3] + 4.5) h = lerp(h, p[2], smooth(p[3] + 4.5, p[3] + 1.4, d) * (terasy ? smooth(0.7, 0.3, Math.abs(h - p[2])) : 1)); } return h; };
 }
 
 /** Porast, ktorý by inak prerástol podlahu domu, vypadne. */

@@ -6,7 +6,7 @@ import { medzikraj, smieRast } from './medzikraje.js';
 import { povrch } from './povrch.js';
 import { priechodKraja } from './svet.js';
 import { CINA, PALAC, pathDist, points } from './paths.js';
-import { mimoDomov, srovnaj } from './pribytky.js';
+import { mimoDomov } from './pribytky.js';
 import { ruzovyKer } from './krik.js';
 import { CERVENA, JADE, KAMEN, LAK, OMIETKA, SKRIDLA, TERAKOTA, TMAVE, ZLATO, bambus, ceresna, girlanda, lampion, lev, oknoC, pagoda, pailou, strechaC, tyc, vojak } from './cina.js';
 import { TAU, fbm, rng, smooth } from '../core/math.js';
@@ -67,7 +67,7 @@ function* sien(k) {
   });
 }
 export function* bezmena(def) {
-  const H = vyskaKraja('bezmena'), smie = smieRast('bezmena'); srovnaj(def, H); yield; const map = new CollisionMap({ bounds: { ...def.bounds, spoj: priechodKraja('bezmena') }, height: H }), k = new Kit(map, 63), r = rng(29); yield;
+  const H = vyskaKraja('bezmena'), smie = smieRast('bezmena'); yield; const map = new CollisionMap({ bounds: { ...def.bounds, spoj: priechodKraja('bezmena') }, height: H }), k = new Kit(map, 63), r = rng(29); yield;
   const dvorec = (x, z) => Math.min(PX + 1 - Math.abs(x), z1 - z + 3, z - z0), dlazba = (x, z) => Math.max(smooth(-1.5, 0.5, dvorec(x, z)), smooth(3.6, 2.2, pathDist(x, z, CINA) + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 1.4) * smooth(60, 50, Math.hypot(x, z)), smooth(9, 7, Math.abs(x)) * smooth(43, 41, z) * smooth(-14, -10, z), smooth(8.4, 7, Math.max(Math.abs(x - SX), Math.abs(z - SZ))));
   const ground = yield* teren({ size: ROZSAH.bezmena, seg: 150, von: mimo('bezmena'), height: podSuseda('bezmena', H), layers: ['grass', 'cobble', 'rock', 'sand'], ...povrch('bezmena', { trava: 0, cesta: 1, skala: 2, piesok: 3 }, (x, z, ny, y) => { const c = dlazba(x, z), R = Math.hypot(x, z), s = Math.max(smooth(0.84, 0.66, ny), smooth(72, 92, R) * 0.75) * (1 - c), p = Math.max(smooth(3.4, 2, pathDist(x, z, CINA)), smooth(46, 62, z + (fbm(x * 0.05, z * 0.05, 3) - 0.5) * 18)) * (1 - c) * (1 - s); return [Math.max(0, 1 - c - s - p), c, s, p]; }, (c, x, z) => c.set('#e8dcc4')) }); yield;
   const at = (x, z, fn, yaw = 0) => k.at(x, H(x, z), z, yaw, fn); yield* mesto(k, at); yield* dielne(k, at); yield* zahrada(k, at); yield* palac(k); yield* sien(k);
