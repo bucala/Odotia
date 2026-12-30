@@ -264,10 +264,12 @@ Za červenými horami na sever od púšte leží veľké mesto s pagodami, lampi
 
 </details>
 
+> **Pozor na hlbokú vodu.** Jazero v lese aj more sú naozaj hlboké. Keď ti voda siahne nad ramená, začne ubúdať dych a potom zdravie. Kto to nestihne na breh, toho vlny vyplavia tam, kde naposledy stál na suchu.
+
 <details name="zona">
 <summary><b>Opičí ostrov</b> (3 vedľajšie úlohy)</summary>
 
-Biela pláž, za ňou hustá džungľa a v nej tlupa opíc, ktorá berie všetko, čo sa blyští. Vládne jej kráľ Makakus Prvý, ktorého žezlo sa dá zjesť. Na ostrov ťa z bažín prevezie obrí žabiak Kvak, keď mu pomôžeš.
+Biela pláž, za ňou hustá džungľa a v nej tlupa opíc, ktorá berie všetko, čo sa blyští. Vládne jej kráľ Makakus Prvý, ktorého žezlo sa dá zjesť. Dostaneš sa naň iba loďkou: z bažín ťa prevezie žabí prievozník Kvak, keď mu pomôžeš. Z brehu za bažinami ostrov vidno, no krídla ani drak naň nedoletia. V polovici cesty sily dôjdu, a kto sa rýchlo neotočí, padne do mora.
 
 * **Zlodejské opice:** občas niektorá vybehne z porastu a schmatne pár mincí. Kto ju dobehne, dostane ich späť.
 * **Vedľajšie úlohy:** ukradnuté veci stroskotanej kapitánky Perly, kraby na pláži starej Uky a preteky s kráľovým poslom.

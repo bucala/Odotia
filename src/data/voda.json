@@ -1,0 +1,14 @@
+{
+  "_": "Hlboká voda v jazere a v mori a let nad morom. Časy sú v sekundách, vzdialenosti v metroch. `dosah` je polovica prielivu medzi brehom a Opičím ostrovom.",
+  "plecia": 0.8,
+  "dych": 9, "navrat": 4, "topenie": 0.11, "zachrana": 0.35, "minimum": 0.06,
+  "let": {"varuj": 32, "dosah": 45, "cas": 2.6, "oddych": 1.6, "hranica": 24},
+  "ukaz": {"dych": "Dych", "topis": "Topíš sa! Rýchlo na breh!", "sila": "Sila na let"},
+  "hlboko": ["Voda ti siaha nad ramená", "Pláva sa tu ťažko, vráť sa na breh"],
+  "drak": ["Dračí oheň vo vode zhasol", "Hlboká voda"],
+  "varovanie": ["Vietor od mora berie sily", "Na druhý breh tie krídla nestačia"],
+  "obrat": ["Otoč sa späť, kým sa dá!", "Si v polovici cesty"],
+  "pad": ["Krídla povolili", "Padáš do mora"],
+  "zachranene": "Vlny ťa vyplavili na breh…",
+  "plavba": {"od": [-6, 104], "do": [6.2, 52.4], "sekund": 7, "yaw": 0.25, "label": "Kvak vesluje…", "bazinyClnok": [-12.6, 61, -0.5]}
+}

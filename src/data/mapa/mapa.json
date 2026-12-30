@@ -1,6 +1,6 @@
 {
  "_": "Rozloženie veľkej mapy. Jednotka je meter. Úlohy, prechody a názvy sa berú z quests.json a zones.json samy. Oblasť, ktorá tu nie je, dostane po návšteve vlastný medailón. Poloha krajov musí sedieť so svet.json. Zábery krajov aj krajinu medzi nimi odfotí v hre `npm run mapa`.",
- "list": [-340, -372, 786, 764],
+ "list": [-340, -372, 824, 764],
  "kraje": {
   "les": {"pos": [0, 0], "stuha": [-52, 8], "okolie": "#36452a", "nazvy": [[-22, 64, "Osada povstalcov"], [-46, -30, "Hora obrov"], [52, 0, "Zakliate jazero"], [81, 19, "Zrúcaný mlyn"], [22, 81, "Dom Fatamorgany"], [127, -42, "Mustangova pláň"], [-83, 87, "Poľovníkov posed"], [-77, -81, "Jelenia čistinka"], [70, -52, "Fusalov hrbol"]]},
   "hrad": {"pos": [12, -201], "stuha": [0, -90], "okolie": "#8a7a70"},
@@ -11,9 +11,9 @@
   "baziny": {"pos": [150, 140], "stuha": [0, -86], "okolie": "#26301a"},
   "pust": {"pos": [290, -60], "stuha": [0, -100], "okolie": "#cda76c", "nazvy": [[-83, 17, "Karavansaraj"], [-34, 50, "Oáza"], [36, 34, "Záhar"], [-7, -52, "Palác faraóna"], [44, -78, "Pyramída"], [-52, -50, "Slnečné hodiny"], [64, 68, "Stratené duny"]]},
   "pristav": {"pos": [-4, 320], "stuha": [0, 58], "okolie": "#3f4c2c"},
-  "ostrov": {"pos": [322, 226], "stuha": [0, -62], "podzemie": [66, 66], "okolie": "#3f6a34", "nazvy": [[-26, -15, "Dvor opičieho kráľa"], [17, 12, "Stará Uka"], [-28, 36, "Vrak lode"], [17, -24, "Kruh štyroch ciest"]]},
+  "ostrov": {"pos": [402, 262], "stuha": [0, -62], "podzemie": [66, 66], "okolie": "#3f6a34", "nazvy": [[-26, -15, "Dvor opičieho kráľa"], [17, 12, "Stará Uka"], [-28, 36, "Vrak lode"], [17, -24, "Kruh štyroch ciest"]]},
   "podsvetie": {"pos": [168, -252], "stuha": [0, -80], "mierka": 0.95, "podzemie": [62, 84]}
  },
- "medailony": {"od": [116, 262], "krok": 50, "vrade": 6, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28, "pyramida": "u_lafta", "chodba": 38, "tunel": 38, "jaskyna": 38}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
+ "medailony": {"od": [92, 262], "krok": 50, "vrade": 5, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28, "pyramida": "u_lafta", "chodba": 38, "tunel": 38, "jaskyna": 38}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
  "tajne": ["chodba", "tunel", "jaskyna", "hviezdy", "kaplnka", "vyhna", "komnata", "priepast"]
 }

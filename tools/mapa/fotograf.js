@@ -36,7 +36,7 @@ export async function oblast(g, id, x, z, w, h, px) {
 
 /** Krajina celého sveta: tá istá, ktorú hráč vidí v diaľke, so Skalným vencom, morom a obrysmi krajov. Mesto a hrad na ňu prídu zo svojich záberov. */
 export async function krajina(g, px) {
-  const [x0, z0, W, H] = LIST; g.setZone('les'); await povrchy(g); const S = g.ext.svet, hory = S.hory.group, von = g.scene.children.filter((o) => o.isLight !== true && o !== g.env.sun.target && o !== hory); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of S.brany.L) o.g.visible = false; g.dress(); await povrchy(g); podrobne(g); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of von) o.visible = false;
+  const [x0, z0, W, H] = LIST; g.setZone('les'); await povrchy(g); const S = g.ext.svet, hory = S.hory.group, von = g.scene.children.filter((o) => o.isLight !== true && o !== g.env.sun.target && o !== hory); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of S.brany.L) o.g.visible = false; hory.getObjectByName('ostrovcek').visible = false; g.dress(); await povrchy(g); podrobne(g); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of von) o.visible = false;
   for (const k of S.hory.veniec.kusy) { if (k.blizko) k.blizko.visible = false; k.daleko.visible = true; } g.renderer.setClearColor('#8d8781'); return zaber(g, [x0 + W / 2, z0 + H / 2], W, H, px, DEN, 0.4);
 }
 /** Čo a ako odfotiť: [oblasť, stred x, stred z, šírka, výška, bodov na meter]. */

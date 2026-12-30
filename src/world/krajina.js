@@ -99,4 +99,4 @@ export function mimo(id) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(
 export function podSuseda(id, H) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(id, x, z, A); return H(x, z) - (zaKrajom(id, A.x, A.z) > 0.1 ? 0.06 : 0); }; }
 export { LM, chodnikLM };
 /** Strana štvorca, ktorý kraj stavia podrobne; čo je ďalej, patrí pozadiu. */
-export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 240, pust: 300, pristav: 200, gladiotia: 250, bezmena: 244 };
+export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 290, pust: 300, pristav: 200, gladiotia: 250, bezmena: 244 };

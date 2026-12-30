@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import ZONY from '../data/zones.json' with { type: 'json' };
 import { Kit, liquid, terrain } from './kit.js';
-import { KRAJE, LM, SVET, chodnikLM, chodnikSveta, doSveta, komuPatri, odKraja, prvySneh, vSvete, zaKrajom, zima, zoSveta } from './svet.js';
+import { KRAJE, KU_MORU, LM, SVET, chodnikLM, chodnikSveta, doSveta, komuPatri, odKraja, prvySneh, vSvete, zaKrajom, zima, zoSveta } from './svet.js';
 import { HLADINA, MAJAK, ROZSAH, odMora, podiely, vyskaSveta } from './krajina.js';
 import { povrch } from './povrch.js';
+import { palma } from './zahar.js';
+import { vyska as vyskaOstrova } from './ostrov.js';
 import { odVenca, veniec } from './veniec.js';
 import { LES_PATHS } from './forest.js';
 import { strechaC, pagoda } from './cina.js';
@@ -95,9 +97,19 @@ function more() {
   const dno = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: PIESOK, roughness: 1 })); dno.position.y = -9; m.add(dno); return m;
 }
 
+/** Koruna stromu z diaľky: hrčovitá, nie guľatá. */
+const listie = (s, r) => { const g = new THREE.IcosahedronGeometry(s, 2), p = g.attributes.position, o = r() * 40; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / s, y = p.getY(i) / s, z = p.getZ(i) / s, k = 0.62 + fbm(x * 1.7 + o + 9, z * 1.7 + y * 1.9 + 20, 3) * 0.75; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.72, p.getZ(i) * k); } g.computeVertexNormals(); return g; };
+/** Opičí ostrov na obzore: tá istá krajina ako na ostrove, iba bez toho, čo z brehu nerozoznať. */
+function ostrovcek(mat) {
+  const [X, Z] = KU_MORU[0].ostrov, R = 58, n = 34, pos = [], col = [], ix = [], g = new THREE.Group(), r = rng(77); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = (i / n * 2 - 1) * R, z = (j / n * 2 - 1) * R, h = vyskaOstrova(x, z); pos.push(x, h + Math.max(0, h - 1) * 1.2, z); C.copy(PIESOK).multiplyScalar(1.15).lerp(D.set('#3c5c2a'), smooth(0.5, 1.4, h)).multiplyScalar(0.85 + r() * 0.3); col.push(C.r, C.g, C.b); if (i < n && j < n) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(ix); G.computeVertexNormals(); g.add(new THREE.Mesh(G, mat));
+  const L = []; for (let i = 0; i < 900 && L.length < 170; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 34, x = Math.sin(a) * d, z = Math.cos(a) * d, h = vyskaOstrova(x, z); if (h < 0.7) continue; const s = 2.6 + r() * 2.8, k = listie(s, r).translate(x, h + 2 + r() * 7, z), n2 = k.attributes.position.count, q = new Float32Array(n2 * 3); C.set(['#2c5224', '#3a6628', '#4c7a30', '#345c22'][i % 4]); for (let j = 0; j < n2; j++) { const v = 0.8 + (k.attributes.position.getY(j) - h) * 0.03; q[j * 3] = C.r * v; q[j * 3 + 1] = C.g * v; q[j * 3 + 2] = C.b * v; } k.setAttribute('color', new THREE.BufferAttribute(q, 3)); L.push(k); }
+  g.add(new THREE.Mesh(mergeGeometries(L), mat)); const k = new Kit(hluche, 5); for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + r() * 0.15, d = 33 + r() * 6, x = Math.sin(a) * d, z = Math.cos(a) * d; if (vyskaOstrova(x, z) > 0.15) palma(k, x, vyskaOstrova(x, z), z, i % 2, 1.1 + r() * 0.4, r); } k.finish(g); g.position.set(X, 0, Z); g.name = 'ostrovcek'; return g;
+}
+
 /** Celý svet do diaľky. Všetko je vo svetových súradniciach, preto sa pri prechode hranicou nič neposunie. */
 export function pozadie() {
-  const group = new THREE.Group(), mat = opar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })), V = veniec(), obrysy = {}; group.add(V.group, more()); for (const id of KRAJE) group.add((obrysy[id] = obrys(id, mat)));
+  const group = new THREE.Group(), mat = opar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })), V = veniec(), obrysy = {}; group.add(V.group, more(), ostrovcek(mat)); for (const id of KRAJE) group.add((obrysy[id] = obrys(id, mat)));
   // zem mimo všetkých krajov stojí stále
   const x0 = -430, x1 = 560, z0 = -407, z1 = 440, d = 11; const zvysok = siet(Math.round((x1 - x0) / d), Math.round((z1 - z0) / d), (u, v, q) => { q.x = x0 + (x1 - x0) * u; q.z = z0 + (z1 - z0) * v; }, (x, z) => { if (odMora(x, z) < -45) return false; for (let i = 0; i < 4; i++) { const X = x + (i & 1 ? 6.5 : -6.5), Z = z + (i & 2 ? 6.5 : -6.5); if (!vStvorci(komuPatri(X, Z), X, Z, 3.5)) return true; } return false; }, 0.7, mat); group.add(zvysok);
   const r = rng(31), L = []; for (let i = 0; i < 9000 && L.length < 620; i++) { const x = -330 + r() * 780, z = -300 + r() * 590, id = komuPatri(x, z); if (id === 'pust' || vStvorci(id, x, z, 4) || odMora(x, z) < 26 || odVenca(x, z) < 8 || fbm(x * 0.02 + 40, z * 0.02 + 40, 3) < 0.42) continue; if (vyskaSveta(x, z) < 0 || za(x, z)) continue; L.push([x, z, 0.9 + r() * 0.7, 0.8 + r() * 0.4]); } group.add(stromy(L, (x, z) => (komuPatri(x, z) === 'mraz' ? '#74898c' : '#22341c')));

@@ -28,7 +28,7 @@ export class CollisionMap {
   /** Najvyššia plocha pod nohami, na ktorú sa z výšky `y` dá postaviť: zem, debna, stôl alebo strecha. Vežu si rieši `tower`. */
   floorAt(p, y) {
     if (this.tower?.has(p)) return this.tower.floor(p); const zem = this.heightAt(p.x, p.z); let v = zem; if (y - zem < 0.3) return v; const N = this.near(p.x, p.z);
-    for (let i = 0; i < N.length; i++) { const c = N[i]; if (!ponad(c)) continue; let h; if (c.strecha) { h = navrch(c.strecha, p.x, p.z); if (h < 0) continue; h += c.zem; } else if (c.h > 1.65 || !inside(p.x, p.z, c, 0.08)) continue; else h = (c.zem ??= this.heightAt(c.x, c.z)) + c.h; if (h > v && h <= y + (c.strecha ? 0.9 : 0.3)) v = h; }
+    for (let i = 0; i < N.length; i++) { const c = N[i]; if (c.voda || !ponad(c)) continue; let h; if (c.strecha) { h = navrch(c.strecha, p.x, p.z); if (h < 0) continue; h += c.zem; } else if (c.h > 1.65 || !inside(p.x, p.z, c, 0.08)) continue; else h = (c.zem ??= this.heightAt(c.x, c.z)) + c.h; if (h > v && h <= y + (c.strecha ? 0.9 : 0.3)) v = h; }
     return v;
   }
   /** Je postava s nohami vo výške `y` už nad prekážkou? */
@@ -36,15 +36,15 @@ export class CollisionMap {
 
   /** `y` je výška nôh toho, kto skáče alebo letí; bez nej platí každá prekážka. */
   resolve(p, r, team, y) {
-    if (this.tower?.resolve(p, r)) return p;
+    if (this.tower?.resolve(p, r)) return p; const hrdina = y !== undefined && !this.suchy; // iba hrdina bez koňa smie do hlbokej vody a nad more
     for (let it = 0; it < 2; it++) {
-      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza && !N[i].most?.(p) && !(y !== undefined && this.nad(N[i], p, y))) push(p, r, N[i]);
+      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza && !(hrdina && N[i].voda) && !N[i].most?.(p) && !(y !== undefined && this.nad(N[i], p, y))) push(p, r, N[i]);
       for (let i = 0; i < D.length; i++) if (D[i].team !== team) push(p, r, D[i]);
     }
     const b = this.bounds;
-    if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { if (b.spoj) b.spoj(p, r, p.x * R / d, p.z * R / d); else { p.x *= R / d; p.z *= R / d; } } }
+    if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R && !(hrdina && d < b.more)) { if (b.spoj) b.spoj(p, r, p.x * R / d, p.z * R / d, hrdina); else { p.x *= R / d; p.z *= R / d; } } }
     else if (b.walk) this.clampWalk(p, r, b.walk);
-    else { const x = clamp(p.x, -b.x + r, b.x - r), z = clamp(p.z, -b.z + r, b.z - r); if (x !== p.x || z !== p.z) { if (b.spoj) b.spoj(p, r, x, z); else { p.x = x; p.z = z; } } }
+    else { const x = clamp(p.x, -b.x + r, b.x - r), z = clamp(p.z, -b.z + r, b.z - r); if (x !== p.x || z !== p.z) { if (b.spoj) b.spoj(p, r, x, z, hrdina); else { p.x = x; p.z = z; } } }
     return p;
   }
 

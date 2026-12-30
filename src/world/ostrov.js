@@ -6,6 +6,7 @@ import { palma } from './zahar.js';
 import { pathDist } from './paths.js';
 import { HLADINA } from './krajina.js';
 import { TAU, fbm, rng, smooth } from '../core/math.js';
+import SVET from '../data/svet.json' with { type: 'json' };
 import O from '../data/ostrov.json' with { type: 'json' };
 
 const [KX, KZ] = O.kral, [CX, CZ] = O.kruh.pos, CR = O.kruh.r, [BX, BZ] = O.babka;
@@ -28,7 +29,7 @@ export const cesta = (a) => [...O.kruh.cesty, O.kruh.vchod, O.kruh.opona].find((
 export const vKruhu = (a, d) => [CX + Math.sin(uhol(a)) * d, CZ - Math.cos(uhol(a)) * d];
 
 /** Čln na pláži. */
-function lodka(k, x, y, z, yaw, c) { k.at(x, y, z, yaw, () => { for (const v of [1, 0.9]) { const g = new THREE.CylinderGeometry(1, 1, 1, 14, 14, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) * 2, q = Math.pow(1 - Math.pow(Math.abs(t), 2.6) * 0.96, 0.7); p.setXYZ(i, p.getX(i) * 0.95 * q * v, p.getY(i) * 0.75 * (0.55 + q * 0.45) * v + Math.pow(Math.abs(t), 2.4) * 0.3, t * 2.3 * v); } if (v < 1) g.index.array.reverse(); g.computeVertexNormals(); k.add('wood', g, 0, 0.72, 0, 0, 0, 0, v < 1 ? '#d0b484' : c); } for (const a of [-0.9, 0.6]) k.box('wood', 0, 0.56, a, 1.6, 0.06, 0.3, '#8a7256'); k.add('wood', new THREE.CylinderGeometry(0.03, 0.03, 3, 6), 0.3, 0.8, 0, 1.45, 0.3, 0, '#8a7256'); k.solidBox(0, 0, 0.95, 2.2, 0.9); }); }
+export function lodka(k, x, y, z, yaw, c) { k.at(x, y, z, yaw, () => { for (const v of [1, 0.9]) { const g = new THREE.CylinderGeometry(1, 1, 1, 14, 14, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) * 2, q = Math.pow(1 - Math.pow(Math.abs(t), 2.6) * 0.96, 0.7); p.setXYZ(i, p.getX(i) * 0.95 * q * v, p.getY(i) * 0.75 * (0.55 + q * 0.45) * v + Math.pow(Math.abs(t), 2.4) * 0.3, t * 2.3 * v); } if (v < 1) g.index.array.reverse(); g.computeVertexNormals(); k.add('wood', g, 0, 0.72, 0, 0, 0, 0, v < 1 ? '#d0b484' : c); } for (const a of [-0.9, 0.6]) k.box('wood', 0, 0.56, a, 1.6, 0.06, 0.3, '#8a7256'); k.add('wood', new THREE.CylinderGeometry(0.03, 0.03, 3, 6), 0.3, 0.8, 0, 1.45, 0.3, 0, '#8a7256'); k.solidBox(0, 0, 0.95, 2.2, 0.9); }); }
 /** Vrak Perlinej lode: zlomený trup s rebrami, sťažeň a roztrhaná plachta. */
 function vrak(k, r) {
   const [x, z] = O.vrak; k.at(x, vyska(x, z) - 0.5, z, 2.2, () => {
@@ -53,12 +54,19 @@ function dvorKrala(k, r) {
 /** Chatrč starej opice a jej kotlík. */
 function chatrc(k) { k.at(BX + 3.4, vyska(BX + 3.4, BZ + 1.6), BZ + 1.6, -1.9, () => { for (let j = 0; j < 16; j++) { const a = j / 16 * TAU; if (a < 0.45 || a > 5.84) continue; k.cyl('wood', Math.sin(a) * 1.7, -0.3, Math.cos(a) * 1.7, 0.12, 0.11, 2.3, j % 2 ? '#d8b07a' : '#b89060', 7); } slama(k, 0, 1.75, 0, 2.9, 2.1); k.solid(0, 0, 1.75, 4); for (let i = 0; i < 6; i++) k.add('flag', new THREE.SphereGeometry(0.09, 8, 6).scale(1, 1.5, 1), -0.9 + i * 0.36, 1.72, 1.95, 0, 0, 0, ['#c84a30', '#e8d8a0', '#4a8aa0'][i % 3]); k.light(0, 1.3, 0.6, '#ffb060', 0.8, false); }); k.at(BX - 2.2, vyska(BX - 2.2, BZ - 1.8), BZ - 1.8, 0, () => { k.add('metal', new THREE.SphereGeometry(0.42, 18, 12, 0, TAU, 0.9, 2.2), 0, 0.62, 0, 0, 0, 0, '#3a3a40'); k.cyl('flag', 0, 0.84, 0, 0.32, 0.32, 0.02, '#d88a3a', 18); for (let i = 0; i < 6; i++) k.rock(Math.sin(i * 1.047) * 0.55, 0, Math.cos(i * 1.047) * 0.55, 0.17, { solid: false }); k.light(0, 0.25, 0, '#ff8a3a', 1.1); k.solid(0, 0, 0.6, 1); }); }
 
+/** Pevnina na obzore: nízke pobrežie bažín a za ním hory, v tom smere, kde naozaj leží. */
+function pevnina() {
+  const pos = [], col = [], ix = [], n = 90, C = new THREE.Color(), D = new THREE.Color(); for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * 2.9, s = Math.min(1, (1.45 - Math.abs(a)) * 2.2), sm = SMER + a; for (let j = 0; j < 5; j++) { const R = [150, 162, 200, 260, 330][j] + (fbm(i * 0.3 + 9, j + 4, 2) - 0.5) * 26, h = [-3, 1.4, 5, 16 + fbm(i * 0.22 + 3, 7, 3) * 26, 24 + fbm(i * 0.16 + 30, 2, 3) * 62][j] * (j ? s : 1) - (1 - s) * 4; pos.push(Math.sin(sm) * R, h, Math.cos(sm) * R); C.set(['#c8a874', '#8a8450', '#4a5a30', '#4c5a44', '#6a7480'][j]).lerp(D.set('#8a9890'), j * 0.06); col.push(C.r, C.g, C.b); if (i < n && j < 4) { const q = i * 5 + j; ix.push(q, q + 1, q + 5, q + 5, q + 1, q + 6); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
+}
+const [BR, OS] = [SVET.more[0].breh, SVET.more[0].ostrov], SMER = Math.atan2(BR[0] - OS[0], BR[1] - OS[1]);
+
 /** Opičí ostrov: pláž, džungľa, dvor kráľa, kruh štyroch ciest a dvere do jaskyne. */
 export function* ostrov(def) {
-  const map = new CollisionMap({ bounds: def.bounds, height: vyska }), k = new Kit(map, 811), r = rng(88); yield;
+  const map = new CollisionMap({ bounds: def.bounds, height: vyska }), k = new Kit(map, 811), r = rng(88); yield; const breh = pevnina(); yield;
   const ground = yield* teren({ size: 170, seg: 150, height: vyska, layers: ['grass', 'dirt', 'rock', 'sand'], weights: (x, z, ny) => { const R = Math.hypot(x, z), e = okraj(x, z), n = fbm(x * 0.13 + 4, z * 0.13 + 4, 2) - 0.5, p = smooth(e - 19, e - 13, R + n * 9), s = smooth(0.84, 0.68, ny) * (1 - p), c = Math.max(smooth(2.4, 1.1, cesty(x, z) + n * 2), smooth(CR + 0.5, CR - 2, Math.hypot(x - CX, z - CZ)) * 0.75, smooth(8, 5, Math.hypot(x - KX, z - KZ)) * 0.8, smooth(5, 3, Math.hypot(x - BX, z - BZ)) * 0.8) * (1 - p) * (1 - s); return [Math.max(0, 1 - p - s - c), c, s, p]; }, tint: (c, x, z) => { const m = smooth(0.25, -0.55, vyska(x, z)); c.set('#cfe0a0').lerp(new THREE.Color('#fff2d4'), smooth(okraj(x, z) - 19, okraj(x, z) - 13, Math.hypot(x, z))).lerp(new THREE.Color('#b8a47c'), m); } }); yield;
-  const more = liquid(new THREE.CircleGeometry(520, 72).rotateX(-Math.PI / 2), 'water'); more.position.y = HLADINA; more.material.color.set('#0e5a6a'); more.material.emissive.set('#0c6a74'); more.receiveShadow = true; yield;
-  lodka(k, O.lod[0] + 2.6, vyska(O.lod[0] + 2.6, O.lod[1] - 1) + 0.05, O.lod[1] - 1, 0.35, '#8ab070'); vrak(k, r); yield; dvorKrala(k, r); yield; chatrc(k); yield;
+  const more = liquid(new THREE.CircleGeometry(520, 72).rotateX(-Math.PI / 2), 'water'); more.position.y = HLADINA; more.material.color.set('#0e5a6a'); more.material.emissive.set('#0c6a74'); more.receiveShadow = true; const dno = new THREE.Mesh(new THREE.RingGeometry(70, 520, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b89a68', roughness: 1 })); dno.position.y = -2.72; more.add(dno); yield;
+  map.hladina = (x, z) => (Math.hypot(x, z) > 32 ? HLADINA : -99); map.odBrehu = (x, z) => Math.hypot(x, z) - 46; vrak(k, r); yield; dvorKrala(k, r); yield; chatrc(k); yield;
   // vzorový kameň na pláži
   k.at(O.vzor[0], vyska(...O.vzor), O.vzor[1], 2.6, () => { k.box('rock', 0, -0.4, 0, 2.5, 2.2, 0.55, '#9a9480', 0, { ao: 0.3 }); k.solidBox(0, 0, 1.3, 0.35, 2); for (const s of [1, -1]) k.rock(s * 1.4, 0, 0.2, 0.45); });
   // kruh štyroch ciest: medzi cestami rastie nepriestupná džungľa
@@ -73,7 +81,7 @@ export function* ostrov(def) {
   for (const [x, z] of O.veci.banany) bananovnik(k, x, vyska(x, z), z, 1.15, true); yield; for (let i = 0; i < 420; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 44, x = Math.sin(a) * q, z = Math.cos(a) * q; if (okraj(x, z) - q < 14 || cesty(x, z) < 1.9 || Math.hypot(x - CX, z - CZ) < CR + 0.6 || Math.hypot(x - KX, z - KZ) < 7 || Math.hypot(x - BX, z - BZ) < 3) continue; porast(k, x, vyska(x, z), z, 0.8 + r() * 0.8, i % 6 === 0 ? ['#ff6a50', '#ffb030', '#e060c0'][i % 3] : null); if (i % 40 === 39) yield; }
   // mušle, kamene a naplavené drevo na pláži
   for (let i = 0; i < 60; i++) { const a = r() * TAU, q = okraj(Math.sin(a), Math.cos(a)) - 3 - r() * 9, x = Math.sin(a) * q, z = Math.cos(a) * q, y = vyska(x, z); if (cesty(x, z) < 2) continue; if (i % 4 === 0) k.rock(x, y, z, 0.3 + r() * 0.7, { color: '#c8bca0', solid: r() > 0.4 }); else if (i % 9 === 1) k.add('wood', new THREE.CylinderGeometry(0.1, 0.16, 2.4 + r(), 7), x, y + 0.08, z, Math.PI / 2, r() * 3, 0, '#b8a88c'); else for (let j = 0; j < 3; j++) k.add('flag', new THREE.SphereGeometry(0.09 + r() * 0.05, 8, 5).scale(1, 0.5, 0.8), x + r(), y + 0.03, z + r(), 0, r() * 3, 0, ['#ffe8d8', '#f0b8a0', '#fff'][j]); } for (const [x, z, s] of [[-66, 30, 5], [70, 26, 6], [62, 44, 3.4], [-60, -48, 6.5], [20, -78, 7], [-20, 84, 4.4]]) k.rock(x, HLADINA + s * 0.1, z, s, { color: '#8e8c80', flat: 1.25, solid: false }); yield;
-  const G = []; for (let i = 0; i < 2600; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 46, x = Math.sin(a) * q, z = Math.cos(a) * q; if (okraj(x, z) - q < 15 || cesty(x, z) < 1.7 || Math.hypot(x - CX, z - CZ) < CR - 1.5 || Math.hypot(x - KX, z - KZ) < 6) continue; G.push([x, vyska(x, z), z, 0.75 + r() * 0.7]); } return { map, kit: k, meshes: [ground, more, yield* trava(G)], fireflies: '#fff0a0' };
+  const G = []; for (let i = 0; i < 2600; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 46, x = Math.sin(a) * q, z = Math.cos(a) * q; if (okraj(x, z) - q < 15 || cesty(x, z) < 1.7 || Math.hypot(x - CX, z - CZ) < CR - 1.5 || Math.hypot(x - KX, z - KZ) < 6) continue; G.push([x, vyska(x, z), z, 0.75 + r() * 0.7]); } return { map, kit: k, meshes: [ground, more, breh, yield* trava(G)], fireflies: '#fff0a0' };
 }
 
 /** Opičia jaskyňa: sieň plná ukradnutých vecí a nad ňou diera do neba. */
