@@ -8,7 +8,7 @@ import { VYSKA, nadZemou, skoc } from './vyska.js';
 import { zona } from './zasah.js';
 
 /** Ako vysoko sa dá v oblasti vystúpiť. Pod strechou menej, nad hradom a krajinou sa lieta voľne. */
-const STROP = { podsvetie: 5, priepast: 7, komnata: 4.5, hviezdy: 4, kaplnka: 3.6, vyhna: 4.5, pivnica: 1.3, hrbol: 1.1, ticho: 7, svadba: 9, arena: 7, pyramida: 5.4 }, SALY = { siena: 7, hodovna: 4.6, kralovnina: 4.6, kupele: 4.6, kuchyna: 4.6, zbrojnica: 4.6, hudobna: 4.6, hrobka: 4.6, kniznica: 5 };
+const STROP = { podsvetie: 5, priepast: 7, komnata: 4.5, hviezdy: 4, kaplnka: 3.6, vyhna: 4.5, pivnica: 1.3, hrbol: 1.1, ticho: 7, svadba: 9, arena: 7, pyramida: 5.4, chodba: 3.4, tunel: 5, jaskyna: 6 }, SALY = { siena: 7, hodovna: 4.6, kralovnina: 4.6, kupele: 4.6, kuchyna: 4.6, zbrojnica: 4.6, hudobna: 4.6, hrobka: 4.6, kniznica: 5 };
 const SAM = new Set(['buff', 'shield', 'heal']), ZBLIZKA = new Set(['melee', 'combo', 'smash', 'nova', 'dashkick', 'charge']), JUMP = ['ControlLeft', 'ControlRight', 'KeyC'];
 const D = new THREE.Vector3(), O = new THREE.Vector3(), S = new THREE.Vector3();
 
@@ -32,7 +32,7 @@ export class Hrac {
   control(dt) {
     const g = this.g, h = g.hero, i = g.input, w = g.combat, K = i.keys; h.dodgeCd = Math.max(0, (h.dodgeCd ?? 0) - dt); if (!h.active || g.horse.rodeo) { h.move.set(0, 0, 0); return; }
     h.hore = i.hore || JUMP.some((k) => K.has(k)); h.dole = h.fly && (i.dole || K.has('Space')); if (h.hore && h.air && !h.fly && h.wings && h.vup < 0 && h.mana >= VYSKA.start) this.skoc(); // podržaný skok prejde do letu
-    const d = g.moveDir(), fight = w.chars.some((c) => c.team === 'enemy' && c.active && c.ai.awake && dist2(c.pos, h.pos) < 22); g.fighting = fight; let v = h.def.stats.speed * h.stat('speed') * h.mods.speed * (h.fly ? 1.3 : 1); const plne = Math.hypot(i.stick.x, i.stick.y) > 0.95, sp = K.has('ShiftLeft') || K.has('ShiftRight') || i.run; let sprint = false;
+    const d = g.moveDir(), fight = w.chars.some((c) => c.team === 'enemy' && c.active && c.ai.awake && dist2(c.pos, h.pos) < 22); g.fighting = fight; let v = h.def.stats.speed * h.stat('speed') * h.mods.speed * (h.fly ? 1.3 : h.vode ? 0.5 : 1); const plne = Math.hypot(i.stick.x, i.stick.y) > 0.95, sp = K.has('ShiftLeft') || K.has('ShiftRight') || i.run; let sprint = false;
     if (sp || (!fight && plne)) { if (!fight) v *= 1.45; else if (h.mana > 1) { v *= 1.3; h.mana -= 14 * dt; h.restT = Math.max(h.restT, 0.4); sprint = true; } }
     h.move.copy(d).multiplyScalar(v); if (g.horse.on) g.horse.steer(dt, d, sp || plne); else g.veza.schody(d, v, dt); this.mierime(); const mys = !i.touch && !g.pad.on;
     // v boji je hrdina otočený za zameriavačom a chodí aj nabok a dozadu; na úteku sa otočí za pohybom
@@ -55,7 +55,7 @@ export class Hrac {
 
   /** Póza vo vzduchu, naklonenie v lete a krídla holubej zbroje. */
   view(o, r, dt) {
-    const h = this.g.hero, let_ = h.fly && !h.hover, G = r.group; if (h.air && !h.hover && !h.ride) { o.speed = 0; o.pose = let_ ? 'let' : 'skok'; } if (r.kind !== 'dragon') { const v = let_ ? clamp((h.speedNow ?? 0) / 9, 0, 1) : 0; this.sklon = damp(this.sklon ?? 0, v * 0.62 - (let_ ? clamp(h.vup * 0.05, -0.3, 0.25) : 0), 5, dt); G.rotation.order = 'YXZ'; G.rotation.x = this.sklon; }
+    const h = this.g.hero, let_ = h.fly && !h.hover, G = r.group; if (h.air && !h.hover && !h.ride) { o.speed = 0; o.pose = let_ ? 'let' : 'skok'; } if (h.vode && !h.hover) { o.speed = 0; o.pose = Math.sin(this.g.time * 5) > 0 ? 'plav' : 'plav2'; } if (r.kind !== 'dragon') { const v = let_ ? clamp((h.speedNow ?? 0) / 9, 0, 1) : 0; this.sklon = damp(this.sklon ?? 0, v * 0.62 - (let_ ? clamp(h.vup * 0.05, -0.3, 0.25) : 0), 5, dt); G.rotation.order = 'YXZ'; G.rotation.x = this.sklon; }
     else G.rotation.x = 0; o.tilt = h.ai.face || h.anim ? clamp(-this.g.camPitch, -1.2, 1.2) : 0; const k = r.kridla ?? (let_ ? (r.kridla = kridla(r)) : null); if (k) k.update(dt, let_, h.hore);
   }
 

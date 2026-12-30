@@ -1,0 +1,19 @@
+{
+  "_": "Skalisté mesto Gladiotia. Riešenie sôch ani dvojitých odtlačkov nikde v hre ani v README neprezrádzaj. Zbrane sôch idú v poradí ako `zbran` v src/world/gladiotia.js.",
+  "stit": {"pos": [0, 7.6, -63.1]},
+  "ohne": {"cas": 62, "miesta": [[-46, 12], [-24, 57], [24, 57], [50, 22]], "label": "Zapáliť signálny oheň", "zapal": "Vietor už fúka", "zhasol": "Prvý oheň vyhasol. Skús to rýchlejšie", "hotovo": ["Štyri ohne", "Mesto ich vidí všetky naraz"]},
+  "kamziky": {"kosiar": [-52, 42], "r": 4.2, "strach": 7.5, "rychlost": 4.3, "domov": 26, "doma": "Kamzík je v košiari"},
+  "sochy": {
+    "zaciatok": [1, 4, 0, 2], "riesenie": [2, 0, 3, 5],
+    "miesta": [[-34, -53.5], [-22, -53.5], [-34, -42.5], [-22, -42.5]], "mena": ["Alrik", "Borin", "Kunhuta", "Torvald"],
+    "napis": [{"who": "napis", "text": "Štyria vládli tejto hore. Vráťte každému, s čím sa narodil do piesní."}, {"who": "napis", "text": "Alrik búšil do skaly tak dlho, až z nej bola brána. Čepeľ by sa bola otupila."}, {"who": "napis", "text": "Borin nikdy nepodišiel k nepriateľovi bližšie než na tri kroky. Nemusel."}, {"who": "napis", "text": "Kunhuta zoťala les po obe ruky naraz a z dreva postavila sieň."}, {"who": "napis", "text": "Torvald prišiel z púšte a jeho čepeľ sa usmievala."}],
+    "citaj": "Prečítať nápis kráľov", "hotovo": ["Štyria králi", "Kameň sa pohol"], "dar": {"gadin": "g_kralov", "mussuh": "m_kralov", "belle": "b_kralov"}, "slova": {"who": "pirri", "text": "Štyria králi sa konečne na niečom zhodli. Trvalo im to iba tristo rokov."}
+  },
+  "chodba": {
+    "odtlacok": [-16, -68], "label": "Priložiť dlaň na odtlačok", "najdena": ["Stará chodba", "Za trónnou sieňou sa pohol kameň"], "prvy": {"who": "pirri", "text": "Dlaň. Malá, detská. A škrabance vo výške kolien. Niekto tadiaľto chodil rád a potajomky."},
+    "okno": 3.4, "dlan": "Pritlačiť dlaň", "este": ["Dlaň sa rozžiarila", "A hneď zase hasne"], "zhasla": "Dlaň zhasla. Boli tu predsa dvaja", "otvorene": ["Dvaja kamaráti", "Kamenné dvere sú otvorené"],
+    "kresba": "Prezrieť kresbu", "kresbaText": [{"who": "napis", "text": "Dvaja chlapci s korunami z papiera. Pod nimi detským písmom: Alvo a Valgo. Kráľ a kráľ."}, {"who": "napis", "text": "Kto príde neskôr, nosí uhlie. Kto prezradí chodbu, zje žabu."}],
+    "truhla": "Otvoriť starú truhlicu", "list": [{"who": "napis", "text": "Valgo, ak toto čítaš, prišiel si prvý. Vedel som, že raz prídeš."}, {"who": "napis", "text": "Hovoria mi, že si zavrel bránu. Nehnevám sa. Nechal som ti tu svoju polovicu pokladu. Tvoj Alvo."}], "dar": {"mince": 70, "ruda": 4, "picks": 2}, "daj": ["Alwinova polovica pokladu", "Ukáž list Valgardovi"],
+    "odkaz": [{"who": "belle", "text": "Našli sme vašu chodbu. A toto ti v nej nechal môj otec."}, {"who": "valgard", "text": "Alvo… Tak ma už veľmi dlho nikto nenazval. On naň čakal. A ja som sedel dvesto krokov odtiaľto."}, {"who": "valgard", "text": "Chodba ostane otvorená. Aj keby som ju mal strážiť sám, s papierovou korunou na hlave."}], "hotovo": ["Kráľ a kráľ", "Valgard si prečítal starý list"]
+  }
+}

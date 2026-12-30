@@ -186,7 +186,7 @@
   "sahira": ["Simona", 1.05],
   "nadir": ["Dianka", 1.17],
   "dzin": ["Dusan", 0.97, "echo"],
-  "kolos": ["Obor", 0.8, "dark"],
+  "kolos": ["Obor", 0.8, "dark"], "opica": ["Skriatok", 1.2], "makakus": ["Saso", 0.92], "babka_op": ["Starena", 0.9], "perla": ["Karolina", 1.0],
   "zstraz": ["Jaro", 0.93],
   "sirena": ["Ivana", 1.03, "echo"],
   "rybar1": ["Robert", 0.97],
@@ -194,6 +194,19 @@
   "rybar3": ["Tibor", 0.98],
   "kocis": ["Martin", 0.97],
   "putnik": ["TomasH", 1.0],
-  "posol": ["Ondro", 1.03]
+  "posol": ["Ondro", 1.03],
+  "runa": ["Suzie", 0.95],
+  "vavro": ["Riso", 0.92],
+  "sigrun": ["Simona", 1.03],
+  "horar_gl": ["Lister", 0.97],
+  "valgard": ["Brian", 0.87],
+  "gl_straz": ["Jaro", 0.9, "dark"],
+  "tong": ["Daniel", 0.92],
+  "mei": ["Ingrida", 1.03],
+  "lao": ["Andrej", 0.97],
+  "jun": ["Liam", 1.04],
+  "sung": ["Jolana", 0.94],
+  "musketier": ["Rasto", 0.98],
+  "celong": ["Demon", 0.94, "echo"]
  }
 }

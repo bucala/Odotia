@@ -5,7 +5,7 @@ export const VYSKA = { gravitacia: 17, skok: 6.4, let: 5.4, start: 12, spotreba:
 
 /** Stlačenie skoku: zo zeme odraz, vo vzduchu vzlet. Lieta drak a kto má na sebe holubiu zbroj. */
 export function skoc(c, w) {
-  if (!c.active || c.up || c.stunT > 0 || c.ai.zakaz) return false;
+  if (!c.active || c.up || c.stunT > 0 || c.ai.zakaz || c.vode || (c.air && c.bezSil)) return false;
   if (c.hover) { if (c.fly) return false; c.air = c.fly = true; c.vup = 3; w.fx.sound('kridla', c.pos); return true; }
   if (!c.air) { c.air = true; c.fly = false; c.vup = VYSKA.skok; w.fx.sound('skok', c.pos); return true; }
   if (!c.wings || c.fly) return false;
@@ -15,16 +15,16 @@ export function skoc(c, w) {
 
 /** Zvislý pohyb. `y` je výška nôh pred krokom; vodorovný pohyb už prebehol. */
 export function stupaj(c, dt, w, y) {
-  const m = w.map, p = c.pos, zem = m.floorAt(p, y);
-  if (!c.air) { if (y - zem < 0.55 || !c.active) { p.y = zem; return; } c.air = true; c.fly = !!c.hover; c.vup = 0; }
-  if (c.fly && !c.active) c.fly = false;
+  const m = w.map, p = c.pos, dno = m.floorAt(p, y), nad = m.hladina ? m.hladina(p.x, p.z) - (c.ponor ?? 1.4) : -99, zem = Math.max(dno, nad), plava = nad > dno + 0.02; if (!plava || c.air) c.vode = false;
+  if (!c.air) { if (y - zem < 0.55 || !c.active) { p.y = zem; c.vode = plava; return; } c.air = true; c.fly = !!c.hover; c.vup = 0; }
+  if (c.fly && (!c.active || c.bezSil)) c.fly = false;
   if (c.fly) {
     const maha = c.hore && (c.hover || c.mana > 0); if (!c.hover) { if (maha) c.mana = Math.max(0, c.mana - VYSKA.spotreba * dt); c.restT = Math.max(c.restT ?? 0, 0.3); }
     c.vup = damp(c.vup, maha ? VYSKA.let : c.dole ? -VYSKA.let * 1.4 : VYSKA.klz, !maha && c.vup > 0 ? 16 : 5, dt); c.flapT = (c.flapT ?? 0) - dt; if (maha && c.flapT < 0) { c.flapT = c.hover ? 1.15 : 0.62; w.fx.sound('kridla', p); }
   } else c.vup -= VYSKA.gravitacia * dt;
-  p.y = y + c.vup * dt; const strop = m.heightAt(p.x, p.z) + (m.strop?.(p) ?? VYSKA.strop); if (p.y > strop) { p.y = Math.max(strop, y - 6 * dt); c.vup = Math.min(0, c.vup); }
+  p.y = y + c.vup * dt; const strop = Math.max(m.heightAt(p.x, p.z), m.hladina ? m.hladina(p.x, p.z) : -99) + (m.strop?.(p) ?? VYSKA.strop); if (p.y > strop) { p.y = Math.max(strop, y - 6 * dt); c.vup = Math.min(0, c.vup); }
   if (p.y > zem || (c.fly && c.vup > 0)) { if (p.y < zem) p.y = zem; return; }
-  p.y = zem; if (!c.hover && c.vup < -3) { w.fx.sound('dopad', p); if (c.vup < -7) w.fx.burst(p, '#c8b8a0', 8, { up: 1.5, speed: 2 }); } c.air = c.fly = false; c.vup = 0;
+  p.y = zem; if (plava) { w.fx.sound('step_voda', p); w.fx.burst(p.clone().setY(nad + 1.5), '#d8f0f4', 22, { up: 4, speed: 3 }); c.vode = true; } else if (!c.hover && c.vup < -3) { w.fx.sound('dopad', p); if (c.vup < -7) w.fx.burst(p, '#c8b8a0', 8, { up: 1.5, speed: 2 }); } c.air = c.fly = false; c.vup = 0;
 }
 
 /** Výška nôh nad tým, čo je pod postavou. */

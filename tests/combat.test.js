@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import ITEMS from '../src/data/items.json' with { type: 'json' };
 import { PLAYABLE, SLOTS, characters, enemies } from '../src/data/index.js';
 import { EventBus } from '../src/core/EventBus.js';
 import { Combat } from '../src/combat/Combat.js';
@@ -26,8 +27,9 @@ for (const id of PLAYABLE) test(`${id}: všetkých 6 schopností sa dá použiť
   }
 });
 
-test('super Mussuha je dočasná premena na draka', () => {
-  const { w, hero, run } = arena('mussuh'); hero.use('super', { yaw: 0 }, w); run(1.5); assert.equal(hero.form?.model, 'dragon'); run(hero.def.abilities.super.duration + 1); assert.equal(hero.form, null);
+test('super Mussuha: najprv Hnev lesa, naučená premena na draka je dočasná', () => {
+  const les = arena('mussuh'), e = les.foe('straz', 5), hp = e.hp; les.hero.use('super', { yaw: 0 }, les.w); les.run(3); assert.equal(les.hero.form, null); assert.ok(e.hp < hp, 'kvety zasiahli');
+  const { w, hero, run } = arena('mussuh'); hero.abilities = { ...hero.def.abilities, ...ITEMS.list.m_k_drak.abilities }; hero.use('super', { yaw: 0 }, w); run(1.5); assert.equal(hero.form?.model, 'dragon'); run(hero.abilities.super.duration + 1); assert.equal(hero.form, null);
 });
 
 test('Gadinov štít tlmí zásahy a Bellina korunka ich ruší', () => {

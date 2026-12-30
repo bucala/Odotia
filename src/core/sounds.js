@@ -1,6 +1,6 @@
 import pack from '../assets/zvuk/zvuky.json' with { type: 'json' };
 
-/** Všetky zvuky sú nahrávky z balíka assets/zvuk. Iba labky a pusu si hra vyrobí sama: `s.n` je šum, `s.t` tón, `s.metal` kov. */
+/** Všetky zvuky sú nahrávky z balíka assets/zvuk. Iba labky, roh, píšťalku a pusu si hra vyrobí sama: `s.n` je šum, `s.t` tón, `s.metal` kov. */
 /** Zvuky, ktoré hra prehráva z nahrávok. */
 export const SAMPLES = pack.zvuky;
 
@@ -18,6 +18,7 @@ const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 export const SFX = {
   paw: [0.16, 0.35, (s) => { s.n(0, 0.03, 700, 300, 0.7, 'lowpass'); s.n(0.01, 0.02, 3800, 2500, 0.15); }, 3],
   roh: [3.2, 0.9, (s) => { for (const [f, v] of [[110, 0.42], [165, 0.2], [220, 0.16], [330, 0.07]]) { s.t(0, 0.7, f * 0.92, f, v, 'sine', 0.12); s.t(0.6, 2.4, f, f * 1.335, v, 'sine', 0.1); } s.t(0.05, 2.9, 110, 147, 0.06, 'sawtooth', 0.2); s.n(0, 2.6, 300, 420, 0.07, 'bandpass', 2, 0.3); }, 2],
+  piskot: [1.5, 0.5, (s) => { for (const [t, d, a, b] of [[0, 0.32, 1180, 1320], [0.36, 0.22, 1560, 1500], [0.62, 0.75, 1320, 1760]]) { s.t(t, d, a, b, 0.4, 'sine', 0.04); s.t(t, d, a * 2, b * 2, 0.05, 'sine', 0.05); s.n(t, d, a, b, 0.12, 'bandpass', 7, 0.03); } }, 2],
   pusa: [0.5, 0.5, (s) => { s.n(0, 0.05, 1800, 3600, 0.5, 'bandpass', 5, 0.02); s.t(0.05, 0.06, 700, 1900, 0.5, 'sine', 0.01); s.metal(0.1, hz(88), 0.35, 0.16, [1, 2.01]); s.metal(0.18, hz(93), 0.4, 0.14, [1, 2.01]); }, 2],
 };
 

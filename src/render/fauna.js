@@ -126,6 +126,9 @@ const horse = (id) => { const [fur, hues, rug] = COAT[id], wild = id === 'mustan
 export const FAUNA = {
   vlk: () => animal({ kind: 'pes', s: 1.12, hd: 1.2, w: 1.06, paw: 1, tail: 1.1, fur: '#6a6474', eye: '#2a1a3a', iris: '#b070ff', eyeGlow: 1.6, ears: EAR.pes, earIn: '#6a5a62', coat: { len: 0.03, ruff: 0.028, tail: 0.02, back: 0.012 }, dens: 300,
     mark: (c, x, y, z, head) => { if (head) { if (y < 0.868 || (z > 0.62 && y < 0.874)) c.lerp(tint('#a89eac'), 0.6 * smooth(0.52, 0.57, z)); else if (y > 0.9) c.multiplyScalar(0.72); return; } c.multiplyScalar(0.62 + 0.5 * smooth(0.82, 0.6, y)); if (y < 0.56 && y > 0.2) c.lerp(tint('#8f8596'), 0.4); if (z < -0.82) c.multiplyScalar(0.4); } }),
+  /** Bielozub, starý vodca svorky z Vlčieho priesmyku. */
+  bielozub: () => animal({ kind: 'pes', s: 1.14, hd: 1.24, w: 1.16, n: 1.06, paw: 1, tail: 1.25, fur: '#d4d8de', eye: '#1a2838', iris: '#7ac0ff', eyeGlow: 1.2, ears: { ...EAR.pes, l: 0.07 }, earIn: '#8a7a78', coat: { len: 0.036, ruff: 0.04, tail: 0.026, back: 0.02 }, dens: 300,
+    mark: (c, x, y, z, head) => { if (!head && y > 0.76) c.multiplyScalar(0.72); if (Math.sin(z * 19 + y * 23) > 0.93) c.multiplyScalar(0.55); } }),
   temny_vlk: () => animal({ kind: 'pes', s: 1.06, hd: 1.36, w: 1.16, n: 1.08, paw: 1, tail: 1.2, fur: '#382a4c', eye: '#40103a', iris: '#ff5ad0', eyeGlow: 3, ears: { ...EAR.pes, l: 0.088 }, earIn: '#3a2438', coat: { len: 0.032, ruff: 0.036, tail: 0.024, back: 0.02 }, dens: 260,
     mark: (c, x, y, z, head) => { c.multiplyScalar(head ? 0.9 : 0.55 + y * 0.6); if (noise(x * 18 + 9, z * 9 + y * 14 + 30) > 0.68) c.lerp(tint('#5a2a78'), 0.5); }, extra: (A) => { fangs(A); spikes(A, '#7a2aa8'); } }),
   liska: () => animal({ kind: 'pes', s: 0.74, hd: 1.12, w: 0.88, n: 1.04, paw: 1, tail: 1.75, fur: '#b8693a', eye: '#2a1608', iris: '#c8862a', ears: { ...EAR.pes, l: 0.09, w: 0.033 }, earIn: '#e8d8c8', earOut: '#1a1210', coat: { len: 0.024, ruff: 0.016, tail: 0.045 }, dens: 420,
@@ -154,6 +157,10 @@ export const FAUNA = {
     extra: (A) => { const h = ['#f0c4dc', '#d4c0f0', '#c0d4f8', '#c4ecE0', '#f8ecc8', '#ffffff']; mane(A, h, { glow: 0.06 }); horseTail(A, h, { glow: 0.06 }); horn(A); } }),
   mustang: () => horse('mustang'), vranik: () => horse('vranik'), ryzak: () => horse('ryzak'), sivko: () => horse('sivko'),
   halva: () => camel(0), tava: () => camel(1),
+  /** Kamzík: tmavý pás cez oko, krátke zahnuté rohy, žiadny zvonec. */
+  kamzik: () => animal({ kind: 'koza', s: 1.05, legs: 1.04, hd: 1.08, pitch: 0.34, split: 1, fur: '#8a6440', eye: '#1a1008', iris: '#6a4418', ears: { ...EAR.sir, at: [0.036, 0.918, 0.527], l: 0.09, w: 0.02 }, coat: { len: 0.02, belly: 0.014 }, dens: 380,
+    mark: (c, x, y, z, head) => { if (head) { c.lerp(tint('#e8d8bc'), 0.7); if (Math.abs(x) > 0.02 && z > 0.55 && y > 0.86) c.set('#3a2618'); return; } if (y > 0.78) c.multiplyScalar(0.45); if (y < 0.42) c.multiplyScalar(0.42); },
+    extra: (A) => { horned(A, 0.55, '#1c1612', 0); stub(A, '#2a1c12'); } }),
   koza: () => animal({ kind: 'koza', s: 1.02, legs: 0.94, hd: 1.14, pitch: 0.4, split: 1, fur: '#e6dfd2', eye: '#8a6420', iris: '#d8a83c', lids: '#8a6a5c', ears: { ...EAR.sir, at: [0.036, 0.918, 0.527], l: 0.088, w: 0.02 }, coat: { len: 0.018, belly: 0.012 }, dens: 380,
     mark: (c, x, y, z, head) => { if (head) { if (z > 0.7) c.lerp(tint('#c89a90'), 0.6); return; } if (z < -0.12 + Math.sin(y * 30) * 0.03) c.set('#a8703c'); if (y < 0.24) c.multiplyScalar(0.8); },
     extra: (A) => { horned(A, 0.62, '#a89a80', 0); beard(A, ['#fffaf0', '#e4dccc'], 0.085); stub(A, '#a8703c'); harness(A, 0.84, '#6a4026', 1.02); bell(A, A.ring(0.45, 1.24, 0.0115, '#d86a8a', LEATHER), 0.72, '#e0b040'); } }),

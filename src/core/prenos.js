@@ -20,6 +20,14 @@ export const STEPS = {
     const K = s.life?.kapela, at = (id) => quests.main.findIndex((q) => q.id === id), i = at(s.quest); if (K) K.i = [0, 1, 3, 6][K.i] ?? 0; if (s.side?.s_fusal?.state === 'done') s.flags = { ...s.flags, fusal_doma: true };
     if (s.zone !== 'pivnica' || (i < 0 ? s.done ?? [] : quests.main.slice(0, i).map((q) => q.id)).includes('l_cesta')) return null; Object.assign(s, { zone: 'mesto', pos: [0, 4, 180] }); return 'Katov dom sa presťahoval na hrad, úloha ostala otvorená';
   },
+  /** Premenu na draka má Mussuh až po páde Bistuska. Kto je ďalej, tomu ostane; ostatní dostanú Hnev lesa. Kto už raz dohral príbeh, draka si pamätá. */
+  8(s, { quests }) {
+    let told = null; for (const q of [s, s.back]) {
+      if (!q) continue; const at = (id) => quests.main.findIndex((x) => x.id === id), i = at(q.quest), ma = !!q.life?.epilog || !!q.life?.plus || (i >= 0 ? i : q.step ?? 0) > at('m19'), B = q.bag; if (ma && !q.life?.plus) q.flags = { ...q.flags, drak: true };
+      if (q.hero !== 'mussuh' || !B) continue; const I = Array.isArray(B.items) ? B.items : [], mal = I.includes('m_k_drak'); if (ma) { B.items = [...new Set([...I, 'm_k_drak'])]; if (B.on && !B.on.spell) B.on.spell = 'm_k_drak'; continue; }
+      if (mal) B.items = I.filter((x) => x !== 'm_k_drak'); if (B.on?.spell === 'm_k_drak') B.on.spell = 'm_k_les'; if (mal && q === s) told = 'Mussuh si na draka spomenie až neskôr, zatiaľ má Hnev lesa';
+    } return told;
+  },
 };
 
 /** Vráti { save, note } pripravené na spustenie, { newer: true } pre hru z novšej verzie, alebo null, ak niet v čom pokračovať. `note` je veta pre hráča, keď sa jeho miesto v príbehu zmenilo. */

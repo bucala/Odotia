@@ -8,9 +8,9 @@ import { LIST } from '/src/ui/mapa/kralovstvo.js';
 const SKLON = 1.02, S = Math.sin(SKLON);
 /** Denné svetlo mapy, rovnaké vo všetkých krajoch: [slnko, sila, obloha, zem, sila, odlesky, expozícia]. */
 const DEN = ['#fff0d6', 4.6, '#d4e0f4', '#8a7a5c', 2.5, 0.5, 1.12], JAMA = ['#fff0dc', 2.6, '#e4e0f0', '#a89888', 4.4, 0.7, 1.35];
-const INAK = { podsvetie: { 6: 0.95 }, priepast: { 6: 0.95 }, baziny: { 1: 5.4, 4: 3.4, 6: 1.12 }, mraz: { 1: 3.6, 4: 2, 6: 0.98 }, pust: { 1: 4, 4: 2.1, 6: 1 }, hrad: { 6: 1.25 } };
+const INAK = { podsvetie: { 6: 0.95 }, priepast: { 6: 0.95 }, baziny: { 1: 5.4, 4: 3.4, 6: 1.12 }, mraz: { 1: 3.6, 4: 2, 6: 0.98 }, pust: { 1: 4, 4: 2.1, 6: 1 }, hrad: { 6: 1.25 }, jaskyna: { 1: 6, 4: 3.6, 6: 1.3 } };
 /** Miesta so stropom sa odfotia v reze: čo je vyššie, zmizne. */
-const REZ = { pivnica: 2.3, vyhna: 4.2 }, KVALITA = { les: 0.4, pust: 0.42, mraz: 0.4, baziny: 0.42, mesto: 0.6 };
+const REZ = { pivnica: 2.3, vyhna: 4.2, jaskyna: 3.4 }, KVALITA = { les: 0.4, pust: 0.42, mraz: 0.4, baziny: 0.42, mesto: 0.6 };
 const cakaj = (t) => new Promise((r) => { setTimeout(r, t); });
 
 /** Záber zhora: `w` × `h` metrov okolo bodu (x, z), výsledok má `px` bodov na meter. Zvislý smer sa natiahne, aby meter na zemi bol všade rovnaký. */
@@ -31,16 +31,16 @@ function podrobne(g) { g.meshes.eye.set(1e9, 0, 0); g.meshes.update(new THREE.Ve
 
 export async function oblast(g, id, x, z, w, h, px) {
   g.setZone(id); await povrchy(g); for (const c of g.combat.chars) if (c.view) c.view.group.visible = false; for (const n of g.npcs) n.rig.group.visible = false; g.ext.znacky.clear(); g.beam.visible = false; podrobne(g); for (const o of Object.values(g.ext.svet.hory?.obrysy ?? {})) o.visible = false; for (const o of g.ext.svet.brany.L) o.g.visible = false;
-  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66, rotKraja(id)); g.renderer.clippingPlanes = []; return u;
+  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' || id === 'ostrov' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66, rotKraja(id)); g.renderer.clippingPlanes = []; return u;
 }
 
 /** Krajina celého sveta: tá istá, ktorú hráč vidí v diaľke, so Skalným vencom, morom a obrysmi krajov. Mesto a hrad na ňu prídu zo svojich záberov. */
 export async function krajina(g, px) {
-  const [x0, z0, W, H] = LIST; g.setZone('les'); await povrchy(g); const S = g.ext.svet, hory = S.hory.group, von = g.scene.children.filter((o) => o.isLight !== true && o !== g.env.sun.target && o !== hory); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of S.brany.L) o.g.visible = false; g.dress(); await povrchy(g); podrobne(g); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of von) o.visible = false;
+  const [x0, z0, W, H] = LIST; g.setZone('les'); await povrchy(g); const S = g.ext.svet, hory = S.hory.group, von = g.scene.children.filter((o) => o.isLight !== true && o !== g.env.sun.target && o !== hory); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of S.brany.L) o.g.visible = false; hory.getObjectByName('ostrovcek').visible = false; g.dress(); await povrchy(g); podrobne(g); for (const o of Object.values(S.hory.obrysy)) o.visible = true; for (const o of von) o.visible = false;
   for (const k of S.hory.veniec.kusy) { if (k.blizko) k.blizko.visible = false; k.daleko.visible = true; } g.renderer.setClearColor('#8d8781'); return zaber(g, [x0 + W / 2, z0 + H / 2], W, H, px, DEN, 0.4);
 }
 /** Čo a ako odfotiť: [oblasť, stred x, stred z, šírka, výška, bodov na meter]. */
 export const ZOZNAM = Object.keys(zones).map((id) => {
-  const B = zones[id].bounds, v = MAPA.kraje[id] && !MAPA.kraje[id].podzemie; if (v) return id === 'les' ? [id, 0, 0, 360, 360, 3.6] : id === 'pust' ? [id, 0, 0, 250, 250, 4] : [id, 0, 0, 224, 224, id === 'mraz' || id === 'baziny' ? 4.4 : 5];
+  const B = zones[id].bounds, v = MAPA.kraje[id] && !MAPA.kraje[id].podzemie; if (v) return id === 'les' ? [id, 0, 0, 360, 360, 3.6] : id === 'pust' ? [id, 0, 0, 250, 250, 4] : [id, 0, 0, 224, 224, id === 'mraz' || id === 'baziny' || id === 'gladiotia' || id === 'bezmena' ? 4.4 : 5];
   const L = B.walk ? B.walk.map((a) => (a.c ? [a.c[0] - a.r, a.c[1] - a.r, a.c[0] + a.r, a.c[1] + a.r] : a.rect)) : [[-(B.r ?? B.x), -(B.r ?? B.z), B.r ?? B.x, B.r ?? B.z]], o = id === 'podsvetie' ? 14 : 5, [a, b, c, d] = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...L.map((q) => q[i])) + (i < 2 ? -o : o)), sirka = B.walk ? Math.max(c - a, Math.min(d - b, 200)) : c - a; return [id, (a + c) / 2, (b + d) / 2, sirka, d - b, +Math.min(12, (B.walk && c - a > 200 ? 2400 : 720) / Math.max(c - a, d - b)).toFixed(2)];
 });

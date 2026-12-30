@@ -1,5 +1,6 @@
 import { stanDnu } from './pribytky.js';
 import * as THREE from 'three';
+import { plot, ruzovyKer } from './krik.js';
 import { homeAt } from './home.js';
 import { TAU } from '../core/math.js';
 
@@ -54,15 +55,14 @@ export function* castleWings(k, r, S, def) {
   }); yield;
 
   yield* k.vnutri(0, 3, 0, 0, function* () {
-    k.gate(-44, -22, -W, { color: S }); k.gate(44, -23, W, { color: S }); for (const s of [1, -1]) { k.wall(s * 88, -46, s * 88, -5, 8, 2, { color: S }); k.wall(s * 44, -5, s * 88, -5, 8, 2, { color: S }); k.wall(s * 44, -46, s * 54, -46, 8, 1.6, { color: S }); k.wall(s * 78, -46, s * 88, -46, 8, 1.6, { color: S }); for (const z of [-5, -46]) k.tower(s * 88, z, 3, 13, { color: S }); k.tower(s * 78, -80, 2.4, 15, { color: S }); k.tower(s * 54, -80, 2.4, 15, { color: S }); } yield;
+    k.gate(-44, -22, -W, { color: S }); k.gate(44, -23, W, { color: S }); for (const s of [1, -1]) { if (s > 0) k.wall(88, -46, 88, -5, 8, 2, { color: S }); else { k.wall(-88, -46, -88, -29.5, 8, 2, { color: S }); k.wall(-88, -17.5, -88, -5, 8, 2, { color: S }); k.gate(-88, -23.5, -W, { color: S }); } k.wall(s * 44, -5, s * 88, -5, 8, 2, { color: S }); k.wall(s * 44, -46, s * 54, -46, 8, 1.6, { color: S }); k.wall(s * 78, -46, s * 88, -46, 8, 1.6, { color: S }); for (const z of [-5, -46]) k.tower(s * 88, z, 3, 13, { color: S }); k.tower(s * 78, -80, 2.4, 15, { color: S }); k.tower(s * 54, -80, 2.4, 15, { color: S }); } yield;
 
     // ---- kráľovské záhrady (západ) ----
-    const hedge = (x, z, w, d) => { const n = Math.ceil(Math.max(w, d) / 0.8); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5, g = new THREE.IcosahedronGeometry(0.72, 1); g.scale(w > d ? 0.85 : w * 0.72, 1.0 + r() * 0.15, w > d ? d * 0.72 : 0.85); k.add('flag', g, x + (w > d ? t * w : 0), 0.62, z + (w > d ? 0 : t * d), 0, 0, 0, pick(['#5a8248', '#648c4c', '#4e7440'])); if (r() < 0.4) k.add('flag', new THREE.IcosahedronGeometry(0.1, 1), x + (w > d ? t * w : (r() < 0.5 ? 1 : -1) * w * 0.52), 0.7 + r() * 0.6, z + (w > d ? (r() < 0.5 ? 1 : -1) * d * 0.52 : t * d), 0, 0, 0, '#b01c30'); } k.solidBox(x, z, w / 2, d / 2, 1.3); };
-    for (const s of [1, -1]) { hedge(-67 + s * 9.5, -14.5, 7, 1.1); hedge(-67 + s * 9.5, -34.5, 7, 1.1); } hedge(-80, -21, 1.1, 5); hedge(-80, -31, 1.1, 5); hedge(-54.5, -31.5, 1.1, 5); hedge(-60, -41, 1.1, 5); hedge(-72, -41, 1.1, 5); yield;
+    for (const s of [1, -1]) { plot(k, -67 + s * 9.5, -14.5, 7, 1.1); plot(k, -67 + s * 9.5, -34.5, 7, 1.1); } plot(k, -80, -18, 1.1, 5); plot(k, -80, -29.5, 1.1, 5); plot(k, -54.5, -31.5, 1.1, 5); plot(k, -60, -41, 1.1, 5); plot(k, -72, -41, 1.1, 5); yield;
     k.cyl('stone', -67, 0, -25, 3.6, 3.5, 0.7, S, 28); k.cyl('glow', -67, 0.62, -25, 3.05, 3.05, 0.1, '#1c4654', 28); k.add('stone', new THREE.TorusGeometry(3.3, 0.24, 8, 32), -67, 0.75, -25, W, 0, 0, S); k.solid(-67, -25, 3.6, 1.2); k.cyl('stone', -67, 0.6, -25, 1.0, 0.8, 0.7, S, 14); k.at(0, 0.6, 0, 0, () => statue(-67, -25, W, '#d0ccd0', 1)); yield;
     k.at(-83, 0, -11, 0, () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.cyl('stone', Math.sin(a) * 2.6, 0, Math.cos(a) * 2.6, 0.18, 0.15, 3, '#e4dcd8', 10); k.solid(Math.sin(a) * 2.6, Math.cos(a) * 2.6, 0.25, 3); } k.cyl('stone', 0, 0, 0, 3.1, 3, 0.16, S, 24); k.add('stone', new THREE.TorusGeometry(2.6, 0.2, 8, 28), 0, 3.05, 0, W, 0, 0, S); k.cyl('slate', 0, 3.15, 0, 3, 0.05, 1.7, '#c8d0d8', 18); }); yield;
     for (const [x, z] of [[-52, -10], [-75, -16.5], [-58, -29], [-76, -36]]) k.at(x, 0, z, r() * 6, () => { k.box('stone', 0, 0.42, 0, 1.9, 0.12, 0.55, S); for (const s of [1, -1]) k.box('stone', s * 0.7, 0, 0, 0.2, 0.42, 0.45, S); k.solidBox(0, 0, 0.95, 0.3, 0.5); }); yield;
-    for (const [x, z] of [[-48, -28], [-48, -16], [-61, -44], [-71, -44]]) fire(x, z, '#8fd8ff'); for (let i = 0; i < 70; i++) { const x = -86 + r() * 40, z = -44 + r() * 37; if (Math.hypot(x + 67, z + 25) < 6 || Math.abs(z + 23) < 2.6 && x > -62) continue; for (let j = 0; j < 3; j++) k.add('flag', new THREE.IcosahedronGeometry(0.07 + r() * 0.04, 1), x + r() * 0.5, 0.28 + r() * 0.16, z + r() * 0.5, 0, 0, 0, pick(['#b01c30', '#c83048', '#d8c8d8', '#8a2040'])); } yield;
+    for (const [x, z] of [[-48, -28], [-48, -16], [-61, -44], [-71, -44]]) fire(x, z, '#8fd8ff'); for (let i = 0; i < 70; i++) { const x = -86 + r() * 40, z = -44 + r() * 37; if (Math.hypot(x + 67, z + 25) < 6 || Math.abs(z + 23) < 2.6 && x > -62 || Math.abs(z + 23.5) < 4.5 && x < -78) continue; if ([[-80, -18], [-80, -29.5], [-54.5, -31.5], [-60, -41], [-72, -41]].some((p) => Math.abs(x - p[0]) < 1.2 && Math.abs(z - p[1]) < 3.2)) continue; ruzovyKer(k, x, z, 0.9 + r() * 0.5); if (i % 12 === 11) yield; } yield;
 
     // ---- hrobka kráľov ----
     hall(-66, -80, -46, 12, 10, { color: '#4a9ac8', banner: '#1e3a5c' }); yield;
@@ -88,7 +88,7 @@ export function* castleWings(k, r, S, def) {
     // povstalecký tábor na hornom nádvorí
     for (const [x, z, c] of [[22, -4, '#5a6838'], [27, -24, '#6a5a3a']]) k.at(x, 0, z, 0.4, () => { stanDnu(k, 2.1, 2.7, c, x); k.cyl('wood', 0, 2.5, 0, 0.05, 0.04, 0.7, '#6a4c30', 5); }); yield;
   }); yield;
-  const list = [], blades = []; for (const [x, z, s] of [[-86, -18, 0.34], [-86, -25, 0.38], [-86, -32, 0.35], [-62, -8, 0.36], [-70, -8, 0.36], [-47, -42, 0.36], [-52, -44, 0.3], [-85, -43.5, 0.34]]) { list.push([x, 3, z, s, 0.4]); k.map.add({ x, z, r: 0.5, h: 5 }); }
+  const list = [], blades = []; for (const [x, z, s] of [[-85, -15, 0.34], [-85, -33, 0.38], [-85, -39, 0.35], [-62, -8, 0.36], [-70, -8, 0.36], [-47, -42, 0.36], [-52, -44, 0.3], [-85, -43.5, 0.34]]) { list.push([x, 3, z, s, 0.4]); k.map.add({ x, z, r: 0.5, h: 5 }); }
   for (let i = 0; i < 2200; i++) { const x = -87 + r() * 42, z = -45 + r() * 39; if (Math.hypot(x + 67, z + 25) < 5.2 || Math.min(Math.abs(z + 23.5), Math.abs(x + 66)) < 1.9) continue; blades.push([x, 3, z, 0.45 + r() * 0.4, 0]); } yield;
   return { list, blades };
 }

@@ -14,7 +14,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 test('hrateľné postavy majú 3 útoky, bonus, obranu a super podľa špecifikácie', () => {
   const spec = {
     gadin: ['bodnutie', 'drvivy_sek', 'hodenie_meca', 'superrychlost', 'stit', 'rozziarenie_meca_a_stitu'],
-    mussuh: ['ohniva_gula', 'tornado', 'bleskove_paste', 'neviditelnost', 'carovne_steny', 'premena_na_draka'],
+    mussuh: ['ohniva_gula', 'tornado', 'bleskove_paste', 'neviditelnost', 'carovne_steny', 'hnev_lesa'],
     belle: ['strela', 'dashkick', 'vybusna_strela', 'neznicitelna_korunka', 'korunka', 'dazd_sipov'],
   };
   for (const id of PLAYABLE) assert.deepEqual(SLOTS.map((s) => characters[id].abilities[s].id), spec[id]);
@@ -31,7 +31,7 @@ test('každá schopnosť má známy typ a ikonu', () => {
 test('rozdelenie sveta: väčšina v kráľovstve, potom les a podsvetie, a členenie lesa 43 / 33 / 24', () => {
   const sum = (g) => Object.values(zones).filter((z) => z.group === g).reduce((n, z) => n + z.share, 0);
   const K = sum('kralovstvo') + sum('kralovstvo2'); assert.ok(K > 0.6 && K < 0.72, `kráľovstvo ${K}`); assert.ok(Math.abs(sum('les') - 0.2) < 0.045 /* od Ríše faraóna je krajov za lesom o jeden viac */); assert.ok(sum('podsvetie') > 0.05 && sum('podsvetie') < 0.15);
-  assert.equal(quests.main.length, 55); assert.equal(quests.side.filter((q) => !q.hero).length, 36); assert.equal(quests.side.filter((q) => q.hero).length, 8); for (const k of ['baziny', 'mraz']) assert.equal([...quests.main, ...quests.side].filter((q) => q.zone === k).length, 8, k);
+  assert.equal(quests.main.length, 59); assert.equal(quests.side.filter((q) => !q.hero).length, 47); assert.equal(quests.side.filter((q) => q.hero).length, 8); for (const k of ['baziny', 'mraz']) assert.equal([...quests.main, ...quests.side].filter((q) => q.zone === k).length, 8, k);
   for (const k of ['mesto', 'hrad', 'les', 'baziny', 'mraz', 'pust', 'podsvetie', 'arena', 'pristav', 'ticho', 'svadba']) assert.ok(quests.main.some((q) => q.zone === k), `${k} nemá hlavnú úlohu`);
   assert.ok(zones.hrad.share >= zones.mesto.share, 'hrad a mesto nesú väčšinu príbehu');
   for (const s of zones.les.sectors) assert.ok(near((s.to - s.from) / 360, s.share), s.id);
@@ -45,7 +45,7 @@ test('úlohy, dialógy a spúšťače odkazujú na existujúce veci', () => {
     if (o.type === 'reach') assert.ok(z.areas[o.area] || z.sectors?.some((s) => s.id === o.area), q.id);
     if (o.type === 'kill') for (const g of o.groups) assert.ok(z.groups[g]?.length, `${q.id}: ${g}`);
     if (o.type === 'talk') assert.ok(z.npcs.some((n) => n.id === o.npc) && dialogues[o.dialogue], q.id);
-    if (o.tag && !['zbor', 'syry', 'karavana'].includes(o.tag)) assert.ok(z.props.filter((p) => p.tag === o.tag).length >= (o.count ?? 1), `${q.id}: ${o.tag}`);
+    if (o.tag && !['zbor', 'syry', 'karavana', 'kamziky'].includes(o.tag)) assert.ok(z.props.filter((p) => p.tag === o.tag).length >= (o.count ?? 1), `${q.id}: ${o.tag}`);
     if (q.giver) assert.ok(z.npcs.some((n) => n.id === q.giver) && dialogues[q.dialogue] && dialogues[q.doneDialogue], q.id);
   }
   for (const t of triggers) run(t.do, null, t.id);

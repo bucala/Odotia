@@ -2,7 +2,7 @@ import ZONY from '../data/zones.json' with { type: 'json' };
 import { clamp, fbm, lerp, smooth } from '../core/math.js';
 import { LM, KRAJE, SVET, chodnikLM, doSveta, mrazivo, odKraja, potokLM, priechod, rovno, vRame, vyskaKde, zaKrajom, zoSveta } from './svet.js';
 import { GLADES, HRBOL, LES_PATHS, ROVINA, rimAt } from './forest.js';
-import { BOG, ICE, POOLS, PUST, RISA, pathDist } from './paths.js';
+import { BOG, CINA, GLAD, PALAC, ICE, PEVNOST, POOLS, PUST, RISA, pathDist } from './paths.js';
 
 /** Tvar celého sveta bez vykresľovania. Každý kraj má svoju výšku, medzi krajmi sa výšky miešajú podľa vzdialenosti, takže susedia stavajú tú istú krajinu a na hranici nie je schod ani škára. */
 const O = { x: 0, z: 0 }, O2 = { x: 0, z: 0 };
@@ -49,7 +49,18 @@ function tvarZatoky(x, z) {
   const s = -5 + (fbm(x * 0.06 + 12, 4, 2) - 0.5) * 6, m = Math.hypot(x - MAJAK[0], z - MAJAK[1]), bok = Math.max(Math.abs(x), z), kraj = smooth(50, 84, bok) * smooth(-8, 14, z) * lerp(1, 0.32, smooth(-12, 12, z - Math.abs(x)));
   let h = lerp(-4.6, 0.2, smooth(s - 12, s + 3, z)) + (fbm(x * 0.08 + 3, z * 0.08 + 3, 2) - 0.5) * 0.5 * smooth(-4, 6, z); h = lerp(h, 1.5 + (fbm(x * 0.3, z * 0.3, 2) - 0.5) * 0.5, smooth(12.5, 7.5, m)); return h + kraj * (9 + fbm(x * 0.03 + 5, z * 0.03 + 9, 3) * 16);
 }
-const TVARY = { hrad: tvarHradu, mesto: tvarMesta, baziny: tvarBazin, pust: tvarPuste, pristav: tvarZatoky };
+/** Kotlina medzi horami: mesto na rovine, pevnosť na vyššej skalnej terase. */
+function tvarGladiotie(x, z) {
+  const R = Math.hypot(x, z), p = pathDist(x, z, GLAD); let h = (fbm(x * 0.05 + 21, z * 0.05 + 21, 3) - 0.46) * 6 * (0.12 + 0.88 * smooth(2, 12, p)); h = lerp(h, 0, smooth(14, 1, box(x, z, -50, 2, 50, 54)) * 0.92); h = lerp(h, PEVNOST.y * smooth(5, -6, z), smooth(9, 1, box(x, z, -PEVNOST.x - 4, PEVNOST.z0 - 5, PEVNOST.x + 4, 5)));
+  return h + smooth(79, 128, R) * 46 * (0.45 + fbm(x * 0.03 + 41, z * 0.03 + 41, 3));
+}
+/** Kotlina červených hôr: mesto na rovine, palác na terase a jazierko v záhrade štyroch období. */
+function tvarMestaZaPustou(x, z) {
+  const R = Math.hypot(x, z), p = pathDist(x, z, CINA); let h = (fbm(x * 0.05 + 81, z * 0.05 + 81, 3) - 0.46) * 5 * (0.1 + 0.9 * smooth(2, 12, p)); h = lerp(h, 0, smooth(12, 1, box(x, z, -61, -22, 61, 47))); h = lerp(h, -1.7, smooth(PALAC.rybnik[2] + 0.7, PALAC.rybnik[2] - 2.6, Math.hypot(x - PALAC.rybnik[0], z - PALAC.rybnik[1])));
+  const { x: X, z0, z1, y } = PALAC, v = smooth(3.4, 1.4, box(x, z, -X - 1, z0 - 1, X + 1, z1 + 1)), r = Math.abs(x) < 6 && z > z1 - 2 ? smooth(-7.6, z1 - 0.6, z) : 0; h = lerp(h, y, Math.max(v * (Math.abs(x) < 6 && z > z1 ? 0 : 1), r));
+  return h + smooth(77, 126, R) * 44 * (0.45 + fbm(x * 0.03 + 61, z * 0.03 + 61, 3));
+}
+const TVARY = { bezmena: tvarMestaZaPustou, gladiotia: tvarGladiotie, hrad: tvarHradu, mesto: tvarMesta, baziny: tvarBazin, pust: tvarPuste, pristav: tvarZatoky };
 const tvar = (id, X, Z) => { if (id === 'les' || id === 'mraz') return lesMraz(X, Z); zoSveta(id, X, Z, O); return TVARY[id](O.x, O.z) + vyskaKde(id); };
 
 // ---- more a pobrežie ----------------------------------------------------------------------
@@ -58,7 +69,9 @@ const BREH = [[-480, 196], [-330, 204], [-260, 232], [-190, 262], [-110, 300], [
 export const HLADINA = -0.6;
 /** Vzdialenosť od mora: kladná je na pevnine. */
 export function odMora(X, Z) { let b = -80; if (X <= BREH[0][0]) b = BREH[0][1]; else for (let i = 1; i < BREH.length; i++) if (X <= BREH[i][0]) { const p = BREH[i - 1], q = BREH[i]; b = lerp(p[1], q[1], (X - p[0]) / (q[0] - p[0])); break; } return Math.min(b - Z, VYCHOD - X) + (fbm(X * 0.022 + 60, Z * 0.022 + 60, 3) - 0.5) * 26; }
-function medzi(X, Z) { const m = odMora(X, Z); return m < 0 ? Math.max(-9, m * 0.35) - 0.9 : Math.min(m * 0.12, 2.4) - 0.9 + smooth(18, 70, m) * (fbm(X * 0.02 + 15, Z * 0.02 + 15, 4) - 0.25) * 13; }
+function medzi(X, Z) { const m = odMora(X, Z); return m < 0 ? Math.max(-9, m * 0.35) - 0.9 : Math.min(m * 0.12, 2.4) - 0.9 + smooth(18, 70, m) * (fbm(X * 0.02 + 15, Z * 0.02 + 15, 4) - 0.25) * 13 + masiv(X, Z); }
+/** Skalný masív v klinu medzi hradom a Mestom za púšťou: z hradu nevidno na mesto a naopak. */
+function masiv(X, Z) { const d = Math.hypot((X - 163) * 1.05, (Z + 250) * 0.72); return d > 52 ? 0 : smooth(52, 8, d) * (44 + (fbm(X * 0.05 + 3, Z * 0.05 + 3, 4) - 0.5) * 46); }
 
 // ---- spolu --------------------------------------------------------------------------------
 /** Váha kraja vo vzdialenosti f: tesne pri okraji rozhoduje on sám, za 90 metrov už nič. */
@@ -86,4 +99,4 @@ export function mimo(id) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(
 export function podSuseda(id, H) { const A = { x: 0, z: 0 }; return (x, z) => { doSveta(id, x, z, A); return H(x, z) - (zaKrajom(id, A.x, A.z) > 0.1 ? 0.06 : 0); }; }
 export { LM, chodnikLM };
 /** Strana štvorca, ktorý kraj stavia podrobne; čo je ďalej, patrí pozadiu. */
-export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 240, pust: 300, pristav: 200 };
+export const ROZSAH = { les: 430, mraz: 270, mesto: 200, hrad: 240, baziny: 290, pust: 300, pristav: 200, gladiotia: 250, bezmena: 244 };

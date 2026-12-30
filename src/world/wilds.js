@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { Kit, grass, liquid, material, stromy, teren, trava } from './kit.js';
 import { potok, volnyPriechod, vPriechode } from './medzikraj.js';
-import { MRAZ, ROZSAH, mimo, podSuseda, vyskaKraja } from './krajina.js';
+import { HLADINA, MRAZ, ROZSAH, mimo, odMora, podSuseda, vyskaKraja } from './krajina.js';
 import { medzikraj, smieRast } from './medzikraje.js';
 import { povrch } from './povrch.js';
-import { LM, chodnikLM, doSveta, priechodKraja, zima, zoSveta } from './svet.js';
+import { KU_MORU, LM, chodnikLM, doSveta, priechodKraja, vyskaKde, zima, zoSveta } from './svet.js';
 import { mimoDomov, srovnaj, stanDnu } from './pribytky.js';
 import { stones } from './teren.js';
 import { CollisionMap } from './CollisionMap.js';
@@ -18,12 +18,14 @@ const lump = (r, h, seed, seg = 14) => { const g = new THREE.CylinderGeometry(r 
 
 const MUD = '#8a6c48', MUD2 = '#6e5538';
 
+/** More za bažinami: hladina iba tam, kde je naozaj more, a vzdialenosť od brehu v smere k Opičiemu ostrovu. */
+const moreBazin = (() => { const A = { x: 0, z: 0 }, [bx, bz] = KU_MORU[0].breh, [ox, oz] = KU_MORU[0].ostrov, d = Math.hypot(ox - bx, oz - bz), y = vyskaKde('baziny'); return { hladina: (x, z) => { if (x * x + z * z < 9000) return -99; doSveta('baziny', x, z, A); return odMora(A.x, A.z) < 6 ? HLADINA - y : -99; }, odBrehu: (x, z) => { if (x * x + z * z < 9000) return -99; doSveta('baziny', x, z, A); return ((A.x - bx) * (ox - bx) + (A.z - bz) * (oz - bz)) / d; } }; })();
 /** Bažiny s Bažovou bahnovou pevnosťou. */
 export function* baziny(def) {
   const r = rng(61), FX = 0, FZ = -36, FR = 21, pd = (x, z) => pathDist(x, z, BOG); yield;
   const H = srovnaj(def, vyskaKraja('baziny')), smie = smieRast('baziny'); yield;
-  const map = new CollisionMap({ bounds: { r: 82, spoj: priechodKraja('baziny') }, height: H }), k = new Kit(map, 19); for (const [x, z, q] of POOLS) map.add({ x, z, r: q - 0.4, h: 0.1 }); lavka(map, k); yield;
-  const ground = yield* teren({ size: ROZSAH.baziny, seg: 171, von: mimo('baziny'), layers: ['grass', 'dirt', 'rock', 'dirt'], height: podSuseda('baziny', H), ...povrch('baziny', { trava: 0, cesta: 1, skala: 2 }, (x, z) => { const f = smooth(FR + 5, FR - 2, Math.hypot(x - FX, z - FZ)), p = smooth(2.8, 1.1, pd(x, z) + (fbm(x * 0.5 + 5, z * 0.5 + 5, 2) - 0.5) * 1.6), m = smooth(-0.1, -0.7, H(x, z)), d = Math.max(f, p, m); return [1 - d, d, 0, 0]; }, (c, x, z) => { const m = smooth(0, -0.8, H(x, z)); c.set('#a8b078').lerp(new THREE.Color('#6a5a3a'), m * 0.7); }) }); yield;
+  const map = new CollisionMap({ bounds: { r: 82, spoj: priechodKraja('baziny') }, height: H }), k = new Kit(map, 19); for (const [x, z, q] of POOLS) map.add({ x, z, r: q - 0.4, h: 0.1 }); lavka(map, k); map.hladina = moreBazin.hladina; map.odBrehu = moreBazin.odBrehu; yield;
+  const ground = yield* teren({ size: ROZSAH.baziny, seg: 207, von: mimo('baziny'), layers: ['grass', 'dirt', 'rock', 'dirt'], height: podSuseda('baziny', H), ...povrch('baziny', { trava: 0, cesta: 1, skala: 2 }, (x, z) => { const f = smooth(FR + 5, FR - 2, Math.hypot(x - FX, z - FZ)), p = smooth(2.8, 1.1, pd(x, z) + (fbm(x * 0.5 + 5, z * 0.5 + 5, 2) - 0.5) * 1.6), m = smooth(-0.1, -0.7, H(x, z)), d = Math.max(f, p, m); return [1 - d, d, 0, 0]; }, (c, x, z) => { const m = smooth(0, -0.8, H(x, z)); c.set('#a8b078').lerp(new THREE.Color('#6a5a3a'), m * 0.7); }) }); yield;
   const at = (x, z, fn, yaw = 0) => k.at(x, H(x, z), z, yaw, fn), avoid = points(def), free = (x, z, a = 3, p = 2.6) => pd(x, z) > p && Math.hypot(x - FX, z - FZ) > FR + 3 && !avoid.some((q) => Math.hypot(q[0] - x, q[1] - z) < a), wet = (x, z, a = 0) => POOLS.some(([X, Z, q]) => Math.hypot(X - x, Z - z) < q + a); yield;
   // mŕtve stromy s visiacim machom
   const B = '#7a6a58', put = []; for (let i = 0; i < 700 && put.length < 74; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 92, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 4.5, 3.6) || (d > 78 && !smie(x, z)) || wet(x, z, -2) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < 6)) continue; put.push([x, z]); const s = 0.8 + r() * 0.9; yield;

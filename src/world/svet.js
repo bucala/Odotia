@@ -22,6 +22,8 @@ export function prevod(a, b, x, z, o = {}) { doSveta(a, x, z, Q); return zoSveta
 /** O koľko sa zmení uhol pohľadu pri prechode z `a` do `b`. */
 export const pootoc = (a, b) => rotKraja(a) - rotKraja(b);
 
+/** Cesty z kraja k moru: suchá časť je pre každého, nad vodu a do nej smie iba hrdina. */
+export const KU_MORU = SVET.more;
 const SPOJE = Object.fromEntries(KRAJE.map((id) => [id, SVET.spoje.filter((s) => s.a === id || s.b === id)])), NIC = [];
 export const spojeKraja = (id) => SPOJE[id] ?? NIC;
 export const spoj = (a, b) => SVET.spoje.find((s) => (s.a === a && s.b === b) || (s.a === b && s.b === a)) ?? null;
@@ -70,10 +72,10 @@ export const zima = (X, Z) => smooth(72, 36, odKraja('mraz', X, Z));
 export const prvySneh = (X, n, Z) => smooth(-91, -113, X + (n - 0.5) * 15) * zima(X, Z);
 
 // ---- ostatné medzikraje --------------------------------------------------------------
-for (const s of NOVE) { const L = s.chodniky.flat(), k = 26; s.ram = [Math.min(...L.map((p) => p[0])) - k, Math.min(...L.map((p) => p[1])) - k, Math.max(...L.map((p) => p[0])) + k, Math.max(...L.map((p) => p[1])) + k]; }
+for (const s of [...NOVE, ...KU_MORU]) { const L = s.chodniky.flat(), k = 26; s.ram = [Math.min(...L.map((p) => p[0])) - k, Math.min(...L.map((p) => p[1])) - k, Math.max(...L.map((p) => p[0])) + k, Math.max(...L.map((p) => p[1])) + k]; }
 export const vRame = (s, X, Z) => X > s.ram[0] && Z > s.ram[1] && X < s.ram[2] && Z < s.ram[3];
 /** Vzdialenosť od najbližšieho chodníka nových medzikrajov. */
-export function chodnikSveta(X, Z) { let d = 99; for (let i = 0; i < NOVE.length; i++) if (vRame(NOVE[i], X, Z)) d = Math.min(d, pathDist(X, Z, NOVE[i].chodniky)); return d; }
+export function chodnikSveta(X, Z) { let d = 99; for (let i = 0; i < NOVE.length; i++) if (vRame(NOVE[i], X, Z)) d = Math.min(d, pathDist(X, Z, NOVE[i].chodniky)); for (let i = 0; i < KU_MORU.length; i++) if (vRame(KU_MORU[i], X, Z)) d = Math.min(d, pathDist(X, Z, KU_MORU[i].chodniky)); return d; }
 
 const N = { x: 0, z: 0, d: 0 };
 /** Najbližší bod na chodníkoch spoja. */
@@ -84,10 +86,10 @@ function naChodniku(s, X, Z) {
 const W = { x: 0, z: 0 }, K = { x: 0, z: 0 };
 /** Priechod v okraji kraja pre `CollisionMap`: bod mimo kraja smie ostať, ak je v otvorenom medzikraji. Inak sa vráti na bližší z oboch okrajov. */
 export function priechodKraja(id) {
-  const L = spojeKraja(id); if (!L.length) return null;
-  return (p, r, kx, kz) => {
+  const M = KU_MORU.filter((s) => s.kraj === id), L = [...spojeKraja(id), ...M], S = L.length + M.length; if (!S) return null; for (const s of M) L.push(s.voda);
+  return (p, r, kx, kz, hrdina) => {
     doSveta(id, p.x, p.z, W); let best = null, bd = Math.hypot(kx - p.x, kz - p.z);
-    for (let i = 0; i < L.length; i++) { const s = L[i]; if (ZATVORENE.has(s.id) || (s.ram && !vRame(s, W.x, W.z))) continue; const n = naChodniku(s, W.x, W.z), R = s.sirka - r; if (n.d <= R) return; const u = R / n.d; if (n.d - R < bd) { bd = n.d - R; zoSveta(id, n.x + (W.x - n.x) * u, n.z + (W.z - n.z) * u, K); best = K; } }
+    for (let i = 0; i < L.length; i++) { const s = L[i]; if ((i >= S - M.length && !hrdina) || ZATVORENE.has(s.id) || (s.ram && !vRame(s, W.x, W.z))) continue; const n = naChodniku(s, W.x, W.z), R = s.sirka - r; if (n.d <= R) return; const u = R / n.d; if (n.d - R < bd) { bd = n.d - R; zoSveta(id, n.x + (W.x - n.x) * u, n.z + (W.z - n.z) * u, K); best = K; } }
     if (best) { p.x = best.x; p.z = best.z; } else { p.x = kx; p.z = kz; }
   };
 }
