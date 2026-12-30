@@ -107,9 +107,11 @@ function enemy(c, dt, w) {
   c.ai.home ??= c.pos.clone();
   c.ai.pick = (c.ai.pick ?? 0) - dt;
   if (c.ai.pick <= 0 || !c.ai.target?.active || c.ai.target.invisible) { c.ai.pick = 0.4; c.ai.target = pickTarget(c, w); }
-  const t = c.mier ? null : c.ai.target; // zmierený obor si nikoho nevšíma
+  // pod holým nebom nenaháňa donekonečna: priďaleko od domova sa otočí a cestou späť si nikoho nevšíma
+  if (w.navrat && !c.def.boss) { const d = dist2(c.pos, c.ai.home); if (c.ai.spat ? d < 3 || (c.hitT > 0 && d < w.navrat * 0.7) : d > w.navrat) { c.ai.spat = !c.ai.spat; c.ai.awake = false; c.ai.threat?.clear?.(); } }
+  const t = c.mier || c.ai.spat ? null : c.ai.target; // zmierený obor si nikoho nevšíma
   if (!t) {
-    if (dist2(c.pos, c.ai.home) > 1.5) steer(c, c.ai.home, c.def.stats.speed * 0.45, w, 0.8); else c.move.set(0, 0, 0);
+    if (dist2(c.pos, c.ai.home) > 1.5) steer(c, c.ai.home, c.def.stats.speed * (c.ai.spat ? 0.8 : 0.45), w, 0.8); else c.move.set(0, 0, 0);
     return;
   }
   if (!c.ai.awake) {

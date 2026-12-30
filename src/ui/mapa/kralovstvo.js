@@ -1,9 +1,10 @@
 /** Celé kráľovstvo na jednom liste: rozloženie krajov, krajina medzi nimi a opar nad miestami, kde hrdina ešte nebol. */
 import MAPA from '../../data/mapa/mapa.json' with { type: 'json' };
 import { zones as ZONES } from '../../data/index.js';
-import { rng } from '../../core/math.js';
+import { rng, smooth } from '../../core/math.js';
 import { BUNKA, POCET, rozbal, stredBunky, vidno } from '../../quests/Prieskum.js';
 import { vKraji, zaKrajom } from './kraj.js';
+import { odKraja, rotKraja, zaKrajom as patriInemu } from '../../world/svet.js';
 
 let latka = null; const DREVO = new URL('../../assets/povrch/wood_c_512.webp', import.meta.url).href;
 /** Drevo rámu a tabuliek je to isté, z akého sú v hre stoly a debny. Bez neho sa kreslí jednou farbou. */
@@ -20,13 +21,15 @@ Object.keys(MEDAILON).forEach((z, i) => { POLOHA[z] = [M.od[0] + (i % M.vrade) *
 export const okolie = (z) => MAPA.kraje[z]?.okolie ?? '#0d0f16';
 export const medailon = (z) => z in MEDAILON;
 export const KRAJINA = Object.keys(MAPA.kraje).filter((z) => !MAPA.kraje[z].podzemie), JAMY = Object.keys(MAPA.kraje).filter((z) => MAPA.kraje[z].podzemie);
-export function naList(z, x, y) { const [a, b, k] = POLOHA[z], [p, q] = M.posun[z] ?? [0, 0]; return [a + (x + p) * k, b + (y + q) * k]; }
+export function naList(z, x, y) { const [a, b, k] = POLOHA[z], [p, q] = M.posun[z] ?? [0, 0], [u, v] = naSever(z, x, y); return [a + (u + p) * k, b + (v + q) * k]; }
+/** Kraj môže byť vo svete otočený. Mapa má sever vždy hore, záber sa preto fotí už otočený a body sa otočia tu. `spat` vedie z mapy do súradníc kraja. */
+export const naSever = (z, x, y, spat = 1) => { const r = rotKraja(z) * spat; if (!r) return [x, y]; const c = Math.round(Math.cos(r) * 1e9) / 1e9, s = Math.round(Math.sin(r) * 1e9) / 1e9; return [x * c + y * s, y * c - x * s]; };
 export const nazvy = (z, def) => MAPA.kraje[z]?.nazvy ?? Object.values(def.areas).map((a) => [a.pos[0], a.pos[1], a.name]), tajne = new Set(MAPA.tajne);
 const papier = (S, w = LIST[2], h = LIST[3]) => { const c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S); const g = c.getContext('2d'); g.scale(S, S); g.imageSmoothingQuality = 'high'; return [c, g]; };
 
-/** Záber kraja s okrajom rozplynutým do okolitej krajiny. */
-function vystrih(id, B, i, [x0, z0, w, h, px]) {
-  const [c, g] = papier(px, w, h), [m, q] = papier(0.5, w, h), W = m.width, I = q.createImageData(W, m.height); for (let k = 0; k < W * m.height; k++) { const t = Math.max(0, Math.min(1, (13 - zaKrajom(id, B, x0 - w / 2 + (k % W + 0.5) * 2, z0 - h / 2 + (Math.floor(k / W) + 0.5) * 2)) / 10)); I.data[k * 4 + 3] = t * t * (3 - 2 * t) * 255; } q.putImageData(I, 0, 0); g.drawImage(i, 0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0, w, h); return c;
+/** Záber kraja s okrajom rozplynutým do okolitej krajiny. Medzikraj je odfotený v oboch susedoch, každý ukáže svoju polovicu až po hranicu. */
+export function vystrih(id, i, [x0, z0, w, h, px]) {
+  const [c, g] = papier(px, w, h), [m, q] = papier(0.5, w, h), W = m.width, I = q.createImageData(W, m.height), [a, b] = POLOHA[id], daleko = Math.min(24, (id === 'pust' ? w / 2 - 106 : 24)); for (let k = 0; k < W * m.height; k++) { const X = a + x0 - w / 2 + (k % W + 0.5) * 2, Z = b + z0 - h / 2 + (Math.floor(k / W) + 0.5) * 2; I.data[k * 4 + 3] = smooth(2, -2, patriInemu(id, X, Z)) * smooth(daleko, daleko - 11, odKraja(id, X, Z)) * 255; } q.putImageData(I, 0, 0); g.drawImage(i, 0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0, w, h); m.width = 0; return c;
 }
 /** Zlatý prstenec s tmavým okrajom okolo miest pod zemou. */
 function prstenec(g, a, b, rx, rz) { for (const [w, f] of [[4.2, '#0d0f16'], [2, '#8a6a34'], [0.8, '#f0d28c']]) { g.lineWidth = w; g.strokeStyle = f; g.beginPath(); g.ellipse(a, b, rx, rz, 0, 0, 7); g.stroke(); } }
@@ -35,7 +38,7 @@ export const treba = (videne) => ['krajina', ...KRAJINA, ...[...JAMY, ...Object.
 /** Podklad: krajina, kraje a navštívené miesta pod zemou. Skladá sa iba raz, potom sa mapa len posúva. `foto` sú stiahnuté zábery, `miera` ich rozmery. */
 export function podklad(zones, S, videne, foto, miera) {
   const [x0, z0, W, H] = LIST, [c, g] = papier(S); g.translate(-x0, -z0); g.fillStyle = '#4a5630'; g.fillRect(x0, z0, W, H); if (foto.krajina) g.drawImage(foto.krajina, x0, z0, W, H);
-  for (const id of KRAJINA) if (foto[id]) { const [a, b] = POLOHA[id], m = miera(id), v = vystrih(id, zones[id].bounds, foto[id], m); g.drawImage(v, a + m[0] - m[2] / 2, b + m[1] - m[3] / 2, m[2], m[3]); v.width = 0; }
+  for (const id of KRAJINA) if (foto[id]) { const [a, b] = POLOHA[id], m = miera(id), v = vystrih(id, foto[id], m); g.drawImage(v, a + m[0] - m[2] / 2, b + m[1] - m[3] / 2, m[2], m[3]); v.width = 0; }
   for (const id of [...JAMY, ...Object.keys(MEDAILON)]) if (videne(id)) {
     const [a, b, k] = POLOHA[id], [rx, rz] = MAPA.kraje[id]?.podzemie ?? [RM, RM], [p, q] = M.posun[id] ?? [0, 0], m = miera(id); g.save(); g.shadowColor = '#000c'; g.shadowBlur = 8 * S; g.fillStyle = '#0d0f16'; g.beginPath(); g.ellipse(a, b, rx, rz, 0, 0, 7); g.fill(); g.shadowBlur = 0; g.clip();
     if (foto[id] && m) g.drawImage(foto[id], a + (m[0] + p - m[2] / 2) * k, b + (m[1] + q - m[3] / 2) * k, m[2] * k, m[3] * k); g.translate(a, b); g.scale(rx, rz); const v = g.createRadialGradient(0, 0, 0.55, 0, 0, 1); v.addColorStop(0, '#0d0f1600'); v.addColorStop(1, '#0d0f16e0'); g.fillStyle = v; g.fillRect(-1, -1, 2, 2); g.restore(); prstenec(g, a, b, rx, rz);
@@ -71,7 +74,7 @@ const OBRYSY = {};
 /** Kraj, v ktorom hrdina ešte nebol, je v hmle iba vyrezaný obrys. */
 export function obrys(g, id, B) {
   const [a, b] = POLOHA[id], N = 1.5; const R = B.r ?? (B.walk ? 140 : Math.max(B.x, B.z)), n = Math.ceil((R + 12) * 2 * N);
-  const c = (OBRYSY[id] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), I = q.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = zaKrajom(id, B, (i + 0.5 - n / 2) / N, (j + 0.5 - n / 2) / N), t = Math.max(0, 1 - Math.abs(d) / 1.5), u = Math.max(0, 1 - Math.abs(d + 1.9) / 1.1), k = (j * n + i) * 4; const s = u > t; I.data[k] = s ? 236 : 34; I.data[k + 1] = s ? 226 : 30; I.data[k + 2] = s ? 204 : 38; I.data[k + 3] = d < -3 ? 18 : Math.min(1, Math.max(t * 1.5, u)) * 215; } q.putImageData(I, 0, 0); return c; })());
+  const c = (OBRYSY[id] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), I = q.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = zaKrajom(id, B, ...naSever(id, (i + 0.5 - n / 2) / N, (j + 0.5 - n / 2) / N, -1)), t = Math.max(0, 1 - Math.abs(d) / 1.5), u = Math.max(0, 1 - Math.abs(d + 1.9) / 1.1), k = (j * n + i) * 4; const s = u > t; I.data[k] = s ? 236 : 34; I.data[k + 1] = s ? 226 : 30; I.data[k + 2] = s ? 204 : 38; I.data[k + 3] = d < -3 ? 18 : Math.min(1, Math.max(t * 1.5, u)) * 215; } q.putImageData(I, 0, 0); return c; })());
   g.drawImage(c, a - n / 2 / N, b - n / 2 / N, n / N, n / N);
 }
 
@@ -80,7 +83,7 @@ export function hustota(zones, mapa, redsi = []) {
   const K = 4, [x0, z0, W, H] = LIST, nx = Math.ceil(W / K), nz = Math.ceil(H / K), blizko = new Float32Array(nx * nz).fill(99), D = new Float32Array(nx * nz);
   const pecat = (x, z, R) => { const n = Math.ceil(R / K), a = (x - x0) / K, b = (z - z0) / K; for (let j = Math.max(0, Math.floor(b - n)); j <= Math.min(nz - 1, b + n); j++) for (let i = Math.max(0, Math.floor(a - n)); i <= Math.min(nx - 1, a + n); i++) { const d = Math.hypot(i + 0.5 - a, j + 0.5 - b) * K, k = j * nx + i; if (d < blizko[k]) blizko[k] = d; } };
   for (const id in mapa) { if (!POLOHA[id]) continue; const [a, b] = POLOHA[id], J = MAPA.kraje[id]?.podzemie; if (medailon(id) || J) { const [rx, rz] = J ?? [RM, RM]; for (let k = 0; k < D.length; k++) { const x = x0 + (k % nx + 0.5) * K, z = z0 + (Math.floor(k / nx) + 0.5) * K, q = Math.hypot((x - a) / (rx + 5), (z - b) / (rz + 5)); if (q < 1.4) blizko[k] = Math.min(blizko[k], q < 1 ? 0 : 30 + (q - 1) * 65); } continue; } const m = rozbal(mapa[id]); for (let i = 0; i < POCET * POCET; i++) if (vidno(m, i)) { const [x, z] = stredBunky(i); pecat(...naList(id, x, z), 58); } }
-  for (let k = 0; k < D.length; k++) { const x = x0 + (k % nx + 0.5) * K, z = z0 + (Math.floor(k / nx) + 0.5) * K; let v = null; for (const id of KRAJINA) { const [a, b] = POLOHA[id]; if (vKraji(id, zones[id], x - a, z - b)) { v = id; break; } } const [a, b] = v ? [BUNKA * 0.8, BUNKA * 1.9] : [30, 56], h = Math.max(0, Math.min(1, (blizko[k] - a) / (b - a))); D[k] = h * (v && redsi.includes(v) ? 0.5 : 0.97); }
+  for (let k = 0; k < D.length; k++) { const x = x0 + (k % nx + 0.5) * K, z = z0 + (Math.floor(k / nx) + 0.5) * K; let v = null; for (const id of KRAJINA) { const [a, b] = POLOHA[id]; if (vKraji(id, zones[id], ...naSever(id, x - a, z - b, -1))) { v = id; break; } } const [a, b] = v ? [BUNKA * 0.8, BUNKA * 1.9] : [30, 56], h = Math.max(0, Math.min(1, (blizko[k] - a) / (b - a))); D[k] = h * (v && redsi.includes(v) ? 0.5 : 0.97); }
   for (let n = 0; n < 3; n++) { const P = D.slice(); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; D[k] = (P[k] * 4 + (P[k - 1] + P[k + 1] + P[k - nx] + P[k + nx]) * 2 + P[k - nx - 1] + P[k - nx + 1] + P[k + nx - 1] + P[k + nx + 1]) / 16; } }
   return { nx, nz, D };
 }

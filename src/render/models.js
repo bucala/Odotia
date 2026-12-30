@@ -5,6 +5,7 @@ import { CLOTH, HX, HY, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL,
 import { crossbow, staff } from './zbrane.js';
 import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
+import { kus, poCastiach } from './kusy.js';
 import { PUSTNE } from './pustne.js';
 import { PRISERY } from './prisery.js';
 import { CARODEJNICI } from './carodejnici.js';
@@ -24,7 +25,7 @@ export const HUMAN_BONES = [
 /** Človek: `id` určuje tvar tela a tváre (tools/bake_humans.py), `fn` ho oblečie. */
 export const human = (id, fn, head = {}) => {
   const b = new RigBuilder(HUMAN_BONES); b.id = id; const { skin = 'm', tint, hands = true, bare = true, skinOpt, makeup, mask, fat = 0, ...h } = head, part = mask && 'head';
-  fn(b); if (bare || hands) b.extra.push({ geometry: skinGeometry(id, b.bones, { hands, head: bare, makeup, beard: h.beard }), material: () => skinMaterial(skin, tint, h.beard ? { stub: h.beard.color ?? h.hair, ...skinOpt } : skinOpt), part }); if (bare) b.extra.push({ geometry: hairGeometry(id, b.bones, h), material: hairMaterial, part }); const p = b.build(); return fat ? fatten(p, fat) : p;
+  fn(b); if (bare || hands) b.extra.push({ geometry: skinGeometry(id, b.bones, { hands, head: bare, makeup, beard: h.beard }), material: () => skinMaterial(skin, tint, h.beard ? { stub: h.beard.color ?? h.hair, ...skinOpt } : skinOpt), part }); if (bare) b.extra.push({ geometry: hairGeometry(id, b.bones, h), material: hairMaterial, part }); const p = b.build(); return fat ? kus(() => fatten(p, fat)) : p;
 };
 
 
@@ -342,3 +343,7 @@ export function makeRig(model, look) {
   if (look) { const h = holds(look.weapon, model); r.pole = h.pole; r.bow = h.bow; r.xbow = h.xbow; r.blade = h.blade; r.trail = look.weapon?.core ? look.weapon.blade : undefined; } return r;
 }
 export const MODELS = Object.keys(CATALOG);
+/** Nový prototyp mimo zásobníka, na porovnanie pri skúškach. */
+export const vyrob = (model) => CATALOG[model]();
+/** Pripraví model dopredu po kúskoch, aby hra pri chôdzi ani na chvíľu nezastala. */
+export function* priprav(model) { if (!protos.has(model)) { const p = yield* poCastiach(() => CATALOG[model]()); if (!protos.has(model)) protos.set(model, p); yield; } makeRig(model).dispose(); }

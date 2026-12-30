@@ -90,19 +90,19 @@ const vlajka = (k, x, z, c) => { k.cyl('stone', x, 0, z, 0.42, 0.34, 0.5, '#c4bc
 const drevo = (k, x, z, ry) => k.at(x, 0, z, ry, () => { for (let y = 0; y < 4; y++) for (let i = 0; i < 6 - y; i++) k.add('wood', new THREE.CylinderGeometry(0.14, 0.14, 1.1, 8).rotateX(W), -0.72 + i * 0.29 + y * 0.145, 0.14 + y * 0.25, 0, 0, 0, 0, i % 2 ? '#8a6a48' : '#74563a'); k.solidBox(0, 0, 0.95, 0.58, 1.1); });
 
 /** Zástavba hradných nádvorí. `S` je farba kameňa hradu, `house` nastavenie domov. */
-export function nadvorie(k, S, house) {
+export function* nadvorie(k, S, house) {
   const keep = k.r, B = STAVBY; let s = 77; k.r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   // predhradie: dva domy, vozy a tovar pred kontrolou
-  voz(k, 18.5, 77, 0.5, 'seno'); voz(k, -21, 64.6, 1.9, 'sudy'); seno(k, 22.5, 78.4, 1.1); vrecia(k, -17.6, 64.2); drevo(k, 26.6, 66.8, 0.1); for (const [x, z] of [[-24.4, 66.2], [24.6, 80.4]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); } for (const e of [1, -1]) lampas(k, e * 5.6, 72, e > 0 ? 1 : 0);
+  voz(k, 18.5, 77, 0.5, 'seno'); voz(k, -21, 64.6, 1.9, 'sudy'); seno(k, 22.5, 78.4, 1.1); vrecia(k, -17.6, 64.2); drevo(k, 26.6, 66.8, 0.1); for (const [x, z] of [[-24.4, 66.2], [24.6, 80.4]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); } for (const e of [1, -1]) lampas(k, e * 5.6, 72, e > 0 ? 1 : 0); yield;
   // dolné nádvorie
-  fontana(k, B.fontana, S); k.at(B.sypka[0], 0, B.sypka[1], W, () => { k.box('wood', 0, 6.6, 3.9, 0.18, 0.18, 1.9, DARK); k.add('metal', new THREE.TorusGeometry(0.16, 0.03, 6, 14), 0, 6.4, 4.7, 0, W, 0, '#4a4642'); k.add('flag', new THREE.CylinderGeometry(0.015, 0.015, 3.4, 5), 0, 4.65, 4.7, 0, 0, 0, '#c8b080'); k.crate(0, 4.7, 0.6, 2.4, 0.3); });
-  vrecia(k, -15.9, 32.9, 3); vrecia(k, -16.2, 24.2, 2); voz(k, -14.6, 31.6, 0.25, 'vrecia'); vyhna(k, B.vyhna, S); mastal(k, B.mastal, S); trebuset(k, B.trebuset); for (const [x, z, r, h] of B.veze) k.tower(x, z, r, h, { color: S, cone: 1.5 }); for (const [x, z, c] of B.stanky) k.stall(x, z, 0, c);
-  ochodza(k, 42, 26, 36, 1); ochodza(k, -42, 20, 36, -1); for (const [x, z, p] of [[-10.5, 41.5, 1], [6.5, 23, 0], [-6.5, 23, 1], [-27.5, 22, 0], [28.5, 17.5, 1]]) lampas(k, x, z, p); lavica(k, -3.6, 33.8, 0.75); lavica(k, 3.6, 33.8, -0.75); lavica(k, 3.6, 26.2, 0.75 + W * 2); lavica(k, -3.6, 26.2, -0.75 + W * 2); stojan(k, -26.4, 42.6, 1.2); drevo(k, 29.4, 25.4, W); drevo(k, -34.2, 23.2, 0.3); voz(k, 32.6, 41.2, 2.4, 'sudy'); zahon(k, -12.4, 50.2, 2.6, 1.3, '#d04858'); zahon(k, 12.8, 50.2, 2.6, 1.3, '#d04858');
-  for (const [x, z] of [[27, 31.4], [-25.8, 23.4], [36, 39.2]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); k.crate(x + 0.9, z + 0.2, 0.7, 0, 0.4); k.solidBox(x + 0.9, z + 0.2, 0.36, 0.36, 0.75); }
+  fontana(k, B.fontana, S); k.at(B.sypka[0], 0, B.sypka[1], W, () => { k.box('wood', 0, 6.6, 3.9, 0.18, 0.18, 1.9, DARK); k.add('metal', new THREE.TorusGeometry(0.16, 0.03, 6, 14), 0, 6.4, 4.7, 0, W, 0, '#4a4642'); k.add('flag', new THREE.CylinderGeometry(0.015, 0.015, 3.4, 5), 0, 4.65, 4.7, 0, 0, 0, '#c8b080'); k.crate(0, 4.7, 0.6, 2.4, 0.3); }); yield;
+  vrecia(k, -15.9, 32.9, 3); vrecia(k, -16.2, 24.2, 2); voz(k, -14.6, 31.6, 0.25, 'vrecia'); yield; vyhna(k, B.vyhna, S); yield; mastal(k, B.mastal, S); yield; trebuset(k, B.trebuset); yield; for (const [x, z, r, h] of B.veze) k.tower(x, z, r, h, { color: S, cone: 1.5 }); for (const [x, z, c] of B.stanky) k.stall(x, z, 0, c); yield;
+  ochodza(k, 42, 26, 36, 1); ochodza(k, -42, 20, 36, -1); for (const [x, z, p] of [[-10.5, 41.5, 1], [6.5, 23, 0], [-6.5, 23, 1], [-27.5, 22, 0], [28.5, 17.5, 1]]) lampas(k, x, z, p); lavica(k, -3.6, 33.8, 0.75); lavica(k, 3.6, 33.8, -0.75); lavica(k, 3.6, 26.2, 0.75 + W * 2); lavica(k, -3.6, 26.2, -0.75 + W * 2); stojan(k, -26.4, 42.6, 1.2); drevo(k, 29.4, 25.4, W); drevo(k, -34.2, 23.2, 0.3); voz(k, 32.6, 41.2, 2.4, 'sudy'); zahon(k, -12.4, 50.2, 2.6, 1.3, '#d04858'); zahon(k, 12.8, 50.2, 2.6, 1.3, '#d04858'); yield;
+  for (const [x, z] of [[27, 31.4], [-25.8, 23.4], [36, 39.2]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); k.crate(x + 0.9, z + 0.2, 0.7, 0, 0.4); k.solidBox(x + 0.9, z + 0.2, 0.36, 0.36, 0.75); } yield;
   // horné nádvorie je o 3 m vyššie
   k.at(0, 3, 0, 0, () => {
     k.tower(...B.carodejna, 2.4, 17, { color: S, cone: 1.9, y: -0.5 }); for (const [x, z, c] of B.stany) stan(k, x, z, c); for (const e of [1, -1]) { zahon(k, e * 12.6, -26.8, 4.2, 1.6, e > 0 ? '#e0b040' : '#d04858'); lavica(k, e * 17, -17.2, 0); lavica(k, e * 17, -10.8, 0); vlajka(k, e * 5.6, -27, RED); vlajka(k, e * 5.6, -6.6, '#1e3a6e'); zahon(k, e * 21.4, -6.4, 3.2, 1.3, '#c070c0'); }
     lampas(k, -13, -21.6, 1); lampas(k, 13, -21.8, 0); lampas(k, -32.4, -18, 1); lampas(k, 31.6, -18.6, 1); drevo(k, -36.8, -16, 0); stojan(k, 26.6, -15.2, -0.4); voz(k, -30.2, -5.6, 1.35, 'vrecia'); for (const [x, z] of [[26.6, -29.4], [-26.6, -29]]) { k.barrel(x, z); k.solid(x, z, 0.42, 1); }
-  });
+  }); yield;
   k.r = keep;
 }

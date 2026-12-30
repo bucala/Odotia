@@ -6,6 +6,7 @@ import { kartyHry } from '../../quests/Kronika.js';
 import { znakSvg } from '../Znaky.js';
 import { esc } from '../Hud.js';
 import { miera, snimka, uprac } from './snimky.js';
+import { rotKraja } from '../../world/svet.js';
 import { JAMY, KRAJINA, LIST, POLOHA, hustota, kdeStuha, drevo, medailon, naList, napis, nazvy, obrys, opar, podklad, ram, stuha, tajne, treba } from './kralovstvo.js';
 
 const [X0, Z0, W, H] = LIST, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let sklad = null;
@@ -73,6 +74,6 @@ export function mapa(g, R, O, zona) {
   const ukaz = (u) => { if (u?.body.length) na(...u.body[0], Math.max(k, 0.7)); zoskup(true); };
   R.querySelectorAll('[data-z]').forEach((e) => { e.onclick = () => { g.audio.play('ui'); const a = e.dataset.z; if (a === 'plus') zoom(1.45); else if (a === 'minus') zoom(1 / 1.45); else if (a === 'ja') na(...ja, blizko()); else if (teraz) { O.na([teraz]); ukaz(teraz); } }; }); if (!teraz) R.querySelector('[data-z=ciel]').hidden = true;
   na(...(zona && zona !== g.zone.id && POLOHA[zona] ? POLOHA[zona] : ja), blizko()); zoskup(true);
-  const hotovo = new Promise((r) => { setTimeout(r, 30); }).then(() => listy(g, S)).then((L) => { if (!list.isConnected) return; for (const c of L) list.append(c); list.insertAdjacentHTML('beforeend', `<div class="vm-ja" style="${bod(...ja)}"><i style="transform:rotate(${(Math.PI - g.hero.yaw).toFixed(2)}rad)"></i><span>${esc(g.hero.name)}</span></div>`); R.querySelector('.nacitaj')?.remove(); zoskup(true); });
+  const hotovo = new Promise((r) => { setTimeout(r, 30); }).then(() => listy(g, S)).then((L) => { if (!list.isConnected) return; for (const c of L) list.append(c); list.insertAdjacentHTML('beforeend', `<div class="vm-ja" style="${bod(...ja)}"><i style="transform:rotate(${(Math.PI - g.hero.yaw - rotKraja(g.zone.id)).toFixed(2)}rad)"></i><span>${esc(g.hero.name)}</span></div>`); R.querySelector('.nacitaj')?.remove(); zoskup(true); });
   return { ulohy: vsetky, ukaz, zoskup: () => zoskup(true), velkost, hotovo };
 }

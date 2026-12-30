@@ -1,6 +1,6 @@
 import { roomAt } from '../world/route.js';
 
-const OUT = new Set(['mesto', 'les', 'hrad', 'baziny', 'mraz', 'pust']), YARD = new Set(['predhradie', 'dolne', 'horne', 'zahrady']);
+const OUT = new Set(['mesto', 'les', 'hrad', 'baziny', 'mraz', 'pust', 'pristav']), YARD = new Set(['predhradie', 'dolne', 'horne', 'zahrady']);
 /** Smie sem kôň? Pod holé nebo a na nádvoria áno, do domov, siení a nočnej naháňačky nie. */
 export function openAir({ zone: z, homes, thief, hero, veza }) { return !!z?.def && OUT.has(z.id) && !homes.now && !veza?.in && !thief.night && (!z.def.rooms || YARD.has(roomAt(z.def.rooms, hero.pos))); }
 

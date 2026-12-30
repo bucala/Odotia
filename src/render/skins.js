@@ -24,6 +24,9 @@ export class Skins {
     for (const [n, s] of this.sets) if (!need.has(n)) { this.sets.delete(n); for (const m of this.users.get(n) ?? []) m.userData.skin.put(null); this.users.delete(n); s.then((x) => x && this.free(x)); }
     return (this.ready = Promise.all([...need].map((n) => this.load(n))).then(() => { for (const m of mats) this.wear(m); }));
   }
+  /** Povrchy susedného kraja: doplní iba materiály, ktoré ešte žiadne nemajú, ostatné sa nedotkne. */
+  pridaj(mats) { const nove = [...new Set(mats)].filter((m) => m.userData.skin && !m.userData.skin.names.some((n) => this.users.get(n)?.has(m))); for (const m of nove) this.bind(m); return Promise.all(nove.map((m) => this.wear2(m))); }
+  async wear2(m) { await Promise.all(m.userData.skin.names.map((n) => this.load(n))); await this.wear(m); }
   load(n) {
     const lv = this.level, old = this.sets.get(n); if (old?.lv === lv) return old;
     const p = (async () => {

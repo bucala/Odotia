@@ -1,3 +1,4 @@
+import { naraz } from '../world/kit.js';
 import * as THREE from 'three';
 import { Kit } from '../world/kit.js';
 import { makeChest, makeVault } from '../world/vault.js';
@@ -25,9 +26,10 @@ export class Treasure {
   constructor(game) { this.g = game; this.chests = []; this.vaults = []; this.things = []; this.whisper = { i: 0, t: 1.5 }; this.clap = []; this.cfg = game.data.secrets; }
   get bag() { return this.g.bag; }
 
-  enter(id) {
+  enter(id) { naraz(this.po(id)); }
+  *po(id) {
     const g = this.g, map = g.zoneMap, S = this.cfg; if (!this.bag) return;
-    for (const c of this.bag.in(id)) { const o = { chest: null, vault: null }; if (c.locked) { const v = (o.vault = makeVault(c, map, g.scene, g.zone.lights, id)); this.mow(c); if (this.bag.unlocked(c)) v.open(true); this.vaults.push(v); } o.chest = makeChest(c, map, g.scene, { floor: c.locked ? 0.04 : 0 }); if (this.bag.opened(c)) o.chest.open(true); this.chests.push(o); }
+    for (const c of this.bag.in(id)) { const o = { chest: null, vault: null }; if (c.locked) { const v = (o.vault = makeVault(c, map, g.scene, g.zone.lights, id)); this.mow(c); if (this.bag.unlocked(c)) v.open(true); this.vaults.push(v); } o.chest = makeChest(c, map, g.scene, { floor: c.locked ? 0.04 : 0 }); if (this.bag.opened(c)) o.chest.open(true); this.chests.push(o); yield; }
     const put = (make, [x, z, yaw = 0], r, extra) => { const o = make(g.scene); o.position.set(x, map.heightAt(x, z), z); o.rotation.y = yaw * Math.PI / 180; if (r) map.add({ x, z, r, h: 1 }); const t = { x, z, group: o, ...extra }; this.things.push(t); return t; };
     if (S.chicken.zone === id) { const t = put(chicken, S.chicken.pos, 0.4, { label: 'Zjesť pečené kura' }); t.go = () => { t.used = true; t.group.children.forEach((m) => { m.visible = false; }); const h = g.hero; h.hp = h.maxHp; h.mana = h.maxMana; g.fx.healing(h.pos.clone(), '#8affa0'); g.audio.play('bite', null, 0.7); g.bus.emit('egg:chicken', {}); g.hud.toast('Zdravie a sila sú späť', 'Najlepšie kura v kráľovstve'); }; }
     if (S.grave.zone === id) { const t = put(grave, S.grave.pos, 0.6, { label: 'Prečítať náhrobok' }); t.go = () => { g.hud.toast('Nápis na kameni', S.grave.text); }; }

@@ -1,3 +1,4 @@
+import { kus } from './kusy.js';
 import * as THREE from 'three';
 import { T, ball, box, loft, tube } from './rig.js';
 import { CLOTH, ENGR, FUR, GOLD, HX, HY, LEATHER, STEEL, WOOD, lathe, staffHead, surf } from './gear.js';
@@ -55,5 +56,5 @@ export function crossbow(b, { wood: w = '#7a4c28', prod: pc = '#7e848e', gold: g
   for (const z of [0.045, 0.43]) put(fwd(lathe([[0.0255, -0.014], [0.0285, -0.009], [0.027, 0], [0.0285, 0.009], [0.0255, 0.014]], 22).scale(0.98, 1, 1.03), 0, dy, z), gc, GL); put(T(surf((u, v) => { const a = u * 6.2832, k = v * 0.013 * (0.72 + 0.28 * Math.cos(a * 5)); return [Math.cos(a) * k, 0.0035 * (1 - v * v), Math.sin(a) * k]; }, 40, 4), HX, y + 0.0275, -0.02), gc, GOLD); // kráľovská hviezda na chrbte pažby
   const bolt = (Y, Z, tip) => { put(fwd(new THREE.CylinderGeometry(0.0052, 0.0052, 0.41, 10), 0, Y - HY, 0.35 + Z), '#c8a878', WOOD); put(fwd(facets(new THREE.ConeGeometry(0.0125, 0.06, 4)), 0, Y - HY, 0.585 + Z), tip, { metal: 0.6, rough: 0.1, glow: 0.7 }); put(fwd(new THREE.CylinderGeometry(0.0068, 0.0074, 0.022, 10), 0, Y - HY, 0.55 + Z), '#8a8f98', STEEL); for (let i = 0; i < 3; i++) { const a = 1.57 + i * 2.094; put(surf((u, v) => { const R = 0.004 + u * 0.0155 * Math.sin(Math.min(1, v * 1.15 + 0.12) * 2.8) ** 0.8; return [HX + Math.cos(a) * R, Y + Math.sin(a) * R, 0.165 + Z + v * 0.085 - u * 0.012]; }, 3, 8), i ? '#f0e8d8' : '#a83038', { ...FUR, rough: 0.8 }); } }; bolt(y + 0.0385, 0, '#aee0ff');
   if (twin) { put(limb(0.68, y + 0.07, 0.02, 0.014, 0.006), pc, po); put(T(box(0.024, 0.07, 0.03), HX, y + 0.04, 0.5), gc, GL); string(y + 0.082, 0.18, 0.32, 0.02); bolt(y + 0.084, 0.03, '#ffc44a'); }
-  if (big !== 1) for (const g of b.parts.slice(from)) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, HX + (p.getX(i) - HX) * big, HY + (p.getY(i) - HY) * big, p.getZ(i) * (1 + (big - 1) * 0.6)); }
+  if (big !== 1) kus(() => { for (const g of b.parts.slice(from)) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, HX + (p.getX(i) - HX) * big, HY + (p.getY(i) - HY) * big, p.getZ(i) * (1 + (big - 1) * 0.6)); } });
 }

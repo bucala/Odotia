@@ -6,10 +6,15 @@ import { animateHuman } from '../render/anim.js';
 
 const TAU = Math.PI * 2, GOLD = '#d8a850', STONE = '#d6d0dc', STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
 
+/** Body kože v póze kostí. Matice kostí sa zložia iba raz, preto je to mnohonásobne rýchlejšie než `getVertexPosition` pre každý bod. */
+function ohni(m, p, out) {
+  const S = m.skeleton, B = S.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(m.matrixWorld, m.bindMatrixInverse).multiply(b.matrixWorld).multiply(S.boneInverses[i]).multiply(m.bindMatrix).elements), P = p.array, I = m.geometry.attributes.skinIndex.array, W = m.geometry.attributes.skinWeight.array;
+  for (let i = 0; i < p.count; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let X = 0, Y = 0, Z = 0; for (let j = 0; j < 4; j++) { const w = W[i * 4 + j]; if (!w) continue; const e = B[I[i * 4 + j]]; X += w * (e[0] * x + e[4] * y + e[8] * z + e[12]); Y += w * (e[1] * x + e[5] * y + e[9] * z + e[13]); Z += w * (e[2] * x + e[6] * y + e[10] * z + e[14]); } out[i * 3] = X; out[i * 3 + 1] = Y; out[i * 3 + 2] = Z; }
+}
 /** Odliatok postavy do pevnej geometrie: z rytiera sa stane socha. */
 export function cast(model, look) {
   const rig = makeRig(model, look); animateHuman(rig, STILL, 1, { speed: 0, guard: false, idle: 0 }); rig.group.updateMatrixWorld(true); const out = [], v = new THREE.Vector3();
-  rig.group.traverse((m) => { if (!m.isMesh) return; const g = new THREE.BufferGeometry(), p = m.geometry.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(p, i); v.applyMatrix4(m.matrixWorld); v.toArray(a, i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (m.geometry.index) g.setIndex(m.geometry.index.clone()); g.computeVertexNormals(); out.push(g); }); rig.dispose(); return out;
+  rig.group.traverse((m) => { if (!m.isMesh) return; const g = new THREE.BufferGeometry(), p = m.geometry.attributes.position, a = new Float32Array(p.count * 3); if (m.isSkinnedMesh && !m.morphTargetInfluences?.some(Boolean)) ohni(m, p, a); else for (let i = 0; i < p.count; i++) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(p, i); v.applyMatrix4(m.matrixWorld); v.toArray(a, i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (m.geometry.index) g.setIndex(m.geometry.index.clone()); g.computeVertexNormals(); out.push(g); }); rig.dispose(); return out;
 }
 
 /** Okno z farebného skla: rytier s mečom nad horami. */

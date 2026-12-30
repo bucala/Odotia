@@ -17,6 +17,9 @@ export class CollisionMap {
       }
     return col;
   }
+  /** Zapamätá si, čo patrí ku kraju samému. `vrat` potom odstráni kolízie obyvateľov a predmetov, vyvalené stromy ostanú vyvalené. */
+  znacka() { this.zaklad = [...this.statics]; this.nadhlavou = this.over; return this; }
+  vrat() { const mam = new Set(this.statics), L = this.zaklad.filter((c) => mam.has(c)); this.statics = []; this.grid.clear(); this.dynamic = []; for (const c of L) this.add(c); this.zaklad = L; delete this.tower; delete this.strop; this.over = this.nadhlavou; }
   removeStatic(col) { this.statics = this.statics.filter((c) => c !== col); for (const [k, l] of this.grid) this.grid.set(k, l.filter((c) => c !== col)); }
   near(x, z) { return this.grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) ?? NONE; }
   /** Vo veži s točitými schodmi je nad sebou viac výšok, rozhodne tá, na ktorej postava práve stojí. */
@@ -39,9 +42,9 @@ export class CollisionMap {
       for (let i = 0; i < D.length; i++) if (D[i].team !== team) push(p, r, D[i]);
     }
     const b = this.bounds;
-    if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { p.x *= R / d; p.z *= R / d; } }
+    if (b.r) { const d = Math.hypot(p.x, p.z), R = (d > b.r - r && b.rim ? b.rim(p.x, p.z) : b.r) - r; if (d > R) { if (b.spoj) b.spoj(p, r, p.x * R / d, p.z * R / d); else { p.x *= R / d; p.z *= R / d; } } }
     else if (b.walk) this.clampWalk(p, r, b.walk);
-    else { p.x = clamp(p.x, -b.x + r, b.x - r); p.z = clamp(p.z, -b.z + r, b.z - r); }
+    else { const x = clamp(p.x, -b.x + r, b.x - r), z = clamp(p.z, -b.z + r, b.z - r); if (x !== p.x || z !== p.z) { if (b.spoj) b.spoj(p, r, x, z); else { p.x = x; p.z = z; } } }
     return p;
   }
 

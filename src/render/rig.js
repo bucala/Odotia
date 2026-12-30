@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { angDiff, clamp, fbm, noise } from '../core/math.js';
+import { kus } from './kusy.js';
 import { SURF, detailArray, fineArray } from './textures.js';
 
 /** Eliptické rezy [y, rx, rz, ox, oz] spojené do hladkej plochy. */
@@ -55,7 +56,7 @@ export class RigBuilder {
   bone(name, parent, x, y, z) { this.bones[name] = { parent, p: new THREE.Vector3(x, y, z), i: this.order.length }; this.order.push(name); return this; }
   /** bone = názov, funkcia (x,y,z) → [kosťA, kosťB, váhaB], alebo null, ak má geometria vlastné váhy. */
   add(g, bone, color, { metal = 0, rough = 0.8, glow = 0, vary = 0.12, colorFn, surf } = {}) {
-    g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
+    this.parts.push(kus(() => { g = g.index ? g : mergeGeometries([g]); if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); }
     const lay = SURF[surf ?? (metal > 0.5 ? 'steel' : rough < 0.75 ? 'leather' : 'cloth')], own = bone === null;
     for (const k of Object.keys(g.attributes)) if (!(own ? ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'] : ['position', 'normal', 'uv']).includes(k)) g.deleteAttribute(k);
     const N = g.attributes.position.count, col = new Float32Array(N * 3), mr = new Float32Array(N * 4), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), base = new THREE.Color(color), c = new THREE.Color(), p = g.attributes.position;
@@ -67,22 +68,33 @@ export class RigBuilder {
       else { const [a, b, w] = bone(x, y, z); si[i * 4] = this.bones[a].i; si[i * 4 + 1] = this.bones[b].i; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(mr, 4)); if (!own) g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); if (!own) g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    this.parts.push(g); return this;
+    return g; })); return this;
   }
+  /** Veľa drobných dielov (chlpy, korálky) po dávkach, aby výroba po kúskoch neopakovala každý zvlášť, viď kusy.js. */
+  davky(pole, fn, po = 45) { for (let i = 0; i < pole.length; i += po) this.parts.push(...kus(() => { const od = this.parts.length; pole.slice(i, i + po).forEach(fn); return this.parts.splice(od); })); return this; }
   both(fn) { fn(1, 'L'); fn(-1, 'R'); return this; }
   /** Samostatný diel výstroja, ktorý sa dá za behu zložiť, napríklad prilba. */
   part(name, fn) { const q = new RigBuilder([]); Object.assign(q, { id: this.id, bones: this.bones, order: this.order }); fn(q); this.extra.push({ geometry: q.build().geometry, material: instanceMaterial, part: name }); return this; }
   /** Vrchol bez normály by v tieňovaní dal neplatné číslo a z neho oslepivú žiaru; dostane smer zvislo nahor. */
-  build() { for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); } for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4)); const geometry = mergeGeometries(this.parts), soft = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) soft.push([at, at + n, g.userData.shade]); at += n; } occlude(geometry, soft); return { geometry, bones: this.bones, order: this.order, extra: this.extra }; }
+  build() {
+    const [geometry, soft] = kus(() => {
+      for (const g of this.parts) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-3)) n.setXYZ(i, 0, 1, 0); }
+      for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4));
+      const m = mergeGeometries(this.parts), s = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) s.push([at, at + n, g.userData.shade]); at += n; } return [m, s];
+    });
+    kus(() => { occlude(geometry, soft); }); return { geometry, bones: this.bones, order: this.order, extra: this.extra };
+  }
 }
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. `soft` = časti [od, do, sila], kde by zatienenie prehnalo (vnútro ucha). */
 function occlude(g, soft, C = 0.028) {
-  const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, m = g.attributes.aMR, cells = new Set(), key = (x, y, z) => ((x / C + 400) | 0) + ((y / C + 400) | 0) * 1024 + ((z / C + 400) | 0) * 1048576, ix = g.index.array;
-  if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox.max.y > 3) return;
-  for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], d = ix[i + 2]; for (const [u, v] of [[0.33, 0.33], [0, 0], [1, 0], [0, 1], [0.5, 0.5], [0.5, 0], [0, 0.5]]) { const w = 1 - u - v; cells.add(key(p.getX(a) * w + p.getX(b) * u + p.getX(d) * v, p.getY(a) * w + p.getY(b) * u + p.getY(d) * v, p.getZ(a) * w + p.getZ(b) * u + p.getZ(d) * v)); } }
-  const D = [[0, 0, 0], [0.7, 0.3, 0], [-0.7, 0.3, 0], [0, 0.3, 0.7], [0, 0.3, -0.7], [0, 0.8, 0]];
-  for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const a = 1 - (o / t) * q; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
+  if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y > 3) return;
+  // mriežka obsadených políčok ako jedno pole: Set by pri státisícoch bodov zdržal niekoľko snímok
+  const F = (v) => (v / C + 400) | 0, x0 = F(b.min.x), y0 = F(b.min.y), z0 = F(b.min.z), nx = F(b.max.x) - x0 + 1, ny = F(b.max.y) - y0 + 1, nz = F(b.max.z) - z0 + 1, cells = new Uint8Array(nx * ny * nz), P = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, m = g.attributes.aMR.array, ix = g.index.array;
+  const je = (x, y, z) => { const i = F(x) - x0, j = F(y) - y0, k = F(z) - z0; return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz ? cells[i + nx * (j + ny * k)] : 0; }, U = [0.33, 0, 1, 0, 0.5, 0.5, 0], V = [0.33, 0, 0, 1, 0.5, 0, 0.5];
+  for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, d = ix[i + 1] * 3, e = ix[i + 2] * 3; for (let q = 0; q < 7; q++) { const u = U[q], v = V[q], w = 1 - u - v, X = F(P[a] * w + P[d] * u + P[e] * v) - x0, Y = F(P[a + 1] * w + P[d + 1] * u + P[e + 1] * v) - y0, Z = F(P[a + 2] * w + P[d + 2] * u + P[e + 2] * v) - z0; if (X >= 0 && Y >= 0 && Z >= 0 && X < nx && Y < ny && Z < nz) cells[X + nx * (Y + ny * Z)] = 1; } }
+  const D = [0, 0, 0, 0.7, 0.3, 0, -0.7, 0.3, 0, 0, 0.3, 0.7, 0, 0.3, -0.7, 0, 0.8, 0], T = 12;
+  for (let i = 0; i < P.length / 3; i++) { if (m[i * 4 + 2] > 0.3) continue; const a = i * 3; let o = 0; for (let d = 0; d < 18; d += 3) { const x = n[a] * 1.1 + D[d] * 0.8, y = n[a + 1] * 1.1 + D[d + 1] * 0.8, z = n[a + 2] * 1.1 + D[d + 2] * 0.8; if (je(P[a] + x * 0.05, P[a + 1] + y * 0.05, P[a + 2] + z * 0.05)) o += 1.2; if (je(P[a] + x * 0.09, P[a + 1] + y * 0.09, P[a + 2] + z * 0.09)) o += 0.8; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const k = 1 - (o / T) * q; c[a] *= k; c[a + 1] *= k; c[a + 2] *= k; }
 }
 
 /** Všetky postavy, ktoré sú práve v nejakej scéne, aj tie, čo patria k príhodám a nie k boju ani dedinčanom. */

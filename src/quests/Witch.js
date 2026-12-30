@@ -1,3 +1,4 @@
+import { naraz } from '../world/kit.js';
 import * as THREE from 'three';
 import { clamp, dist2 } from '../core/math.js';
 import { Kit } from '../world/kit.js';
@@ -24,9 +25,10 @@ export class Witch {
   get calm() { return !!this.g.flags.kompas_dany; }
   get clones() { return this.g.combat.chars.filter((c) => c.group === 'klony' && c.active); }
 
-  enter(id) {
+  enter(id) { naraz(this.po(id)); }
+  *po(id) {
     if (id !== 'les') return; const g = this.g, map = g.zoneMap; this.on = true; this.fight = false; this.pause = 0; this.coughT = 6; this.npc = g.npcs.find((n) => n.id === 'fatamorgana'); if (this.npc) this.greetable();
-    for (const [kind, x, z, deg = 0] of this.def.traps) { const t = { kind, x, z, y: map.heightAt(x, z), yaw: deg * Math.PI / 180, t: 0, wait: 0, q: Math.random() * TAU }; Object.assign(t, MAKE[kind](g.scene, map, t)); t.g.position.set(x, t.y, z); t.g.rotation.y = kind === 'celuste' ? t.q : t.yaw; this.traps.push(t); }
+    for (const [kind, x, z, deg = 0] of this.def.traps) { const t = { kind, x, z, y: map.heightAt(x, z), yaw: deg * Math.PI / 180, t: 0, wait: 0, q: Math.random() * TAU }; Object.assign(t, MAKE[kind](g.scene, map, t)); t.g.position.set(x, t.y, z); t.g.rotation.y = kind === 'celuste' ? t.q : t.yaw; this.traps.push(t); yield; }
   }
   clear() { for (const t of this.traps) { this.g.scene.remove(t.g); t.g.traverse((o) => { o.geometry?.dispose(); if (o.material?.isShaderMaterial) o.material.dispose(); }); } this.traps = []; this.on = false; this.fight = false; this.npc = null; }
   say(l, now) { if (l) this.g.bus.emit('bark', { ...l, now }); }

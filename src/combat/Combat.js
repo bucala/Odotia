@@ -6,6 +6,7 @@ import { minie, spodok, stupaj, vrch } from './vyska.js';
 import { kuli, rana, vyskaZony } from './zasah.js';
 import { Spolu } from './spolu.js';
 import { Majster } from './cesty.js';
+import { Odraz } from './odraz.js';
 
 const tmp = new Vector3();
 
@@ -14,8 +15,8 @@ export class Combat {
   constructor({ bus, fx, map, random = Math.random }) {
     this.bus = bus; this.fx = fx; this.map = map; this.random = random;
     this.chars = []; this.objects = []; this.hero = null; this.time = 0;
-    this.enemyDamage = 1; this.rozkaz = 'volne'; this.spolu = new Spolu(this); this.majster = new Majster(this);
-    bus.on?.('ability:used', ({ char, slot, ability }) => this.majster.pouzil(char, slot, ability)); bus.on?.('enemy:killed', ({ source }) => this.majster.zabil(source));
+    this.enemyDamage = 1; this.rozkaz = 'volne'; this.spolu = new Spolu(this); this.majster = new Majster(this); this.odraz = new Odraz(this);
+    bus.on?.('ability:used', ({ char, slot, ability }) => { this.odraz.zdvihol(char, slot); this.majster.pouzil(char, slot, ability); }); bus.on?.('enemy:killed', ({ source }) => this.majster.zabil(source));
   }
 
   clear() { for (const o of this.objects) { o.view?.remove(); o.zrus?.(); } this.objects = []; this.majster.horia.clear(); this.chars = this.chars.filter((c) => c.team === 'hero'); }
@@ -25,9 +26,9 @@ export class Combat {
   allies(c) { return this.chars.filter((o) => o.team === c.team); }
 
   hit(src, dst, base, { knock = 0, stun = 0, color, from, mighty, y, a } = {}) {
-    if (!dst.active) return 0; base *= this.majster.pred(src, a); const R = y === undefined ? null : rana(src, dst, y, from ?? src.pos); if (R) base *= R.k;
+    if (!dst.active || this.odraz.rana(src, dst, base)) return 0; base *= this.majster.pred(src, a); const R = y === undefined ? null : rana(src, dst, y, from ?? src.pos); if (R) base *= R.k;
     let dmg = src.damageOut(base) * (src.team === 'enemy' ? this.enemyDamage : 1) * (0.92 + this.random() * 0.16);
-    const crit = src.team === 'hero' && this.random() < 0.1;
+    const crit = src.team === 'hero' && (this.odraz.isty(src) || this.random() < 0.1);
     if (crit) dmg *= 1.6;
     // Meč zabudnutej prísahy: slabý nepriateľ padne na jednu ranu, silný na dve, boss na tri
     if (mighty) dmg = Math.max(dmg, dst.maxHp * (dst.def.boss ? 0.36 : dst.def.elite || dst.def.stats.hp >= 200 ? 0.55 : 1.05) / (1 - (dst.def.stats.armor ?? 0)));
@@ -72,7 +73,7 @@ export class Combat {
         }
         const step = a.speed * dt; const n = Math.max(1, Math.ceil(step / 0.5));
         for (let i = 0; i < n && !o.done && !o.stuck; i++) {
-          pos.addScaledVector(dir, step / n); left -= step / n;
+          pos.addScaledVector(dir, step / n); left -= step / n; if (this.odraz.strela(c, a, pos)) { o.done = true; break; }
           const e = this.foes(c).find((f) => dist2(f.pos, pos) < f.radius + 0.35 * (a.size ?? 1) && minie(f, pos.y) < 0.12 + 0.2 * (a.size ?? 1));
           if (c.team === 'hero') this.rozbi?.bod(pos); const wall = this.map.solidAt(pos, c.team) || pos.y < this.map.heightAt(pos.x, pos.z);
           if (e || wall || left <= 0) {

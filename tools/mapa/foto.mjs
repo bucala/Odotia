@@ -1,4 +1,4 @@
-/** Zábery krajov pre mapu (`npm run mapa`): každú oblasť odfotí zhora v skutočnej hre a krajinu medzi nimi postaví z tých istých povrchov. Iba niektoré: `node tools/mapa/foto.mjs les krajina`. */
+/** Zábery krajov pre mapu (`npm run mapa`): každú oblasť odfotí zhora v skutočnej hre a k nim krajinu celého sveta. Iba niektoré: `node tools/mapa/foto.mjs les krajina`. */
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

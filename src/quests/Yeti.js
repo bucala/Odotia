@@ -18,7 +18,7 @@ export class Yeti {
   get home() { return this.g.data.zones[this.cfg.zone].lair; }
 
   enter(id) {
-    const C = this.cfg, s = this.s; if (PEACE.has(id)) { s.rage = 0; return; } this.late = 0;
+    const C = this.cfg, s = this.s; if (PEACE.has(id)) { s.rage = 0; return; } this.late = 0; if (this.on) return; // v otvorenom svete prebehol cez hranicu spolu s hrdinom
     if (s.rage > 0) { this.late = 4.5; return; } if (id === C.zone) this.spawn(...this.home);
   }
   spawn(x, z, yaw = 0) {

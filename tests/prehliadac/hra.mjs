@@ -6,9 +6,10 @@ import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
 import { UL2 } from './ulohy.mjs';
-
+// Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
 // Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
-const part = process.argv[2]; if (!part) { const all = ['svet', 'pribeh', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
+const part = process.argv[2]; if (!part) { const spusti = (n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok)), konce = []; // `hranice` a `svet` merajú trvanie snímky, preto bežia samy: vedľa iného prehliadača by merali jeho záťaž, nie hru
+  for (const skupina of [['hranice'], ['svet'], ['pribeh', 'postup']]) konce.push(...await Promise.all(skupina.map(spusti))); process.exit(konce.some(Boolean) ? 1 : 0); }
 
 const need = createRequire(import.meta.url), load = () => { try { return need('playwright'); } catch { return need(`${execFileSync('npm', ['root', '-g']).toString().trim()}/playwright`); } };
 const server = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await server.listen(); const url = `http://localhost:${server.httpServer.address().port}/`;
@@ -27,6 +28,17 @@ const TINY = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvA8AAAAdQwAL2v/+BiOh/AAA=',
 const p = await open(); await start(p, { zone: 'mesto', step: 20 });
 if (part === 'svet') {
 await p.addStyleTag({ content: 'body { display: none !important; }' }); // bez grafickej karty by skladanie stránky trvalo dlhšie než celá skúška; hra kreslí do pamäte
+await check('z lesa do Mrazivého kraja sa prejde bez opony a bez zastavenia', async () => {
+  const r = await p.evaluate(async () => {
+    const g = odotia, was = g.quality, cakaj = (t) => new Promise((q) => { setTimeout(q, t); }); g.setQuality('high'); await g.ready; g.setZone('les'); await g.ready; const V = g.ext.svet, naj = [], kde = []; g.noRender = true;
+    const ticho = () => { for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); }, krok = () => { ticho(); g.hero.hp = g.hero.maxHp; const t = performance.now(); g.advance(1 / 60); return performance.now() - t; };
+    ticho(); g.state = 'play'; g.hero.pos.set(-112, 0, -15); for (let i = 0; i < 1500 && !V.sused?.cely; i++) { krok(); await cakaj(2); } const cely = !!V.sused?.cely; g.camYaw = -Math.PI / 2;
+    for (let n = 0; n < 4; n++) { const z = g.zone.id; let m = 0, po = 0; for (let i = 0; i < 260 && po < 60; i++) { if (g.zone.id !== z) po++; g.input.stick = po ? { x: 0, y: 0, on: false } : { x: 0, y: -1, on: true }; m = Math.max(m, krok()); if (i % 6 === 0) await cakaj(1); } naj.push(Math.round(m)); kde.push(g.zone.id); g.camYaw += Math.PI; }
+    const skoky = V.skoky ?? 0; g.noRender = false; g.setQuality(was); await g.ready; g.setZone('mesto'); return { cely, naj, kde, skoky };
+  });
+  assert.ok(r.cely, 'susedný kraj sa nepostavil'); assert.deepEqual(r.kde, ['mraz', 'les', 'mraz', 'les']); assert.equal(r.skoky, 0, 'objavila sa opona'); console.log(`     najdlhšia snímka pri štyroch prechodoch (bez kreslenia): ${r.naj.join(', ')} ms`);
+  assert.ok(Math.min(r.naj[0], r.naj[2]) <= 50 && Math.min(r.naj[1], r.naj[3]) <= 50, `najdlhšia snímka ${r.naj} ms`); // každý smer dvakrát, jeden výkyv zaneprázdneného stroja sa odpustí
+});
 await check('každá oblasť sa postaví, vykreslí a chvíľu beží', async () => {
   const r = {}; for (const z of await p.evaluate(() => Object.keys(odotia.data.zones))) r[z] = await p.evaluate(async (z) => { const g = odotia; g.setZone(z); g.scale = 0.3; g.resize(); for (let i = 0; i < 20; i++) g.advance(1 / 30); g.renderer.info.reset(); g.renderer.render(g.scene, g.camera); const out = [g.renderer.info.render.triangles, Number.isFinite(g.hero.pos.y)]; gc(); await new Promise((r) => setTimeout(r, 50)); return out; }, z); // medzi oblasťami musí prehliadač dostať priestor na upratanie
   for (const [z, [n, ok]] of Object.entries(r)) assert.ok(n > 1000 && ok, `${z}: ${n} trojuholníkov`);
@@ -52,6 +64,21 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
   await p.setViewportSize(size); await start(p, { zone: 'mesto', step: 20 });
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
+} else if (part === 'hranice') {
+await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez zaseknutia', async () => {
+  const r = await p.evaluate(async () => {
+    const g = odotia, was = g.quality, cakaj = (t) => new Promise((q) => { setTimeout(q, t); }), V = g.ext.svet, von = []; g.setQuality('high'); await g.ready; g.quests.step = g.data.quests.main.findIndex((q) => q.id === 'p_retaze'); g.flags.po_pribehu = true; g.noRender = true;
+    const ticho = () => { for (let i = 0; i < 80 && g.dialogue.active; i++) g.dialogue.current.choices ? g.dialogue.choose(0) : g.dialogue.advance(); }, krok = () => { ticho(); g.hero.hp = g.hero.maxHp; for (const c of g.combat.chars) if (c.team === 'enemy') c.active = false; const t = performance.now(); g.advance(1 / 60); return performance.now() - t; };
+    for (const [z, kam] of [['hrad', 'les'], ['les', 'baziny'], ['baziny', 'pust'], ['pust', 'les'], ['les', 'mesto'], ['mesto', 'pristav']]) {
+      if (g.zone.id !== z) { g.setZone(z); await g.ready; } const s = V.spoje.find((q) => (q.a === z && q.b === kam) || (q.b === z && q.a === kam)), body = s.chodniky[0].map((b) => [b[0], b[1]]); if (s.b === z) body.reverse(); ticho(); g.state = 'play'; const p0 = V.doKraja(z, ...body[0]); g.hero.pos.set(p0.x, g.zoneMap.heightAt(p0.x, p0.z), p0.z);
+      for (let i = 0; i < 1500 && !(V.sused?.cely && V.sused.id === kam); i++) { krok(); await cakaj(1); } const skoky = V.skoky ?? 0; let m = 0, i = 0, n = 0; const sucasna = [];
+      while (i < body.length && n++ < 1500) { const q = V.doKraja(g.zone.id, ...body[i]), dx = q.x - g.hero.pos.x, dz = q.z - g.hero.pos.z; if (Math.hypot(dx, dz) < 1.3) { i++; continue; } g.camYaw = Math.atan2(dx, dz); g.input.stick = { x: 0, y: -1, on: true }; const co = V.vnutro ? 'obyvatelia' : V.praca ? 'stavba' : 'chôdza', t = krok(); if (t > 50) sucasna.push(`${Math.round(t)} ms ${co} ${g.zone.id} ${n}`); m = Math.max(m, t); if (n % 5 === 0) await cakaj(1); }
+      for (let k = 0; k < 90; k++) m = Math.max(m, krok()); g.input.stick = { x: 0, y: 0, on: false }; von.push({ z, kam, tu: g.zone.id, dosiel: i === body.length, opona: (V.skoky ?? 0) - skoky, naj: Math.round(m), nad50: sucasna });
+    }
+    g.noRender = false; g.setQuality(was); await g.ready; return von;
+  });
+  console.log(`     ${r.map((x) => `${x.z}→${x.kam} ${x.naj} ms`).join(', ')}`); for (const x of r) { assert.ok(x.dosiel && x.tu === x.kam, `${x.z}→${x.kam}: ${JSON.stringify(x)}`); assert.equal(x.opona, 0, `${x.z}→${x.kam}: objavila sa opona`); assert.ok(x.naj < 200 && x.nad50.length <= 3, `${x.z}→${x.kam}: najdlhšia snímka ${x.naj} ms (${x.nad50.join(', ')})`); } // zaneprázdnený stroj občas zdrží jednu snímku, zaseknutie na pol sekundy je chyba
+});
 } else if (part === 'pribeh') {
 await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 66, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
 for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 25], ['domov', 'SHADOW_ENDING', true, 24]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, lieta: true, ruky: 4, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });

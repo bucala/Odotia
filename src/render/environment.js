@@ -46,12 +46,13 @@ void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,norm
  float lit=smoothstep(.0,.3,q-fb(p+uSun.xz*.22+vec2(t,t*.4)+fb(p*1.7+t)*.9)+.12); vec3 cc=mix(uCa,uCb,lit*(.45+.55*pow(s,1.5))); c=mix(c,cc,m*.88);
  float st=step(.9975,h(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.35,.8,y)*(1.-m); c+=st*.5*(1.-uNoSun);
  /* nad púšťou je v noci najviac hviezd: tri veľkosti a svetlý pás naprieč oblohou */ if(uHv>.01&&d.y>0.){ vec2 g=d.xz/(d.y+.55), gx=g*150., gy=g*62.; float a=h(floor(gx)), b=h(floor(gy)+9.), pas=exp(-pow(dot(g,vec2(.62,.78))*2.6+.25+(n(g*3.)-.5)*.7,2.)), dw=smoothstep(.02,.2,d.y)*(1.-m); vec2 r1=fract(gx)-.5, r2=fract(gy)-.5; c+=uHv*dw*(vec3(.92,.95,1.)*step(.972-pas*.03,a)*smoothstep(.45,.05,length(r1))*(.35+.65*h(floor(gx)+3.))+mix(vec3(.7,.82,1.),vec3(1.,.86,.66),h(floor(gy)+5.))*step(.988,b)*(smoothstep(.2,.0,length(r2))*1.6+smoothstep(.5,.1,length(r2))*.22)*(.75+.25*sin(uTime*2.2+b*900.))+vec3(.16,.18,.30)*pas*(.35+.65*fb(g*4.))); }
- c=mix(range(c,d),c,uMore*smoothstep(-.06,.22,-normalize(d.xz).y)); gl_FragColor=vec4(c,1.);
+ /* v otvorenom svete (2) stoja na obzore skutočné hory a more, obrázok netreba */ if(uMore<1.5) c=mix(range(c,d),c,uMore*smoothstep(-.06,.22,-normalize(d.xz).y)); gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
 
 const SX = new THREE.Vector3(), SY = new THREE.Vector3();
+const HORE = new THREE.Vector3(0, 1, 0);
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
@@ -60,21 +61,23 @@ export class Environment {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.9999999;}', fragmentShader: SKY_FRAG }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 10; /* za všetkým: zakryté časti oblohy sa vôbec nepočítajú */ scene.add(this.sky);
     this.sun = new THREE.DirectionalLight(); this.sun.castShadow = shadow > 0; this.sun.shadow.mapSize.set(shadow || 512, shadow || 512); const c = this.sun.shadow.camera; c.near = 1; c.far = 1 + DEPTH; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.05; this.shade(shadow, false);
-    this.hemi = new THREE.HemisphereLight(); scene.add(this.sun, this.sun.target, this.hemi); this.pmrem = new THREE.PMREMGenerator(renderer); this.dir = new THREE.Vector3();
+    this.hemi = new THREE.HemisphereLight(); scene.add(this.sun, this.sun.target, this.hemi); this.pmrem = new THREE.PMREMGenerator(renderer); this.dir = new THREE.Vector3(); this.rot = 0;
   }
   /** Tiene slnka: rozmer mapy (0 vypne) a najvyššia kvalita s mäkkými okrajmi a väčším dosahom. */
   shade(size, soft) {
     const s = this.sun.shadow, c = s.camera, r = (this.reach = size > 4096 ? 46 : 34); this.sun.castShadow = size > 0; s.radius = soft ? SOFT.on : SOFT.off; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); if (size && s.mapSize.x !== size) { s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
   }
+  /** Otočenie kraja vo svete (radiány). Mraky a hory na obzore ostávajú na svojej svetovej strane, aj keď sa pri prechode vymenia súradnice. */
+  natoc(rot, znova) { this.rot = rot; this.sky.rotation.y = -rot; if (!znova) this.rotOdlesk = rot; this.scene.environmentRotation.y = (this.rotOdlesk ?? 0) - rot; }
   set(name) {
     const m = MOODS[name], u = this.u; this.mood = m; this.dir.set(...m.sun).normalize();
-    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; u.uMore.value = m.more ?? 0; u.uHv.value = 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
+    u.uTop.value.set(m.sky[0]); u.uMid.value.set(m.sky[1]); u.uLow.value.set(m.sky[2]); this.disc = m.disc ? new THREE.Vector3(...m.disc).normalize() : this.dir.clone(); u.uSun.value.copy(this.disc).applyAxisAngle(HORE, this.rot); u.uSunC.value.set(m.sunColor); u.uCa.value.set(m.cloud[0]); u.uCb.value.set(m.cloud[1]); u.uCover.value = m.cover; u.uHaze.value.set(m.fog[0]); u.uNoSun.value = m.noSun ?? 0; u.uMore.value = this.svet ? 2 : m.more ?? 0; u.uHv.value = 0; [u.uSneh.value, u.uDial.value, u.uOpar.value] = m.kraj ?? [0, 0.0001, 0.55];
     this.sun.color.set(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.set(m.hemi[0]); this.hemi.groundColor.set(m.hemi[1]); this.hemi.intensity = m.hemi[2];
     this.scene.fog = new THREE.FogExp2(m.fog[0], m.fog[1]); this.renderer.toneMappingExposure = m.exposure; this.odlesky(m);
   }
   /** Zmiešaná nálada (počasie a denný čas). Odrazy sa neprepočítajú, iba zoslabnú. */
   mixed(m) {
-    const u = this.u; u.uTop.value.copy(m.top); u.uMid.value.copy(m.mid); u.uLow.value.copy(m.low); u.uSun.value.copy(this.disc); u.uSunC.value.copy(m.sunColor); u.uCa.value.copy(m.cloudA); u.uCb.value.copy(m.cloudB); u.uCover.value = m.cover; u.uHaze.value.copy(m.fog); this.sun.color.copy(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.copy(m.hemiA); this.hemi.groundColor.copy(m.hemiB); this.hemi.intensity = m.hemiI; this.scene.fog.color.copy(m.fog); this.scene.fog.density = m.fogD; this.renderer.toneMappingExposure = m.exposure; this.scene.environmentIntensity = m.env;
+    const u = this.u; u.uTop.value.copy(m.top); u.uMid.value.copy(m.mid); u.uLow.value.copy(m.low); u.uSun.value.copy(this.disc).applyAxisAngle(HORE, this.rot); u.uSunC.value.copy(m.sunColor); u.uCa.value.copy(m.cloudA); u.uCb.value.copy(m.cloudB); u.uCover.value = m.cover; u.uHaze.value.copy(m.fog); this.sun.color.copy(m.sunColor); this.sun.intensity = m.sunI; this.hemi.color.copy(m.hemiA); this.hemi.groundColor.copy(m.hemiB); this.hemi.intensity = m.hemiI; this.scene.fog.color.copy(m.fog); this.scene.fog.density = m.fogD; this.renderer.toneMappingExposure = m.exposure; this.scene.environmentIntensity = m.env;
   }
   /** Odrazy oblohy na kove a vode; po načítaní krajiny sa prepočítajú aj s ňou. */
   odlesky(m) {

@@ -11,7 +11,7 @@ function kit(map) {
     house(a, b) { k.solidBox(0, 0, a / 2 + 0.15, b / 2 + 0.15, 7); }, tower(x, z, r, h) { k.solid(x, z, r * 1.12, h); }, stall(x, z, yaw) { k.at(x, 0, z, yaw, () => k.solidBox(0, 0.3, 1.55, 0.7, 1.1)); } };
   return new Proxy(k, { get: (o, n) => o[n] ?? (() => null), set: (o, n, v) => { o[n] = v; return true; } });
 }
-const map = new CollisionMap({ bounds: { x: 86.6, z: 82.5 } }), k = kit(map), r0 = k.r; nadvorie(k, '#fff', {});
+const map = new CollisionMap({ bounds: { x: 86.6, z: 82.5 } }), k = kit(map), r0 = k.r; for (const _ of nadvorie(k, '#fff', {}));
 const yard = ([x, z]) => Math.abs(x) < 44 && z > -32 && z < 84, voľné = (name, [x, z], r) => { for (let i = 0; i < 13; i++) { const a = i * 0.524, d = i ? r : 0; assert.ok(!map.solidAt({ x: x + Math.sin(a) * d, y: 0.5, z: z + Math.cos(a) * d }), `${name} [${x}, ${z}] je zastavané`); } };
 
 test('nádvorie: postavy, ohne, truhlice, dvere a stráže majú voľné miesto', () => {
