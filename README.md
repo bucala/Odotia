@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 59 úloh. Popri ňom je 44 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 59 úloh. Popri ňom je 47 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -122,6 +122,7 @@ flowchart LR
   H <--> G["Gladiotia<br/>2 úlohy"]
   G <--> Y
   U <--> C["Mesto za púšťou<br/>2 úlohy"]
+  B <--> O["Opičí ostrov<br/>3 vedľajšie úlohy"]
   P --> K1(["Zlý koniec"])
   P --> K2(["Otvorený koniec"])
   T --> K3(["Dobrý koniec"])
@@ -260,6 +261,17 @@ Za červenými horami na sever od púšte leží veľké mesto s pagodami, lampi
 * **Čelong:** drak cíti klamstvo. Či hrdinovia hovoria pravdu, zistí po svojom na nádvorí paláca.
 * **Vedľajšie úlohy:** zatúlané lampióny so želaniami, ohňostrojná pieseň majstra Laa, parný železný vôl a hlinení ninjovia za hradbou.
 * **Tajomstvá:** aj tu sú aspoň dve veci, o ktorých ti kronika sama nepovie.
+
+</details>
+
+<details name="zona">
+<summary><b>Opičí ostrov</b> (3 vedľajšie úlohy)</summary>
+
+Biela pláž, za ňou hustá džungľa a v nej tlupa opíc, ktorá berie všetko, čo sa blyští. Vládne jej kráľ Makakus Prvý, ktorého žezlo sa dá zjesť. Na ostrov ťa z bažín prevezie obrí žabiak Kvak, keď mu pomôžeš.
+
+* **Zlodejské opice:** občas niektorá vybehne z porastu a schmatne pár mincí. Kto ju dobehne, dostane ich späť.
+* **Vedľajšie úlohy:** ukradnuté veci stroskotanej kapitánky Perly, kraby na pláži starej Uky a preteky s kráľovým poslom.
+* **Opičia jaskyňa:** cesta k nej vedie cez hádanku a obrázkové dvere. Kto si všíma, čo ostrov hovorí, spieva a kreslí, dostane sa až dnu.
 
 </details>
 

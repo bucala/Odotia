@@ -4,7 +4,7 @@ import { reached } from '../data/index.js';
 /** Údaje živého sveta: šepot, ohne, príhody na cestách, mesto, sirény, pyramída a činy. */
 export const Z = zivot;
 /** Pokojná chvíľa: nič nebeží, čo by príhoda mohla prerušiť. */
-export const pokoj = (g) => g.state === 'play' && !g.fighting && !g.boss && !g.dialogue.active && !g.quests.busy && !g.moving && !g.homes.now && !g.hud.speaking && !g.flags.final && !g.thief.night && !g.wedding.here && !g.yeti.angry && !g.veza.in;
+export const pokoj = (g) => g.state === 'play' && !g.fighting && !g.preteky && !g.boss && !g.dialogue.active && !g.quests.busy && !g.moving && !g.homes.now && !g.hud.speaking && !g.flags.final && !g.thief.night && !g.wedding.here && !g.yeti.angry && !g.veza.in;
 /** Prvá platná replika podľa príbehu a volieb hráča, ktorá ešte nezaznela. */
 export const vyber = (L, step, flags, bolo) => L.filter((s) => !bolo.includes(s.id) && reached(step, s.od) && (!s.ked || flags[s.ked]));
 /** Voľné miesto okolo hrdinu vo vzdialenosti `r`, prednostne pred ním. Bez neho príhoda počká. */

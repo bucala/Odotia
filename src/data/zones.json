@@ -654,7 +654,7 @@
     ],
     "portals": [
       {"id": "spat_les_b", "to": "les", "pos": [0, 79], "label": "Vrátiť sa do lesa", "back": true, "arrive": [56, 57, 220]},
-      {"id": "do_kaplnky", "to": "kaplnka", "pos": [56, -50], "label": "Zostúpiť do utopenej kaplnky", "back": true, "flag": "taj_kaplnka"}
+      {"id": "do_kaplnky", "to": "kaplnka", "pos": [56, -50], "label": "Zostúpiť do utopenej kaplnky", "back": true, "flag": "taj_kaplnka"}, {"id": "na_ostrov", "to": "ostrov", "pos": [-5, 68], "yaw": 0.6, "label": "Plaviť sa s Kvakom na Opičí ostrov", "back": true, "after": "b_krystaly", "arrive": [1, 45, 180]}
     ],
     "groups": {
       "bazo": [["bazo", 0, -45], ["ropusiak", -7, -38], ["ropusiak", 7, -38], ["bahniak", 0, -32]],
@@ -1090,6 +1090,35 @@
     "npcs": [],
     "props": [],
     "portals": [{"id": "do_pyramidy_t", "to": "pyramida", "pos": [0, 32], "yaw": 3.14, "label": "Späť do pyramídy", "back": true, "arrive": [0, -13, 0]}, {"id": "do_mesta_t", "to": "bezmena", "pos": [0, -32], "yaw": 0, "label": "Hore do paláca", "back": true, "arrive": [-28, -58.6, 30]}],
+    "groups": {},
+    "ambient": []
+  },
+  "ostrov": {
+    "name": "Opičí ostrov",
+    "group": "more",
+    "share": 0,
+    "bounds": {"r": 54},
+    "spawn": [1, 45, 180],
+    "environment": "ostrov",
+    "areas": {"plaz_ov": {"name": "Biela pláž", "pos": [1, 38], "r": 13}, "vrak_ov": {"name": "Vrak Perlinej lode", "pos": [-29, 34], "r": 9}, "dvor_ov": {"name": "Dvor opičieho kráľa", "pos": [-26, -15], "r": 11}, "babka_ov": {"name": "Chatrč starej opice", "pos": [17, 13], "r": 6}, "kruh_ov": {"name": "Kruh štyroch ciest", "pos": [17, -23], "r": 9}, "krabia": {"name": "Krabia pláž", "pos": [43, 8], "r": 9}},
+    "npcs": [{"id": "perla", "name": "Kapitánka Perla", "model": "perla", "pos": [-25, 31.6, 120]}, {"id": "makakus", "name": "Makakus Prvý, kráľ všetkého, čo visí", "model": "makakus", "pos": [-25.4, -14.1, 32], "scale": 1.12}, {"id": "babka_op", "name": "Stará opica Uka", "model": "babka_op", "pos": [17.5, 13, 200], "scale": 0.86}],
+    "props": [],
+    "barriers": [],
+    "portals": [{"id": "z_ostrova", "to": "baziny", "pos": [3.4, 50.4], "yaw": 3.14, "label": "Odplaviť sa s Kvakom do bažín", "back": true, "arrive": [2, 60, 180]}, {"id": "do_jaskyne", "to": "jaskyna", "pos": [37.2, -23], "yaw": 1.57, "label": "Vojsť do Opičej jaskyne", "back": true, "flag": "opice_dvere", "arrive": [0, 14.5, 180]}],
+    "groups": {"kraby": [["krab", 42, 14], ["krab", 45, 6], ["krab", 41, 1], ["krab", 44, -4], ["krab_stary", 46, 3]]},
+    "ambient": []
+  },
+  "jaskyna": {
+    "name": "Opičia jaskyňa",
+    "group": "tajomstvo",
+    "share": 0,
+    "bounds": {"x": 11.4, "z": 21.5},
+    "spawn": [0, 14.5, 180],
+    "environment": "jaskyna_ov",
+    "areas": {"poklad_ov": {"name": "Hromada všetkého", "pos": [0, -6], "r": 8}},
+    "npcs": [],
+    "props": [],
+    "portals": [{"id": "z_jaskyne", "to": "ostrov", "pos": [0, 21], "yaw": 3.14, "label": "Vyjsť na ostrov", "back": true, "arrive": [34.6, -23, 270]}],
     "groups": {},
     "ambient": []
   }

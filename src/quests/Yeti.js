@@ -5,7 +5,7 @@ import { animateHuman } from '../render/anim.js';
 import { waypoint } from '../world/route.js';
 
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), P = new THREE.Vector3();
-const PEACE = new Set(['priepast', 'komnata', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav', 'hrbol', 'rad', 'pyramida', 'chodba', 'tunel']);
+const PEACE = new Set(['priepast', 'komnata', 'hviezdy', 'kaplnka', 'vyhna', 'arena', 'pristav', 'hrbol', 'rad', 'pyramida', 'chodba', 'tunel', 'ostrov', 'jaskyna']);
 
 /** Yetoslav: snežný obor, ktorý nikomu neublíži, kým ho niekto nevyprovokuje. Potom rúca stromy a beží za hrdinom cez všetky kraje. */
 export class Yeti {

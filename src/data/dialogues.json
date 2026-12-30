@@ -424,7 +424,7 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
-    "tong": "Každé ráno mi niekto napíše list a na obálke chýba, kam ho poslal. Listy aj tak dôjdu.", "mei": "Prach v suchu, prst mimo spúšte, oči na horách. To je celé moje umenie.", "lao": "Červená štípe, zelená šepká a modrá robí hluk. Alebo naopak. Nosím to v nose, nie v hlave.", "jun": "Viete, čo má vôl a stroj spoločné? Oba sa urazia, keď na ne kričíte.", "sung": "Štyri ročné obdobia, jedna záhrada. Kto sa ponáhľa, uvidí iba jedno.",
+    "perla": "Loď postavím do jari. Najprv však musím postaviť plot. Proti opiciam. Vysoký.", "makakus": "Koruna je ťažká, no banán na žezle je ľahký. Tak sa to vyrovná.", "babka_op": "Kosti sa hrejú, more šumí a mladí kradnú. Všetko je tak, ako má byť.", "tong": "Každé ráno mi niekto napíše list a na obálke chýba, kam ho poslal. Listy aj tak dôjdu.", "mei": "Prach v suchu, prst mimo spúšte, oči na horách. To je celé moje umenie.", "lao": "Červená štípe, zelená šepká a modrá robí hluk. Alebo naopak. Nosím to v nose, nie v hlave.", "jun": "Viete, čo má vôl a stroj spoločné? Oba sa urazia, keď na ne kričíte.", "sung": "Štyri ročné obdobia, jedna záhrada. Kto sa ponáhľa, uvidí iba jedno.",
     "runa": "Meč, kladivo, sekera, halapartňa. Povedz mi, čo držíš, a poviem ti, čoho sa bojíš.", "vavro": "Hory nikam neutečú. Kamzíky áno.", "sigrun": "Štyri ohne horia. Môžem si konečne sadnúť.", "horar_gl": "Do priesmyku sa zase chodí. Aj deti tam boli. Teda jedno. Aj to som hneď poslal domov.", "valgard": "S Alwinom sme sa stretávali tam, kde nás nikto nehľadal. Pod kameňom. On od svojho trónu, ja od svojho.",
     "zubaida": "Všetky ťavy, všetky vaky a všetky nohy. Vitajte v Oáze Dvoch mesiacov. Jeden je na nebi, druhý vo vode.", "idris": "Počujete? To nie je šepot. To je voda.", "lafta": "Keď ho stretnete, povedzte mu, že ten chlapec sa ešte stále pozerá pod stôl.", "nadir": "Babka vás prikreslila! Ste tu, pri okraji. Mačka je najväčšia.", "sahira": "Tieto hodiny ukazujú čas tisíc rokov. Od detstva môjho deda sa však mýlia. Presne o jedného hosťa.", "dzin": "Áno, áno, tri želania. Zlato, sláva, krajší nos. Tristo rokov to isté. Ďalší, prosím.", "lafta_svadba": "Krásna svadba. Trochu málo piesku, ale to sa dá zariadiť.", "gelert": "Skákanie je povinné. V dáme aj v živote.",
     "grunda": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie.",
@@ -1060,6 +1060,36 @@
     {"who": "jun", "text": "Nedotýkajte sa komína! Prosím. Je to jediná časť, ktorá ešte nevybuchla."},
     {"who": "jun", "text": "Toto je železný vôl. Žerie uhlie, pije vodu a utiahne desať vozov. Keby chcel."},
     {"who": "jun", "text": "Potrebuje stály tlak, lenže ja mám iba dve ruky. Prikladajte uhlie a púšťajte paru, kým sa nerozhýbe.", "choices": [{"text": "Dobre. Čo ak vybuchne?", "next": [{"who": "jun", "text": "Potom budem potrebovať nové obočie. Aj vy."}]}]}
+  ],
+  "ov_lod": [
+    {"who": "perla", "text": "Stáť! Ak si opica, vráť mi kompas. Ak nie si, tak vitaj. Kapitánka Perla, bez lode, bez posádky a odvčera bez raňajok."},
+    {"who": "perla", "text": "Búrka ma hodila na piesok a tie chlpaté pirátky mi za jednu noc rozobrali loď. Dosky mi nechali. Vraj sú nudné."},
+    {"who": "pirri", "text": "Opice kradnú, čo sa blyští. Straky so štyrmi rukami."},
+    {"who": "perla", "text": "Potrebujem kompas, lodný zvonec a knihu máp. Zadarmo ich nedajú, ale za banán by predali aj vlastného kráľa.", "choices": [{"text": "Banán za kompas. To znie férovo.", "next": [{"who": "perla", "text": "Banánovníky s ovocím rastú kraj chodníkov. A dávaj si pozor na vrecká."}]}]}
+  ],
+  "ov_lod_done": [
+    {"who": "perla", "text": "Môj zvonec! Znie presne tak falošne ako predtým. To je ono."},
+    {"who": "perla", "text": "S kompasom a mapami postavím loď aj z kokosov. A keď raz vyplávam, prvý pohár bude na teba."}
+  ],
+  "ov_kraby": [
+    {"who": "babka_op", "text": "Uk. Sadni si. Nie na môj chvost."},
+    {"who": "babka_op", "text": "Celý život chodím na východnú pláž hriať si kosti. A teraz tam sedia kraby veľké ako kotol a hrejú si svoje."},
+    {"who": "babka_op", "text": "Mladí iba kradnú a tancujú. Kto pomôže starej Uke?", "choices": [{"text": "Pláž bude do večera tvoja.", "next": [{"who": "babka_op", "text": "Na veľké klepeto pozor. Tým menším ťa iba podrží."}]}]}
+  ],
+  "ov_kraby_done": [
+    {"who": "babka_op", "text": "Ticho. Počuješ? Žiadne cvakanie. Iba more a moje kolená."},
+    {"who": "babka_op", "text": "Za to ti dám niečo, čo mi nik nemôže ukradnúť. Pieseň o kruhu štyroch ciest. Povedz a zaspievam."}
+  ],
+  "ov_preteky": [
+    {"who": "makakus", "text": "Na kolená! Alebo na chvost. Alebo si radšej sadni, nech naťahujem krk menej."},
+    {"who": "makakus", "text": "Som Makakus Prvý, kráľ všetkého, čo visí. Čo leží, patrí mojim opiciam. Aj to, čo máš vo vrecku."},
+    {"who": "pirri", "text": "Konečne kráľ, ktorý sa aspoň netvári, že nekradne."},
+    {"who": "makakus", "text": "Páčiš sa mi, ale kráľ sa rozpráva iba s rýchlymi. Predbehni môjho posla Bleskochvosta a budeš hosťom ostrova.", "choices": [{"text": "Kde je štart?", "next": [{"who": "makakus", "text": "Pri bubnoch na kraji dvora. Trať vedie okolo celého ostrova. Kto vynechá kruh, vynechá aj večeru!"}]}]}
+  ],
+  "ov_preteky_done": [
+    {"who": "makakus", "text": "Predbehnúť Bleskochvosta! Bez chvosta! Celý dvor to videl a polovica pritom spadla zo stromu."},
+    {"who": "makakus", "text": "Dobre teda, hosť. Za kruhom štyroch ciest je jaskyňa a v nej všetko, čo sme kedy ukradli."},
+    {"who": "makakus", "text": "Kľúč? Kľúč niekto ukradol. Dvere vraj počúvnu toho, kto vie rozprávať obrázkami. My vieme iba kresliť na steny."}
   ],
   "c_vol_done": [
     {"who": "jun", "text": "Ide! On naozaj ide! A nikomu nič neodtrhlo!"},

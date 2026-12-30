@@ -8,9 +8,9 @@ import { LIST } from '/src/ui/mapa/kralovstvo.js';
 const SKLON = 1.02, S = Math.sin(SKLON);
 /** Denné svetlo mapy, rovnaké vo všetkých krajoch: [slnko, sila, obloha, zem, sila, odlesky, expozícia]. */
 const DEN = ['#fff0d6', 4.6, '#d4e0f4', '#8a7a5c', 2.5, 0.5, 1.12], JAMA = ['#fff0dc', 2.6, '#e4e0f0', '#a89888', 4.4, 0.7, 1.35];
-const INAK = { podsvetie: { 6: 0.95 }, priepast: { 6: 0.95 }, baziny: { 1: 5.4, 4: 3.4, 6: 1.12 }, mraz: { 1: 3.6, 4: 2, 6: 0.98 }, pust: { 1: 4, 4: 2.1, 6: 1 }, hrad: { 6: 1.25 } };
+const INAK = { podsvetie: { 6: 0.95 }, priepast: { 6: 0.95 }, baziny: { 1: 5.4, 4: 3.4, 6: 1.12 }, mraz: { 1: 3.6, 4: 2, 6: 0.98 }, pust: { 1: 4, 4: 2.1, 6: 1 }, hrad: { 6: 1.25 }, jaskyna: { 1: 6, 4: 3.6, 6: 1.3 } };
 /** Miesta so stropom sa odfotia v reze: čo je vyššie, zmizne. */
-const REZ = { pivnica: 2.3, vyhna: 4.2 }, KVALITA = { les: 0.4, pust: 0.42, mraz: 0.4, baziny: 0.42, mesto: 0.6 };
+const REZ = { pivnica: 2.3, vyhna: 4.2, jaskyna: 3.4 }, KVALITA = { les: 0.4, pust: 0.42, mraz: 0.4, baziny: 0.42, mesto: 0.6 };
 const cakaj = (t) => new Promise((r) => { setTimeout(r, t); });
 
 /** Záber zhora: `w` × `h` metrov okolo bodu (x, z), výsledok má `px` bodov na meter. Zvislý smer sa natiahne, aby meter na zemi bol všade rovnaký. */
@@ -31,7 +31,7 @@ function podrobne(g) { g.meshes.eye.set(1e9, 0, 0); g.meshes.update(new THREE.Ve
 
 export async function oblast(g, id, x, z, w, h, px) {
   g.setZone(id); await povrchy(g); for (const c of g.combat.chars) if (c.view) c.view.group.visible = false; for (const n of g.npcs) n.rig.group.visible = false; g.ext.znacky.clear(); g.beam.visible = false; podrobne(g); for (const o of Object.values(g.ext.svet.hory?.obrysy ?? {})) o.visible = false; for (const o of g.ext.svet.brany.L) o.g.visible = false;
-  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66, rotKraja(id)); g.renderer.clippingPlanes = []; return u;
+  const s = [...(MAPA.kraje[id] && !MAPA.kraje[id].podzemie || id === 'svadba' || id === 'arena' || id === 'ostrov' ? DEN : JAMA)]; Object.assign(s, INAK[id]); g.renderer.clippingPlanes = REZ[id] ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), REZ[id])] : []; const u = zaber(g, [x, z], w, h, px, s, KVALITA[id] ?? 0.66, rotKraja(id)); g.renderer.clippingPlanes = []; return u;
 }
 
 /** Krajina celého sveta: tá istá, ktorú hráč vidí v diaľke, so Skalným vencom, morom a obrysmi krajov. Mesto a hrad na ňu prídu zo svojich záberov. */

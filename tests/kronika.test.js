@@ -9,7 +9,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 const HRDINOVIA = ['gadin', 'belle', 'mussuh'], id = (x) => data.quests.main.findIndex((q) => q.id === x);
 
 test('kronika má tri skupiny so správnym počtom kariet a počítadlom', () => {
-  for (const hero of HRDINOVIA) { const K = karty(Q(12, { b_zbor: { state: 'done' }, p_dama: { state: 'active' } }), { hero }); assert.deepEqual([K.hlavne.length, K.vedlajsie.length, K.osobne.length], [59, 44, hero === 'mussuh' ? 4 : 2]); assert.equal(pocitadlo(K), 'Hlavné 12/59 · Vedľajšie 1/44'); assert.equal(K.hlavne[12].stav, 'teraz'); assert.equal(K.vedlajsie.find((k) => k.id === 'p_dama').stav, 'teraz'); }
+  for (const hero of HRDINOVIA) { const K = karty(Q(12, { b_zbor: { state: 'done' }, p_dama: { state: 'active' } }), { hero }); assert.deepEqual([K.hlavne.length, K.vedlajsie.length, K.osobne.length], [59, 47, hero === 'mussuh' ? 4 : 2]); assert.equal(pocitadlo(K), 'Hlavné 12/59 · Vedľajšie 1/47'); assert.equal(K.hlavne[12].stav, 'teraz'); assert.equal(K.vedlajsie.find((k) => k.id === 'p_dama').stav, 'teraz'); }
 });
 test('neobjavená karta je rubom a názov budúcej úlohy sa nikde neukáže', () => {
   const K = karty(Q(3), { hero: 'belle', ponuky: new Set(['b_zbor']) }); assert.ok(K.hlavne.slice(4).every(rub)); assert.ok(!K.hlavne.slice(0, 4).some(rub)); assert.equal(K.vedlajsie.filter((k) => !rub(k)).length, 1); assert.equal(K.hlavne.at(-1).stav, 'zamknuta');
