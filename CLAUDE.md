@@ -137,7 +137,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (odfotí oblasti v hre do `src/assets/mapa/`, obnoví `snimky.json` a `plany.json`; iba niektoré: `node tools/mapa/foto.mjs les krajina`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.
 
 ## 8. Testy a vydanie
-* `npm test` skúša údaje, boj, príbeh a ukladanie. `tests/hra-5c68e54.json` je zoznam úloh staršej hry, z každého jej kroku sa musí dať pokračovať. `npm run test:hra` spustí hru v prehliadači (asi minúta, potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
+* `npm test` skúša údaje, boj, príbeh a ukladanie. `tests/hra-5c68e54.json` je zoznam úloh staršej hry, z každého jej kroku sa musí dať pokračovať. `npm run test:hra` spustí hru v prehliadači (asi päť minút, časti s meraním snímok bežia samy; potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
 * Web beží z priečinka `docs/` vo vetve `main`. Pred odoslaním spusti `npm run release`; `docs/` ručne neupravuj a `docs/obrazky` nemaž.
 * Kvalitu grafiky (ultra, vysoká, stredná, nízka) určuje `src/render/gfx.js`. Každú zmenu vzhľadu pozri aj na nízkej a na šírke telefónu.
 

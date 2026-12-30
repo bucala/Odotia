@@ -6,9 +6,10 @@ import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
 import { UL2 } from './ulohy.mjs';
-
+// Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
 // Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
-const part = process.argv[2]; if (!part) { const all = ['svet', 'pribeh', 'postup', 'hranice'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
+const part = process.argv[2]; if (!part) { const spusti = (n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok)), konce = []; // `hranice` a `svet` merajú trvanie snímky, preto bežia samy: vedľa iného prehliadača by merali jeho záťaž, nie hru
+  for (const skupina of [['hranice'], ['svet'], ['pribeh', 'postup']]) konce.push(...await Promise.all(skupina.map(spusti))); process.exit(konce.some(Boolean) ? 1 : 0); }
 
 const need = createRequire(import.meta.url), load = () => { try { return need('playwright'); } catch { return need(`${execFileSync('npm', ['root', '-g']).toString().trim()}/playwright`); } };
 const server = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await server.listen(); const url = `http://localhost:${server.httpServer.address().port}/`;
