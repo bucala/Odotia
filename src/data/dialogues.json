@@ -424,6 +424,7 @@
     {"who": "pirri", "text": "Neplačem. Mám v oku múku."}
   ],
   "idle": {
+    "tong": "Každé ráno mi niekto napíše list a na obálke chýba, kam ho poslal. Listy aj tak dôjdu.", "mei": "Prach v suchu, prst mimo spúšte, oči na horách. To je celé moje umenie.", "lao": "Červená štípe, zelená šepká a modrá robí hluk. Alebo naopak. Nosím to v nose, nie v hlave.", "jun": "Viete, čo má vôl a stroj spoločné? Oba sa urazia, keď na ne kričíte.", "sung": "Štyri ročné obdobia, jedna záhrada. Kto sa ponáhľa, uvidí iba jedno.",
     "runa": "Meč, kladivo, sekera, halapartňa. Povedz mi, čo držíš, a poviem ti, čoho sa bojíš.", "vavro": "Hory nikam neutečú. Kamzíky áno.", "sigrun": "Štyri ohne horia. Môžem si konečne sadnúť.", "horar_gl": "Do priesmyku sa zase chodí. Aj deti tam boli. Teda jedno. Aj to som hneď poslal domov.", "valgard": "S Alwinom sme sa stretávali tam, kde nás nikto nehľadal. Pod kameňom. On od svojho trónu, ja od svojho.",
     "zubaida": "Všetky ťavy, všetky vaky a všetky nohy. Vitajte v Oáze Dvoch mesiacov. Jeden je na nebi, druhý vo vode.", "idris": "Počujete? To nie je šepot. To je voda.", "lafta": "Keď ho stretnete, povedzte mu, že ten chlapec sa ešte stále pozerá pod stôl.", "nadir": "Babka vás prikreslila! Ste tu, pri okraji. Mačka je najväčšia.", "sahira": "Tieto hodiny ukazujú čas tisíc rokov. Od detstva môjho deda sa však mýlia. Presne o jedného hosťa.", "dzin": "Áno, áno, tri želania. Zlato, sláva, krajší nos. Tristo rokov to isté. Ďalší, prosím.", "lafta_svadba": "Krásna svadba. Trochu málo piesku, ale to sa dá zariadiť.", "gelert": "Skákanie je povinné. V dáme aj v živote.",
     "grunda": "Sadnite si. Kto kŕmi obra, sedí pri ohni. Kto kŕmi dvanásť obrov, sedí najbližšie.",
@@ -1009,6 +1010,69 @@
     {"who": "sigrun", "text": "Tri závažia dole a vy ste celí. Roky tú bránu nikto neotvoril zvonka."},
     {"who": "gadin", "text": "My sme neprišli bojovať. Prišli sme klopať."},
     {"who": "sigrun", "text": "U nás je to to isté. Kráľ sedí v Kamennej sieni. A varujem vás. Nepočúva nás. Počúva štít."}
+  ],
+  "c_brana_hotova": [
+    {"who": "mei", "text": "Prestaňte strieľať! Kto rozbije hlineného vojaka, toho chcem vidieť zblízka."},
+    {"who": "gadin", "text": "Vaši vojaci zaútočili na vlastnú bránu."},
+    {"who": "mei", "text": "Od splnu nepočúvajú. Cisár tvrdí, že ich iba skúša. Cisár v poslednom čase tvrdí veľa zvláštnych vecí."},
+    {"who": "belle", "text": "Ako sa volá toto mesto?"},
+    {"who": "mei", "text": "Nijako. Nikto to nevie, ani my. Mapy majú na tom mieste dieru."},
+    {"who": "pirri", "text": "Konečne mesto, ktorého meno si nemusím pamätať."},
+    {"who": "mei", "text": "Cisár Tong vás čaká v Dračej sieni. Nepozerajte mu dlho na korunu. A na draka radšej vôbec."}
+  ],
+  "c_tong": [
+    {"who": "tong", "text": "Cudzinci, ktorí majú mená. Aké nezvyčajné."},
+    {"who": "gadin", "text": "Vaši hlinení vojaci strieľajú po vlastných ľuďoch."},
+    {"who": "tong", "text": "Moje vojsko je neporaziteľné. Neje, nespí a nepochybuje. Kúpil som ho od kupca, ktorý odmietol zlato."},
+    {"who": "mussuh", "text": "Čo teda chcel?"},
+    {"who": "tong", "text": "Slovo. Jediné slovo z jednej knihy. Od tej noci nikto nevie, ako sa volá mesto, ktorému vládnem. Ani ja."},
+    {"who": "belle", "text": "Mal ten kupec tieň?"},
+    {"who": "tong", "text": "Nie. Nemal. A nikdy som to nikomu nepovedal."},
+    {"who": "mussuh", "text": "Volá sa Tmar. Vojsko, ktoré vám predal, počúva jeho."},
+    {"who": "tong", "text": "Dosť! Čelong stráži toto mesto dlhšie než môj rod. Drak cíti klamstvo. Nech rozhodne on."}
+  ],
+  "c_tong_koniec": [
+    {"who": "tong", "text": "Skláňa hlavu. Čelong nesklonil hlavu ani pred mojím otcom."},
+    {"who": "pirri", "text": "Ja som mu ju sklonila tiež. Zo strachu, ale to nemusí vedieť."},
+    {"who": "tong", "text": "Hlina v noci šepká. Nahováral som si, že je to vietor na nádvorí. Kúpil som si vojakov a s nimi aj jeho uši."},
+    {"who": "mussuh", "text": "Rozbiť ich nestačí. Treba ho prestať počúvať."},
+    {"who": "tong", "text": "Dlhujem vám viac, než mi zostalo. Vyberte si, čím začnem.", "choices": [{"text": "Požičaj nám svojich mušketierov.", "set": {"flag": "tong_muskety"}, "actions": [{"do": "xp", "n": 80}], "next": [{"who": "tong", "text": "Dvaja strelci kapitánky Mei sa k vám pridajú v kasárňach hradu. Prach majú suchý a náladu tiež."}]}, {"text": "Zapáľ nad horami ohňostroj, nech ho vidí celé kráľovstvo.", "set": {"flag": "tong_ohnostroj"}, "actions": [{"do": "hope", "n": 1}], "next": [{"who": "tong", "text": "Nech sa dnes v noci každý, kto sa bojí, pozrie k horám. Majster Lao na takýto rozkaz čaká štyridsať rokov."}]}]}
+  ],
+  "c_lampiony": [
+    {"who": "sung", "text": "Dýchajte pomaly. Čaj nemá rád náhlenie a ja tiež nie."},
+    {"who": "sung", "text": "Vietor mi odniesol štyri lampióny. Na každom je želanie niekoho, kto si ho netrúfol povedať nahlas."},
+    {"who": "sung", "text": "Prinesiete mi ich? Ale nečítajte ich. Teda, nečítajte ich nahlas.", "choices": [{"text": "Prinesieme všetky štyri.", "next": [{"who": "sung", "text": "Svietia aj cez deň. Želania také bývajú."}]}]}
+  ],
+  "c_lampiony_done": [
+    {"who": "sung", "text": "Všetky štyri. A ani jedno želanie sa nevysypalo."},
+    {"who": "sung", "text": "Na tomto stojí: nech si niekto spomenie, ako sa voláme. To písal cisár. Poznám jeho ruku."}
+  ],
+  "c_ohnostroj": [
+    {"who": "lao", "text": "Pozor, kde stojíte! Včera tam stála moja druhá dielňa."},
+    {"who": "lao", "text": "Mám pieseň, ktorá sa nehrá, ale vybuchuje. Lenže potrebujem niekoho, kto má obe uši."},
+    {"who": "lao", "text": "Ja odpálim, vy sa pozeráte a potom to zopakujete. Trikrát, zakaždým dlhšie.", "choices": [{"text": "Odpaľuj, majstre.", "next": [{"who": "lao", "text": "Na vežu! A keby niečo zasyčalo inak než ostatné, ležte."}]}]}
+  ],
+  "c_ohnostroj_done": [
+    {"who": "lao", "text": "Počuli ste ten posledný tón? Nie? Ani ja, ale cítil som ho v kolenách!"},
+    {"who": "lao", "text": "Učeň som bol, keď som ju zložil. Dnes ju konečne počulo celé mesto."}
+  ],
+  "c_vol": [
+    {"who": "jun", "text": "Nedotýkajte sa komína! Prosím. Je to jediná časť, ktorá ešte nevybuchla."},
+    {"who": "jun", "text": "Toto je železný vôl. Žerie uhlie, pije vodu a utiahne desať vozov. Keby chcel."},
+    {"who": "jun", "text": "Potrebuje stály tlak, lenže ja mám iba dve ruky. Prikladajte uhlie a púšťajte paru, kým sa nerozhýbe.", "choices": [{"text": "Dobre. Čo ak vybuchne?", "next": [{"who": "jun", "text": "Potom budem potrebovať nové obočie. Aj vy."}]}]}
+  ],
+  "c_vol_done": [
+    {"who": "jun", "text": "Ide! On naozaj ide! A nikomu nič neodtrhlo!"},
+    {"who": "jun", "text": "Cisár povedal, že stroj nikdy nenahradí vojaka z hliny. Vôl aspoň nikomu nešepká."}
+  ],
+  "c_ninjovia": [
+    {"who": "mei", "text": "Za západnou hradbou sa niečo hýbe. Nedýcha to, takže to nie sú moji ľudia."},
+    {"who": "mei", "text": "Obchádzajú múr a hľadajú slabé miesto. Moje muskety na nich nestačia, kým sa nabije druhá salva."},
+    {"who": "mei", "text": "Vezmite ich zblízka. Hlina neznáša, keď k nej niekto podíde.", "choices": [{"text": "Rozbijeme ich.", "next": [{"who": "mei", "text": "Pozor na dym. Kde je dym, tam je hlaveň."}]}]}
+  ],
+  "c_ninjovia_done": [
+    {"who": "mei", "text": "Samé črepy. Najkrajší zvuk za posledný mesiac."},
+    {"who": "mei", "text": "Zmetieme ich a vysypeme na cestu. Aspoň raz budú tomuto mestu na niečo dobrí."}
   ],
   "g_kral": [
     {"who": "valgard", "text": "Cudzinci v mojej sieni. A s nimi Alwinova krv. Štít mi povedal, že prídete. Povedal aj prečo."},

@@ -13,7 +13,7 @@ const main = data.quests.main, side = data.quests.side, kde = (id) => main.findI
 const zdroj = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('púšť stojí medzi ozvenami a kráľom obrov a má tri hlavné a štyri vedľajšie úlohy', () => {
-  assert.deepEqual(main.slice(kde('z_ozveny'), kde('m11') + 1).map((q) => q.id), ['z_ozveny', 'u_karavana', 'u_studna', 'u_lafta', 'm11']);
+  assert.deepEqual(main.slice(kde('z_ozveny'), kde('m11') + 1).map((q) => q.id), ['z_ozveny', 'u_karavana', 'u_studna', 'u_lafta', 'c_brana', 'c_tong', 'm11']);
   assert.deepEqual(side.filter((q) => q.zone === 'pust').map((q) => q.id).sort(), ['u_dzin', 'u_hodiny', 'u_koberec', 'u_tava']); const p = data.zones.les.portals.find((x) => x.to === 'pust'); assert.equal(p.after, 'z_ozveny'); assert.ok(data.zones.pust.portals.some((x) => x.to === 'les'));
 });
 test('stará hra za púšťou má jej úlohy za sebou a kraj otvorený, pred ňou ide normálne', () => {

@@ -14,7 +14,7 @@
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 57 úloh. Popri ňom je 40 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 59 úloh. Popri ňom je 44 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
 
 ## Prvé rozhodnutie
 
@@ -121,6 +121,7 @@ flowchart LR
   H <--> M
   H <--> G["Gladiotia<br/>2 úlohy"]
   G <--> Y
+  U <--> C["Mesto za púšťou<br/>2 úlohy"]
   P --> K1(["Zlý koniec"])
   P --> K2(["Otvorený koniec"])
   T --> K3(["Dobrý koniec"])
@@ -129,7 +130,7 @@ flowchart LR
   T --> S["Kráľovská svadba<br/>2 úlohy"] --> K6(["Šťastný koniec"])
 ```
 
-**Jeden súvislý svet.** Mesto, les, hrad, bažiny, Mrazivý kraj, Gladiotia, púšť aj prístav ležia vedľa seba a prejdeš medzi nimi peši, na koni aj na ťave bez načítavania. Z hradieb vidíš hory, z prístavu zasa hrad. Západ a sever zatvára neprestupný Skalný veniec, juh a východ more. Do niektorých krajov ťa brány pustia až vtedy, keď na ne v príbehu príde čas. V každom kraji stojí **rázcestník**: kto k nemu raz došiel, vie sa k nemu od iného rázcestníka hneď vrátiť, iba nie počas boja. Na telefóne a pri nízkej kvalite sa medzi krajmi prechádza krátkou hmlou.
+**Jeden súvislý svet.** Mesto, les, hrad, bažiny, Mrazivý kraj, Gladiotia, púšť, Mesto za púšťou aj prístav ležia vedľa seba a prejdeš medzi nimi peši, na koni aj na ťave bez načítavania. Z hradieb vidíš hory, z prístavu zasa hrad. Západ a sever zatvára neprestupný Skalný veniec, juh a východ more. Do niektorých krajov ťa brány pustia až vtedy, keď na ne v príbehu príde čas. V každom kraji stojí **rázcestník**: kto k nemu raz došiel, vie sa k nemu od iného rázcestníka hneď vrátiť, iba nie počas boja. Na telefóne a pri nízkej kvalite sa medzi krajmi prechádza krátkou hmlou.
 
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
@@ -248,6 +249,17 @@ V sivých horách za hradom stojí mesto, do ktorého roky nikto nevošiel. Vedi
 * **Kráľ Valgard:** kto chce v Gladiotii pravdu, musí si ju vybojovať v Kruhu cti. Kráľ v každej tretine súboja vymení zbraň.
 * **Vedľajšie úlohy:** stratené zbrane zbrojmajsterky Runy, kamzíky, ktoré sa nedajú chytiť, štyri signálne ohne proti vetru a Bielozubova svorka v priesmyku.
 * **Tajomstvá:** v meste a pod ním sú aspoň dve veci, o ktorých ti kronika sama nepovie.
+
+</details>
+
+<details name="zona">
+<summary><b>Mesto za púšťou</b> (2 úlohy a 4 vedľajšie)</summary>
+
+Za červenými horami na sever od púšte leží veľké mesto s pagodami, lampiónmi a stĺpmi ovinutými zlatom. Ako sa volá, nevie nikto, ani cisár Tong, ktorý v ňom vládne. Stráži ho vojsko z pálenej hliny, mušketieri kapitánky Mei a starý drak Čelong.
+
+* **Čelong:** drak cíti klamstvo. Či hrdinovia hovoria pravdu, zistí po svojom na nádvorí paláca.
+* **Vedľajšie úlohy:** zatúlané lampióny so želaniami, ohňostrojná pieseň majstra Laa, parný železný vôl a hlinení ninjovia za hradbou.
+* **Tajomstvá:** aj tu sú aspoň dve veci, o ktorých ti kronika sama nepovie.
 
 </details>
 

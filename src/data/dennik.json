@@ -14,6 +14,8 @@
     { "id": "kralia", "nazov": "Dvor štyroch kráľov", "kraj": "gladiotia", "hotovo": "kralia_hotovo", "zapisy": [
       { "ked": "flag:cit_kralia", "od": "Nápis na Dvore kráľov", "text": "Alrik búšil do skaly, až z nej bola brána. Borin nikdy nepodišiel bližšie než na tri kroky. Kunhuta zoťala les po obe ruky naraz. Torvald prišiel z púšte a jeho čepeľ sa usmievala." }
     ] },
+    {"id": "obdobia", "nazov": "Záhrada štyroch období", "kraj": "bezmena", "hotovo": "obdobia_hotovo", "zapisy": [{"ked": "flag:cit_obdobia", "od": "Báseň v záhrade", "text": "Štyri čaje, no nie v poradí, v akom prichádzajú roky. Prvý, kde každý krok ostane napísaný. Druhý, kde strom pustil, čo držal. Tretí, kde je tieň vzácnejší než striebro. Štvrtý, kde sa ešte nič nestalo."}]},
+    {"id": "vojsko", "nazov": "Zakopané vojsko", "kraj": "tunel", "hotovo": "tunel_otvoreny", "zapisy": [{"ked": "flag:cit_vojsko", "od": "Nápis v tuneli", "text": "Dvanásť prisahalo, že nikdy nespustia oči z cisára. Traja klamali."}]},
     { "id": "chodba", "nazov": "Dvaja chlapci pod kameňom", "kraj": "hrad", "hotovo": "chodba_hotovo", "zapisy": [
       { "ked": "step:g_kral", "od": "Kráľ Valgard", "text": "S Alwinom sa stretávali tam, kde ich nikto nehľadal. Pod kameňom. Jeden od svojho trónu, druhý od svojho." },
       { "ked": "flag:chodba_vstup", "od": "Pirri", "text": "Dlaň. Malá, detská. A škrabance vo výške kolien." }

@@ -7,11 +7,12 @@
   "mesto": {"pos": [-4, 186], "stuha": [0, -84], "okolie": "#4a5230", "nazvy": [[0, 4, "Námestie"], [-41, -13, "Kostol"], [-50, 56, "Helenina farma"], [-38, 10, "Radimova dielňa"], [0, 62, "Južná brána"], [0, -62, "Severná brána"]]},
   "mraz": {"pos": [-214, -26], "stuha": [0, -86], "okolie": "#dfe6ef"},
   "gladiotia": {"pos": [-220, -215], "stuha": [0, 88], "okolie": "#7c8288", "nazvy": [[0, 30, "Námestie Kladiva"], [0, -23, "Kruh cti"], [0, -54, "Kamenná sieň"], [-22, 13, "Veľká vyhňa"], [64, 34, "Vlčí priesmyk"]]},
+  "bezmena": {"pos": [290, -280], "stuha": [0, 88], "okolie": "#b8895e", "nazvy": [[0, 28, "Lampiónový trh"], [0, -26, "Nádvorie paláca"], [0, -55, "Dračia sieň"], [-41, 0, "Záhrada štyroch období"], [43, 14, "Dielňa strojov"]]},
   "baziny": {"pos": [150, 140], "stuha": [0, -86], "okolie": "#26301a"},
   "pust": {"pos": [290, -60], "stuha": [0, -100], "okolie": "#cda76c", "nazvy": [[-83, 17, "Karavansaraj"], [-34, 50, "Oáza"], [36, 34, "Záhar"], [-7, -52, "Palác faraóna"], [44, -78, "Pyramída"], [-52, -50, "Slnečné hodiny"], [64, 68, "Stratené duny"]]},
   "pristav": {"pos": [-4, 320], "stuha": [0, 58], "okolie": "#3f4c2c"},
   "podsvetie": {"pos": [168, -252], "stuha": [0, -80], "mierka": 0.95, "podzemie": [62, 84]}
  },
- "medailony": {"od": [116, 262], "krok": 50, "vrade": 6, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28, "pyramida": "u_lafta", "chodba": 36}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
- "tajne": ["chodba", "hviezdy", "kaplnka", "vyhna", "komnata", "priepast"]
+ "medailony": {"od": [116, 262], "krok": 50, "vrade": 6, "r": 19, "ukaz": {"pivnica": 9, "hrbol": 9, "komnata": 18, "arena": 24, "priepast": 46, "hviezdy": 26, "kaplnka": 26, "vyhna": 26, "ticho": 42, "svadba": 28, "pyramida": "u_lafta", "chodba": 38, "tunel": 38}, "posun": {"priepast": [0, -9], "ticho": [0, -8]}},
+ "tajne": ["chodba", "tunel", "hviezdy", "kaplnka", "vyhna", "komnata", "priepast"]
 }

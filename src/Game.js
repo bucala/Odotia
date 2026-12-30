@@ -95,7 +95,7 @@ const MODEL_OF = { radim: 'kovac', mestan1: 'mestan', mestan2: 'mestanka', povst
 const BACK = { m20: [0, -26, 180], f_tmar: [0, 14, 180] }, CHOICES = ['final', 'za_tmarom', 'domov', 'srdce_spolu', 'svadba', 'stavba', 'straz', 'hlas', 'ano', 'ano_torta'];
 const storage = () => { try { return localStorage; } catch { return null; } };
 /** Kraje mimo hlavnej trasy, kde lúč ukazuje aj na vedľajšie úlohy. */
-const ASIDE = new Set(['baziny', 'mraz', 'pust', 'pristav', 'gladiotia']);
+const ASIDE = new Set(['baziny', 'mraz', 'pust', 'pristav', 'gladiotia', 'bezmena']);
 /** Kto pri činnosti sedí, ten sa za hrdinom neotáča ani nevstane. */
 const SEATED = new Set(['sit', 'toast', 'play', 'knit', 'weep', 'sleep', 'turecky']);
 /** Farebné doladenie a tmavšie okraje: robí ich rovno posledný krok, ktorý prevádza farby pre obrazovku. */

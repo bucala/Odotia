@@ -33,8 +33,8 @@ export class Brany {
   constructor(game, svet) { this.g = game; this.s = svet; this.L = []; this.t = 0; }
   get zapis() { return (this.g.life.svet ??= {}); }
   postav(kam) {
-    this.L = SVET.spoje.filter((s) => s.brana).map((s) => {
-      const b = s.brana, [x, z] = b.pos; doSveta(b.kraj, x, z, A); if (b.druh === 'burka') { A.x = x; A.z = z; } const g = new THREE.Group(), X = A.x, Z = A.z, y = b.vyska ?? (b.kraj === 'mesto' ? 0 : vyskaSveta(X, Z)); g.position.set(X, y, Z); let telo;
+    this.L = SVET.spoje.flatMap((s) => [s.brana, s.brana2].filter(Boolean).map((b) => [s, b])).map(([s, b]) => {
+      const [x, z] = b.pos; doSveta(b.kraj, x, z, A); if (b.druh === 'burka') { A.x = x; A.z = z; } const g = new THREE.Group(), X = A.x, Z = A.z, y = b.vyska ?? (b.kraj === 'mesto' ? 0 : vyskaSveta(X, Z)); g.position.set(X, y, Z); let telo;
       if (b.druh === 'burka') telo = burka(b.r); else { const k = new Kit(hluche, 3); if (b.druh === 'balvany') balvany(k); else mreza(k, b.druh === 'pecat'); telo = new THREE.Group(); k.finish(telo); if (b.yaw) g.rotation.y = b.yaw * Math.PI / 180; } g.add(telo); kam.add(g); g.updateMatrixWorld(true); return { s, b, g, telo, X, Z, k: 1 };
     });
   }
@@ -52,7 +52,7 @@ export class Brany {
   tick(dt, W) {
     const g = this.g, h = g.hero; if (!h.active || g.homes.now) return; for (const o of this.L) { if (o.k <= 0) continue; const d = Math.hypot(W.x - o.X, W.z - o.Z); if (o.b.druh === 'pecat' && d < 9) this.povedz('pecat'); if (o.b.druh === 'burka' && jeZatvoreny(o.s) && d < o.b.r) { this.povedz('burka'); this.odfukni(dt, W.x - o.X, W.z - o.Z, 1 - d / o.b.r, '#d8b478'); } }
     // k päte skál sa dá dôjsť iba pri mraze, v Gladiotii a na severe púšte
-    const id = g.zone.id; if (id !== 'mraz' && id !== 'pust' && id !== 'gladiotia') return; const v = odVenca(W.x, W.z); if (v < 10) this.povedz('veniec'); if (h.fly && v < 15) { let bd = 1e9; for (let s = 0; s < 2000; s += 12) { pata(s, Q); const e = Math.hypot(Q.x - W.x, Q.z - W.z); if (e < bd) { bd = e; A.x = Q.x; A.z = Q.z; } } this.odfukni(dt, W.x - A.x, W.z - A.z, 1 - v / 15, '#e4ecf4'); }
+    const id = g.zone.id; if (id !== 'mraz' && id !== 'pust' && id !== 'gladiotia' && id !== 'bezmena') return; const v = odVenca(W.x, W.z); if (v < 10) this.povedz('veniec'); if (h.fly && v < 15) { let bd = 1e9; for (let s = 0; s < 2000; s += 12) { pata(s, Q); const e = Math.hypot(Q.x - W.x, Q.z - W.z); if (e < bd) { bd = e; A.x = Q.x; A.z = Q.z; } } this.odfukni(dt, W.x - A.x, W.z - A.z, 1 - v / 15, '#e4ecf4'); }
   }
   povedz(co) { const g = this.g; if (this.zapis['r_' + co] || g.fighting) return; this.zapis['r_' + co] = 1; g.bus.emit('svet:' + co, {}); }
   /** Vietor hrdinu jemne odtlačí a otočí smerom od prekážky. `X, Z` je smer vo svete. */

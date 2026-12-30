@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TAU, lerp, rng } from '../core/math.js';
 import { LM, chodnikSveta, komuPatri, odKraja, rotKraja, spojeKraja, zaKrajom, doSveta, zoSveta } from './svet.js';
+import { bambus, ceresna, lampion, lev, vojak } from './cina.js';
 
 /** Čo stojí medzi krajmi. Všetko je vo svetových súradniciach; každý kraj postaví iba to, čo leží na jeho polovici. */
 const A = { x: 0, z: 0 }, B = { x: 0, z: 0 };
@@ -48,6 +49,12 @@ const NAPLN = {
     kde(-108, -227, (k) => strazca(k, 1.2), 2.2); kde(-117, -239, (k) => strazca(k, 1.2), 0.2); for (const [X, Z] of [[-93, -218.6], [-128, -223], [-104, -236]]) kde(X, Z, vatra); yield;
     for (let i = 0; i < 70; i++) { if (i % 10 === 9) yield; const X = -146 + r() * 62, Z = -252 + r() * 48, c = chodnikSveta(X, Z); if (c < 3.8) continue; kde(X, Z, (k) => k.rock(0, -0.3, 0, 0.4 + r() ** 2 * 2.6, { color: '#9c9a98', flat: 1.15 }), r() * 6); }
   },
+  *pust_bezmena(kde, r) {
+    for (const [X, Z, y] of [[230, -161, 0.4], [243, -157, -0.4], [368, -141, 0.6], [383, -137, -0.5]]) kde(X, Z, (k) => lev(k, 0, 0, 0, 1.15), y + Math.PI); for (const [X, Z] of [[243.6, -182], [257, -183], [361, -183], [350, -174]]) kde(X, Z, (k) => { k.cyl('stone', 0, -0.6, 0, 0.42, 0.34, 2.1, '#b89c80', 8); lampion(k, 0, 2.7, 0, 1.15); k.solid(0, 0, 0.45, 2); }, r() * 6); yield;
+    for (const [X, Z, y] of [[239, -176, 1.7], [262, -198, -1.4], [379, -160, -1.8], [342, -188, 2.4]]) kde(X, Z, (k) => vojak(k, 0, -0.35, 0, 0, 1, '#a05c38', 1.1), y); yield;
+    for (let i = 0; i < 90; i++) { if (i % 10 === 9) yield; const X = i % 2 ? 224 + r() * 50 : 326 + r() * 62, Z = -216 + r() * 84, c = chodnikSveta(X, Z); if (c < 3.8) continue; kde(X, Z, (k) => k.rock(0, -0.3, 0, 0.4 + r() ** 2 * 3, { mat: 'sandstone', color: '#c4744a', flat: 1.15 }), r() * 6); }
+    for (let i = 0; i < 16; i++) { if (i % 5 === 4) yield; const X = i % 2 ? 236 + r() * 30 : 330 + r() * 44, Z = -212 + r() * 34; if (chodnikSveta(X, Z) < 5) continue; kde(X, Z, (k) => (i % 3 ? bambus(k, 0, 0, 0, 5, 0.8) : ceresna(k, 0, 0, 0, 0.85)), 0); }
+  },
   *les_mesto(kde, r) {
     kde(-10.4, 106, (k) => { k.box('stone', 0, -0.1, 0, 0.8, 0.5, 0.8, '#b0a89c'); k.box('stone', 0, 0.4, 0, 0.4, 1.7, 0.4, '#c4bcb0'); k.box('stone', 0, 2.1, 0, 0.75, 0.8, 0.6, '#c4bcb0'); k.box('glow', 0, 2.25, 0.29, 0.34, 0.48, 0.04, '#ffb860'); k.at(0, 0, 0, 0, () => k.roofGable(0.95, 0.8, 0.45, 2.9, 'roof', '#c89a80', 0.08)); k.light(0, 2.4, 0.6, '#ffb860', 0.9, false); k.solid(0, 0, 0.6, 3); }, 1.2);
     for (const s of [1, -1]) for (let i = 0; i < 4; i++) kde(-5.5 + s * 5.6, 101 + i * 3.1, (k) => { for (const q of [-1.4, 1.4]) k.cyl('wood', 0, -0.3, q, 0.09, 0.07, 1.3, DREVO, 7); for (const y of [0.4, 0.8]) k.box('wood', 0, y, 0, 0.07, 0.1, 3, '#8a7050', 0.02); }, (r() - 0.5) * 0.12);
@@ -72,7 +79,7 @@ const NAPLN = {
   *mesto_pristav(kde, r) { [[0.4, 256, 1, 0], [-11.6, 263, 2, 1], [-1, 272, 3, 1]].forEach(([X, Z, n, c]) => kde(X, Z, (k) => milnik(k, n, c), Math.PI + 0.2)); for (let i = 0; i < 190; i++) { if (i % 12 === 11) yield; const X = -46 + r() * 84, Z = 250 + r() * 30, c = chodnikSveta(X, Z); if (c < 2 || c > 24) continue; kde(X, Z, (k) => vres(k, r), 0); } for (let i = 0; i < 12; i++) { if (i % 12 === 11) yield; const X = -30 + r() * 52, Z = 253 + r() * 24; if (chodnikSveta(X, Z) < 4) continue; kde(X, Z, (k) => k.rock(0, -0.15, 0, 0.3 + r() * 0.8, { color: '#b8b4aa' }), r() * 6); } },
 };
 /** [stromov, trsov trávy] na jednej polovici medzikraja. */
-const PORAST = { mraz_gladiotia: [12, 160], hrad_gladiotia: [20, 420], les_mesto: [34, 520], les_hrad: [16, 260], les_baziny: [16, 520], les_pust: [7, 460], baziny_pust: [0, 220], mesto_pristav: [5, 520] };
+const PORAST = { pust_bezmena: [0, 160], mraz_gladiotia: [12, 160], hrad_gladiotia: [20, 420], les_mesto: [34, 520], les_hrad: [16, 260], les_baziny: [16, 520], les_pust: [7, 460], baziny_pust: [0, 220], mesto_pristav: [5, 520] };
 
 /** Postaví polovicu všetkých medzikrajov daného kraja. Vráti stromy a trávu, ktoré si kraj pridá k svojim. */
 export function* medzikraj(k, id, H) {

@@ -30,6 +30,9 @@ import { Pyramida } from './Pyramida.js';
 import { Kamzik } from './Kamzik.js';
 import { Gladiotia } from './Gladiotia.js';
 import { Chodba } from './Chodba.js';
+import { Bezmena } from './Bezmena.js';
+import { Tunel } from './Tunel.js';
+import { CelongLeti } from '../render/celongLeti.js';
 import { Ciny } from './Ciny.js';
 import { Drak } from './Drak.js';
 import { Rad } from './Rad.js';
@@ -47,7 +50,7 @@ import { elixRow, flasa, kotlikScreen } from '../ui/Cesty.js';
 
 /** Rozšírenia hry na jednom mieste: denník, rozkazy, cesty hrdinov, dielňa a ďalšie časti v `diely`. Game.js volá iba tento súbor. */
 export class Rozsirenia {
-  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.svet = new Otvoreny(game); this.razcestnik = new Razcestnik(game); this.sireny = new Sireny(game); this.ciny = new Ciny(game); this.udalosti = new Udalosti(game); this.diely = [this.sireny, this.ciny, this.udalosti, new Sepot(game), new Ohen(game), new Mesto(game), new Bossovia(game), new Pestre(game), new Pyramida(game), new Gladiotia(game, Kamzik), new Chodba(game), new Drak(game), this.svet, this.razcestnik, this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game), new Baziny(game), new Obri(game), new Karavana(game), new Zrkadla(game), new Pust(game), (this.gelert = new Gelert(game))]; }
+  constructor(game) { this.g = game; this.pocasie = new Pocasie(game); this.stopy = new Stopy(game); this.film = new Film(game); this.rozbitne = new Rozbitne(game); this.arena = new Arena(game); this.nasledky = new Nasledky(game); this.pristav = new Pristav(game); this.prieskum = new Prieskum(game); this.mraz = new Mraz(game); this.rad = new Rad(game); game.ukaz = new Ukazovatele(game); this.znacky = new Znacky(game); this.svet = new Otvoreny(game); this.razcestnik = new Razcestnik(game); this.sireny = new Sireny(game); this.ciny = new Ciny(game); this.udalosti = new Udalosti(game); this.diely = [this.sireny, this.ciny, this.udalosti, new Sepot(game), new Ohen(game), new Mesto(game), new Bossovia(game), new Pestre(game), new Pyramida(game), new Gladiotia(game, Kamzik), new Chodba(game), new Bezmena(game, (s) => new CelongLeti(s)), new Tunel(game), new Drak(game), this.svet, this.razcestnik, this.prieskum, this.mraz, this.rad, this.znacky, this.pocasie, this.stopy, this.film, this.rozbitne, this.arena, this.nasledky, this.pristav, new Hrbol(game), new DomBosorky(game), new Baziny(game), new Obri(game), new Karavana(game), new Zrkadla(game), new Pust(game), (this.gelert = new Gelert(game))]; }
   pridaj(...d) { this.diely.push(...d); }
   /** Udalosti sa viažu pri každej novej hre, lebo tá má vlastný EventBus. */
   bind(b) {

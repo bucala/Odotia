@@ -200,6 +200,13 @@
   "sigrun": ["Simona", 1.03],
   "horar_gl": ["Lister", 0.97],
   "valgard": ["Brian", 0.87],
-  "gl_straz": ["Jaro", 0.9, "dark"]
+  "gl_straz": ["Jaro", 0.9, "dark"],
+  "tong": ["Daniel", 0.92],
+  "mei": ["Ingrida", 1.03],
+  "lao": ["Andrej", 0.97],
+  "jun": ["Liam", 1.04],
+  "sung": ["Jolana", 0.94],
+  "musketier": ["Rasto", 0.98],
+  "celong": ["Demon", 0.94, "echo"]
  }
 }

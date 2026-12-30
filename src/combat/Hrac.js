@@ -8,7 +8,7 @@ import { VYSKA, nadZemou, skoc } from './vyska.js';
 import { zona } from './zasah.js';
 
 /** Ako vysoko sa dá v oblasti vystúpiť. Pod strechou menej, nad hradom a krajinou sa lieta voľne. */
-const STROP = { podsvetie: 5, priepast: 7, komnata: 4.5, hviezdy: 4, kaplnka: 3.6, vyhna: 4.5, pivnica: 1.3, hrbol: 1.1, ticho: 7, svadba: 9, arena: 7, pyramida: 5.4, chodba: 3.4 }, SALY = { siena: 7, hodovna: 4.6, kralovnina: 4.6, kupele: 4.6, kuchyna: 4.6, zbrojnica: 4.6, hudobna: 4.6, hrobka: 4.6, kniznica: 5 };
+const STROP = { podsvetie: 5, priepast: 7, komnata: 4.5, hviezdy: 4, kaplnka: 3.6, vyhna: 4.5, pivnica: 1.3, hrbol: 1.1, ticho: 7, svadba: 9, arena: 7, pyramida: 5.4, chodba: 3.4, tunel: 5 }, SALY = { siena: 7, hodovna: 4.6, kralovnina: 4.6, kupele: 4.6, kuchyna: 4.6, zbrojnica: 4.6, hudobna: 4.6, hrobka: 4.6, kniznica: 5 };
 const SAM = new Set(['buff', 'shield', 'heal']), ZBLIZKA = new Set(['melee', 'combo', 'smash', 'nova', 'dashkick', 'charge']), JUMP = ['ControlLeft', 'ControlRight', 'KeyC'];
 const D = new THREE.Vector3(), O = new THREE.Vector3(), S = new THREE.Vector3();
 

@@ -66,7 +66,7 @@ export const ABILITY_TYPES = {
   },
   boomerang: { fire(c, a, w, ctx) { w.addBoomerang(c, a, hand(c), aimDir(c, a, ctx.aim, w)); w.fx.sound('swing', c.pos); } },
   projectile: {
-    fire(c, a, w, ctx) { w.addProjectile(c, a, hand(c), aimDir(c, a, ctx.aim, w)); w.fx.sound(a.look === 'fire' ? 'fire' : a.look === 'bolt' || a.look === 'bomb' || a.look === 'arrow' ? 'bow' : 'magic', c.pos); },
+    fire(c, a, w, ctx) { w.addProjectile(c, a, hand(c), aimDir(c, a, ctx.aim, w)); if (a.look === 'gulka') { const p = ahead(c, 1.3 * c.scale); p.y += 1.35 * c.scale; w.fx.dust(p, 0.25, 9, '#cfc8c0', { up: 0.8, speed: 1.1, size: 0.75, life: 1.1 }); w.fx.flash(p, '#ffc070', 12, 0.12); w.fx.sound('boom', c.pos, 0.7); return; } w.fx.sound(a.look === 'fire' ? 'fire' : a.look === 'bolt' || a.look === 'bomb' || a.look === 'arrow' ? 'bow' : 'magic', c.pos); },
   },
   volley: {
     fire(c, a, w, ctx) {

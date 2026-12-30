@@ -4,13 +4,14 @@ import { bracer, crest, lame, quiverHip } from './models.js';
 import { CLOTH, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, belt, bow, cape, clothes, coif, crown, dome, embroider, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, strap, sword, tiara } from './gear.js';
 import { crossbow, staff } from './zbrane.js';
 import { rng, smooth } from '../core/math.js';
+import { musketa } from './tongovi.js';
 
 /** Zbraň v ruke. Bez popisu ostane pôvodná zbraň hrdinu. */
 /** Bez výbavy (spoločníci, menu) drží každý svoju vlastnú zbraň: Gadin diamantový meč, Mussuh čarovnú palicu, Belle kušu. */
 export function armHero(b, hero, w = {}) {
   const { type: _, ...o } = w, { type } = holds(w, hero);
   if (type === 'spear') spear(b, o); else if (type === 'bow') bow(b, o);
-  else if (type === 'crossbow') crossbow(b, o); else if (type === 'staff') staff(b, o);
+  else if (type === 'crossbow') (o.puska ? musketa(b, { drevo: o.wood, kov: o.prod, mosadz: o.gold }) : crossbow(b, o)); else if (type === 'staff') staff(b, o);
   else sword(b, o.blade ? { opt: o.glow ? { metal: 0.1, rough: 0.05, vary: 0.05 } : STEEL, ...o } : { blade: '#4fb4ff', len: 1.12, w: 0.047, glow: 0.95, guard: '#c4ccd8', opt: { metal: 0.1, rough: 0.05, vary: 0.05 }, fancy: true, gem: '#aee4ff', core: '#e8faff', grip: '#4a3020' });
 }
 /** Vlastnosti kostry podľa zbrane: držanie, dĺžka čepele pre stopu, ovládanie luku a kuše. */

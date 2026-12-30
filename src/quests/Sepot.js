@@ -1,6 +1,6 @@
 import { Z, pokoj, vyber } from './pokoj.js';
 
-const S = Z.sepot, KRAJE = new Set(['mesto', 'les', 'hrad', 'baziny', 'mraz', 'pust', 'gladiotia']);
+const S = Z.sepot, KRAJE = new Set(['mesto', 'les', 'hrad', 'baziny', 'mraz', 'pust', 'gladiotia', 'bezmena']);
 /** Tmar sa hrdinovi ozve v noci alebo keď je zranený. Kto ho počúva, má ťažšie finále; `life.sepot` = počet odpovedí. */
 export class Sepot {
   constructor(game) { this.g = game; this.t = 90; }
