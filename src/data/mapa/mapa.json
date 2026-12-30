@@ -4,7 +4,7 @@
  "kraje": {
   "les": {"pos": [0, 0], "stuha": [-52, 8], "okolie": "#36452a", "nazvy": [[-22, 64, "Osada povstalcov"], [-46, -30, "Hora obrov"], [52, 0, "Zakliate jazero"], [81, 19, "Zrúcaný mlyn"], [22, 81, "Dom Fatamorgany"], [127, -42, "Mustangova pláň"], [-83, 87, "Poľovníkov posed"], [-77, -81, "Jelenia čistinka"], [70, -52, "Fusalov hrbol"]]},
   "hrad": {"pos": [12, -201], "stuha": [0, -90], "okolie": "#8a7a70"},
-  "mesto": {"pos": [-4, 186], "stuha": [0, 82], "okolie": "#4a5230", "nazvy": [[0, 4, "Námestie"], [-41, -13, "Kostol"], [-50, 56, "Helenina farma"], [-38, 10, "Radimova dielňa"], [0, 62, "Južná brána"], [0, -62, "Severná brána"]]},
+  "mesto": {"pos": [-4, 186], "stuha": [0, -84], "okolie": "#4a5230", "nazvy": [[0, 4, "Námestie"], [-41, -13, "Kostol"], [-50, 56, "Helenina farma"], [-38, 10, "Radimova dielňa"], [0, 62, "Južná brána"], [0, -62, "Severná brána"]]},
   "mraz": {"pos": [-214, -26], "stuha": [0, -86], "okolie": "#dfe6ef"},
   "baziny": {"pos": [150, 140], "stuha": [0, -86], "okolie": "#26301a"},
   "pust": {"pos": [290, -60], "stuha": [0, -100], "okolie": "#cda76c", "nazvy": [[-83, 17, "Karavansaraj"], [-34, 50, "Oáza"], [36, 34, "Záhar"], [-7, -52, "Palác faraóna"], [44, -78, "Pyramída"], [-52, -50, "Slnečné hodiny"], [64, 68, "Stratené duny"]]},

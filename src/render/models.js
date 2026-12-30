@@ -3,7 +3,7 @@ import { RigBuilder, Rig, loft, ball, box, tube, T } from './rig.js';
 import { hairGeometry, hairMaterial, skinGeometry, skinMaterial, surfaceZ } from './humans.js';
 import { CLOTH, HX, HY, DARKSTEEL, ENGR, FUR, GOLD, LEATHER, MAIL, QUILT, STEEL, WOOD, belt, bow, cape, clothes, club, coif, crown, fork, furCollar, gloves, gown, helmGreat, helmKettle, hoodDown, hoodUp, horns, mantle, overTorso, panel, plate, pouch, quiver, scarf, shieldKite, skirt, spear, strap, surf, sword, tiara, dome, embroider, over } from './gear.js';
 import { crossbow, staff } from './zbrane.js';
-import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
+import { field, furMaterial, furShells, poCastiach, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
 import { PUSTNE } from './pustne.js';
 import { PRISERY } from './prisery.js';
@@ -342,3 +342,5 @@ export function makeRig(model, look) {
   if (look) { const h = holds(look.weapon, model); r.pole = h.pole; r.bow = h.bow; r.xbow = h.xbow; r.blade = h.blade; r.trail = look.weapon?.core ? look.weapon.blade : undefined; } return r;
 }
 export const MODELS = Object.keys(CATALOG);
+/** Pripraví model dopredu po kúskoch, aby hra pri chôdzi ani na chvíľu nezastala. */
+export function* priprav(model) { if (!protos.has(model)) { const p = yield* poCastiach(() => CATALOG[model]()); if (!protos.has(model)) protos.set(model, p); yield; } makeRig(model).dispose(); }

@@ -117,6 +117,7 @@ flowchart LR
   L <--> B["Bažiny<br/>2 úlohy"]
   L <--> Y["Mrazivý kraj<br/>2 úlohy"]
   L <--> U["Ríša faraóna Laftu<br/>3 úlohy"]
+  B <--> U
   H <--> M
   P --> K1(["Zlý koniec"])
   P --> K2(["Otvorený koniec"])
@@ -125,6 +126,8 @@ flowchart LR
   T --> K5(["Temný koniec"])
   T --> S["Kráľovská svadba<br/>2 úlohy"] --> K6(["Šťastný koniec"])
 ```
+
+**Jeden súvislý svet.** Mesto, les, hrad, bažiny, Mrazivý kraj, púšť aj prístav ležia vedľa seba a prejdeš medzi nimi peši, na koni aj na ťave bez načítavania. Z hradieb vidíš hory, z prístavu zasa hrad. Západ a sever zatvára neprestupný Skalný veniec, juh a východ more. Do niektorých krajov ťa brány pustia až vtedy, keď na ne v príbehu príde čas. V každom kraji stojí **rázcestník**: kto k nemu raz došiel, vie sa k nemu od iného rázcestníka hneď vrátiť, iba nie počas boja. Na telefóne a pri nízkej kvalite sa medzi krajmi prechádza krátkou hmlou.
 
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
@@ -621,7 +624,7 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
-* **Otvorený svet:** polohu a otočenie krajov, medzikraj, chodníky a vzdialenosti načítania určuje `src/data/svet.json`. Súradnice v ostatných údajoch sa nemenia, prevádza ich iba `src/world/svet.js`. Suseda stavia a kraje na hranici vymieňa `src/world/Otvoreny.js`, krajinu medzi nimi tvarujú `medzikraj.js` a `pozadie.js`. Zatiaľ sú spojené les a Mrazivý kraj.
+* **Otvorený svet:** polohu a otočenie krajov, medzikraj, chodníky a vzdialenosti načítania určuje `src/data/svet.json`. Súradnice v ostatných údajoch sa nemenia, prevádza ich iba `src/world/svet.js`. Suseda stavia a kraje na hranici vymieňa `src/world/Otvoreny.js`, spoločnú výšku má `krajina.js`, medzikraje stavia `medzikraje.js`, vzdialené siluety `pozadie.js`, hory okolo sveta `veniec.js`, štyri brány `brany.js` a rázcestníky `src/quests/Razcestnik.js`. Spojených je všetkých sedem krajov: mesto, les, hrad, bažiny, mráz, púšť a zátoka.
 * **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, polia a názvy sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa` (asi tri minúty): každú oblasť odfotí zhora priamo v hre a krajinu medzi nimi postaví z tých istých povrchov a stromov (`tools/mapa/`, zábery sú v `src/assets/mapa/`). Iba niektoré obnoví `node tools/mapa/foto.mjs les krajina`. Skladá ju `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
 * **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
 * **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.

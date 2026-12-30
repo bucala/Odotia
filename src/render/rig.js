@@ -78,11 +78,13 @@ export class RigBuilder {
 
 /** Zatienenie v záhyboch a pod dielmi zbroje: hustota geometrie nad povrchom → tmavšia farba vertexu. `soft` = časti [od, do, sila], kde by zatienenie prehnalo (vnútro ucha). */
 function occlude(g, soft, C = 0.028) {
-  const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, m = g.attributes.aMR, cells = new Set(), key = (x, y, z) => ((x / C + 400) | 0) + ((y / C + 400) | 0) * 1024 + ((z / C + 400) | 0) * 1048576, ix = g.index.array;
-  if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox.max.y > 3) return;
-  for (let i = 0; i < ix.length; i += 3) { const a = ix[i], b = ix[i + 1], d = ix[i + 2]; for (const [u, v] of [[0.33, 0.33], [0, 0], [1, 0], [0, 1], [0.5, 0.5], [0.5, 0], [0, 0.5]]) { const w = 1 - u - v; cells.add(key(p.getX(a) * w + p.getX(b) * u + p.getX(d) * v, p.getY(a) * w + p.getY(b) * u + p.getY(d) * v, p.getZ(a) * w + p.getZ(b) * u + p.getZ(d) * v)); } }
-  const D = [[0, 0, 0], [0.7, 0.3, 0], [-0.7, 0.3, 0], [0, 0.3, 0.7], [0, 0.3, -0.7], [0, 0.8, 0]];
-  for (let i = 0; i < p.count; i++) { if (m.getZ(i) > 0.3) continue; let o = 0, t = 0; for (const [dx, dy, dz] of D) for (const r of [0.05, 0.09]) { const k = r === 0.05 ? 1.2 : 0.8; t += k; if (cells.has(key(p.getX(i) + (n.getX(i) * 1.1 + dx * 0.8) * r, p.getY(i) + (n.getY(i) * 1.1 + dy * 0.8) * r, p.getZ(i) + (n.getZ(i) * 1.1 + dz * 0.8) * r))) o += k; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const a = 1 - (o / t) * q; c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * a); }
+  if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b.max.y > 3) return;
+  // mriežka obsadených políčok ako jedno pole: Set by pri státisícoch bodov zdržal niekoľko snímok
+  const F = (v) => (v / C + 400) | 0, x0 = F(b.min.x), y0 = F(b.min.y), z0 = F(b.min.z), nx = F(b.max.x) - x0 + 1, ny = F(b.max.y) - y0 + 1, nz = F(b.max.z) - z0 + 1, cells = new Uint8Array(nx * ny * nz), P = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, m = g.attributes.aMR.array, ix = g.index.array;
+  const je = (x, y, z) => { const i = F(x) - x0, j = F(y) - y0, k = F(z) - z0; return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz ? cells[i + nx * (j + ny * k)] : 0; }, U = [0.33, 0, 1, 0, 0.5, 0.5, 0], V = [0.33, 0, 0, 1, 0.5, 0, 0.5];
+  for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, d = ix[i + 1] * 3, e = ix[i + 2] * 3; for (let q = 0; q < 7; q++) { const u = U[q], v = V[q], w = 1 - u - v, X = F(P[a] * w + P[d] * u + P[e] * v) - x0, Y = F(P[a + 1] * w + P[d + 1] * u + P[e + 1] * v) - y0, Z = F(P[a + 2] * w + P[d + 2] * u + P[e + 2] * v) - z0; if (X >= 0 && Y >= 0 && Z >= 0 && X < nx && Y < ny && Z < nz) cells[X + nx * (Y + ny * Z)] = 1; } }
+  const D = [0, 0, 0, 0.7, 0.3, 0, -0.7, 0.3, 0, 0, 0.3, 0.7, 0, 0.3, -0.7, 0, 0.8, 0], T = 12;
+  for (let i = 0; i < P.length / 3; i++) { if (m[i * 4 + 2] > 0.3) continue; const a = i * 3; let o = 0; for (let d = 0; d < 18; d += 3) { const x = n[a] * 1.1 + D[d] * 0.8, y = n[a + 1] * 1.1 + D[d + 1] * 0.8, z = n[a + 2] * 1.1 + D[d + 2] * 0.8; if (je(P[a] + x * 0.05, P[a + 1] + y * 0.05, P[a + 2] + z * 0.05)) o += 1.2; if (je(P[a] + x * 0.09, P[a + 1] + y * 0.09, P[a + 2] + z * 0.09)) o += 0.8; } let q = 0.72; for (const s of soft) if (i >= s[0] && i < s[1]) q *= s[2]; const k = 1 - (o / T) * q; c[a] *= k; c[a + 1] *= k; c[a + 2] *= k; }
 }
 
 /** Všetky postavy, ktoré sú práve v nejakej scéne, aj tie, čo patria k príhodám a nie k boju ani dedinčanom. */

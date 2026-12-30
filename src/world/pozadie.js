@@ -25,8 +25,10 @@ function siet(nx, nz, kde, smie, nizsie, mat) {
 /** Leží bod v štvorci, ktorý si kraj stavia sám? `o` je zmenšenie štvorca. */
 function vStvorci(id, X, Z, o = 0) { zoSveta(id, X, Z, A); return Math.max(Math.abs(A.x), Math.abs(A.z)) < ROZSAH[id] / 2 - o; }
 const T = { g: null };
+/** Vzdialená zem a stromy v opare celkom nezmiznú, inak by boli bledšie než skaly za nimi. */
+const opar = (m) => { m.customProgramCacheKey = () => 'odotia-pozadie'; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor=min(.74,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); }; return m; };
 const kuzel = (R, h, y) => new THREE.ConeGeometry(R, h, 6, 1, true).translate(0, y, 0), smrek = () => (T.g ??= mergeGeometries([kuzel(2.1, 4.4, 3.4), kuzel(1.35, 3.8, 6.4)]));
-function stromy(L, tonovat) { const m = new THREE.InstancedMesh(smrek().clone(), new THREE.MeshStandardMaterial({ roughness: 1 }), L.length), M = new THREE.Matrix4(); L.forEach(([x, z, s, c], i) => { m.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, vyskaSveta(x, z) - 0.4, z)); m.setColorAt(i, D.set(tonovat(x, z)).multiplyScalar(c)); }); m.computeBoundingSphere(); return m; }
+function stromy(L, tonovat) { const m = new THREE.InstancedMesh(smrek().clone(), opar(new THREE.MeshStandardMaterial({ roughness: 1 })), L.length), M = new THREE.Matrix4(); L.forEach(([x, z, s, c], i) => { m.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, vyskaSveta(x, z) - 0.4, z)); m.setColorAt(i, D.set(tonovat(x, z)).multiplyScalar(c)); }); m.computeBoundingSphere(); return m; }
 
 // ---- znaky krajov: podľa nich hrdina už z diaľky vidí, kam ide ------------------------------
 const hluche = { add: (c) => c, heightAt: () => 0 };
@@ -81,7 +83,7 @@ function more() {
 
 /** Celý svet do diaľky. Všetko je vo svetových súradniciach, preto sa pri prechode hranicou nič neposunie. */
 export function pozadie() {
-  const group = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), V = veniec(), obrysy = {}; group.add(V.group, more()); for (const id of KRAJE) group.add((obrysy[id] = obrys(id, mat)));
+  const group = new THREE.Group(), mat = opar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })), V = veniec(), obrysy = {}; group.add(V.group, more()); for (const id of KRAJE) group.add((obrysy[id] = obrys(id, mat)));
   // zem mimo všetkých krajov stojí stále
   const x0 = -430, x1 = 560, z0 = -330, z1 = 440, d = 11; const zvysok = siet(Math.round((x1 - x0) / d), Math.round((z1 - z0) / d), (u, v, q) => { q.x = x0 + (x1 - x0) * u; q.z = z0 + (z1 - z0) * v; }, (x, z) => { if (odMora(x, z) < -45) return false; for (let i = 0; i < 4; i++) { const X = x + (i & 1 ? 6.5 : -6.5), Z = z + (i & 2 ? 6.5 : -6.5); if (!vStvorci(komuPatri(X, Z), X, Z, 3.5)) return true; } return false; }, 0.7, mat); group.add(zvysok);
   const r = rng(31), L = []; for (let i = 0; i < 9000 && L.length < 620; i++) { const x = -330 + r() * 780, z = -300 + r() * 590, id = komuPatri(x, z); if (id === 'pust' || vStvorci(id, x, z, 4) || odMora(x, z) < 26 || odVenca(x, z) < 8 || fbm(x * 0.02 + 40, z * 0.02 + 40, 3) < 0.42) continue; if (vyskaSveta(x, z) < 0 || za(x, z)) continue; L.push([x, z, 0.9 + r() * 0.7, 0.8 + r() * 0.4]); } group.add(stromy(L, (x, z) => (komuPatri(x, z) === 'mraz' ? '#74898c' : '#22341c')));

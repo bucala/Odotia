@@ -14,6 +14,8 @@ export class Band {
   /** Pri odvete a zvonoch mesto na hudbu nemá náladu, v noci s Kradošom kapela spí. */
   get quiet() { const g = this.g; return this.cfg.nehraju.includes(g.quests.current?.id) || !!g.thief?.night; }
   clear() { this.here = null; this.song = null; this.wait = 3; }
+  /** Kraj, v ktorom kapela práve hrá alebo sa tam chystá. */
+  get miesto() { const s = this.s, L = this.cfg.spots, i = s.left ? nextSpot(L, s.i, this.g.quests.step) : s.i; return L[i]?.[0]; }
   members() { return this.g.npcs.filter((n) => this.cfg.clenovia[n.id]); }
   enter(zone) {
     this.clear(); if (zone === 'svadba') { this.here = { x: -10.4, z: 3.2 }; return; } const s = this.s, L = this.cfg.spots; if (s.left) this.move(); if (!reached(this.g.quests.step, L[s.i][4])) s.i = nextSpot(L, s.i, this.g.quests.step); if (L[s.i][0] === zone) this.build();

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as data from '../data/index.js';
-import { makeRig } from '../render/models.js';
+import { makeRig, priprav } from '../render/models.js';
 import { MOODS } from '../render/environment.js';
 import { obsah } from '../quests/Obsah.js';
 import { angDiff, dist2, smooth } from '../core/math.js';
@@ -35,9 +35,18 @@ export class Otvoreny {
     if (this.pesi) return; const g = this.g; g.combat.navrat = this.tu ? SVET.navrat : 0; if (!this.tu) return; nastavBrany(this.otvorena); g.zone.koren = this.hlavny; oznac(this.hlavny); if (!this.hory) { this.hory = pozadie(); g.scene.add(this.hory.group); this.brany.postav(this.hory.group); } this.osad(id); this.okraj(); this.brany.enter();
     this.predstavVsetkych(true);
   }
+  get spoje() { return SVET.spoje; }
+  doKraja(id, X, Z) { return zoSveta(id, X, Z, {}); }
   predstavVsetkych(pod) { if (this.plny) { const id = this.g.zone.id, krok = this.g.quests.step + 2; this.predstav(id, pod); for (const s of spojeKraja(id)) if (!jeZatvoreny(s) || (s.after && data.reached(krok, s.after))) this.predstav(druhy(s, id), pod); } }
   /** Modely obyvateľov suseda sa pripravia ešte pod oponou, za chôdze by hru zdržali. */
-  predstav(id, pod = false) { const d = data.zones[id], L = new Set([...d.npcs.filter((n) => !n.thing).map((n) => n.model), ...d.ambient.map(([t]) => data.enemies[t].model ?? t)]); if (id === data.life.yeti.zone) L.add(data.allies.yetoslav.model); const J = data.life, Q = this.g.quests, skupiny = (o) => { for (const k of o?.groups ?? []) for (const [t] of d.groups?.[k] ?? []) L.add(data.enemies[t].model ?? t); }; L.add('jednorozec'); if (id === 'pust') for (const m of ['tava', 'halva', 'kolos']) L.add(m); for (const q of [...data.quests.main.slice(Q.step, Q.step + 2), ...data.quests.side]) if (q.zone === id) { skupiny(q.objective); skupiny({ groups: (q.onStart ?? []).filter((a) => a.do === 'spawn').map((a) => a.group) }); } if (J.polovnik[id]) L.add(J.polovnik.npc.model); for (const w of ['xavier', 'dzafar']) if (J.traders[w].spots[this.g.traders.s(w).i][0] === id) { L.add(J.traders[w].model); for (const [m] of J.traders[w].animals) L.add(m); } for (const m of L) if (!HOTOVE.has(m)) { HOTOVE.add(m); if (pod) makeRig(m).dispose(); else this.rad.push(m); } }
+  predstav(id, pod = false) { const d = data.zones[id], L = new Set([...d.npcs.filter((n) => !n.thing).map((n) => n.model), ...d.ambient.map(([t]) => data.enemies[t].model ?? t)]); if (id === data.life.yeti.zone) L.add(data.allies.yetoslav.model); const J = data.life, Q = this.g.quests, skupiny = (o) => { for (const k of o?.groups ?? []) for (const [t] of d.groups?.[k] ?? []) L.add(data.enemies[t].model ?? t); }; L.add('jednorozec'); if (id === 'pust') for (const m of ['tava', 'halva', 'kolos']) L.add(m); for (const q of [...data.quests.main.slice(Q.step, Q.step + 2), ...data.quests.side]) if (q.zone === id) { skupiny(q.objective); skupiny({ groups: (q.onStart ?? []).filter((a) => a.do === 'spawn').map((a) => a.group) }); } if (J.polovnik[id]) L.add(J.polovnik.npc.model); if (id === 'mesto') for (const m of ['krava', 'prasa', 'dunco']) L.add(m); if (d.taj?.some((t) => t.kind === 'socha')) for (const m of Object.values(data.tajomstva.kaplnka.modely)) L.add(m); if (id === 'les') { L.add('mustang'); L.add('obor'); for (const s of J.zver.stada) L.add(s.model); } for (const x of d.props) if (x.who) L.add(x.who); else if (x.kind === 'cage') L.add(x.pos[1] > 4 ? 'mestanka' : 'mestan'); if (this.g.band.miesto === id) for (const m of Object.values(this.g.band.cfg.clenovia)) L.add(m.model); for (const w of ['xavier', 'dzafar']) if (J.traders[w].spots[this.g.traders.s(w).i][0] === id) { L.add(J.traders[w].model); for (const [m] of J.traders[w].animals) L.add(m); } for (const m of L) { if (pod) { const i = this.rad.findIndex((r) => r.m === m); if (i >= 0) this.rad.splice(i, 1); else if (HOTOVE.has(m)) continue; makeRig(m).dispose(); } else if (!HOTOVE.has(m)) this.rad.push({ m, id }); HOTOVE.add(m); } }
+  /** Vyrába modely z radu po kúskoch. `iba` je kraj, na ktorého obyvateľov sa práve čaká; vráti true, kým nie sú hotoví. */
+  vyrabaj(koniec, iba) {
+    for (;;) {
+      if (!this.vyroba) { let i = 0; for (; i < this.rad.length && this.rad[i].id !== (iba ?? this.kam); i++); if (i === this.rad.length) { if (iba || !i) return false; i = 0; } const [r] = this.rad.splice(i, 1); this.vyroba = priprav(r.m); }
+      if (this.vyroba.next().done) this.vyroba = null; if (performance.now() > koniec) return true;
+    }
+  }
   /** Pozadie a kraje na svoje miesto podľa toho, ktorý je práve hlavný. */
   osad(id) {
     const H = this.hory.group, S = this.sused; zoSveta(id, 0, 0, Q); H.position.set(Q.x, -vyskaKde(id), Q.z); H.rotation.y = -rotKraja(id); H.updateMatrixWorld(true); this.hlavny.position.set(0, 0, 0); this.hlavny.rotation.y = 0; this.hlavny.updateMatrixWorld(true);
@@ -55,8 +64,8 @@ export class Otvoreny {
     this.brany.tick(dt, W);
   }
   view(dt) {
-    if (!this.tu || !this.g.hero) return; const g = this.g; this.okraj(); this.brany.view(dt); this.hory.veniec.blizko(this.X, this.Z, g.gfx.detail > 0); const t0 = performance.now(), d = this.d; if (g.gfx !== this.gfx || g.quests.step !== this.krokPribehu) { const pod = g.gfx !== this.gfx; this.gfx = g.gfx; this.krokPribehu = g.quests.step; this.predstavVsetkych(pod); } // po zmene kvality sa hra aj tak na chvíľu zastaví, pri novej úlohe pribudne najviac jeden model
-    if (this.rad.length && !this.praca && !this.vnutro && (this.radT = (this.radT ?? 0) - dt) <= 0) { this.radT = 0.4; makeRig(this.rad.pop()).dispose(); return; }
+    if (!this.tu || !this.g.hero) return; const g = this.g; this.okraj(); this.brany.view(dt); this.hory.veniec.blizko(this.X, this.Z, g.gfx.detail > 0); const t0 = performance.now(), d = this.d; if (g.gfx !== this.gfx || g.quests.step !== this.krokPribehu) { const pod = g.gfx !== this.gfx; this.gfx = g.gfx; this.krokPribehu = g.quests.step; this.predstavVsetkych(pod); } // po zmene kvality sa hra aj tak na chvíľu zastaví, pri novej úlohe sa modely vyrobia po kúskoch
+    if ((this.rad.length || this.vyroba) && this.vyrabaj(t0 + SVET.rozpocet.pokoj, this.vnutro ? g.zone.id : undefined) && this.vnutro) return this.zmeraj(t0);
     if (this.vnutro) { do this.krokVnutra(); while (this.vnutro && performance.now() - t0 < SVET.rozpocet.pokoj); return this.zmeraj(t0); }
     if (this.praca) { const max = d > -28 ? SVET.rozpocet.chvat : SVET.rozpocet.pokoj; let k; do k = this.praca.next(); while (!k.done && k.value !== 'cakaj' && performance.now() - t0 < max); if (k.done) this.praca = null; return this.zmeraj(t0); }
     if (this.sused) { if (this.dS < -SVET.uvolni || !this.plny || (this.kam !== this.sused.id && d > -SVET.nacitaj && d > this.dS + 15)) { this.zrusSuseda(); this.osad(g.zone.id); } } else if (this.plny && d > -SVET.nacitaj) this.praca = this.stavaj(this.kam);
@@ -90,7 +99,7 @@ export class Otvoreny {
     H.on = kon.on; H.mounts = kon.mounts; H.free = kon.free; if (obor) { Y.rig = obor.rig; Y.on = true; } for (const c of hosti) g.combat.chars.push(c);
     const z = (g.zone = S.zone); g.zoneMap = g.combat.map = z.map; g.fx.heightAt = z.map.heightAt; const Kst = this.hlavny; this.hlavny = S.koren; this.sused = { id: odkial, koren: Kst, zone: stary, cely: true };
     this.prenes(odkial, kam, hosti, stopy, cas); g.env.natoc(rotKraja(kam), true); this.natoc(kam); this.zmena = true; g.env.mood = MOODS[z.def.environment]; g.meshes.korene = [this.hlavny, Kst]; g.meshes.eye.set(1e9, 0, 0); this.osad(kam); this.okraj(); g.audio.setZone(kam); g.ext.pocasie.prejdi(kam); g.checkpoint = h.pos.clone(); g.renderer.shadowMap.needsUpdate = true; g.areaNow = new Set();
-    this.vnutro = obsah(g, kam); this.po = { odkial, kam, hosti, let_ }; this.trvanie.vymena = performance.now() - t0; this.pesi = false; g.combat.navrat = SVET.navrat;
+    this.vnutro = obsah(g, kam); this.predstav(kam); this.po = { odkial, kam, hosti, let_ }; this.trvanie.vymena = performance.now() - t0; this.pesi = false; g.combat.navrat = SVET.navrat;
   }
   /** Prepočíta polohu všetkého, čo prechádza s hrdinom. Vo svete sa nič nepohne, zmenia sa iba súradnice. */
   prenes(a, b, hosti, stopy, cas) {
@@ -103,7 +112,7 @@ export class Otvoreny {
     prevod(a, b, 0, 0, Q); N.makeRotationY(r).setPosition(Q.x, dy, Q.z); for (let i = 0; i < stopy.mesh.count; i++) { stopy.mesh.getMatrixAt(i, M); stopy.mesh.setMatrixAt(i, M.premultiply(N)); } stopy.mesh.instanceMatrix.needsUpdate = true; stopy.cas.array.set(cas); stopy.cas.needsUpdate = true;
   }
   krokVnutra() {
-    const g = this.g, P = this.po; this.pesi = true; const k = this.vnutro.next(); this.pesi = false; if (P.let_) { const h = g.hero; if (g.zoneMap.strop) { [h.air, h.fly, h.vup] = P.let_; P.let_ = null; } } if (!k.done) return; this.vnutro = null; this.navratili(P); this.oblec(); g.quests.zone !== P.kam && g.bus.emit('zone:enter', { zone: P.kam }); g.hud.toast(g.zone.def.name === undefined ? '' : 'Prechádzaš do kraja', g.zone.def.name); g.quests.enterZone(P.kam); g.save();
+    const g = this.g, P = this.po; this.pesi = true; const k = this.vnutro.next(); this.pesi = false; if (P.let_) { const h = g.hero; if (g.zoneMap.strop) { [h.air, h.fly, h.vup] = P.let_; P.let_ = null; } } if (!k.done) return; this.vnutro = null; this.navratili(P); this.predstavVsetkych(false); this.oblec(); g.quests.zone !== P.kam && g.bus.emit('zone:enter', { zone: P.kam }); g.hud.toast(g.zone.def.name === undefined ? '' : 'Prechádzaš do kraja', g.zone.def.name); g.quests.enterZone(P.kam); g.save();
   }
   /** Povrchy predmetov a domov, ktoré pribudli po výmene. */
   oblec() { const g = this.g, L = []; for (const o of g.scene.children) if (o !== this.hlavny && o !== this.sused?.koren && o !== this.hory?.group) o.traverse((x) => { if (x.material?.userData?.skin?.put) L.push(x.material); if (x.userData.lod && !g.meshes.woods.includes(x)) g.meshes.woods.push(x); }); const M2 = g.meshes.sused(new THREE.Group(), g.scene.children.filter((o) => o !== this.hlavny && o !== this.sused?.koren && o !== this.hory?.group).flatMap((o) => { const q = []; o.traverse((x) => { if (x.userData.model && !g.meshes.list.includes(x)) q.push(x); }); return q; })); g.skins.pridaj([...L, ...M2.mats]); }

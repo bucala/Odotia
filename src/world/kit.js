@@ -58,7 +58,7 @@ export function weathered(m, name) {
         ${name === 'cobble' ? 'gWet=smoothstep(.50,.66,m1)*.85*smoothstep(.95,.45,dd.b); diffuseColor.rgb*=1.-gWet*.42;' : ''}
         #endif
         if(uMok>.01){ float hore=smoothstep(.1,.8,vWn.y); float mk=uMok*mix(.28,${stone ? '.62' : '.4'}+.38*smoothstep(.45,.62,m1),hore); diffuseColor.rgb*=1.-mk*.34; gWet=max(gWet,mk*.92); }`)
-      .replace('#include <fog_fragment>', '/* vzdialené stavby v hmle celkom nezmiznú, inak by z nich bola plochá škvrna pred horami */\n#ifdef USE_FOG\n float fogFactor=min(.88,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif')
+      .replace('#include <fog_fragment>', '/* vzdialené stavby v hmle celkom nezmiznú, inak by z nich bola plochá škvrna pred horami */\n#ifdef USE_FOG\n float fogFactor=min(.8,1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness;\n#ifdef HRUBE\nroughnessFactor=.92;\n#else\nroughnessFactor*=dd.g;\n#endif\nroughnessFactor=mix(roughnessFactor,.16,gWet);');
   };
   m.customProgramCacheKey = () => 'odotia-w-' + (stone ? name : 0) + (DEEP[name] ?? ''); return m;

@@ -6,31 +6,50 @@ import { simplify } from './lod.js';
 export const FUR = [0, 0.012, 0.018, 0.03];
 
 /** Modelovanie z hladko spojených tvarov. Tvar: { a:[x,y,z], b?, r, r2?, s?:[sx,sy,sz], bone, k? } – elipsoid alebo kužeľová kapsula. */
-const dist = (p, x, y, z) => {
-  if (p.b) { const [ax, ay, az] = p.a, dx = p.b[0] - ax, dy = p.b[1] - ay, dz = p.b[2] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz))); return Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - (p.r + ((p.r2 ?? p.r) - p.r) * t); }
-  const [sx, sy, sz] = p.s ?? [1, 1, 1], u = (x - p.a[0]) / sx, v = (y - p.a[1]) / sy, w = (z - p.a[2]) / sz, l = Math.hypot(u, v, w), g = Math.hypot(u / sx, v / sy, w / sz); return l < 1e-6 ? -p.r * Math.min(sx, sy, sz) : (l * (l - p.r)) / g;
-};
-export function field(prims, k = 0.02) { return (x, y, z) => { let d = 1e3; for (const p of prims) { const q = dist(p, x, y, z), kk = p.k ?? k; if (p.cut) { const h = Math.max(0, 1 - Math.abs(-q - d) / kk); d = Math.max(d, -q) + h * h * kk * 0.25; continue; } const h = Math.max(0, 1 - Math.abs(d - q) / kk); d = Math.min(d, q) - h * h * kk * 0.25; } return d; }; }
+const KROK = 16;
+/** Tvary v jednom poli čísel: stavba tela sa ich pýta milióny ráz, čítanie objektov a `Math.hypot` by ju spomalili niekoľkonásobne. */
+function naplocho(prims, k) {
+  const F = new Float64Array(prims.length * KROK); prims.forEach((p, i) => { const o = i * KROK, [sx, sy, sz] = p.s ?? [1, 1, 1]; F[o] = p.b ? 1 : 0; F[o + 1] = p.a[0]; F[o + 2] = p.a[1]; F[o + 3] = p.a[2]; F[o + 7] = p.r; F[o + 14] = p.k ?? k; F[o + 15] = p.cut ? 1 : 0; if (p.b) { const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], dz = p.b[2] - p.a[2]; F[o + 4] = dx; F[o + 5] = dy; F[o + 6] = dz; F[o + 8] = (p.r2 ?? p.r) - p.r; F[o + 9] = dx * dx + dy * dy + dz * dz; } else { F[o + 10] = sx; F[o + 11] = sy; F[o + 12] = sz; F[o + 13] = Math.min(sx, sy, sz); } }); return F;
+}
+function vzdial(F, o, x, y, z) {
+  const u = x - F[o + 1], v = y - F[o + 2], w = z - F[o + 3], r = F[o + 7];
+  if (F[o]) { const dx = F[o + 4], dy = F[o + 5], dz = F[o + 6]; let t = (u * dx + v * dy + w * dz) / F[o + 9]; if (!(t > 0)) t = 0; else if (t > 1) t = 1; const a = u - dx * t, b = v - dy * t, c = w - dz * t; return Math.sqrt(a * a + b * b + c * c) - (r + F[o + 8] * t); }
+  const sx = F[o + 10], sy = F[o + 11], sz = F[o + 12], a = u / sx, b = v / sy, c = w / sz, l = Math.sqrt(a * a + b * b + c * c); if (l < 1e-6) return -r * F[o + 13]; const d = a / sx, e = b / sy, f = c / sz; return (l * (l - r)) / Math.sqrt(d * d + e * e + f * f);
+}
+export function field(prims, k = 0.02) {
+  const F = naplocho(prims, k), N = F.length; return (x, y, z) => { let d = 1e3; for (let o = 0; o < N; o += KROK) { const q = vzdial(F, o, x, y, z), kk = F[o + 14]; if (F[o + 15]) { const h = 1 - Math.abs(-q - d) / kk; if (-q > d) d = -q; if (h > 0) d += h * h * kk * 0.25; continue; } const h = 1 - Math.abs(d - q) / kk; if (q < d) d = q; if (h > 0) d -= h * h * kk * 0.25; } return d; };
+}
 
 /** Surface nets: hladká sieť nulovej hladiny + váhy kostí podľa najbližších tvarov. */
-export function sculpt(prims, bones, { cell = 0.008, k, soft = 0.012 } = {}) {
-  const f = field(prims, k), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of prims) if (!p.cut) for (const q of [p.a, p.b ?? p.a]) for (let i = 0; i < 3; i++) { const r = Math.max(p.r, p.r2 ?? 0) * (p.s?.[i] ?? 1) + cell * 2; lo[i] = Math.min(lo[i], q[i] - r); hi[i] = Math.max(hi[i], q[i] + r); }
+function* tvaruj(prims, bones, { cell = 0.008, k, soft = 0.012 } = {}) {
+  const f = field(prims, k), VS = naplocho(prims, k ?? 0.02), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of prims) if (!p.cut) for (const q of [p.a, p.b ?? p.a]) for (let i = 0; i < 3; i++) { const r = Math.max(p.r, p.r2 ?? 0) * (p.s?.[i] ?? 1) + cell * 2; lo[i] = Math.min(lo[i], q[i] - r); hi[i] = Math.max(hi[i], q[i] + r); }
   const n = lo.map((v, i) => Math.ceil((hi[i] - v) / cell) + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz).fill(1), at = (i, j, l) => i + nx * (j + ny * l);
   // Hrubá mriežka preskočí prázdny priestor a v každom bloku si zapamätá iba tvary, ktoré doň môžu zasiahnuť.
   const S = 4, bx = Math.ceil(nx / S), by = Math.ceil(ny / S), near = [], half = cell * S * 1.9, base = k ?? 0.02;
-  for (let l = 0; l < nz; l += S) for (let j = 0; j < ny; j += S) for (let i = 0; i < nx; i += S) {
+  for (let l = 0; l < nz; l += S) { yield; for (let j = 0; j < ny; j += S) for (let i = 0; i < nx; i += S) {
     const X = lo[0] + (i + S / 2) * cell, Y = lo[1] + (j + S / 2) * cell, Z = lo[2] + (l + S / 2) * cell, c = f(X, Y, Z), far = Math.abs(c) > half; let g = f;
-    if (!far) { const few = prims.filter((p) => { const q = dist(p, X, Y, Z), m = half * 1.6 + (p.k ?? base); return p.cut ? q < m : q < c + m + half; }); g = field(few, k); near[i / S + bx * (j / S + by * (l / S))] = [g, few]; }
+    if (!far) { const few = prims.filter((p, ip) => { const q = vzdial(VS, ip * KROK, X, Y, Z), m = half * 1.6 + (p.k ?? base); return p.cut ? q < m : q < c + m + half; }); g = field(few, k); near[i / S + bx * (j / S + by * (l / S))] = [g, few, naplocho(few, base)]; }
     for (let c3 = l; c3 < Math.min(nz, l + S); c3++) for (let b = j; b < Math.min(ny, j + S); b++) for (let a = i; a < Math.min(nx, i + S); a++) D[at(a, b, c3)] = far ? c : g(lo[0] + a * cell, lo[1] + b * cell, lo[2] + c3 * cell);
-  }
-  const local = (x, y, z) => near[Math.floor((x - lo[0]) / cell / S) + bx * (Math.floor((y - lo[1]) / cell / S) + by * Math.floor((z - lo[2]) / cell / S))] ?? [f, prims];
+  } }
+  const local = (x, y, z) => near[Math.floor((x - lo[0]) / cell / S) + bx * (Math.floor((y - lo[1]) / cell / S) + by * Math.floor((z - lo[2]) / cell / S))] ?? [f, prims, VS];
   const id = new Int32Array(D.length).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
-  for (let l = 0; l < nz - 1; l++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let m = 0; for (let c = 0; c < 8; c++) { v[c] = D[at(i + (c & 1), j + ((c >> 1) & 1), l + (c >> 2))]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, e = 0; for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; e++; } id[at(i, j, l)] = P.length / 3; P.push(lo[0] + (i + x / e) * cell, lo[1] + (j + y / e) * cell, lo[2] + (l + z / e) * cell); }
+  for (let l = 0; l < nz - 1; l++) { if (l % 8 === 0) yield; for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let m = 0; for (let c = 0; c < 8; c++) { v[c] = D[at(i + (c & 1), j + ((c >> 1) & 1), l + (c >> 2))]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, e = 0; for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; e++; } id[at(i, j, l)] = P.length / 3; P.push(lo[0] + (i + x / e) * cell, lo[1] + (j + y / e) * cell, lo[2] + (l + z / e) * cell); } }
   const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; flip ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); };
-  for (let l = 1; l < nz - 1; l++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const d = D[at(i, j, l)] < 0; if (d !== D[at(i + 1, j, l)] < 0) quad(id[at(i, j - 1, l - 1)], id[at(i, j, l - 1)], id[at(i, j, l)], id[at(i, j - 1, l)], d); if (d !== D[at(i, j + 1, l)] < 0) quad(id[at(i - 1, j, l - 1)], id[at(i - 1, j, l)], id[at(i, j, l)], id[at(i, j, l - 1)], d); if (d !== D[at(i, j, l + 1)] < 0) quad(id[at(i - 1, j - 1, l)], id[at(i, j - 1, l)], id[at(i, j, l)], id[at(i - 1, j, l)], d); }
+  for (let l = 1; l < nz - 1; l++) { if (l % 16 === 0) yield; for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const d = D[at(i, j, l)] < 0; if (d !== D[at(i + 1, j, l)] < 0) quad(id[at(i, j - 1, l - 1)], id[at(i, j, l - 1)], id[at(i, j, l)], id[at(i, j - 1, l)], d); if (d !== D[at(i, j + 1, l)] < 0) quad(id[at(i - 1, j, l - 1)], id[at(i - 1, j, l)], id[at(i, j, l)], id[at(i, j, l - 1)], d); if (d !== D[at(i, j, l + 1)] < 0) quad(id[at(i - 1, j - 1, l)], id[at(i, j - 1, l)], id[at(i, j, l)], id[at(i - 1, j, l)], d); } }
   const N = P.length / 3, nr = new Float32Array(N * 3), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), h = cell * 0.6;
-  for (let i = 0; i < N; i++) { let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; const [e, few] = local(x, y, z); let a = e(x + h, y, z) - e(x - h, y, z), b = e(x, y + h, z) - e(x, y - h, z), c = e(x, y, z + h) - e(x, y, z - h); const q = Math.hypot(a, b, c) || 1; nr.set([a / q, b / q, c / q], i * 3); const W = {}; for (const p of few) if (p.bone) { const w = Math.exp(-Math.max(0, dist(p, x, y, z)) / soft); W[p.bone] = Math.max(W[p.bone] ?? 0, w); } const t = Object.entries(W).sort((u, w) => w[1] - u[1]).slice(0, 4), s = t.reduce((u, w) => u + w[1], 0); t.forEach(([bn, w], j) => { si[i * 4 + j] = bones[bn].i; sw[i * 4 + j] = w / s; }); }
+  for (let i = 0; i < N; i++) { if (i % 400 === 0) yield; let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; const [e, few, vs] = local(x, y, z); let a = e(x + h, y, z) - e(x - h, y, z), b = e(x, y + h, z) - e(x, y - h, z), c = e(x, y, z + h) - e(x, y, z - h); const q = Math.hypot(a, b, c) || 1; nr.set([a / q, b / q, c / q], i * 3); const W = {}; for (let j = 0; j < few.length; j++) { const p = few[j]; if (!p.bone) continue; const w = Math.exp(-Math.max(0, vzdial(vs, j * KROK, x, y, z)) / soft); W[p.bone] = Math.max(W[p.bone] ?? 0, w); } const t = Object.entries(W).sort((u, w) => w[1] - u[1]).slice(0, 4), s = t.reduce((u, w) => u + w[1], 0); t.forEach(([bn, w], j) => { si[i * 4 + j] = bones[bn].i; sw[i * 4 + j] = w / s; }); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(I); return g;
+}
+
+/** Telo naraz, alebo počas `poCastiach` rozdelené na viac snímok. */
+export function sculpt(...a) {
+  if (PLAN) { const g = PLAN.hotove[PLAN.i++]; if (g) return g.clone(); PLAN.praca = tvaruj(...a); throw CAKAJ; }
+  const G = tvaruj(...a); let k; do k = G.next(); while (!k.done); return k.value;
+}
+const CAKAJ = { cakaj: true }; let PLAN = null;
+/** Vyrobí model po kúskoch: výroba sa pri každom ešte nehotovom tele preruší, telo sa vytvaruje cez viac snímok a výroba sa zopakuje s ním. */
+export function* poCastiach(vyrob) {
+  const plan = { hotove: [], i: 0, praca: null }; for (;;) { plan.i = 0; PLAN = plan; try { return vyrob(); } catch (e) { if (e !== CAKAJ) throw e; } finally { PLAN = null; } yield; plan.hotove.push(yield* plan.praca); yield; }
 }
 
 /** Vrstvená srsť: kópie povrchu posunuté po normále, v každej ostanú len dlhšie chlpy. style(x,y,z,n) → { c, len, comb:[x,y,z] } */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit, grass, liquid, mountains, stromy, teren, terrain, trava, trees } from './kit.js';
+import { Kit, grass, mountains, stromy, teren, terrain, trava, trees } from './kit.js';
 import { mimoDomov, srovnaj } from './pribytky.js';
 import { HLADINA, MAJAK, ROZSAH, mimo, podSuseda, vyskaKraja } from './krajina.js';
 import { medzikraj, smieRast } from './medzikraje.js';
@@ -60,10 +60,10 @@ export function* pristav(def) {
   yield; const L = []; for (let i = 0; i < 260; i++) { const x = (r() - 0.5) * 170, z = 12 + r() * 76; if ((Math.abs(x) < 47 && z < 44) || (Math.abs(x) < 4.5 && z < 56) || !smie(x, z)) continue; L.push([x, breh(x, z), z, 0.6 + r() * 0.7, r()]); }
   const G = []; yield; for (let i = 0; i < 2600; i++) { if (i % 400 === 399) yield; const x = (r() - 0.5) * 104, z = 3 + r() * 46; if (cesta(x, z) < 3 || map.near(x, z).some((c) => c.r ? Math.hypot(x - c.x, z - c.z) < c.r : Math.abs(x - c.x) < c.hx && Math.abs(z - c.z) < c.hz)) continue; G.push([x, breh(x, z), z, 0.4 + r() * 0.6]); }
   { const M = yield* medzikraj(k, 'pristav', breh); L.push(...M.stromy); G.push(...M.trava); }
-  const more = liquid(new THREE.PlaneGeometry(2600, 1420, 1, 1).rotateX(-Math.PI / 2), 'water'); more.position.set(0, HLADINA, -690); more.material.color.set('#12505e'); more.material.emissiveIntensity = 0.32; more.material.opacity = 0.93; more.receiveShadow = true; yield;
+  yield; // more patrí pozadiu sveta
   const luc = new THREE.Mesh(new THREE.ConeGeometry(5.5, 60, 24, 1, true).translate(0, -30, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vD; void main(){ vD=length(position)/60.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vD; void main(){ gl_FragColor=vec4(vec3(1.,.86,.55)*.34*pow(1.-clamp(vD,0.,1.),1.6),1.); }' })); luc.position.set(MAJAK[0], breh(MAJAK[0], MAJAK[1] - 2) + 16.6, MAJAK[1] - 2); luc.visible = false; luc.frustumCulled = false; yield;
   const plamen = new THREE.Mesh(new THREE.SphereGeometry(0.6, 18, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.9) })); plamen.position.copy(luc.position); plamen.visible = false; yield;
-  return { map, kit: k, meshes: [ground, more, yield* stromy(mimoDomov(def, L, 1)), yield* trava(mimoDomov(def, G)), luc, plamen], majak: [luc, plamen] };
+  return { map, kit: k, meshes: [ground, yield* stromy(mimoDomov(def, L, 1)), yield* trava(mimoDomov(def, G)), luc, plamen], majak: [luc, plamen] };
 }
 
 /** Kde stojí Gelertov stôl. */
