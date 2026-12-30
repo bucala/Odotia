@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
+import { UL2 } from './ulohy.mjs';
 
 // Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
 const part = process.argv[2]; if (!part) { const all = ['svet', 'pribeh', 'postup'].map((n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok))); process.exit((await Promise.all(all)).some(Boolean) ? 1 : 0); }
@@ -68,6 +69,12 @@ await check('pauza ukáže meranie plynulosti', async () => {
   assert.ok(r.live >= 2, `snímok ${r.live}`); assert.match(r.text, /Plynulosť[^]*Brzdí procesor[^]*30 z 60/); assert.equal(r.err, 0);
 });
 await check('plné úložisko hráča hneď upozorní', async () => { const r = await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('plné'); }; toasts.length = 0; odotia.save(); odotia.save(); Storage.prototype.setItem = f; const l = [...toasts]; odotia.save(); return [l, odotia.unsaved]; }); assert.deepEqual(r, [['Postup sa nedá uložiť'], null]); });
+await check('dáma: stávka sa odloží, partia prežije nové načítanie a výhra ju vyplatí', async () => {
+  await start(p, { zone: 'pristav', step: 999, flags: { oliver_hotovo: true }, life: { epilog: 'GOOD_ENDING' } }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.zacni), { klavesy: [25, 27], mince: 10, zostala: true, stav: 'play' }); const s = await kept(p); assert.ok(s.life.dama.hra); await start(p, s); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.dohraj), { pred: [10, 50, true], skok: 1, vyhra: true, mince: 110, uloha: 'done', ihla: true });
+});
+await check('zbor, lávka, syry, mier s obrami a Hrungarov roh sa dajú dokončiť', async () => {
+  await start(p, { zone: 'mesto', step: 30 }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.kraje), { zbor: 'return', znacka: 'Opraviť lávku', lavka: 'return', ostala: true, syry: 'return', mier: true, roh: 'Položiť Hrungarov roh', odkaz: 'return' }); await start(p, { zone: 'mesto', step: 20 });
+});
 }
 await check('v konzole nie je žiadna chyba', async () => assert.deepEqual(bad, []));
 console.log(`Spolu ${((Date.now() - t0) / 1000).toFixed(0)} s`); await browser.close(); await server.close(); process.exit();

@@ -14,7 +14,7 @@ export const dalsiRozkaz = (r) => PORADIE[(PORADIE.indexOf(r) + 1) % PORADIE.len
 export function vyber(c, h, w, R) {
   const cfg = c.def.ai; let target = null, best = Infinity;
   for (const e of w.foes(c)) {
-    if (!e.ai.awake) continue; const d = dist2(c.pos, e.pos), dh = dist2(h.pos, e.pos); if (dh > cfg.engageRange * R.okruh) continue;
+    if (!e.ai.awake || e.mier) continue; const d = dist2(c.pos, e.pos), dh = dist2(h.pos, e.pos); if (dh > cfg.engageRange * R.okruh) continue;
     let s = cfg.role === 'tank' ? dh : d + (e === w.focus ? -8 : 0); if (R.cielom && e === w.focus) s -= 60; if (R.brani) s = dh - (e.ai.target === h ? 6 : 0);
     if (s < best) { best = s; target = e; }
   }

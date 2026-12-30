@@ -71,7 +71,7 @@ export class Bench {
   }
   /** Dočasná partia bez uloženej hry. Nič z nej sa nezapisuje a po teste zanikne. */
   enter(zone, spot, kinds, level) {
-    const g = this.g; g.dropMenu(); if (g.party) for (const c of g.party) g.dropView(c); g.clearZone(); g.reset(); g.quests.step = 24; g.dialogue.play = () => {}; g.triggers.tick = () => {}; g.bag = new Bag(g.data.items, g.data.zones, 'gadin'); g.hud.barks = []; g.hud.barkT = 9; g.makeParty('gadin'); g.setQuality(level); g.setZone(zone, spot); g.state = 'test'; g.hud.show(true); g.combat.enemyDamage = 0.02; this.zone = zone; this.spot = g.hero.pos.clone();
+    const g = this.g; g.dropMenu(); if (g.party) for (const c of g.party) g.dropView(c); g.clearZone(); g.reset(); g.quests.step = g.data.stepOf('h_morvan'); g.dialogue.play = () => {}; g.triggers.tick = () => {}; g.bag = new Bag(g.data.items, g.data.zones, 'gadin'); g.hud.barks = []; g.hud.barkT = 9; g.makeParty('gadin'); g.setQuality(level); g.setZone(zone, spot); g.state = 'test'; g.hud.show(true); g.combat.enemyDamage = 0.02; this.zone = zone; this.spot = g.hero.pos.clone();
     this.foes = Array.from({ length: FOES }, (_, i) => { const e = g.spawnEnemy(kinds[i % kinds.length], spot[0], spot[1]); e.maxHp = e.hp = 1e7; e.ai.awake = true; return e; }); this.arrange();
   }
   /** Každé meranie začína rovnako: bez starých efektov, hrdinovia v strede, nepriatelia v troch kruhoch okolo. */

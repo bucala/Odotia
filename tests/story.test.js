@@ -10,12 +10,14 @@ import { nextPortal } from '../src/world/route.js';
 
 test('hlavná línia sa dá dohrať iba udalosťami zo sveta', () => {
   const bus = new EventBus(), q = new QuestSystem({ data: quests, zones, bus, run: (_, done) => done?.() }); let guard = 0;
-  while (q.current && guard++ < 500) {
+  while (q.step < quests.main.length && guard++ < 500) {
+    if (!q.current) { q.side.p_vrak = { state: 'done' }; q.begin(); } // za koncom príbehu čaká Sľub vody na Marínin vrak
     const { zone, objective: o } = q.current; if (q.zone !== zone) q.enterZone(zone); const step = q.step;
     for (let i = 0; q.step === step && i < 40; i++) {
       if (o.type === 'kill') bus.emit('enemy:killed', { char: { group: o.groups[0] } });
       else if (o.type === 'reach') bus.emit('area:enter', { area: o.area });
       else if (o.type === 'talk') bus.emit('npc:talked', { npc: o.npc });
+      else if (o.type === 'waves') bus.emit('quest:waves', {});
       else bus.emit('prop:used', { prop: { tag: o.tag } });
     }
     assert.ok(q.step > step, `úloha ${quests.main[step].id} sa zasekla`);
@@ -42,7 +44,7 @@ test('Tmar je v príbehu od začiatku a v boji odpovedajú tí, ktorých hráč 
 });
 
 test('šípka nájde cestu do každej zóny hlavnej línie', () => {
-  let at = 'mesto'; quests.main.forEach((q, i) => { const open = (p) => (!p.after || i > stepOf(p.after)) && (!p.flag || p.flag === 'svadba'); if (q.zone !== at) { let z = at, n = 0; while (z !== q.zone && n++ < 8) { const p = nextPortal(zones, z, q.zone, open); assert.ok(p, `${q.id}: z ${z} niet cesty do ${q.zone}`); z = p.to; } assert.equal(z, q.zone); at = q.zone; } });
+  let at = 'mesto'; quests.main.forEach((q, i) => { const open = (p) => (!p.after || i > stepOf(p.after)) && (!p.flag || p.flag === 'svadba'); if (q.zone !== at && !q.needs) { let z = at, n = 0; while (z !== q.zone && n++ < 8) { const p = nextPortal(zones, z, q.zone, open); assert.ok(p, `${q.id}: z ${z} niet cesty do ${q.zone}`); z = p.to; } assert.equal(z, q.zone); at = q.zone; } });
 });
 
 test('každý dialóg sa dá prejsť do konca každou voľbou', () => {

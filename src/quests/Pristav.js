@@ -5,7 +5,7 @@ const E = dalej.epilog;
 /** Hra po príbehu: prístav, maják, pašeráci a nepovinné ciele, keď sa hlavný príbeh skončil. */
 export class Pristav {
   constructor(game) { this.g = game; }
-  bind(b) { b.on('flag:set', ({ flag }) => { const g = this.g; if (flag === 'majak_svieti') this.svetlo(); if (flag === 'oliver_tu') { g.addNpcs(); this.duch(); } g.hud.quest(); }); b.on('side:start', ({ quest }) => { if (quest.id === 'p_pasaci') this.pomoc(); }); for (const e of ['side:done', 'side:start']) b.on(e, () => this.g.hud.quest()); }
+  bind(b) { b.on('flag:set', ({ flag }) => { const g = this.g; if (flag === 'majak_svieti') this.svetlo(); if (flag === 'oliver_tu') { g.addNpcs(); this.duch(); } if (flag === 'oliver_hotovo') g.save(); g.hud.quest(); }); b.on('side:start', ({ quest }) => { if (quest.id === 'p_pasaci') this.pomoc(); }); for (const e of ['side:done', 'side:start']) b.on(e, () => this.g.hud.quest()); }
   get tu() { return this.g.zone?.id === 'pristav'; }
   enter() { const g = this.g; if (!this.tu) return; this.svetlo(); this.duch(); if (g.quests.side.p_pasaci?.state === 'active') this.pomoc(); if (!g.flags.pristav_uvod) { g.raise('pristav_uvod'); for (const l of E.uvod) g.tell('bark', l); } }
   svetlo() { for (const m of this.g.zone?.majak ?? []) m.visible = !!this.g.flags.majak_svieti; }

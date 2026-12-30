@@ -6,6 +6,8 @@ import { characters, enemies, quests, zones } from '../src/data/index.js';
 import dalej from '../src/data/dalej.json' with { type: 'json' };
 import { VYHRA, mozeDalej, novaPlus, poPribehu } from '../src/core/epilog.js';
 import { transfer } from '../src/core/prenos.js';
+import { EventBus } from '../src/core/EventBus.js';
+import { QuestSystem } from '../src/quests/Quests.js';
 import { odmena, vlna, zosilni } from '../src/combat/plus.js';
 import { cestyPre, mam, nasob, preco, uprav, vratit } from '../src/combat/cesty.js';
 import { PORADIE, ROZKAZY, dalsiRozkaz, vyber } from '../src/combat/rozkazy.js';
@@ -26,8 +28,8 @@ test('po príbehu smie ísť iba ten, kto vyhral a stojí pri konci', () => {
 test('hra po príbehu nechá postup, výbavu aj cestu späť a prežije aktualizáciu', () => {
   for (const koniec of VYHRA) {
     const pred = hra(), kopia = structuredClone(pred), s = poPribehu(pred, main, koniec, pred); assert.deepEqual(pred, kopia, 'pôvodná hra sa nesmie zmeniť'); assert.equal(s.zone, 'pristav'); assert.equal(s.quest, undefined); assert.ok(s.flags.vargo_zije && !s.flags.final && !s.flags.domov); assert.equal(!!s.flags.koniec_tien, koniec === 'SHADOW_ENDING'); assert.equal(s.bag.coins, 500); assert.equal(s.back.quest, 'f_tmar'); assert.equal(s.back.back, undefined);
-    const r = transfer(s, data); assert.equal(r.save.step, main.length); assert.equal(r.save.zone, 'pristav'); assert.equal(r.save.quest, undefined); assert.equal(r.save.life.epilog, koniec); assert.equal(r.note, null);
-    const dlhsi = { ...data, zmeny: { ...data.zmeny, verzia: V + 1 }, quests: { ...quests, main: [...main, { ...main[0], id: 'nova_na_konci' }] } }; const q = transfer(s, dlhsi); assert.equal(q.save.step, main.length + 1, 'nová úloha nesmie hru po príbehu vrátiť do deja'); assert.equal(q.save.zone, 'pristav');
+    const r = transfer(s, data); assert.equal(r.save.step, main.findIndex((q) => q.id === 'p_slub')); assert.equal(r.save.zone, 'pristav'); assert.equal(r.save.quest, undefined); assert.equal(r.save.life.epilog, koniec); assert.equal(r.note, null);
+    const dlhsi = { ...data, zmeny: { ...data.zmeny, verzia: V + 1 }, quests: { ...quests, main: [...main, { ...main[0], id: 'nova_na_konci' }] } }; const q = transfer(s, dlhsi); assert.equal(q.save.step, main.length - 1, 'nová úloha nesmie hru po príbehu vrátiť do deja'); assert.equal(q.save.zone, 'pristav');
   }
 });
 
@@ -88,4 +90,18 @@ test('ústa sa pri m, b, p zavrú a pri á otvoria', () => { const [m, a] = hlas
 test('stav družiny neprekáža ovládaniu: rozkaz je ikona vedľa denníka a v denníku nie je', () => {
   const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), html = src('index.html'), css = src('src/ui/style.css'), ikony = src('src/ui/icons.js');
   assert.match(html, /id="b-note"[^>]*><\/button><button id="b-druz">/); assert.match(css, /\.team \{[^}]*pointer-events: none/); assert.ok(!/id="team"[^>]*>.*<button/.test(html)); assert.ok(!/ROZKAZY|Rozkaz družine/.test(src('src/ui/Dennik.js'))); for (const r of PORADIE) assert.ok(ikony.includes(`${r}: p(`), r);
+});
+
+test('po príbehu ostane otvorený iba Sľub vody a kto ho má za sebou, má ho splnený', () => {
+  const i = main.findIndex((q) => q.id === 'p_slub'), S = poPribehu(hra(), main, 'GOOD_ENDING'), stara = (x) => transfer({ ...S, v: 4, step: 50, done: main.map((q) => q.id).filter((id) => !['a_skuska', 'p_slub'].includes(id)), ...x }, data).save; assert.equal(i, main.length - 1); assert.equal(S.step, i); assert.ok(!S.done.includes('p_slub'));
+  assert.equal(stara({}).step, i); assert.equal(stara({ flags: { ...S.flags, oliver_hotovo: true } }).step, main.length); assert.ok(stara({}).done.includes('a_skuska'));
+  const bus = new EventBus(), beh = [], q = new QuestSystem({ data: quests, zones, bus, run: (a, d) => { beh.push(...a); d?.(); } }); q.step = i; q.enterZone('pristav'); assert.equal(q.current, null); bus.emit('npc:talked', { npc: 'oliver' }); assert.equal(q.step, i);
+  const v = quests.side.find((x) => x.id === 'p_vrak'); q.side = { p_pasaci: { state: 'done' }, p_vrak: { state: 'return', n: 3 } }; q.finishSide(v); assert.equal(q.here?.id, 'p_slub'); bus.emit('npc:talked', { npc: 'oliver' }); assert.equal(q.step, main.length); assert.equal(q.current, null); assert.ok(beh.some((a) => a.do === 'flag' && a.id === 'oliver_hotovo'));
+});
+
+test('skúška piesku: tri vlny otvoria les a kto ich už vydržal, má ju splnenú', () => {
+  const i = main.findIndex((q) => q.id === 'a_skuska'); assert.equal(main[i - 1].id, 't_odveta'); assert.equal(zones.mesto.portals.find((p) => p.to === 'les').after, 'a_skuska');
+  const novy = () => { const bus = new EventBus(); return { bus, q: new QuestSystem({ data: quests, zones, bus, run: (a, d) => d?.() }) }; }, A = novy(); A.q.step = i; A.q.enterZone('arena'); for (const n of [1, 2]) { A.bus.emit('quest:waves', {}); assert.equal(A.q.progress, n); } A.q.enterZone('arena'); assert.equal(A.q.progress, 0, 'po páde sa začína odznova'); for (let n = 0; n < 3; n++) A.bus.emit('quest:waves', {}); assert.equal(A.q.current.id, 'm8');
+  const B = novy(); B.q.step = i - 1; B.q.hotova = (q) => q.id === 'a_skuska'; B.q.enterZone('mesto'); for (let n = 0; n < 20 && B.q.step < i; n++) B.bus.emit('enemy:killed', { char: { group: 'odveta' } }); assert.equal(B.q.current.id, 'm8');
+  const stara = transfer({ ...hra(), v: 4, quest: 'm8', step: 12, zone: 'les', life: {} }, data).save; assert.equal(stara.quest, 'm8'); assert.equal(stara.zone, 'les'); assert.ok(stara.step > i);
 });

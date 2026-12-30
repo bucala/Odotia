@@ -88,7 +88,7 @@ Percentá sú pôvodný zámer. Hotová hra má navyše ďalšie oblasti; presn�
 * **Bažiny** (`baziny`) a **Mrazivý kraj** (`mraz`): kraje za lesom so svojou zverou a úlohami.
 * **Pivnica Katovho domu** (`pivnica`, dom stojí na dolnom nádvorí hradu), **Komnata zabudnutej prísahy** (`komnata`), **Ohnivá priepasť** (`priepast`): vedľajšie a tajné miesta.
 * **Hviezdna komora** (`hviezdy`), **Utopená kaplnka** (`kaplnka`), **Vyhňa prvého kráľa** (`vyhna`): supertajné miesta za hádankami (`src/data/tajomstva.json`). Riešenia hráčom nikde v hre ani v README neprezrádzaj.
-* **Aréna pamäti** (`arena`): vlny súperov z mesta. **Prístav Tichá zátoka** (`pristav`): iba po konci príbehu (`src/core/epilog.js`), hlavná úloha tam už nie je a `life.epilog` nesie id konca.
+* **Aréna pamäti** (`arena`): vlny súperov z mesta. **Prístav Tichá zátoka** (`pristav`): iba po konci príbehu (`src/core/epilog.js`), z hlavných úloh je tam iba posledná `p_slub` (čaká na `p_vrak`) a `life.epilog` nesie id konca.
 * **Fusalov hrbol** (`hrbol`): domček škriatkov v lese, vojde sa doň až po ich záchrane (`src/quests/Hrbol.js`). **Sieň Najvyššieho rádu** (`rad`): scéna po konci príbehu, iba za Mussuha a iba pri `GOOD_ENDING` a `SHADOW_ENDING` (`src/quests/Rad.js`); nie je to hlavná úloha a neukladá sa.
 * **Sieň šepotu** (`ticho`): súboj s Tmarom. **Kráľovská svadba** (`svadba`): záver príbehu.
 
@@ -125,12 +125,14 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * Boj, úlohy a dialógy nepoznajú grafiku, komunikujú cez `EventBus`. Nové veci píš do vlastného súboru, `Game.js` už nezväčšuj. Doplnky hrania sa pripájajú v `src/quests/Rozsirenia.js`.
 * Údaje doplnkov: `dalej.json` (aréna, Nová hra+, po príbehu, následky volieb), `cesty.json`, `spolu.json`, `dielna.json`, `dennik.json`, `pocasie.json`.
 * Osobná úloha má v `quests.json` pole `hero` a všade sa počíta zvlášť od vedľajších (`osobna` v `src/quests/Dennik.js`). Spev Ray má časy veršov v `src/data/spev.json`; pri výmene skladby ich treba prepísať. Kto má v Ráde palicu, určuje `src/world/palice.js`.
+* Úloha môže mať `needs` (jedno id alebo zoznam); hlavná úloha s `needs` sa ukáže až po nich. Miesto v príbehu sa vždy hľadá podľa id, nikdy podľa čísla kroku. Cieľ `bring` hlási súbor úlohy cez `quest:bring` s tagom, svoje miesta na mapu dáva cez `kamUlohy(q)` a text kroku cez `popis(id)`.
+* Dáma pána Gelerta: pravidlá a súper `src/quests/dama.js`, stávky `src/quests/stavky.js`, obrazovka `src/ui/Dama.js`, sumy, úrovne a hlášky `src/data/dama.json`. Rozohraná partia je v `life.dama`. Lávka v bažinách `src/world/lavka.js`, úlohy bažín `src/quests/Baziny.js`, obri a roh `src/quests/Obri.js`.
 * Kód volaný v každej snímke nemá vytvárať polia ani objekty (`CollisionMap`, `solid`, `cull`).
 
 * **Mapa** (kláves M aj minimapa) sa skladá z údajov: rozloženie v `src/data/mapa/mapa.json`, úlohy a oblasti si berie sama z `quests.json` a `zones.json`. Po pridaní alebo prestavbe oblasti spusti `npm run mapa` (odfotí oblasti v hre do `src/assets/mapa/`, obnoví `snimky.json` a `plany.json`; iba niektoré: `node tools/mapa/foto.mjs les krajina`) a pozri mapu. `npm test` upozorní na úlohu bez miesta, chýbajúcu oblasť aj prekryté kraje. Prieskum je v `life.mapa`, pripnutá úloha v `life.sleduj`.
 
 ## 8. Testy a vydanie
-* `npm test` skúša údaje, boj, príbeh a ukladanie. `npm run test:hra` spustí hru v prehliadači (asi minúta, potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
+* `npm test` skúša údaje, boj, príbeh a ukladanie. `tests/hra-5c68e54.json` je zoznam úloh staršej hry, z každého jej kroku sa musí dať pokračovať. `npm run test:hra` spustí hru v prehliadači (asi minúta, potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
 * Web beží z priečinka `docs/` vo vetve `main`. Pred odoslaním spusti `npm run release`; `docs/` ručne neupravuj a `docs/obrazky` nemaž.
 * Kvalitu grafiky (ultra, vysoká, stredná, nízka) určuje `src/render/gfx.js`. Každú zmenu vzhľadu pozri aj na nízkej a na šírke telefónu.
 

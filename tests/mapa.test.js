@@ -39,7 +39,7 @@ test('chôdza zapisuje prieskum do hry a nová hra+ si ho nechá', () => {
   assert.deepEqual(novaPlus({ v: 1, hero: 'belle', life: { mapa: g.life.mapa }, bag: {} }).life.mapa, g.life.mapa);
 });
 test('mapa ukáže všetky hlavné úlohy, ale koniec príbehu neprezradí', () => {
-  const L = hlavne({ data: quests, step: 7 }); assert.equal(L.length, quests.main.length); assert.equal(L.filter((u) => u.stav === 'teraz').length, 1); for (const u of L) assert.equal(u.tajna, ZAHALENE.has(u.q.zone), u.q.id); assert.ok(!hlavne({ data: quests, step: 99 }).some((u) => u.tajna)); for (const z of ['hviezdy', 'kaplnka', 'vyhna']) assert.ok(tajne.has(z));
+  const L = hlavne({ data: quests, step: 7, current: quests.main[7] }); assert.equal(L.length, quests.main.length); assert.equal(L.filter((u) => u.stav === 'teraz').length, 1); for (const u of L) assert.equal(u.tajna, ZAHALENE.has(u.q.zone) || u.q.id === 'p_slub', u.q.id); assert.ok(!hlavne({ data: quests, step: 99 }).some((u) => u.tajna)); for (const z of ['hviezdy', 'kaplnka', 'vyhna']) assert.ok(tajne.has(z));
 });
 test('pripnutá vedľajšia úloha vedie ukazovateľ a po skončení sa odopne', () => {
   const q = quests.side.find((x) => x.zone === 'mesto' && x.objective.type === 'collect'), n = { target: () => null }, g = { data, life: { sleduj: q.id }, quests: { side: { [q.id]: { state: 'active' } }, current: quests.main[0] }, zone: { id: 'mesto' }, hero: { pos: { x: 0, z: 0 } }, props: [{ tag: q.objective.tag, x: 9, z: 9 }, { tag: q.objective.tag, x: 2, z: 2 }], npcs: [], combat: { chars: [] }, thief: n, witch: n, escort: n, isOpen: () => true, findTarget: () => ({ x: 50, z: 50 }) }, U = new Ukazovatele(g);

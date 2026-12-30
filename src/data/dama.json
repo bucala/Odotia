@@ -1,0 +1,23 @@
+{
+  "pozn": "Pán Hráč Gelert: stávky, úrovne a repliky dámy. Pravidlá sú v src/quests/dama.js. Výklad stávok (najmä surovín) má potvrdiť autor príbehu, preto je celý tu.",
+  "stavky": {
+    "mince": [10, 25, 50],
+    "suroviny": { "ruda": [1, 2, 3], "byliny": [1, 2, 3] },
+    "surovinyIbaPrva": false,
+    "cajIbaPrva": false
+  },
+  "urovne": [
+    { "id": "pokojna", "nazov": "Pokojná", "hlbka": 1, "cas": 150, "chyba": 0.35 },
+    { "id": "pozorna", "nazov": "Pozorná", "hlbka": 4, "cas": 250, "chyba": 0.06 },
+    { "id": "majstrovska", "nazov": "Majstrovská", "hlbka": 14, "cas": 420, "chyba": 0 }
+  ],
+  "rozmysla": 0.55,
+  "ozdoba": { "id": "ihla", "nazov": "Gelertova kravatová ihla", "text": "Za prvú výhru v dáme v Tichej zátoke." },
+  "hlasky": {
+    "tah": [{ "who": "gelert", "text": "Pekný ťah. Ten by som sám nevidel. Teda, videl. Ale neskoro." }],
+    "skok": [{ "who": "gelert", "text": "Skákanie je povinné. V dáme aj v živote." }],
+    "vyhra": [{ "who": "gelert", "text": "Klobúk dole. Prehral som a bavil som sa. To druhé sa mi stáva častejšie." }],
+    "prehra": [{ "who": "gelert", "text": "Dnes ja. Zajtra možno vy. More aj tak vyhráva nad oboma." }],
+    "remiza": [{ "who": "gelert", "text": "Samé dámy a nikto, kto by im ustúpil. Remíza. Vezmite si svoju stávku." }]
+  }
+}

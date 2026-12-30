@@ -14,6 +14,7 @@
     "vyhna": ["podsvetie"],
     "arena": ["hrad1", "hrad2"],
     "pristav": ["mesto2", "les2"],
+    "dama": ["dama"],
     "pivnica": ["ticho"],
     "hrbol": ["les1", "les2"],
     "ticho": ["ticho"],

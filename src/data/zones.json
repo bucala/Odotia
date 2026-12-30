@@ -2,7 +2,7 @@
   "mesto": {
     "name": "Mesto pod hradom",
     "group": "kralovstvo",
-    "share": 0.3,
+    "share": 0.288462,
     "bounds": {
       "x": 62,
       "z": 66
@@ -153,7 +153,7 @@
       {"kind": "znacka", "id": "vecer", "n": 3, "pos": [-58.6, 17], "yaw": 90}
     ],
     "portals": [
-      {"id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "t_odveta"},
+      {"id": "do_lesa", "to": "les", "pos": [0, -61], "label": "Vstúpiť do Čarovného lesa", "after": "a_skuska"},
       {"id": "chodba_hrad", "to": "hrad", "pos": [-45, -30], "label": "Vojsť do tajnej chodby na hrad", "after": "h_listy", "back": true, "arrive": [-39, -60, 90]},
       {"id": "do_vyhne", "to": "vyhna", "pos": [-50.6, -54.5], "yaw": 30, "label": "Vojsť do Vyhne prvého kráľa", "back": true, "flag": "taj_vyhna"},
       {"id": "do_areny", "to": "arena", "pos": [-30, 48], "label": "Vojsť do Arény pamäti", "after": "m7", "back": true},
@@ -177,7 +177,7 @@
   "les": {
     "name": "Čarovný les",
     "group": "les",
-    "share": 0.12,
+    "share": 0.115385,
     "bounds": {
       "r": 100
     },
@@ -229,7 +229,9 @@
       {"id": "lubor", "name": "Pytliak Ľubor", "model": "lubor", "pos": [3.5, 87.5, 225]},
       {"id": "fatamorgana", "name": "Bosorka Fatamorgana", "model": "bosorka", "pos": [23.4, 73.6, 299], "when": "klony_porazene", "pose": "lean"},
       {"id": "ema", "name": "Ema z mlyna", "model": "ema", "pos": [76.6, 17.6, 215], "out": "x_stoly", "idle": "ema_mlyn", "wild": true},
-      {"id": "radko", "name": "Lukostrelec Radko", "model": "lukostrelec", "pos": [-28.5, 49, 60], "after": "m8", "talk": "radko", "until": "radko_volba", "raise": "radko_volba", "gone": "radko_prec"}
+      {"id": "radko", "name": "Lukostrelec Radko", "model": "lukostrelec", "pos": [-28.5, 49, 60], "after": "m8", "talk": "radko", "until": "radko_volba", "raise": "radko_volba", "gone": "radko_prec"},
+      {"id": "grunda", "name": "Obryňa Grunda", "model": "grunda", "scale": 1.7, "pos": [4, -48, 40], "after": "m11", "wild": true},
+      {"id": "hrungar", "name": "Hrungar", "model": "hrungar", "scale": 2.3, "pos": [-52, -48, 60], "after": "m11", "wild": true}
     ],
     "props": [
       {"kind": "moonstone", "tag": "kamene", "label": "Zdvihnúť mesačný kameň", "pos": [40, 44]},
@@ -277,7 +279,7 @@
   "hrad": {
     "name": "Hrad nad mestom",
     "group": "kralovstvo",
-    "share": 0.36,
+    "share": 0.346154,
     "bounds": {
       "x": 88,
       "z": 84
@@ -471,7 +473,7 @@
   "podsvetie": {
     "name": "Podsvetie hradu",
     "group": "podsvetie",
-    "share": 0.06,
+    "share": 0.057692,
     "bounds": {
       "walk": [{"c": [0, 62], "r": 10}, {"rect": [-4.5, 24, 4.5, 62]}, {"c": [0, 8], "r": 22}, {"rect": [-4, -34, 4, 0]}, {"c": [0, -52], "r": 24}, {"rect": [-34, 4.6, -18, 11.4], "side": true}, {"c": [-39, 8], "r": 7.6}]
     },
@@ -521,7 +523,7 @@
   "hrbol": {
     "name": "Fusalov hrbol",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"walk": [{"rect": [-4.6, -3.8, 4.6, 3.6]}, {"rect": [55.4, -3.8, 64.6, 3.6]}, {"rect": [115.4, -3.8, 124.6, 3.6]}]},
     "spawn": [0.4, 1.7, 180],
     "environment": "hrbol",
@@ -535,7 +537,7 @@
   "pivnica": {
     "name": "Pivnica Katovho domu",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 4.6, "z": 5.6},
     "spawn": [2.6, 3.4, 200],
     "environment": "tomb",
@@ -555,7 +557,7 @@
   "komnata": {
     "name": "Komnata zabudnutej prísahy",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {
       "x": 8.2,
       "z": 15.5
@@ -576,7 +578,7 @@
   "priepast": {
     "name": "Ohnivá priepasť",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {
       "walk": [{"c": [0, 0], "r": 27}, {"rect": [-3.2, 24, 3.2, 46]}]
     },
@@ -596,7 +598,7 @@
   "baziny": {
     "name": "Bažiny",
     "group": "les",
-    "share": 0.04,
+    "share": 0.038462,
     "bounds": {
       "r": 82
     },
@@ -632,7 +634,13 @@
       {"kind": "lantern", "tag": "svetielka", "label": "Rozsvietiť lampáš", "pos": [36, -24]},
       {"kind": "whisper", "tag": "pramene", "pos": [-26, 24], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Bažo je cisár. Kto sa mu nepokloní, ten mu závidí."}]},
       {"kind": "whisper", "tag": "pramene", "pos": [28, 30], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Les na teba zabudol, strážca. Oheň si ťa pamätá."}]},
-      {"kind": "whisper", "tag": "pramene", "pos": [38, -10], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Pi. V každom dúšku je niekto, kto ťa má rád."}]}
+      {"kind": "whisper", "tag": "pramene", "pos": [38, -10], "label": "Rozbiť šepkajúci kryštál", "say": [{"who": "sepot", "text": "Pi. V každom dúšku je niekto, kto ťa má rád."}]},
+      {"kind": "kopa", "tag": "kopy", "label": "Prehrabať kopu bahna", "pos": [-57, -3]},
+      {"kind": "kopa", "tag": "kopy", "label": "Prehrabať kopu bahna", "pos": [-42, -25]},
+      {"kind": "kopa", "tag": "kopy", "label": "Prehrabať kopu bahna", "pos": [-55, -32]},
+      {"kind": "doska", "tag": "dosky", "label": "Zdvihnúť dubovú dosku", "pos": [8, 40]},
+      {"kind": "doska", "tag": "dosky", "label": "Zdvihnúť dubovú dosku", "pos": [60, 22]},
+      {"kind": "doska", "tag": "dosky", "label": "Zdvihnúť dubovú dosku", "pos": [40, 6]}
     ],
     "taj": [
       {"kind": "socha", "id": "mniska", "pos": [52.4, -53.6]},
@@ -664,7 +672,7 @@
   "mraz": {
     "name": "Mrazivý kraj",
     "group": "les",
-    "share": 0.04,
+    "share": 0.038462,
     "bounds": {
       "r": 82
     },
@@ -731,7 +739,7 @@
   "ticho": {
     "name": "Sieň šepotu",
     "group": "podsvetie",
-    "share": 0.04,
+    "share": 0.038462,
     "bounds": {
       "walk": [{"c": [0, 0], "r": 25}, {"rect": [-3, 22, 3, 42]}]
     },
@@ -780,7 +788,7 @@
   "svadba": {
     "name": "Kráľovská svadba",
     "group": "kralovstvo",
-    "share": 0.04,
+    "share": 0.038462,
     "bounds": {
       "x": 17,
       "z": 25
@@ -827,7 +835,7 @@
   "hviezdy": {
     "name": "Hviezdna komora",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"r": 13},
     "spawn": [0, 9.4, 180],
     "environment": "stars",
@@ -841,7 +849,7 @@
   "kaplnka": {
     "name": "Utopená kaplnka",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 7.6, "z": 14.5},
     "spawn": [0, 11.5, 180],
     "environment": "deep",
@@ -855,7 +863,7 @@
   "vyhna": {
     "name": "Vyhňa prvého kráľa",
     "group": "tajomstvo",
-    "share": 0.0,
+    "share": 0,
     "bounds": {"x": 10.2, "z": 13.5},
     "spawn": [0, 10.6, 180],
     "environment": "forge",
@@ -869,7 +877,7 @@
   "arena": {
     "name": "Aréna pamäti",
     "group": "kralovstvo2",
-    "share": 0.0,
+    "share": 0.019231,
     "bounds": {"r": 17.4},
     "spawn": [0, 14.5, 180],
     "environment": "dusk",
@@ -887,7 +895,7 @@
   "pristav": {
     "name": "Prístav Tichá zátoka",
     "group": "more",
-    "share": 0.0,
+    "share": 0.019231,
     "bounds": {"x": 50, "z": 47},
     "spawn": [0, 41, 180],
     "environment": "harbor",
@@ -908,7 +916,8 @@
       {"id": "johana", "name": "Gadinova mama Johana", "model": "kornelia", "pos": [-30.5, 13.4, 170], "talk": "p_johana", "until": "johana_hotovo", "raise": "johana_hotovo"},
       {"id": "samo", "name": "Lodiar Samko", "model": "stefan", "pos": [-33.2, 3.4, 60], "until": "x"},
       {"id": "hugo", "name": "Hugo, pomocník pri váhe", "model": "komornik", "pos": [12.5, 12.8, 200], "when": "hugo_ukryty", "talk": "p_hugo", "until": "hugo_splatil", "raise": "hugo_splatil"},
-      {"id": "oliver", "name": "Rybár Oliver", "model": "peter", "pos": [-14, -31.5, 0], "when": "oliver_tu", "talk": "p_oliver", "until": "oliver_hotovo", "raise": "oliver_hotovo"}
+      {"id": "oliver", "name": "Rybár Oliver", "model": "peter", "pos": [-14, -31.5, 0], "when": "oliver_tu"},
+      {"id": "gelert", "name": "Pán Hráč Gelert", "model": "gelert", "pos": [22.5, 11.95, 180], "pose": "sit"}
     ],
     "props": [
       {"kind": "plavak", "tag": "p_plavaky", "label": "Zdvihnúť sklenený plavák", "pos": [-23, -1.5]},

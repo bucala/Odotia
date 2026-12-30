@@ -35,7 +35,7 @@ export class CollisionMap {
   resolve(p, r, team, y) {
     if (this.tower?.resolve(p, r)) return p;
     for (let it = 0; it < 2; it++) {
-      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza && !(y !== undefined && this.nad(N[i], p, y))) push(p, r, N[i]);
+      const N = this.near(p.x, p.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (!N[i].veza && !N[i].most?.(p) && !(y !== undefined && this.nad(N[i], p, y))) push(p, r, N[i]);
       for (let i = 0; i < D.length; i++) if (D[i].team !== team) push(p, r, D[i]);
     }
     const b = this.bounds;
@@ -67,7 +67,7 @@ export class CollisionMap {
     const s = Math.sin(yaw), k = Math.cos(yaw), q = Q;
     for (let d = 0.6; d <= dist; d += 0.7) {
       q.x = p.x + s * d; q.z = p.z + k * d;
-      const N = this.near(q.x, q.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (inside(q.x, q.z, N[i], r)) return true;
+      const N = this.near(q.x, q.z), D = this.dynamic; for (let i = 0; i < N.length; i++) if (inside(q.x, q.z, N[i], r) && !N[i].most?.(q)) return true;
       for (let i = 0; i < D.length; i++) if (D[i].team !== team && inside(q.x, q.z, D[i], r)) return true;
       if (this.bounds.walk) { const o = { ...q }; this.clampWalk(o, r, this.bounds.walk); if (Math.abs(o.x - q.x) + Math.abs(o.z - q.z) > 0.01) return true; }
     }

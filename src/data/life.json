@@ -497,6 +497,11 @@
   }
  },
  "wait": {
+  "b_zbor": {"who": "kvak", "text": "Kvak! Voda je čistá, treba spievať! Ale zbor sa rozutekal. Bas, tenor aj ten tretí, čo iba otvára ústa."},
+  "b_zub": {"who": "hlbo", "text": "Hlbo smutný. Hlbo zub stratil. Jediný. Hlbo naň bol pyšný."},
+  "b_lavka": {"who": "rosnicka", "text": "Kvak, tíško. Po starej lávke by neprešla ani mucha so svedomím. A ja nosím dva hrnce."},
+  "o_obri": {"who": "grunda", "text": "Syr. Taký veľký, ako tvoj rytier. Tri ušli dolu svahom, keď sa zem triasla."},
+  "o_hrungar": {"who": "hrungar", "text": "Hrungar sa hanbí. Zanes mu roh. Naň sme spolu trúbili, keď padal prvý sneh."},
   "ubrantal": {
    "who": "ubrantal",
    "text": "Haló! Tu dole! Nie, tá palica nie som ja. Ja som pod ňou!"

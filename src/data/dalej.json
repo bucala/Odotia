@@ -10,6 +10,7 @@
     "druhy": [["vojak", "m1"], ["straz", "m4"], ["lukostrelec", "m4"], ["vlk", "m8"], ["prizrak", "m10"], ["tien", "t_sepot"], ["ropusiak", "b_prievoznik"], ["temnik", "m13"], ["padly", "m18"]],
     "bossovia": [["vargo", "m7"], ["morvan", "h_morvan"], ["vespera", "h_vespera"], ["smilenus1", "m17"], ["bistusk", "m19"]],
     "odmena": { "mince": 6, "boss": 30, "ruda": 2, "byliny": 3, "body": [10, 20, 30] },
+    "skuska": { "uloha": "a_skuska", "vlny": [["vojak", "vojak"], ["vojak", "vojak", "straz"], ["vojak", "straz", "lukostrelec"]], "hp": 0.6, "damage": 0.55 },
     "vitaj": [{ "who": "gustav", "text": "Vitaj v Aréne pamäti. Kto tu padne, neumrie. Iba sa zapíše do piesku a príde nabudúce." }],
     "boss": [{ "who": "gustav", "text": "Ticho na tribúnach! Aréna si spomenula na niekoho veľkého!" }],
     "rekord": [{ "who": "gustav", "text": "Nový rekord! Tribúny vstali. Teda, vstali by, keby mali nohy." }],
@@ -31,8 +32,8 @@
       { "flag": "p_majak", "npc": "elian", "titul": "Svetlo, ktoré zhaslo", "text": "Zájdi za strážcom majáka Eliánom" },
       { "flag": "p_pasaci", "npc": "marina", "titul": "Čierna plachta", "text": "Povedz Maríne, že maják svieti" },
       { "flag": "p_vrak", "npc": "marina", "titul": "Rybár, ktorý sa nevrátil", "text": "Opýtaj sa Maríny na vyplavený vrak" },
-      { "priznak": "oliver_hotovo", "npc": "oliver", "titul": "Sľub vody", "text": "Choď na koniec západného móla" },
-      { "priznak": "johana_hotovo", "npc": "johana", "titul": "Nový šál každú zimu", "text": "Porozprávaj sa so ženou pri dome na západe osady" }
+      { "priznak": "johana_hotovo", "npc": "johana", "titul": "Nový šál každú zimu", "text": "Porozprávaj sa so ženou pri dome na západe osady" },
+      { "flag": "p_dama", "npc": "gelert", "titul": "Pán Hráč Gelert", "text": "Prisadni si k pníkovému stolu na brehu" }
     ],
     "koniec": ["Po príbehu", "Kraj je voľný a je celý tvoj. Vyskúšaj arénu, hľadaj tajomstvá alebo začni Novú hru+."]
   },
