@@ -15,12 +15,14 @@ word = cut('napis', .035, .055, .955, .975)
 for s in (512, 192, 180):
     word.resize((s, s), L).filter(ImageFilter.UnsharpMask(1, 60, 2)).save(f'public/ikona-{s}.png', optimize=True)
 
-# O: okolie stmavne, aby sa písmeno na karte veľkosti nechta nestratilo
-o = cut('pismeno', .098, .098, .902, .902); n = o.width
-ring = Image.new('L', o.size, 0); d = ImageDraw.Draw(ring)
-d.ellipse([n * .05, n * .07, n * .95, n * .93], fill=255); d.ellipse([n * .25, n * .16, n * .75, n * .84], fill=0)
-for x, y in ((.5, .08), (.5, .92), (.12, .5), (.88, .5)): d.polygon([(n * (x - .12), n * y), (n * x, n * (y - .12)), (n * (x + .12), n * y), (n * x, n * (y + .12))], fill=255)
-ring = ring.filter(ImageFilter.GaussianBlur(n * .012))
-face = Image.composite(ImageEnhance.Brightness(o).enhance(1.3), ImageEnhance.Brightness(o).enhance(.5), ring).resize((48, 48), L).filter(ImageFilter.UnsharpMask(.8, 80, 1)).convert('RGBA')
-edge = Image.new('L', (384, 384), 0); ImageDraw.Draw(edge).rounded_rectangle((0, 0, 383, 383), 72, fill=255); face.putalpha(edge.resize((48, 48), L))
+# O: iba samotné písmeno na priehľadnom pozadí, na svetlej aj tmavej lište kariet
+o = cut('pismeno', 0, 0, 1, 1); n = o.width; K = 2
+ring = Image.new('L', (n * K, n * K), 0); d = ImageDraw.Draw(ring); T = lambda *p: [tuple(v * n * K for v in q) for q in p]
+d.ellipse(T((.143, .148), (.857, .851)), fill=255); d.ellipse(T((.312, .207), (.688, .79)), fill=0)
+for k in (0, 1):  # hroty s drahokamom: po stranách, hore a dole
+    X, Y = (lambda v: 1 - v if k else v), (lambda v: 1 - v if k else v)
+    d.polygon(T((X(.107), .502), (X(.15), .455), (X(.29), .455), (X(.342), .502), (X(.29), .55), (X(.15), .55)), fill=255)
+    d.polygon(T((.5, Y(.064)), (.535, Y(.112)), (.565, Y(.13)), (.612, Y(.15)), (.6, Y(.18)), (.54, Y(.19)), (.5, Y(.242)), (.46, Y(.19)), (.4, Y(.18)), (.388, Y(.15)), (.435, Y(.13)), (.465, Y(.112))), fill=255)
+face = ImageEnhance.Brightness(o).enhance(1.3).convert('RGBA'); face.putalpha(ring.resize(o.size, L)); face = face.crop(tuple(round(v * n) for v in (.06, .06, .94, .94)))
+face = face.convert('RGBa').resize((48, 48), L).convert('RGBA'); a = face.getchannel('A'); face = face.convert('RGB').filter(ImageFilter.UnsharpMask(.8, 80, 1)).convert('RGBA'); face.putalpha(a)
 face.save('public/ikona-48.png', optimize=True)

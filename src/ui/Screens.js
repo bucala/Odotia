@@ -3,6 +3,7 @@ import { UROVNE, prepni, uroven } from '../combat/obtiaznost.js';
 import { pouzi, riadky } from './pristupnost.js';
 import { VYHRA, mozeDalej, novaPlus, poPribehu } from '../core/epilog.js';
 import logoUrl from '../assets/ui/logo.webp';
+import { vyjav } from './Vyjav.js';
 import { ICONS } from './icons.js';
 import { PLAYABLE, SLOTS, characters, upgrades } from '../data/index.js';
 import { SLOT_KIND, esc } from './Hud.js';
@@ -45,7 +46,7 @@ const obtiaznost = (u) => `<h3>Obtiažnosť</h3><div class="tabs pre">${Object.e
 let zvolena = uroven();
 export function select(g, id = 'gadin') {
   const c = characters[id]; g.menuFocus = id;
-  set(`<div class="pick"><h2>Vyber si hrdinu</h2><div class="info"><div><h3>${c.name}</h3><small>${c.title}. ${c.weapon}.</small><p>${c.blurb}</p>${obtiaznost(zvolena)}<ul>${SLOTS.map((s) => { const a = c.abilities[s]; return `<li class="${s === 'super' ? 's' : ''}">${ICONS[a.icon]}<div><b>${a.name}</b>${a.desc}${s === 'super' ? ' Super útok.' : s === 'bonus' ? ' Bonusová abilita.' : s === 'defense' ? ' Obrana.' : ''}</div></li>`; }).join('')}</ul></div></div><div class="cards">${g.savedGame() ? `<p class="warn">Nová hra prepíše rozohranú hru, ktorú má ${esc(g.saves.active.name)}. Ak ju chceš nechať, pridaj ďalšieho hráča.</p>` : ''}${PLAYABLE.map((p) => `<button class="card" data-p="${p}" aria-pressed="${p === id}"><img src="${g.portrait(p)}" alt=""><div><strong>${characters[p].name}</strong><span>${characters[p].title}</span></div></button>`).join('')}<button class="btn main" data-a="go">Hrať ako ${c.name}</button></div></div>`, { '.card': (e) => { g.audio.play('ui'); select(g, e.dataset.p); }, '[data-o]': (e) => { zvolena = e.dataset.o; g.audio.play('ui'); const t = document.querySelector('.info > div').scrollTop; select(g, id); document.querySelector('.info > div').scrollTop = t; }, '[data-a=go]': () => g.newGame(id, { obtiaznost: zvolena }) });
+  set(`<div class="pick">${vyjav(id)}<h2>Vyber si hrdinu</h2><div class="info"><div><h3>${c.name}</h3><small>${c.title}. ${c.weapon}.</small><p>${c.blurb}</p>${obtiaznost(zvolena)}<ul>${SLOTS.map((s) => { const a = c.abilities[s]; return `<li class="${s === 'super' ? 's' : ''}">${ICONS[a.icon]}<div><b>${a.name}</b>${a.desc}${s === 'super' ? ' Super útok.' : s === 'bonus' ? ' Bonusová abilita.' : s === 'defense' ? ' Obrana.' : ''}</div></li>`; }).join('')}</ul></div></div><div class="cards">${g.savedGame() ? `<p class="warn">Nová hra prepíše rozohranú hru, ktorú má ${esc(g.saves.active.name)}. Ak ju chceš nechať, pridaj ďalšieho hráča.</p>` : ''}${PLAYABLE.map((p) => `<button class="card" data-p="${p}" aria-pressed="${p === id}"><img src="${g.portrait(p)}" alt=""><div><strong>${characters[p].name}</strong><span>${characters[p].title}</span></div></button>`).join('')}<button class="btn main" data-a="go">Hrať ako ${c.name}</button></div></div>`, { '.card': (e) => { g.audio.play('ui'); select(g, e.dataset.p); }, '[data-o]': (e) => { zvolena = e.dataset.o; g.audio.play('ui'); const t = document.querySelector('.info > div').scrollTop; select(g, id); document.querySelector('.info > div').scrollTop = t; }, '[data-a=go]': () => g.newGame(id, { obtiaznost: zvolena }) });
 }
 let kartaV = 'vlastnosti';
 export function upgradesScreen(g, done) {
