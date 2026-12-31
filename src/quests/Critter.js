@@ -32,5 +32,5 @@ export class Critter {
     if (!this.rig) { this.pose(o, dt); return; } setLod(this.rig, innerHeight * g.scale / (2 * Math.tan(cam.fov * Math.PI / 360)) * this.scale / Math.max(0.5, d)); this.acc = (this.acc ?? 0) + dt; if (d > 22 && this.acc < 0.03) return; const t = this.acc; this.acc = 0; let look = d < 14 && this.graze < 0.3 ? angDiff(this.yaw, yawTo(p, g.hero.pos)) : 0; if (Math.abs(look) > 1.6) look = 0; this.look = damp(this.look ?? 0, look, 3, t);
     animateBeast(this.rig, STILL, t, { speed: g.dialogue.active ? 0 : Math.min(this.v / this.scale ** 0.5, 7), idle: 0, graze: this.graze, rear: this.rear }); this.rig.b.neck.rotation.y += this.look * 0.6 * (1 - this.graze); if (this.wag) this.rig.b.tail1.rotation.y += Math.sin(g.time * 13) * 0.5 * this.wag;
   }
-  dispose() { this.g.scene.remove(this.group); if (this.rig) this.rig.dispose(); else this.group.traverse((m) => m.geometry?.dispose()); }
+  dispose() { this.g.scene.remove(this.group); if (this.rig) this.rig.dispose(); else this.group.traverse((m) => { m.geometry?.dispose(); m.skeleton?.dispose(); }); }
 }
