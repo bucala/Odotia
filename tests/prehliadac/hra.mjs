@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
+import { nastroje, vstup } from './admin.mjs';
 import { prechod, vypadok } from './poruchy.mjs';
 import { UL2 } from './ulohy.mjs';
 // Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
@@ -85,6 +86,9 @@ await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez
   });
   console.log(`     ${r.map((x) => `${x.z}→${x.kam} ${x.naj} ms`).join(', ')}`); for (const x of r) { assert.ok(x.dosiel && x.tu === x.kam, `${x.z}→${x.kam}: ${JSON.stringify(x)}`); assert.equal(x.opona, 0, `${x.z}→${x.kam}: objavila sa opona`); assert.ok(x.naj < 200 && x.nad50.length <= 3, `${x.z}→${x.kam}: najdlhšia snímka ${x.naj} ms (${x.nad50.join(', ')})`); } // zaneprázdnený stroj občas zdrží jednu snímku, zaseknutie na pol sekundy je chyba
 });
+await p.goto('about:blank'); // hra na pozadí by administráciu iba spomaľovala
+await check('do administrácie sa dostane iba povolený účet Google', () => vstup(browser, url, TINY));
+await check('administrácia skúša hru oddelene od uložených hier, mení rozhranie aj čísla', () => nastroje(browser, url, TINY));
 } else if (part === 'pribeh') {
 await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 81, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
 for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 25], ['domov', 'SHADOW_ENDING', true, 24]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, lieta: true, ruky: 4, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });

@@ -689,6 +689,18 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 
 Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny.json` a rovnaké zoznamy zapíš do `tests/stav.json`. Premenované id tam zapíš ako `"stare": "nove"`, zrušené ako `"stare": null`. Keď na to zabudneš, `npm test` neprejde. Ak sa mení tvar uloženej hry, pridaj úpravu do `STEPS` v `src/core/prenos.js`. Nemeň kľúče v `localStorage` a `sessionStorage` ani Client ID, inak sa hráči odhlásia alebo stratia postup. `npm run release` ponechá aj súbory práve nasadenej verzie, aby otvorená hra bežala ďalej.
 
+### Administrácia
+
+Na adrese [bucala.github.io/Odotia/admin](https://bucala.github.io/Odotia/admin/) je po prihlásení povoleným účtom Google skúšobná hra s nástrojmi:
+
+* **Skúšanie:** ľubovoľná úloha, oblasť, hrdina, nepriatelia, počasie, nesmrteľnosť či rýchlosť času,
+* **Rozhranie:** ťahanie a zmena veľkosti prvkov priamo v hre, zvlášť pre počítač a dotyk, a farby,
+* **Herné princípy:** zdravie, poškodenie, odmeny, kamera a čísla všetkých schopností,
+* **Ladenie a Konzola:** výkon, pamäť, dosah postáv, prekážky, chyby a príkazy do hry,
+* **Vydanie:** návrh ide najprv do testovacej verzie na vlastnej adrese, potom do živej hry.
+
+Skúšobná hra ukladá oddelene, takže skutočný postup nezmení. Vydať zmenu vie iba ten, kto vloží vlastný kľúč GitHubu s právom zápisu do repozitára. Prihlásenie na statickej stránke chráni nástroje pred bežným návštevníkom, živú hru chráni až tento kľúč. Prístup ďalšiemu účtu pridá `node tools/admin-pristup.mjs meno@gmail.com`. Pri vývoji sa na vlastnom počítači otvára `/admin/?zdroj`.
+
 ### Ako pridať obsah
 
 Súbory `.json` bez cesty sú v `src/data/`.

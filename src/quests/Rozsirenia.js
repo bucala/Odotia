@@ -1,4 +1,5 @@
 import { DIELNA, korist, naPase, uvar, vylepsi } from './Dielna.js';
+import { vynasob } from '../core/ladenie.js';
 import { ROZKAZY, dalsiRozkaz } from '../combat/rozkazy.js';
 import { nasob, preco, uprav, vratit, cestyPre } from '../combat/cesty.js';
 import spolu from '../data/spolu.json' with { type: 'json' };
@@ -84,7 +85,7 @@ export class Rozsirenia {
   smrt() { for (const d of this.diely) if (d.smrt?.()) return true; return false; }
   /** Nová hra+ začína súpermi z konca príbehu a pridáva; v aréne rozhoduje aj číslo vlny. */
   krok(step) { const g = this.g; return g.life.plus ? Math.max(step, g.data.PRIBEH - 1) : step; }
-  sila(m, boss) { return zmierni(this.arena.zlahci(zosilni(m, boss, this.g.life.plus ?? 0, this.arena.tu ? this.arena.n : 0)), uroven(this.g.life)); }
+  sila(m, boss) { return zmierni(vynasob(this.arena.zlahci(zosilni(m, boss, this.g.life.plus ?? 0, this.arena.tu ? this.arena.n : 0)), boss ? 'boss' : 'nepriatel'), uroven(this.g.life)); }
   uvod() { if (!this.g.life.plus || this.g.flags.plus_uvod) return; this.g.raise('plus_uvod'); for (const l of dalej.plus.uvod) this.g.tell('bark', l); }
   /** Po obyčajnom rozhovore: kto má dielňu, ten ju otvorí. */
   poReci(n) { const g = this.g; if (DIELNA.varenie.includes(n.id)) { this.kotlik = n.id; this.otvor((d) => kotlikScreen(g, d)); return true; } for (const d of this.diely) if (d.poReci?.(n)) return true; return false; }

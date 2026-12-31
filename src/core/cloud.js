@@ -4,7 +4,7 @@ const TOKEN = 'odotia-google', STATE = 'odotia-google-stav', LOGIN = 'https://ac
 export class Cloud {
   constructor({ clientId, file }, saves, env = globalThis) { this.id = clientId; this.file = file; this.saves = saves; this.env = env; this.token = null; this.until = 0; this.last = 0; this.busy = null; env.document?.addEventListener?.('visibilitychange', () => { if (env.document.hidden && this.on && this.dirty && !this.busy) this.sync().catch(() => {}); }); this.back = this.receive(); if (!this.offered) this.back = null; else if (!this.back) this.recall(); }
   /** Prihlásenie funguje iba na webovej stránke hry, nie v stiahnutom súbore ani vo vloženom okne. */
-  get offered() { const e = this.env; return !!this.id && e.location?.protocol === 'https:' && e.top === e.self; }
+  get offered() { const e = this.env; return !!this.id && !e.odotiaSkuska && e.location?.protocol === 'https:' && e.top === e.self; }
   get on() { return !!this.token && Date.now() < this.until; }
   /** Účet, ktorého hráči sú práve v ponuke, aj keď prihlásenie medzitým vypršalo. */
   get who() { return this.saves.who; }

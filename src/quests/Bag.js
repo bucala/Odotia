@@ -1,3 +1,4 @@
+import { lad } from '../core/ladenie.js';
 import { rng } from '../core/math.js';
 import { bonus } from './Dielna.js';
 
@@ -41,6 +42,6 @@ export class Bag {
   get wings() { return this.on.outfit.endsWith('_holubia'); }
   get abilities() { return { ...this.get(this.on.weapon).abilities, ...this.get(this.on.spell).abilities }; }
   get look() { return { weapon: this.on.weapon, outfit: this.on.outfit }; }
-  drop(def, r = Math.random) { const d = this.cfg.drops, n = def.boss ? d.boss : def.elite ? d.elite : def.xp < 10 ? (r() < 0.4 ? 1 : 0) : between(d.coins, r); this.coins += n; return n; }
+  drop(def, r = Math.random) { const d = this.cfg.drops, n = Math.round((def.boss ? d.boss : def.elite ? d.elite : def.xp < 10 ? (r() < 0.4 ? 1 : 0) : between(d.coins, r)) * lad('odmeny', 'mince')); this.coins += n; return n; }
   save() { return { seed: this.seed, coins: this.coins, picks: this.picks, items: this.items, on: this.on, done: this.done, lvl: this.lvl, mat: this.mat, elix: this.elix, pas: this.pas }; }
 }
