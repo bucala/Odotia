@@ -13,7 +13,7 @@ export function loadHumans() {
     const raw = bytes(binUrl).then((b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const [b, hair, ...skins] = await Promise.all([raw, image(hairUrl), ...Object.values(SKINS).map((u) => image(u))]);
     const n = new DataView(b).getUint32(0, true); H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); buf = b; H.base = 4 + n; tex.hair = hair; Object.keys(SKINS).forEach((k, i) => (tex[k] = skins[i]));
-  })());
+  })().catch((e) => { pending = null; throw e; }));
 }
 const arr = (k) => { const e = H.index[k]; if (!e) throw new Error(`Chýba ${k}`); return new TYPES[e[2]](buf.slice(H.base + e[0], H.base + e[0] + e[1] * TYPES[e[2]].BYTES_PER_ELEMENT)); };
 const pos = (k) => { const a = arr(k), f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = a[i] / 32767 * 2.2; return f; };

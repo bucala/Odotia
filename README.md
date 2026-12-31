@@ -491,7 +491,7 @@ Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v
 | Stredná | starší počítač, novší telefón | menšie textúry a ľahšie modely, bez tieňov a hmly |
 | Nízka | slabý hardvér | jednoduché tvary, malé textúry a menej trávy |
 
-Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
+Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak sa nestiahne časť potrebná na štart, hra to povie a ponúkne nový pokus. Ak sa pokazí prechod medzi oblasťami, dá sa načítať posledná uložená hra. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
 
 <details>
 <summary><b>Čo hrá v ktorej časti hry</b></summary>
