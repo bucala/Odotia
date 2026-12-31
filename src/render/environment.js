@@ -59,6 +59,10 @@ void main(){ vec3 d=normalize(vDir); float y=max(d.y,0.); float s=max(dot(d,norm
 
 const SX = new THREE.Vector3(), SY = new THREE.Vector3();
 const HORE = new THREE.Vector3(0, 1, 0);
+/** Mapa tieňov ako v Three.js, iba farebná vrstva, ktorú nikto nečíta, má jeden bajt namiesto štyroch. Pri najvyššej kvalite to ušetrí 200 MB grafickej pamäte. */
+function mapaTienov(n) {
+  const t = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), d = (t.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType)); d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return t;
+}
 export class Environment {
   constructor(scene, renderer, { shadow = 2048 } = {}) {
     this.scene = scene; this.renderer = renderer;
@@ -71,7 +75,7 @@ export class Environment {
   }
   /** Tiene slnka: rozmer mapy (0 vypne) a najvyššia kvalita s mäkkými okrajmi a väčším dosahom. */
   shade(size, soft) {
-    const s = this.sun.shadow, c = s.camera, r = (this.reach = size > 4096 ? 46 : 34); this.sun.castShadow = size > 0; s.radius = soft ? SOFT.on : SOFT.off; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); if (size && s.mapSize.x !== size) { s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
+    const s = this.sun.shadow, c = s.camera, r = (this.reach = size > 4096 ? 46 : 34); this.sun.castShadow = size > 0; s.radius = soft ? SOFT.on : SOFT.off; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); if (size && (s.mapSize.x !== size || !s.map)) { s.mapSize.set(size, size); s.map?.dispose(); s.map = mapaTienov(size); } else if (!size && s.map) { s.map.dispose(); s.map = null; }
   }
   /** Otočenie kraja vo svete (radiány). Mraky a hory na obzore ostávajú na svojej svetovej strane, aj keď sa pri prechode vymenia súradnice. */
   natoc(rot, znova) { this.rot = rot; this.sky.rotation.y = -rot; if (!znova) this.rotOdlesk = rot; this.scene.environmentRotation.y = (this.rotOdlesk ?? 0) - rot; }
@@ -88,7 +92,7 @@ export class Environment {
   /** Odrazy oblohy na kove a vode; po načítaní krajiny sa prepočítajú aj s ňou. */
   odlesky(m) {
     const s = new THREE.Scene(), k = this.sky.clone(); s.add(k); const gnd = new THREE.Mesh(new THREE.CircleGeometry(800, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: m.hemi[1] })); gnd.position.y = -20; s.add(gnd);
-    const tm = this.renderer.toneMapping; this.renderer.toneMapping = THREE.NoToneMapping; this.target?.dispose(); this.target = this.pmrem.fromScene(s, 0.02, 1, 2000); this.renderer.toneMapping = tm;
+    const tm = this.renderer.toneMapping; this.renderer.toneMapping = THREE.NoToneMapping; this.target?.dispose(); this.target = this.pmrem.fromScene(s, 0.02, 1, 2000); this.renderer.toneMapping = tm; gnd.geometry.dispose(); gnd.material.dispose();
     this.scene.environment = this.target.texture; this.scene.environmentIntensity = m.env;
   }
   update(dt, focus) {

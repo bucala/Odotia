@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
+import { nastroje, vstup } from './admin.mjs';
 import { prechod, vypadok } from './poruchy.mjs';
 import { UL2 } from './ulohy.mjs';
 // Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
@@ -65,6 +66,11 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
   await p.setViewportSize(size); await start(p, { zone: 'mesto', step: 20 });
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
+await check('opakované striedanie krajov nenecháva v pamäti staré postavy, povrchy ani tvary', async () => {
+  await start(p, { zone: 'mesto', step: 30 }); const r = await p.evaluate(async () => {
+    const g = odotia, { RIGS } = await import('/src/render/rig.js'), kola = []; for (let k = 0; k < 3; k++) { for (const z of ['pyramida', 'podsvetie', 'tunel', 'kaplnka']) { g.setZone(z); for (let i = 0; i < 4; i++) g.advance(1 / 30); while (g.dialogue.active) g.dialogue.next(); } await new Promise((r) => setTimeout(r, 300)); kola.push({ postavy: RIGS.size, tvary: g.renderer.info.memory.geometries }); } return kola;
+  }); console.log(`     ${JSON.stringify(r)}`); assert.equal(r[2].postavy, r[1].postavy); assert.ok(r[2].tvary <= r[1].tvary, 'na grafickej karte pribúdajú tvary');
+});
 } else if (part === 'hranice') {
 await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez zaseknutia', async () => {
   const r = await p.evaluate(async () => {
@@ -80,6 +86,9 @@ await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez
   });
   console.log(`     ${r.map((x) => `${x.z}→${x.kam} ${x.naj} ms`).join(', ')}`); for (const x of r) { assert.ok(x.dosiel && x.tu === x.kam, `${x.z}→${x.kam}: ${JSON.stringify(x)}`); assert.equal(x.opona, 0, `${x.z}→${x.kam}: objavila sa opona`); assert.ok(x.naj < 200 && x.nad50.length <= 3, `${x.z}→${x.kam}: najdlhšia snímka ${x.naj} ms (${x.nad50.join(', ')})`); } // zaneprázdnený stroj občas zdrží jednu snímku, zaseknutie na pol sekundy je chyba
 });
+await p.goto('about:blank'); // hra na pozadí by administráciu iba spomaľovala
+await check('do administrácie sa dostane iba povolený účet Google', () => vstup(browser, url, TINY));
+await check('administrácia skúša hru oddelene od uložených hier, mení rozhranie aj čísla', () => nastroje(browser, url, TINY));
 } else if (part === 'pribeh') {
 await check('do každého domu sa dá vojsť, poobzerať sa a vyjsť', async () => { const r = await p.evaluate(domy); assert.ok(r.n >= 81, `iba ${r.n} domov`); assert.deepEqual(r.zle, []); await start(p, { zone: 'mesto', step: 20 }); });
 for (const [path, koniec, preskoc, repliky] of [['spolu', 'GOOD_ENDING', false, 25], ['domov', 'SHADOW_ENDING', true, 24]]) await check(`Najvyšší rád: ${koniec}, ${preskoc ? 'preskočená' : 'dopočúvaná'} scéna, záverečná obrazovka a hra po príbehu`, async () => { await start(p, { hero: 'mussuh', zone: 'mesto', step: 20 }); const r = await p.evaluate(rad, { path, preskoc }); assert.deepEqual(r, { roh: [100, 100], zona: 'rad', sedia: 9, repliky, ulozena: 'ticho', eye: true, lieta: true, ruky: 4, stav: 'end', koniec, vstup: true, osud: true, tlacidlo: false, potom: 'pristav', epilog: koniec }); });

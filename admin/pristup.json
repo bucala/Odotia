@@ -1,0 +1,7 @@
+{
+  "_": "Kto smie otvoriť administráciu. Namiesto e-mailu je tu iba jeho odtlačok, aby adresa nebola vo verejnom repozitári. Nový prístup pridá: node tools/admin-pristup.mjs meno@gmail.com",
+  "clientId": "372860707958-a79i04psiidomm11vutci5lfcrsjdfsp.apps.googleusercontent.com",
+  "povolene": [
+    "a28001cea129d8043af6c0533cd1f61a9d170ab1c7cdd368b7439d4bf2f910e2"
+  ]
+}

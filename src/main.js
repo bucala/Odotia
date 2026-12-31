@@ -10,16 +10,21 @@ import './ui/style.css';
 import { Game } from './Game.js';
 import { loadHumans } from './render/humans.js';
 import { porucha, pricina } from './ui/porucha.js';
+import { nacitaj } from './core/ladenie.js';
+import { nastroje, oddel, oznac, testovacia, vAdministracii } from './core/skusobna.js';
 
-/** Na webe sa hra nesmie dať vložiť do cudzej stránky, ktorá by cez ňu kradla ťuknutia. Vlastné ukážky mimo webu to neobmedzuje. */
-const framed = location.protocol === 'https:' && location.hostname.endsWith('.github.io') && top !== self;
-if (framed) { const a = document.createElement('a'); a.href = location.origin + location.pathname; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Otvoriť Odotiu na jej vlastnej stránke'; document.getElementById('load').replaceChildren(a); } else await spusti();
+/** Google sa po prihlásení do administrácie vracia na adresu hry, lebo iba tú má povolenú. Odpoveď pre administráciu sa jej odovzdá skôr, než by ju čítala hra. */
+const odovzdane = top === self && /[#&]state=admin\.[\w-]+(&|$)/.test(location.hash); if (odovzdane) location.replace(new URL('../admin/', location.href).href + location.hash);
+/** Na webe sa hra nesmie dať vložiť do cudzej stránky, ktorá by cez ňu kradla ťuknutia. Výnimkou je jej vlastná administrácia, tam sa ukladá oddelene. Vlastné ukážky mimo webu to neobmedzuje. */
+const admin = vAdministracii(); const test = !odovzdane && testovacia(); if (admin || test) oddel(admin ? 'admin' : 'skuska'); if (test) oznac();
+const framed = location.protocol === 'https:' && location.hostname.endsWith('.github.io') && top !== self && !admin;
+if (framed) { const a = document.createElement('a'); a.href = location.origin + location.pathname; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Otvoriť Odotiu na jej vlastnej stránke'; document.getElementById('load').replaceChildren(a); } else if (!odovzdane) await spusti();
 
 async function spusti() {
   try {
-    await loadHumans();
+    await Promise.all([loadHumans(), nacitaj(test ? 'ladenie-skuska.json' : undefined)]);
     const game = new Game(document.getElementById('view'));
-    window.odotia = game; // ladenie z konzoly a testy v prehliadači
+    window.odotia = game; if (admin) game.ladenie = nastroje(); // ladenie z konzoly a testy v prehliadači
     await game.start();
   } catch (e) {
     console.error(e); const znova = () => location.reload();

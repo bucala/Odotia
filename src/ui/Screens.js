@@ -67,7 +67,7 @@ const controls = (g) => { const P = g.pad, G = (b) => glyph(b, P.fam); return `<
 const trouble = (g) => (g.unsaved === 'clash' ? '<div class="newver"><p><strong>Tohto hráča si hral aj v inej karte.</strong> Postup z tejto karty sa zatiaľ neukladá, aby neprepísal ten druhý.</p><button class="btn" data-a="theirs">Načítať druhý</button><button class="btn" data-a="mine">Ponechať tento</button></div>' : g.unsaved === 'full' ? '<div class="newver"><p><strong>Postup sa nedá uložiť.</strong> Prehliadač nemá miesto alebo ukladanie zakázal. Pred zatvorením si hru exportuj.</p><button class="btn" data-a="exp">Exportovať</button></div>' : '');
 const all0 = (s, f) => document.querySelectorAll(`.settings ${s}`).forEach((e) => { e.onclick = () => f(e); });
 const WHY = {
-  ok: () => 'Hra ide plynulo.', cpu: () => 'Brzdí procesor. Pomôže nižšia kvalita obrazu, vo vlastnej najmä menej trávy a bližší dohľad na postavy.',
+  ok: () => 'Hra ide plynulo.', cpu: () => 'Brzdí procesor. Pomôže nižšia kvalita obrazu, vo vlastnej najmä menej trávy a bližší dohľad na postavy. Skontroluj aj, či procesor nezaťažujú iné programy alebo okná prehliadača.',
   gpu: () => 'Brzdí grafická karta. Pomôže nižšia kvalita obrazu, vo vlastnej najmä nižšie rozlíšenie, tiene a zatienenie v kútoch.', ine: () => 'Procesor aj grafická karta majú rezervu. Hru spomaľuje niečo iné, napríklad šetrenie batérie, prehriatie alebo iný program.',
 };
 /** Výsledok merania z posledných sekúnd hrania. */
