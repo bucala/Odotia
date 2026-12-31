@@ -88,7 +88,7 @@ export class RigBuilder {
       for (const g of this.parts) if (!(g.attributes.skinIndex.array instanceof Uint16Array)) g.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array), 4));
       const m = mergeGeometries(this.parts), s = []; let at = 0; for (const g of this.parts) { const n = g.attributes.position.count; if (g.userData.shade !== undefined) s.push([at, at + n, g.userData.shade]); at += n; } return [m, s];
     });
-    for (const f of occlude(geometry, soft)) kus(f); return { geometry, bones: this.bones, order: this.order, extra: this.extra };
+    for (const f of occlude(geometry, soft)) kus(f); this.parts = []; /* diely sú už v spoločnom tvare; materiály výstroja si držia celú stavebnicu, bez tohto by ostali v pamäti navždy */ return { geometry, bones: this.bones, order: this.order, extra: this.extra };
   }
 }
 
@@ -112,7 +112,7 @@ const up = THREE.Object3D.prototype.updateMatrixWorld;
 /** Živá inštancia modelu so skeletom. */
 export class Rig {
   constructor(proto, kind) {
-    this.kind = kind; this.b = {}; const list = [];
+    this.kind = kind; this.proto = proto; proto.zive = (proto.zive ?? 0) + 1; this.b = {}; const list = [];
     for (const n of proto.order) { const d = proto.bones[n], o = new THREE.Bone(); o.name = n; o.position.copy(d.p); if (d.parent) { o.position.sub(proto.bones[d.parent].p); this.b[d.parent].add(o); } o.userData.rest = o.position.clone(); this.b[n] = o; list.push(o); }
     this.material = instanceMaterial(); this.mesh = new THREE.SkinnedMesh(proto.geometry, this.material); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     this.mesh.add(list[0]); list[0].visible = false; /* kosti sa nekreslia, netreba ich každú snímku prechádzať */ this.mesh.bind(new THREE.Skeleton(list)); let moved = true; const bones = this.mesh.skeleton, pack = bones.update; bones.update = function () { if (!moved) return; moved = false; pack.call(this); }; /* kartu netreba kŕmiť rovnakými kosťami */ this.group = new THREE.Group(); this.group.add(this.mesh); this.face = [];
@@ -129,7 +129,7 @@ export class Rig {
   ghost(on) { if (this.material.transparent === on) return; for (const m of this.materials) { m.transparent = on; m.needsUpdate = true; } }
   /** Vynechá postavu z kreslenia aj z animácie. `visible` ostáva príhodám, ktoré ním postavy samy skrývajú. */
   hide(on) { if (this.off === on) return; this.off = on; this.group.traverse((o) => { if (on) o.layers.disable(0); else o.layers.enable(0); }); }
-  dispose() { RIGS.delete(this); for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
+  dispose() { RIGS.delete(this); const p = this.proto; if (p) { this.proto = null; if (!--p.zive) p.von?.(); } for (const m of this.materials) m.dispose(); this.mesh.skeleton.dispose(); }
   zero() { for (const n in this.pose) { const p = this.pose[n]; p[0] = p[1] = p[2] = 0; } this.lift = 0; }
   addPose(o, w = 1) { for (const n in o) { const p = this.pose[n]; if (!p) continue; const q = o[n]; p[0] += (q[0] ?? 0) * w; p[1] += (q[1] ?? 0) * w; p[2] += (q[2] ?? 0) * w; } }
   fadePose(names, w) { for (const n of names) { const p = this.pose[n]; if (p) { p[0] *= w; p[1] *= w; p[2] *= w; } } }

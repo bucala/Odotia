@@ -64,6 +64,11 @@ await check('test výkonu nastaví automatiku a uloženej hry sa nedotkne', asyn
   await p.setViewportSize(size); await start(p, { zone: 'mesto', step: 20 });
 });
 await check('stlačenie povrchov prebehne bez chyby karty', async () => { await ctx.unroute(/\.webp$/); const r = await p.evaluate(async () => { const g = odotia, P = g.skins.packer, had = !!P.F; P.queue.length = 0; g.setQuality('medium'); await Promise.race([g.ready, new Promise((r) => setTimeout(r, 12000))]); let n = 0; while (n < 4 && P.tick()) n++; P.queue.length = 0; return { had, now: !!P.F, n, err: g.renderer.getContext().getError() }; }); assert.equal(r.err, 0); assert.equal(r.had, r.now); if (r.had) assert.ok(r.n > 0); });
+await check('opakované striedanie krajov nenecháva v pamäti staré postavy, povrchy ani tvary', async () => {
+  await start(p, { zone: 'mesto', step: 30 }); const r = await p.evaluate(async () => {
+    const g = odotia, { RIGS } = await import('/src/render/rig.js'), kola = []; for (let k = 0; k < 3; k++) { for (const z of ['pyramida', 'podsvetie', 'tunel', 'kaplnka']) { g.setZone(z); for (let i = 0; i < 4; i++) g.advance(1 / 30); while (g.dialogue.active) g.dialogue.next(); } await new Promise((r) => setTimeout(r, 300)); kola.push({ postavy: RIGS.size, tvary: g.renderer.info.memory.geometries }); } return kola;
+  }); console.log(`     ${JSON.stringify(r)}`); assert.equal(r[2].postavy, r[1].postavy); assert.ok(r[2].tvary <= r[1].tvary, 'na grafickej karte pribúdajú tvary');
+});
 } else if (part === 'hranice') {
 await check('všetky hranice otvoreného sveta sa prejdú peši, bez opony a bez zaseknutia', async () => {
   const r = await p.evaluate(async () => {

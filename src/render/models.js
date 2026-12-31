@@ -6,6 +6,7 @@ import { crossbow, staff } from './zbrane.js';
 import { field, furMaterial, furShells, sculpt } from './sculpt.js'; import { FAUNA } from './fauna.js'; import { lev } from './lev.js'; export { antler } from './fauna.js';
 import { clamp, noise, rng, smooth } from '../core/math.js';
 import { poCastiach } from './kusy.js';
+import { zhusti, zhustiPo } from './husto.js';
 import { PUSTNE } from './pustne.js';
 import { CEPELE, GLADIOTI } from './gladioti.js';
 import { SABLE, TONGOVI } from './tongovi.js';
@@ -338,17 +339,25 @@ const CHILD = new Set(['nadir', 'robko', 'chlapec', 'dievca', 'kubko', 'katka'])
 const GOBLIN = new Set(['opica', 'opica_c', 'babka_op', 'makakus', 'fusal', 'quv', 'nolkin', 'tukta', 'ho']);
 for (const k in CARODEJNICI) CATALOG[k] = CARODEJNICI[k];
 for (const M of [PUSTNE, PRISERY, GLADIOTI, TONGOVI, opice(HUMAN_BONES)]) for (const k in M) CATALOG[k] = M[k];
-const protos = new Map();
+const protos = new Map(); let hodiny = 0;
+const vlozene = (key, p) => { if (p.mb === undefined) zhusti(p); p.cas = ++hodiny; protos.set(key, p); return p; };
 const KIND = { ...Object.fromEntries(['tava', 'halva', 'skorpion'].map((k) => [k, 'wolf'])), ...Object.fromEntries(['lafta', 'zubaida', 'idris', 'sahira', 'dzin', 'zaharcan', 'zaharka', 'babka_z', 'piesocny', 'folokto', 'majster_to', 'damagnusa', 'epolea', 'caltik', 'bistusk_duch'].map((k) => [k, 'robe'])), peter: 'robe', ubrantal: 'robe', genoveva: 'robe', kornelia: 'robe', margita: 'robe', tien: 'robe', tmar: 'robe', temny_drak: 'dragon', adela: 'robe', sirena: 'robe', lujza: 'robe', ema: 'robe', pirri: 'cat', vlk: 'wolf', temny_vlk: 'wolf', bielozub: 'wolf', kamzik: 'wolf', ...Object.fromEntries(['runa', 'vavro', 'gladiotka'].map((k) => [k, 'robe'])), cerveny_lev: 'wolf', celong: 'wolf', krab: 'wolf', ...Object.fromEntries(['tong', 'lao', 'sung', 'mestanka_c'].map((k) => [k, 'robe'])), dragon: 'dragon', mussuh: 'robe', bistusk: 'robe', temnik: 'robe', prizrak: 'robe', neala: 'robe', vespera: 'robe', alwin: 'robe', elina: 'robe', agata: 'robe', mestanka: 'robe', oldrich: 'robe', zora: 'robe', povstalkyna: 'robe', quv: 'robe', tukta: 'robe', ehtna: 'robe', urshula: 'robe', icbon: 'robe', vodnik: 'robe', iskra: 'robe', snezka: 'robe', kucharka: 'robe', dievca: 'robe', babka: 'robe', sluzka: 'robe', bosorka: 'robe', bosorka_klon: 'robe', wilburga: 'robe', dzafar: 'robe', jednorozec: 'wolf', somar: 'wolf', koza: 'wolf', cap: 'wolf', helena: 'robe', dollores: 'robe', katka: 'robe', ...Object.fromEntries(['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'prasa', 'jelen', 'srna', 'diviak', 'liska', 'zajac', 'dunco'].map((m) => [m, 'wolf'])) };
 /** look = { key, outfit, weapon }: prototypy hrdinov sa držia podľa kľúča výbavy, najviac osem naraz. */
 export function makeRig(model, look) {
   if (!CATALOG[model]) throw new Error(`Neznámy model: ${model}`); const key = look ? `${model}|${look.key}` : model;
-  if (!protos.has(key)) { if (look) { const old = [...protos.keys()].filter((k) => k.includes('|')); if (old.length > 7) protos.delete(old[0]); } protos.set(key, sOdtienom(look?.farba, () => CATALOG[model](look))); } else if (look) { const p = protos.get(key); protos.delete(key); protos.set(key, p); }
-  const r = new Rig(protos.get(key), KIND[model] ?? 'human'); r.mask(true); r.pole = POLE.has(model); r.rod = model.startsWith('smilenus'); r.scope = model === 'wilburga'; if (CHILD.has(model)) r.b.head.scale.setScalar(1.3); if (GOBLIN.has(model)) { r.b.head.scale.setScalar(1.42); r.b.handL.scale.setScalar(1.25); r.b.handR.scale.setScalar(1.25); } if (model === 'dzin') for (const L of 'LR') r.b['leg' + L].scale.setScalar(0.001); r.xbow = model === 'belle' || MUSKETY.has(model); r.droop = ['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'tava', 'halva'].includes(model); r.gown = model === 'belle' && !['kabatec', 'bojova'].includes(look?.outfit?.style); r.blade = BLADE[model]; r.bow = model === 'lukostrelec' || model === 'povstalkyna' || model === 'lubor' || model === 'tomas';
+  if (!protos.has(key)) { if (look) { const old = [...protos.keys()].filter((k) => k.includes('|')); if (old.length > 7) zahod(old[0]); } vlozene(key, sOdtienom(look?.farba, () => CATALOG[model](look ?? undefined))); } else if (look) { const p = protos.get(key); protos.delete(key); protos.set(key, p); }
+  protos.get(key).cas = ++hodiny; const r = new Rig(protos.get(key), KIND[model] ?? 'human'); r.mask(true); r.pole = POLE.has(model); r.rod = model.startsWith('smilenus'); r.scope = model === 'wilburga'; if (CHILD.has(model)) r.b.head.scale.setScalar(1.3); if (GOBLIN.has(model)) { r.b.head.scale.setScalar(1.42); r.b.handL.scale.setScalar(1.25); r.b.handR.scale.setScalar(1.25); } if (model === 'dzin') for (const L of 'LR') r.b['leg' + L].scale.setScalar(0.001); r.xbow = model === 'belle' || MUSKETY.has(model); r.droop = ['mustang', 'vranik', 'ryzak', 'sivko', 'krava', 'tava', 'halva'].includes(model); r.gown = model === 'belle' && !['kabatec', 'bojova'].includes(look?.outfit?.style); r.blade = BLADE[model]; r.bow = model === 'lukostrelec' || model === 'povstalkyna' || model === 'lubor' || model === 'tomas';
   if (look) { const h = holds(look.weapon, model); r.pole = h.pole; r.bow = h.bow; r.xbow = h.xbow; r.blade = h.blade; r.trail = look.weapon?.core ? look.weapon.blade : undefined; } return r;
 }
 export const MODELS = Object.keys(CATALOG);
 /** Nový prototyp mimo zásobníka, na porovnanie pri skúškach. */
 export const vyrob = (model) => CATALOG[model]();
 /** Pripraví model dopredu po kúskoch, aby hra pri chôdzi ani na chvíľu nezastala. */
-export function* priprav(model) { if (!protos.has(model)) { const p = yield* poCastiach(() => CATALOG[model]()); if (!protos.has(model)) protos.set(model, p); yield; } makeRig(model).dispose(); }
+export function* priprav(model) { if (!protos.has(model)) { const p = yield* poCastiach(() => CATALOG[model]()); yield* zhustiPo(p); if (!protos.has(model)) vlozene(model, p); yield; } makeRig(model).dispose(); }
+/** Model sa v tomto kraji ešte zíde, pri upratovaní príde na rad posledný. */
+export const zidesa = (model) => { const p = protos.get(model); if (p) p.cas = ++hodiny; };
+function zahod(key) { const p = protos.get(key); protos.delete(key); p.von = () => { p.von = null; for (const g of [p.geometry, ...(p.extra ?? []).map((e) => e.geometry)]) if (![...protos.values()].some((q) => q.geometry === g || q.extra?.some((e) => e.geometry === g))) g.dispose(); }; if (!p.zive) p.von(); /* kým ho niekto nosí, počká sa naňho */ }
+/** Dlhá hra navštívi všetky kraje a modely ich obyvateľov by sa v pamäti iba hromadili. Nad `mb` sa zahodia tie, ktoré nikto nenosí a najdlhšie ich nebolo treba. Vráti ich mená. */
+export function upracModely(mb) {
+  const von = [], L = [...protos].sort((a, b) => a[1].cas - b[1].cas); let sum = 0; for (const [, p] of L) sum += p.mb; for (const [k, p] of L) { if (sum <= mb) break; if (p.zive > 0 || k.includes('|')) continue; zahod(k); sum -= p.mb; von.push(k); } return von;
+}

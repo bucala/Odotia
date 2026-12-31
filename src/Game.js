@@ -211,7 +211,7 @@ export class Game {
   setZone(id, pos) {
     this.remeter(); this.clearZone(); this.tempo.hold = 0; this.floor = false; this.tempo.clear(1500); const def = data.zones[id]; const z = (this.zone = buildZone(id, def, this.ext.svet.koren(id))); z.id = id; z.def = def; this.zoneMap = this.combat.map = z.map; this.fx.heightAt = z.map.heightAt; this.setMood(def.environment); this.audio.setZone(id); this.combat.enemyDamage = 1;
     const [sx, sz, sy = def.spawn[2]] = pos ?? def.spawn; this.party.forEach((c, i) => { c.pos.set(sx + [0, 1.6, -1.6, 0.8][i], 0, sz + [0, 1.4, 1.6, 0.8][i]); z.map.resolve(c.pos, c.radius); z.map.ground(c.pos); c.yaw = c.vy = sy * Math.PI / 180; c.knock.set(0, 0, 0); c.move.set(0, 0, 0); if (c.downT > 0) { c.downT = 0; c.anim = null; } c.hp = c.maxHp; c.mana = c.maxMana; }); this.camYaw = sy * Math.PI / 180; this.camPitch = 0.12; this.snapCam = true; this.checkpoint = this.hero.pos.clone();
-    naraz(obsah(this, id)); this.dress();
+    naraz(obsah(this, id)); this.dress(); this.ext.svet.uprac();
   }
   /** Postavy s `after` prídu do zóny až po splnení danej úlohy. */
   addNpcs(list = this.zone.def.npcs) {

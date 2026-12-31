@@ -35,7 +35,7 @@ export class Skins {
       if (this.sets.get(n) !== p) { this.free(out); return null; } if (old) old.then((x) => { if (x && x !== out) setTimeout(() => this.free(x), 3000); }); return out;
     })(); p.lv = lv; this.sets.set(n, p); return p;
   }
-  async wear(m) { const s = m.userData.skin; if (!s) return; const lv = this.level, L = await Promise.all(s.names.map((n) => this.sets.get(n))); if (lv === this.level && L.every(Boolean)) s.put(L, lv); }
+  async wear(m) { const s = m.userData.skin; if (!s) return; const lv = this.level, P = s.names.map((n) => this.sets.get(n)), L = await Promise.all(P); if (lv === this.level && L.every(Boolean) && s.names.every((n, i) => this.sets.get(n) === P[i])) /* kým sa čakalo, kraj mohol odísť a povrch sa uvoľniť */ s.put(L, lv); }
   texture(img, srgb) {
     const t = new THREE.Texture(img); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(this.anis, this.r.capabilities.getMaxAnisotropy()); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
     t.onUpdate = () => { t.onUpdate = null; img.close?.(); }; this.r.initTexture(t); return t; // obrázok po nahraní do karty netreba držať aj v pamäti
