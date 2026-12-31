@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
+<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
 
 # Odotia
 
@@ -625,12 +625,6 @@ Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup
 * **Importovať:** na druhom zariadení vyber súbor alebo vlož kód. Ak tam ten hráč už je, hra sa opýta, či ho má prepísať.
 
 Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
-
-<div align="center">
-
-<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
-
-</div>
 
 ### Nová verzia hry
 
