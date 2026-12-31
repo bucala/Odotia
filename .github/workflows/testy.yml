@@ -23,8 +23,21 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # hra v prehliadači sa skúša už v pull requeste, po zlúčení stačia rýchle testy
-      - if: github.event_name != 'push'
-        run: npm install --no-save playwright@1 && npx playwright install --with-deps --only-shell chromium
-      - if: github.event_name != 'push'
-        run: npm run test:hra
+  # hra v prehliadači sa skúša už v pull requeste, po zlúčení stačia rýchle testy; každá časť má vlastný stroj, aby sa navzájom nebrzdili
+  hra:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cast: [hranice, svet, pribeh, postup]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:hra -- ${{ matrix.cast }}
