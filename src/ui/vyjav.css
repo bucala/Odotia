@@ -1,0 +1,14 @@
+.vyjav {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#100c1980, transparent 28% 58%, #080910e8), #211923 url(../assets/menu/nadvorie.webp) center / cover no-repeat;
+}
+.vyjav img { position: absolute; width: auto; filter: drop-shadow(0 8px 9px #100b10a0); }
+.vyjav-hrdina { left: 31%; bottom: clamp(78px, 15vh, 125px); transform: translateX(-50%); height: min(62vh, 56vw); }
+.vyjav-pirri { left: 39%; bottom: clamp(77px, 14vh, 117px); height: min(20vh, 16vw); }
+@media (max-width: 640px) {
+  .vyjav-hrdina { left: 47%; top: 64px; bottom: auto; height: min(39vh, 65vw); }
+  .vyjav-pirri { left: 63%; top: calc(64px + min(27vh, 45vw)); bottom: auto; height: min(13vh, 22vw); }
+}

@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'vite';
 import { domy } from './domy.mjs';
 import { rad } from './rad.mjs';
+import { prechod, vypadok } from './poruchy.mjs';
 import { UL2 } from './ulohy.mjs';
 // Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
 // Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
@@ -106,6 +107,8 @@ await check('plné úložisko hráča hneď upozorní', async () => { const r = 
 await check('dáma: stávka sa odloží, partia prežije nové načítanie a výhra ju vyplatí', async () => {
   await start(p, { zone: 'pristav', step: 999, flags: { oliver_hotovo: true }, life: { epilog: 'GOOD_ENDING' } }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.zacni), { klavesy: [25, 27], mince: 10, zostala: true, stav: 'play' }); const s = await kept(p); assert.ok(s.life.dama.hra); await start(p, s); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.dohraj), { pred: [10, 50, true], skok: 1, vyhra: true, mince: 110, uloha: 'done', ihla: true });
 });
+await check('výpadok siete pri štarte sa ohlási a nový pokus hru spustí', () => vypadok(browser, url, TINY));
+await check('chyba pri prechode ponúkne načítanie uloženej hry a nič nepokazí', () => prechod(browser, url, TINY, start));
 await check('zbor, lávka, syry, mier s obrami a Hrungarov roh sa dajú dokončiť', async () => {
   await start(p, { zone: 'mesto', step: 30 }); await p.evaluate(UL2.pomoc); assert.deepEqual(await p.evaluate(UL2.kraje), { zbor: 'return', znacka: 'Opraviť lávku', lavka: 'return', ostala: true, syry: 'return', mier: true, roh: 'Položiť Hrungarov roh', odkaz: 'return' }); await start(p, { zone: 'mesto', step: 20 });
 });

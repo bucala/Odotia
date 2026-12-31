@@ -1,0 +1,8 @@
+# Rovnaké konce riadkov na každom systéme. Odtlačky súborov v docs/index.html platia iba pre LF.
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.woff2 binary

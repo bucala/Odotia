@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
+<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
 
 # Odotia
 
@@ -8,13 +8,15 @@
 
 <a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
 
-[Prvé rozhodnutie](#prvé-rozhodnutie) · [Kronika sveta](#kronika-sveta) · [Ovládanie](#ovládanie) · [Grafika a hudba](#grafika-a-hudba) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov) · [Hráči a uloženie](#hráči-a-uloženie) · [Pre vývojárov](#pre-vývojárov)
+**Hra:** [Prvé rozhodnutie](#prvé-rozhodnutie) · [Kronika sveta](#kronika-sveta) · [Kraje](#kraje) · [Pirrina skúška](#pirrina-skúška) · [Šesť koncov](#šesť-koncov)<br>
+**Hranie:** [Ovládanie](#ovládanie) · [Výbava a truhlice](#výbava-a-truhlice) · [Nastavenia](#nastavenia) · [Grafika a hudba](#grafika-a-hudba) · [Hráči a uloženie](#hráči-a-uloženie)<br>
+[Pre vývojárov](#pre-vývojárov)
 
 </div>
 
 Krutý Smilenus zvrhol kráľa a nastolil tvrdú vládu. Belle, Gadin, Mussuh a nesmrteľná hovoriaca mačka Pirri idú vziať kráľovstvo späť. Lenže za kráľom stojí ešte niekto. Hlas, ktorý roky šepká ľuďom presne to, čoho sa boja.
 
-Hlavný príbeh má 59 úloh. Popri ňom je 47 vedľajších a 8 osobných, ktoré patria iba jednému z hrdinov a kronika ich počíta zvlášť. Vedie cez celé kráľovstvo a končí sa jedným zo šiestich koncov. Po ňom sa dá hrať ďalej.
+Hlavný príbeh má 59 úloh. Vedie cez celé kráľovstvo a má šesť možných koncov, po troch z nich sa dá hrať ďalej. Popri ňom je 47 vedľajších úloh a 8 osobných, ktoré patria vždy iba jednému z hrdinov.
 
 ## Prvé rozhodnutie
 
@@ -88,7 +90,7 @@ Odkaz otvorí hru rovno pri vybranom hrdinovi. Ak už máš rozohranú hru, najp
 <summary><b>Hrať na telefóne</b></summary>
 
 1. Otvor **[bucala.github.io/Odotia/](https://bucala.github.io/Odotia/)** v Chrome na Androide alebo v Safari na iPhone a otoč telefón na šírku.
-2. Prvé načítanie má na telefóne asi 8 MB, na počítači asi 15 MB. Ďalšie oblasti, hlasy a hudba sa sťahujú počas hry, preto je lepšia Wi-Fi.
+2. Prvé načítanie má na telefóne asi 10 MB, na počítači asi 16 MB. Ďalšie oblasti, hlasy a hudba sa sťahujú počas hry, preto je lepšia Wi-Fi.
 3. Cez ponuku prehliadača **Pridať na plochu** ju potom spustíš ako aplikáciu.
 4. Celá obrazovka sa prepína v úvodnej ponuke a v pauze, kde to prehliadač dovolí. V nastaveniach grafiky vyberieš kvalitu a 60, 90 alebo 120 snímok za sekundu. Na *Automaticky* sa hra prispôsobí sama. Keď telefón nestíha, zníži najprv rozlíšenie a potom prejde na nižšie, ale rovnomerné tempo.
 
@@ -111,6 +113,8 @@ Mapa sa skladá zo skutočných záberov hry zhora, takže les, hrad, sneh aj st
 * **Vedľajšie úlohy** majú modrý kosoštvorec, ľudia s novou úlohou výkričník. Vedľajšiu úlohu si môžeš v kronike pripnúť a ukazovateľ ťa povedie k nej.
 * Rovnaké znaky vidíš nad postavami, súpermi a predmetmi vo svete, v ukazovateli cieľa aj na minimape.
 
+## Kraje
+
 ```mermaid
 flowchart LR
   M["Mesto pod hradom<br/>15 úloh"] --> L["Čarovný les<br/>6 úloh"] --> H["Hrad nad mestom<br/>18 úloh"] --> P["Podsvetie<br/>3 úlohy"] --> T["Sieň šepotu<br/>2 úlohy"]
@@ -123,6 +127,7 @@ flowchart LR
   G <--> Y
   U <--> C["Mesto za púšťou<br/>2 úlohy"]
   B <--> O["Opičí ostrov<br/>3 vedľajšie úlohy"]
+  M <--> Z["Prístav Tichá zátoka<br/>1 úloha po konci"]
   P --> K1(["Zlý koniec"])
   P --> K2(["Otvorený koniec"])
   T --> K3(["Dobrý koniec"])
@@ -131,7 +136,9 @@ flowchart LR
   T --> S["Kráľovská svadba<br/>2 úlohy"] --> K6(["Šťastný koniec"])
 ```
 
-**Jeden súvislý svet.** Mesto, les, hrad, bažiny, Mrazivý kraj, Gladiotia, púšť, Mesto za púšťou aj prístav ležia vedľa seba a prejdeš medzi nimi peši, na koni aj na ťave bez načítavania. Z hradieb vidíš hory, z prístavu zasa hrad. Západ a sever zatvára neprestupný Skalný veniec, juh a východ more. Do niektorých krajov ťa brány pustia až vtedy, keď na ne v príbehu príde čas. V každom kraji stojí **rázcestník**: kto k nemu raz došiel, vie sa k nemu od iného rázcestníka hneď vrátiť, iba nie počas boja. Na telefóne a pri nízkej kvalite sa medzi krajmi prechádza krátkou hmlou.
+**Jeden súvislý svet.** Mesto, les, hrad, bažiny, Mrazivý kraj, Gladiotia, púšť, Mesto za púšťou aj prístav ležia vedľa seba a prechádzaš medzi nimi peši, na koni aj na ťave bez načítavania. Z hradieb vidíš hory, z prístavu zasa hrad. Západ a sever zatvára neprestupný Skalný veniec, juh a východ more. Do niektorých krajov ťa brány pustia až vtedy, keď na ne v príbehu príde čas. V každom kraji stojí **rázcestník**: kto k nemu raz došiel, vie sa k nemu od iného rázcestníka hneď vrátiť, iba nie počas boja. Na telefóne a pri nízkej kvalite sa medzi krajmi prechádza krátkou hmlou.
+
+> **Pozor na hlbokú vodu.** Jazero v lese aj more sú naozaj hlboké. Keď ti voda siahne nad ramená, začne ubúdať dych a potom zdravie. Kto to nestihne na breh, toho vlny vyplavia tam, kde naposledy stál na suchu.
 
 Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útoky. Rozklikni miesto, kam chceš nazrieť:
 
@@ -140,9 +147,9 @@ Nepriatelia s postupom príbehu silnejú, zrýchľujú sa a učia sa nové útok
 
 <img src="docs/obrazky/mesto.jpg" alt="Mesto pod hradom" width="100%">
 
-Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula, aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
+Kráľova daň, vystrašený trh a kováč, ktorý si pamätá starého kráľa. Po uliciach chodí lekár Dr. Ehtna, pekárka Urshula aj chovateľ Ynudu s kŕdľom holubov. Nad strechami krúži šesť vrán.
 
-Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V mestskej škole so zvoničkou učiteľ Icbon vysvetľuje Jurkovi a Terezke, koľko je sedem krát osem. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
+Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák. Vnútri Božena varí, Miško s Aničkou sa hrajú a stará Hedviga pletie. V mestskej škole so zvoničkou učiteľ Icbon vysvetľuje Jurkovi, Terezke a Robkovi, koľko je sedem krát osem. V krčme U deravého štítu je plno: krčmár Bohuš nalieva pivo na štyri splátky a má pre teba dve úlohy.
 
 <img src="docs/obrazky/kostol.jpg" alt="Kostol s rebrovou klenbou, vitrážami, lustrom a oltárom" width="100%">
 
@@ -151,7 +158,6 @@ Do domov sa dá vojsť, iba každý desiaty je zamknutý a treba naň šperhák.
 * **Zatúlané holuby:** po bitke na námestí odletí päť Ynudovych holubov na okraj zvonice. Zvon ich vyplaší, lenže zamieria do lesa. Kto ich privedie späť, tomu sa Ynudu odvďačí vzácnou holubou zbrojou s perím a krídlami.
 * **Kapela:** speváčka Ray spieva, Karol hrá na gitare a Lucius na trúbke. Majú tri vlastné skladby s celým naspievaným textom a po každom koncerte sa presunú. Najčastejšie hrajú v meste: v krčme, na námestí a pri Južnej bráne. Neskôr zájdu aj do lesa a na hradné nádvorie.
 * **Žobrák Ištvan** sedí pri trhu. Do klobúka mu môžeš dať mincu. Nič za ňu nedostaneš, iba dobrú radu.
-* **Školák Robko** pribudol v Icbonovej triede.
 * **Aréna pamäti:** kamenná brána vedie na piesok, na ktorom sa opakujú súboje z tvojho príbehu. Udri na gong a príde vlna, každá piata s niekým, koho si už porazil. Prvý raz ťa sem privedie hlavná úloha *Skúška piesku*: tri ľahšie vlny, a potom sa otvorí Severná brána. Pád nič nestojí. Rekordy prinášajú mince, suroviny a trikrát aj bod vylepšenia.
 
 <details>
@@ -211,7 +217,7 @@ Pramene v bažinách otrávili šepkajúce kryštály a aj Bažo počúva cudzí
 <details name="zona">
 <summary><b>Mrazivý kraj</b> (2 úlohy a 6 vedľajších)</summary>
 
-**Do Mrazivého kraja sa ide rovno z lesa.** Žiadna brána ani čakanie: stromy rednú, na chodníku leží prvý sneh, popri zamrznutom potoku stojí rozbitý vozík a za ním je už zima. Druhý, kratší chodník vedie zo severozápadu lesa. Kto ťa naháňa, naháňa ťa aj cez hranicu, ale priďaleko od domova sa otočí. Na telefóne a pri nízkej grafike sa kraje vymenia v krátkej hmle.
+**Do Mrazivého kraja sa ide rovno z lesa.** Žiadna brána ani čakanie: stromy rednú, na chodníku leží prvý sneh, popri zamrznutom potoku stojí rozbitý vozík a za ním je už zima. Druhý, kratší chodník vedie zo severozápadu lesa. Kto ťa naháňa, naháňa ťa aj cez hranicu, ale priďaleko od domova sa otočí.
 
 <img src="docs/obrazky/mraz.jpg" alt="Snežný obor Yetoslav pred svojím brlohom" width="100%">
 
@@ -264,8 +270,6 @@ Za červenými horami na sever od púšte leží veľké mesto s pagodami, lampi
 
 </details>
 
-> **Pozor na hlbokú vodu.** Jazero v lese aj more sú naozaj hlboké. Keď ti voda siahne nad ramená, začne ubúdať dych a potom zdravie. Kto to nestihne na breh, toho vlny vyplavia tam, kde naposledy stál na suchu.
-
 <details name="zona">
 <summary><b>Opičí ostrov</b> (3 vedľajšie úlohy)</summary>
 
@@ -291,7 +295,7 @@ Nádvorie so šibenicou, temnica, kasárne s kobkami, Kráľovské záhrady, Hro
 
 Gadin sa stretne so zradným rytierom Morvanom. V hrobke prehovorí duch Bellinho otca Alwina. Bistuskova učenica Vespera stráži cestu k denníku, ktorý prezradí, ako zlomiť pečať. Listy kráľovnej Adely ukážu, kto stál za kráľovým pádom naozaj. Na trón potom vedie cesta cez kráľovskú gardu a samotného Smilenusa.
 
-Vedľajší quest: lesný škriatok Fusal prosí o svoju rodinu. Quv, Nolkin, Tukta a Ho lámu kameň v temnici. Treba ich oslobodiť a vyviesť pred bránu, kým na vás v celom hrade útočí ochranka.
+Vedľajšia úloha: lesný škriatok Fusal prosí o svoju rodinu. Quv, Nolkin, Tukta a Ho lámu kameň v temnici. Treba ich oslobodiť a vyviesť pred bránu, kým na vás v celom hrade útočí ochranka.
 
 Vespera sa vie premeniť na temného vlka. Smilenus má okrem meča Rubínové žezlo boja: spôsobí ním zemetrasenie a povolá padlých vojakov.
 
@@ -343,7 +347,7 @@ Keď sa Mussuh po dobrom alebo otvorenom konci vráti domov, zasadne kvôli nemu
 
 <img src="docs/obrazky/pristav.jpg" alt="Prístav Tichá zátoka s majákom" width="100%">
 
-Otvorí sa, keď po dobrom konci zvolíš *Hrať ďalej po príbehu*. Maják zhasol, lode nevyplávajú a pri móle kotví čierna plachta. Kto ti na móle pomôže, záleží na tom, koho si cestou ušetril. Pirri tu nájde niekoho, na koho čaká veľmi dlho.
+Otvorí sa, keď po šťastnom, dobrom alebo otvorenom konci zvolíš *Hrať ďalej po príbehu*. Maják zhasol, lode nevyplávajú a pri móle kotví čierna plachta. Kto ti na móle pomôže, záleží na tom, koho si cestou ušetril. Pirri tu nájde niekoho, na koho čaká veľmi dlho.
 
 Do majáka sa dá vojsť a po točitých schodoch vyjsť až k lampe. Od skál sa v noci ozýva spev, ktorý ťahá rybárov do vody, a čo s ním urobíš, je na tebe.
 
@@ -425,23 +429,43 @@ Každé tlačidlo sa dá zmeniť v nastaveniach na karte Ovládanie. Je tam aj c
 
 </details>
 
+**Obrana v pravej chvíli.** Zdvihni štít, stenu alebo korunku tesne pred úderom. Rana ťa nezraní, súper sa na chvíľu omráči a dostáva väčšie rany. Gadin úder vráti, Mussuh pošle strelu alebo kúzlo späť a Belle má istý ďalší kritický zásah. Obrana sa potom obnoví skôr.
+
 ## Výbava a truhlice
 
 V každej hre je po celej mape náhodne rozmiestnených 12 truhlíc, aj v lese a v podsvetí. Sedem je voľne prístupných. Päť stojí v zamknutých komorách a tie skrývajú lepšiu výbavu.
 
 * **Výbava** (tlačidlo hore alebo <kbd>I</kbd>) ukazuje iba veci pre tvojho hrdinu: meče a kopije, čarovné palice s vlastnými kúzlami, luky a kuše, zbroje a odevy. Zmenu hneď vidno na postave.
+* **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
+* **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
+* **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
 * **Dielňa a elixíry:** z nepriateľov a rozbitých sudov padá ruda a byliny. Radim ti za ne vylepší výbavu a Agáta uvarí elixíry.
 * **Cesty hrdinov:** vo vylepšeniach má každý hrdina dve cesty. Na konci každej je majstrovstvo, ktoré zmení štýl boja, a vybrať si môžeš iba jedno. Body sa dajú vrátiť.
 * **Spoločné útoky:** keď ty a spoločník trafíte toho istého nepriateľa silným útokom krátko po sebe, spojíte ich do jedného.
-* **Kompas na truhlice** od Fatamorgany sa dá použiť jediný raz. Vo výbave ho zapneš v kraji, kde práve si, a zlatý lúč ťa dovedie k najcennejšej zatvorenej truhlici.
-* **Kupci:** Xavier so somárom Matúšom predáva mapy hradu (23 mincí), bažín (26), mesta (28) a Čarovného lesa (30). Kúpená mapa rozoženie opar nad svojím krajom a ukáže názvy miest, vozy kupcov a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nich nenájdeš. Džafar s kozou Šeherezádou a capom Sultánom predáva koreniny na jedno použitie: vanilku (vyliečenie, 16), 1000-ročný bobkový list (15 sekúnd nezraniteľnosti, 20), osikovec (minútu rýchlejšie krátke útoky, 25) a Peklo v papuli (30 sekúnd sily a rýchlosti, 28). Neznášajú sa, ohovárajú sa a po každej návšteve sa presunú inam. Zvieratá sa dajú pohladkať.
-* **Farma a poľovníkov domček:** na jednom okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila. Na opačnom okraji stojí domček poľovníka Tomáša ozdobený parohmi. Býva v ňom s Dollores a batoľatami Kubkom a Katkou, Tomáša však občas stretneš aj v lese.
-* **Divá zver a mustang:** v zväčšenom lese žijú jelene, srnky, diviaky, zajace a líška. Na východnej pláni sa pasie mustang. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (klávesy A a D alebo páčka). Skroteného si vonku privoláš klávesom H, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
-* **Šperháky** máš na začiatku dva. Ďalšie predáva kováč Radim za zlaté mince, ktoré padajú z nepriateľov a ležia v truhliciach.
-* **Zámok:** otoč šperhák a napni valec. Čím ďalej sa pohne, tým si bližšie. Keď sa šperhák chveje, hneď povoľ, inak praskne. Otvorené západky ostanú otvorené.
-* **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
+
+### Kupci
+
+Xavier a Džafar sa neznášajú, ohovárajú sa a po každej návšteve sa presunú inam. Ich zvieratá sa dajú pohladkať.
+
+| Kupec | Čo predáva | Cena v minciach |
+| --- | --- | --- |
+| **Xavier** so somárom Matúšom | mapa hradu / bažín / mesta / Čarovného lesa | 23 / 26 / 28 / 30 |
+| **Džafar** s kozou Šeherezádou a capom Sultánom | vanilka: vylieči celú družinu | 16 |
+| | 1000-ročný bobkový list: 15 sekúnd nezraniteľnosti | 20 |
+| | osikovec: minútu rýchlejšie krátke útoky | 25 |
+| | Peklo v papuli: 30 sekúnd sily a rýchlosti | 28 |
+
+Kúpená mapa rozoženie opar nad svojím krajom a ukáže názvy miest, vozy kupcov a voľné truhlice, ktoré si ešte neotvoril. Zamknuté komory na nej nenájdeš. Koreniny sú na jedno použitie.
+
+### Zvieratá a domy
+
+* **Mustang:** pasie sa na východnej pláni lesa. Trikrát ti ujde, potom naň môžeš vyskočiť a udržať sa v sedle (<kbd>A</kbd> a <kbd>D</kbd> alebo páčka). Skroteného si vonku privoláš klávesom <kbd>H</kbd>, ikonou podkovy alebo z výbavy a družina pôjde na vlastných koňoch.
 * **Jednorožec:** pri každom príchode do kraja je dvadsaťpercentná šanca, že sa ukáže. V Čarovnom lese hocikde, inde iba tam, kde rastie veľa stromov. Za pohladenie ti daruje roh a rodina škriatkov ti zaň dá sto mincí. Ak si ju ešte nezachraňoval, v lese za tebou Fusal pribehne sám.
-* **Domy:** do 50 domov v meste a na hrade sa dá vojsť, päť z nich je zamknutých. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
+* **Divá zver:** v lese žijú jelene, srnky, diviaky, zajace a líška.
+* **Pohladkaj Pirri:** mimo boja sa k nej postav a pradenie vylieči celú partiu. Potom si minútu oddýchne a hladká sa už iba pre radosť.
+* **Farma:** na okraji mesta hospodári večne nevyspatá farmárka Helena so psom Dunčom, prasaťom, dvoma kravami, štyrmi sliepkami a kohútom, ktorého by najradšej uvarila.
+* **Poľovníkov domček:** na opačnom okraji mesta býva poľovník Tomáš s Dollores a batoľatami Kubkom a Katkou. Domček zdobia parohy. Tomáša občas stretneš aj v lese.
+* **Domy:** vojsť sa dá do vyše 50 domov v meste a na hrade, päť z nich je zamknutých. Vyše 30 ďalších je v ostatných krajoch. Dvere sa otvoria samy a v mnohých sa dá niečo spraviť alebo nájsť.
 
 <details>
 <summary><b>Tajomstvá (pozor, prezrádza)</b></summary>
@@ -475,10 +499,6 @@ V úvodnej ponuke je na karte *Grafika* aj **test výkonu**. Asi za dve minúty 
 
 **Obtiažnosť** si zvolíš pri výbere hrdinu a zmeníš ju kedykoľvek v pauze. *Príbeh* má slabších a pomalších súperov, *Hrdina* je vyvážený a *Legenda* je pre tých, čo vedia uhýbať aj brániť. Rozohrané hry pokračujú ako Hrdina.
 
-**Obrana v pravej chvíli.** Zdvihni štít, stenu alebo korunku tesne pred úderom. Rana ťa nezraní, súper sa na chvíľu omráči a dostáva väčšie rany. Gadin úder vráti, Mussuh pošle strelu alebo kúzlo späť a Belle má istý ďalší kritický zásah. Obrana sa potom obnoví skôr.
-
-Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
-
 ## Grafika a hudba
 
 <img src="docs/obrazky/material.jpg" alt="Gadin v rytej zbroji na dláždenej ulici, kvalita Ultra" width="100%">
@@ -491,16 +511,18 @@ Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v
 | Stredná | starší počítač, novší telefón | menšie textúry a ľahšie modely, bez tieňov a hmly |
 | Nízka | slabý hardvér | jednoduché tvary, malé textúry a menej trávy |
 
-Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
+Podrobné modely, textúry a hudba sa sťahujú až vtedy, keď ich zvolená kvalita a oblasť potrebujú. Pri výpadku siete hra pokračuje s jednoduchšou grafikou a náhradnou hudbou. Ak sa nestiahne časť potrebná na štart, hra to povie a ponúkne nový pokus. Ak sa pokazí prechod medzi oblasťami, dá sa načítať posledná uložená hra. Ak grafická karta zvolenú úroveň neunesie, hra sa obnoví o stupeň nižšie. Vo *Vlastnej* grafike sa každý efekt nastavuje samostatne.
 
 <details>
 <summary><b>Čo hrá v ktorej časti hry</b></summary>
 
 <img src="docs/obrazky/krcma.jpg" alt="Krčma U deravého štítu pri svetle sviečok" width="100%">
 
-Hra má 21 vlastných skladieb. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, púšť cez deň aj v noci, Sieň šepotu, svadba a Gelertov stôl. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
+Hra má 21 vlastných skladieb a k nim tri piesne kapely. Mesto, les a hrad majú po dvoch, vlastnú hudbu má aj krčma, podsvetie, bažiny, mrazivý kraj, púšť cez deň aj v noci, Sieň šepotu, svadba a Gelertov stôl. V boji a pri bossoch sa hudba zmení, potom sa vráti tam, kde prestala. Pri rozhovoroch sa stíši. Hlasitosť hudby má v nastaveniach vlastný posuvník.
 
 </details>
+
+Všetky dialógy a hlášky majú slovenský dabing. Hlasy sú umelé, vznikli v ElevenLabs. Sťahujú sa po častiach, až keď ich hra potrebuje.
 
 ## Pirrina skúška
 
@@ -604,12 +626,6 @@ Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup
 
 Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
 
-<div align="center">
-
-<a href="https://bucala.github.io/Odotia/"><img src="docs/obrazky/hrat.svg" alt="Hrať v prehliadači" width="320"></a>
-
-</div>
-
 ### Nová verzia hry
 
 Hra sa sama nikdy neobnoví. Keď je na webe nová verzia, na kraji obrazovky sa ukáže malé tlačidlo **Nová verzia**. Počas hrania otvorí pauzu, kde sa dá aktualizovať hneď alebo pokračovať v hre.
@@ -623,20 +639,29 @@ Hra sa sama nikdy neobnoví. Keď je na webe nová verzia, na kraji obrazovky sa
 <details>
 <summary><b>Spustenie, testy a zostavenie</b></summary>
 
-Potrebuješ Node.js 22.
+Potrebuješ Node.js 22. Funguje to na Windowse aj na Linuxe.
 
 ```bash
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja, príbehu a ukladania
-npm run test:hra # skúška celej hry v prehliadači (treba Playwright)
+npm run test:hra # skúška celej hry v prehliadači, asi päť minút (treba Playwright)
 npm run build    # hotová hra v priečinku dist/ (skontroluješ ju cez npm run preview)
 npm run release  # to isté do docs/, odkiaľ beží na webe
 ```
 
+Playwright nie je medzi závislosťami, pred prvou skúškou v prehliadači ho doinštaluj:
+
+```bash
+npm install --no-save playwright@1
+npx playwright install --only-shell chromium
+```
+
+Na GitHube bežia testy samy pri každom pull requeste.
+
 **Webová adresa:** GitHub Pages po každej zmene vo vetve `main` nasadí https://bucala.github.io/Odotia/. Pred odoslaním preto spusti `npm run release`. Koreňový `index.html` tam iba presmeruje do `docs/`. Odkaz `?hrdina=gadin`, `mussuh` alebo `belle` otvorí výber s daným hrdinom.
 
-Zadanie hry je v [CLAUDE.md](CLAUDE.md).
+Zadanie hry a pravidlá pre úpravy kódu sú v [CLAUDE.md](CLAUDE.md).
 
 </details>
 
@@ -648,11 +673,14 @@ Zadanie hry je v [CLAUDE.md](CLAUDE.md).
 | `src/data/` | všetko, čo sa ladí: postavy, nepriatelia, zóny, úlohy, dialógy, spúšťače, vylepšenia, konce |
 | `src/combat/` | spoločná trieda `Character`, typy schopností, AI spoločníkov a nepriateľov |
 | `src/quests/` | úlohy, dialógy a spúšťače napojené na udalosti |
-| `src/core/` | ovládanie, zvuk, hudba, dabing, udalosti, hráči a uloženie |
+| `src/core/` | ovládanie, zvuk, hudba, dabing, udalosti, hráči a uloženie, prihlásenie, aktualizácie |
 | `src/world/` | stavba zón, kolízie, predmety a brány |
 | `src/render/` | modely postáv, animácie, úrovne kvality, textúry a podrobné modely, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
 | `src/Game.js` | spojenie všetkého dohromady |
+| `tests/` | testy údajov a pravidiel, v `tests/prehliadac/` skúška hry v prehliadači |
+| `tools/` | vydanie, dabing, hudba, grafika a zábery na mapu |
+| `docs/` | zostavená hra pre web, ručne sa neupravuje |
 | `dev/viewer.html` | prehliadač modelov, napr. `/dev/viewer.html?m=gadin,belle&a=slash&t=0.4` |
 
 Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto sa dajú testovať bez prehliadača.
@@ -663,31 +691,44 @@ Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny
 
 ### Ako pridať obsah
 
-* **Schopnosť:** uprav záznam v `characters.json`. Pole `type` vyberá správanie z `src/combat/abilities.js`.
-* **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect`, `interact`, `escort` alebo `flag` (príznak príbehu).
+Súbory `.json` bez cesty sú v `src/data/`.
+
+**Príbeh a postavy**
+
+* **Úloha:** pridaj ju do `quests.json`. Cieľ je `reach`, `talk`, `kill`, `collect`, `interact`, `escort`, `waves` (vlny v aréne), `bring` (doniesť na miesto) alebo `flag` (príznak príbehu).
 * **Brána, portál alebo postava viazaná na príbeh:** v `zones.json` jej daj `after` s id úlohy, po ktorej sa má otvoriť alebo objaviť.
-* **Obtiažnosť:** krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
-* **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
-* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py … --pridaj` uloží do `src/assets/voice/` (hotové balíčky nechá tak, takže hráči stiahnu iba nové). Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
-* **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
-* **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
-* **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.
-* **Zvukový efekt:** nahrávku opíš v `tools/dabing/zvuky.json`, zabaľ ju cez `tools/dabing/zvuky.py` a v `src/core/sounds.js` ju zaraď do skupiny pre nastavenia.
-* **Vzdialená krajina:** hory na obzore sú jeden obrázok so sklonom, vzdialenosťou a povrchom, ktorý hra nasvieti podľa oblasti. Nový vypočíta `python3 tools/tapeta/krajina.py src/assets/krajina.jpg`.
-* **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
-* **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
+* **Reakcia na udalosť:** do `triggers.json` pridaj, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
 * **Koniec príbehu:** texty sú v `endings.json`, o výbere rozhoduje `resolveEnding` v `src/quests/Quests.js`.
 * **Čierny hlas:** kde sa Tmar zjaví, čo komu šepká a kto pomôže v poslednom boji, je v `shadow.json`.
 * **Láska, šašo, Yetoslav a krčma:** scény a stupne lásky sú v `romance.json`, vtipy, hlášky a ceny v `life.json`.
 * **Kradoš, jednorožec a drobnosti:** texty, stopy, trasa naháňačky aj šanca na jednorožca sú v `life.json` pod `kradez`, `jednorozec` a `pirri`. Priebeh je v `src/quests/Thief.js`, `Unicorn.js` a `Quirks.js`.
 * **Fatamorgana a kupci:** rozloženie pascí je v `zones.json` pod `witch`, miesta vozov, ponuka a klebety v `life.json` pod `traders`, striedavé rozhovory postáv pod `chat`. Priebeh je v `src/quests/Witch.js` a `src/quests/Traders.js`.
-* **Otvorený svet:** polohu a otočenie krajov, medzikraj, chodníky a vzdialenosti načítania určuje `src/data/svet.json`. Súradnice v ostatných údajoch sa nemenia, prevádza ich iba `src/world/svet.js`. Suseda stavia a kraje na hranici vymieňa `src/world/Otvoreny.js`, spoločnú výšku má `krajina.js`, medzikraje stavia `medzikraje.js`, vzdialené siluety `pozadie.js`, hory okolo sveta `veniec.js`, štyri brány `brany.js` a rázcestníky `src/quests/Razcestnik.js`. Spojených je všetkých sedem krajov: mesto, les, hrad, bažiny, mráz, púšť a zátoka.
-* **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, polia a názvy sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa` (asi tri minúty): každú oblasť odfotí zhora priamo v hre a krajinu medzi nimi postaví z tých istých povrchov a stromov (`tools/mapa/`, zábery sú v `src/assets/mapa/`). Iba niektoré obnoví `node tools/mapa/foto.mjs les krajina`. Skladá ju `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
-* **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`, kreslené mapy v `src/ui/Map.js`.
-* **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
-* **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
 * **Živý svet:** šepot, rozhovory pri ohni, príhody na cestách, premeny mesta, sirény, pyramída, fotorežim aj Kniha činov majú texty, miesta a čísla v `src/data/zivot.json`. Nový čin stačí pridať do `ciny.zoznam`.
-* **Reakcia na udalosť:** pridaj do `triggers.json`, čo sa má stať (`do`) pri udalosti (`on`), napríklad pri vstupe do oblasti.
+
+**Boj a výbava**
+
+* **Schopnosť:** uprav záznam v `characters.json`. Pole `type` vyberá správanie z `src/combat/abilities.js`.
+* **Obtiažnosť:** voľby Príbeh, Hrdina a Legenda sú v `obtiaznost.json`. Krivky zdravia, poškodenia, rýchlosti a šikovnosti nepriateľov aj veteráni sú v `difficulty.json`. Neskorú schopnosť odomkne pole `from` v `enemies.json`.
+* **Výbava:** predmety sú v `items.json`, možné miesta truhlíc a komôr v `zones.json` (`chests`, `vaults`), tajomstvá v `secrets.json`.
+* **Ohnivá priepasť:** nápisy, časy a hlášky sú v `secrets.json` pod `abyss`, priebeh v `src/quests/Abyss.js`.
+* **Supertajné hádanky:** riešenia, texty a dary sú v `tajomstva.json` (pozor, prezrádza riešenia), predmety na mape v `zones.json` pod `taj`, pravidlá v `src/quests/hadanky.js`, priebeh v `src/quests/Tajnosti.js` a stavby v `src/world/taje.js`.
+
+**Svet a mapa**
+
+* **Otvorený svet:** polohu a otočenie krajov, medzikraj, chodníky a vzdialenosti načítania určuje `src/data/svet.json`. Súradnice v ostatných údajoch sa nemenia, prevádza ich iba `src/world/svet.js`. Suseda stavia a kraje na hranici vymieňa `src/world/Otvoreny.js`, spoločnú výšku má `krajina.js`, medzikraje stavia `medzikraje.js`, vzdialené siluety `pozadie.js`, hory okolo sveta `veniec.js`, brány `brany.js` a rázcestníky `src/quests/Razcestnik.js`. Spojených je deväť krajov: mesto, les, hrad, bažiny, mráz, púšť, zátoka, Gladiotia a Mesto za púšťou.
+* **Veľká mapa a minimapa:** rozloženie krajov, cesty medzi nimi, polia a názvy sú v `src/data/mapa/mapa.json`. Úlohy, prechody a názvy oblastí si mapa berie sama z `quests.json` a `zones.json`, nová oblasť dostane medailón bez ďalšej práce. Po prestavbe kraja spusti `npm run mapa` (asi tri minúty): každú oblasť odfotí zhora priamo v hre a krajinu medzi nimi postaví z tých istých povrchov a stromov (`tools/mapa/`, zábery sú v `src/assets/mapa/`). Iba niektoré obnoví `node tools/mapa/foto.mjs les krajina`. Skladá ju `src/ui/mapa/`, prieskum je v `src/quests/Prieskum.js`, ukazovatele v `src/quests/Ukazovatele.js`, značky vo svete v `src/render/Znacky.js`.
+* **Dom, do ktorého sa dá vojsť:** pridaj ho do `homes` v `zones.json`. Nábytok podľa `kind` je v `src/world/home.js`.
+* **Obyvateľ domu:** postave v `npcs` daj `home` s id domu a `pose` s činnosťou z `src/render/anim.js`.
+* **Farma, zver a kone:** rozloženie ohrád je v `src/world/farm.js`, čriedy, hlášky a nastavenie mustanga v `life.json` pod `farma`, `polovnik`, `zver` a `mustang`. Správanie je v `src/quests/Farm.js`, `Wild.js`, `Critter.js` a `Horse.js`.
+* **Vzdialená krajina:** hory na obzore sú jeden obrázok so sklonom, vzdialenosťou a povrchom, ktorý hra nasvieti podľa oblasti. Nový vypočíta `python3 tools/tapeta/krajina.py src/assets/krajina.jpg`.
+
+**Grafika a zvuk**
+
+* **Úroveň grafiky:** hodnoty všetkých úrovní sú v `src/render/gfx.js`.
+* **Model alebo materiál:** zapíš ho do `tools/grafika/zdroje.json`, spusti skripty v tom istom priečinku a v stavbe zóny ho polož cez `Kit.model`. K modelu patrí aj jednoduchý tvar pre nízku kvalitu.
+* **Dabing:** nahrávka patrí ku konkrétnemu zneniu repliky, po zmene textu ju treba vyrobiť znova. Hlasy postáv sú v `tools/dabing/obsadenie.json`. `node tools/dabing/repliky.mjs` vypíše repliky, nahovoria sa v ElevenLabs po blokoch do 900 znakov, `strih.py` ich rozstrihá a `zabal.py … --pridaj` uloží do `src/assets/voice/` (hotové balíčky nechá tak, takže hráči stiahnu iba nové). Replika bez nahrávky má iba titulky a `npm test` na ňu upozorní.
+* **Hudba:** ktorá skladba hrá v oblasti, v boji a pri konci, určuje `music.json`. Nahrávku daj do `src/assets/hudba/`, prelínanie rieši `src/core/Score.js`.
+* **Zvukový efekt:** nahrávku opíš v `tools/dabing/zvuky.json`, zabaľ ju cez `tools/dabing/zvuky.py` a v `src/core/sounds.js` ju zaraď do skupiny pre nastavenia.
 
 </details>
 
@@ -723,6 +764,7 @@ Grafické dáta z iných zdrojov sú pod licenciou CC0. Pripravené dáta sú v 
 | kroky, boj, kúzla, predmety, zvony, zvieratá a prostredie (`src/assets/zvuk/`) | [ElevenLabs](https://elevenlabs.io), zvukové efekty | `tools/dabing/zvuky.py`, zoznam je v `zvuky.json` |
 | vzdialená krajina (`src/assets/krajina.jpg`) | vlastný výpočet terénu s eróziou | `tools/tapeta/krajina.py` (numpy, scipy, numba, pillow) |
 | logo a diely rozhrania (`src/assets/ui/`) | vlastné, podľa loga na obálke | `python3 tools/bake_ui.py src/assets/ui` (numpy, scipy, pillow) |
+| portréty a výber hrdinu (`src/assets/*.jpg` podľa mien, `src/assets/menu/`) | dodal autor hry | zmenšené na veľkosť potrebnú v hre |
 
 Priamo v kóde vzniká iba náhradná hudba, keď sa nahrávky nedajú stiahnuť. Zbroj, odevy, zbrane, mačka Pirri, stavby a efekty sa modelujú priamo v kóde (`gear.js`, `models.js`, `sculpt.js`, `world/`, `fx.js`).
 

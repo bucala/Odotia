@@ -81,13 +81,10 @@ class Forge:
         Y, X = np.mgrid[0:s.H, 0:s.W]; u = (X / s.k + s.o[0] - x) / w; v = (Y / s.k + s.o[1] - y) / h; l = np.abs(u) + np.abs(v); m = l < 1; f = np.where(v < 0, np.where(u < 0, 1.25, .8), np.where(u < 0, .5, .3)); t = l < .52; f = np.where(t, .95 - .55 * v - .3 * u, f); hue = np.array(hue); c = hue * f[..., None] * .95 + np.array([.55, .85, 1.]) * (np.clip(f - .75, 0, 1) ** 1.2)[..., None] * .9; c += np.exp(-(((u + .16) / .13) ** 2 + ((v + .24) / .1) ** 2))[..., None] * 1.1; c += np.exp(-(((u - .15) / .3) ** 2 + ((v - .42) / .22) ** 2))[..., None] * hue * .9; e = np.abs(l - .52) < .035; c[e] = c[e] * .6 + .35 * hue + .1; c[(l > .93) & m] *= .45
         if glow: g = np.exp(-np.clip(l, 0, 9) ** 2 * .55) * glow; s.rgb += hue * g[..., None] * .55
         a = nd.gaussian_filter(m.astype(np.float32), .6); s.rgb = s.rgb * (1 - a[..., None]) + c * a[..., None]; s.a = np.maximum(s.a, a); return s
-    def stone(s, m, soft=0, base=(.115, .135, .165), warm=None):
+    def stone(s, m, base=(.115, .135, .165)):
         P = rng.random((46, 2)) * [s.W, s.H]; Y, X = np.mgrid[0:s.H:2, 0:s.W:2]; wob = (s.n1[::2, ::2] - .5) * 60 * s.k / 2; D = np.sort(np.stack([np.hypot(X + wob - p[0], (Y + wob - p[1]) * 1.15) for p in P]), 0)[:2]; cr = nd.zoom((D[1] - D[0]).astype(np.float32), 2, order=1)[:s.H, :s.W] / s.k; cr = np.pad(cr, ((0, s.H - cr.shape[0]), (0, s.W - cr.shape[1])), mode='edge'); line = np.exp(-(cr / 1.3) ** 2) * (s.n1 > .42)
         d = s.dist(m); h = (s.n1 - .5) * 7 + (s.n2 - .5) * .9 - line * 2.4 + 4 * np.clip(d / 5, 0, 1); n = s.light(h, 1.); c = s.env(*n, np.array(base) * 1.9, np.array(base) * .3, (.4, .45, .55), (.3, .16, .08)); c *= (1 - line * .6)[..., None]
-        if warm is not None: c = c + warm
-        if soft: a = np.clip(d / soft, 0, 1) ** .8; s.rgb = s.rgb * (1 - a[..., None]) + c * a[..., None]; s.a = np.maximum(s.a, a)
-        else: s.put(m, c)
-        return s
+        s.put(m, c); return s
     def aura(s, d, w, color, power=.5):
         m = s.mask((), [(d, w, w * .3)]).astype(np.float32); g = nd.gaussian_filter(m, w * s.k * .5) * 1.1 + nd.gaussian_filter(m, w * s.k * 3) * 1.4; g = np.clip(g * power * (.35 + 1.1 * s.n1), 0, 1); s.rgb = s.rgb * (1 - g[..., None] * .5) + np.array(color) * g[..., None]; s.a = np.maximum(s.a, np.clip(g, 0, 1)); return s
     def save(s, path, scale, q=90):
@@ -110,11 +107,9 @@ def rail(y, up, x0, x1, cx=606):
         X = lambda v: cx + k * v
         st += [(f'M{X(190)},{Y(2)} C{X(150)},{Y(2)} {X(112)},{Y(14)} {X(84)},{Y(28)} C{X(56)},{Y(42)} {X(24)},{Y(34)} {X(26)},{Y(13)} C{X(28)},{Y(-3)} {X(54)},{Y(-3)} {X(54)},{Y(13)} C{X(54)},{Y(22)} {X(44)},{Y(23)} {X(42)},{Y(16)}', 5, 9), (f'M{X(180)},{Y(22)} C{X(168)},{Y(8)} {X(150)},{Y(4)} {X(120)},{Y(12)}', 2, 8), (f'M{X(110)},{Y(4)} C{X(92)},{Y(20)} {X(78)},{Y(22)} {X(64)},{Y(20)}', 3, 7)]
     return bar, st
-def logo(out):
+def logo(out):  # medzi písmenami je priehľadno, za logom vidno scénu
     f = Forge(-22, -36, 1246, 456, 3)
-    for d, w, c, p in [('M20,330 C-10,200 60,60 200,40 C300,26 380,40 420,10', 5, (1, .48, .12), .55), ('M60,376 C200,400 300,350 330,250 C350,180 260,120 170,150', 3, (1, .55, .2), .45), ('M-5,250 C40,380 200,390 300,372', 4, (1, .42, .1), .6), ('M1210,120 C1230,260 1130,390 960,372', 5, (.55, .3, 1), .6), ('M820,20 C940,-30 1100,20 1160,90 C1210,150 1190,230 1120,280', 4, (.6, .36, 1), .55), ('M1050,20 C1160,60 1230,180 1170,300', 2.5, (.45, .5, 1), .45)]: f.aura(d, w, c, p)
-    Y, X = np.mgrid[0:f.H, 0:f.W]; X = X / f.k + f.o[0]; Y = Y / f.k + f.o[1]; g = lambda x, y, r: np.exp(-(((X - x) / r) ** 2 + ((Y - y) / (r * .7)) ** 2)); warm = g(150, 220, 120)[..., None] * np.array([.20, .085, .03]) + g(620, 200, 200)[..., None] * np.array([.02, .045, .09]) + g(1020, 200, 120)[..., None] * np.array([.08, .035, .13])
-    f.stone(f.mask(['M120,96 L268,70 L1000,66 L1100,120 L1120,300 L1010,330 L250,332 L120,310 Z']), soft=14, warm=warm)
+    for d, w, c, p in [('M20,330 C-10,200 60,60 200,40 C300,26 380,40 420,10', 5, (1, .48, .12), .55), ('M60,376 C140,392 225,384 285,350', 3, (1, .55, .2), .45), ('M-5,250 C40,380 200,390 300,372', 4, (1, .42, .1), .6), ('M1210,120 C1230,260 1130,390 960,372', 5, (.55, .3, 1), .6), ('M820,20 C940,-30 1100,20 1160,90 C1210,150 1190,230 1120,280', 4, (.6, .36, 1), .55), ('M1050,20 C1160,60 1230,180 1170,300', 2.5, (.45, .5, 1), .45)]: f.aura(d, w, c, p)
     for up, y, a, b in ((True, 67, 268, 986), (False, 327, 258, 1032)):
         bar, st = rail(y, up, a, b); f.gold(f.mask([bar]), 7, .8, (.62, .49, .34)); f.gold(f.mask((), st), 4.4, .7, (.78, .60, .40), 2)
         cy = 32 if up else 362; f.gold(f.mask([star(606, cy, 36, 52, .26)]), 8, .8, (.80, .60, .38)); f.gem(606, cy, 17, 25)

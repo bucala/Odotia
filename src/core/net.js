@@ -5,7 +5,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const HASHED = /-[\w-]{8}\.\w+$/;
 export const keepCache = (url, i = 0) => (HASHED.test(url) ? { cache: i ? 'reload' : 'force-cache' } : undefined);
 export async function grab(url, tries = 4) {
-  for (let i = 0; ; i++) { try { const r = await fetch(url, keepCache(url, i)); if (!r.ok) throw new Error(`${r.status}`); return await r.arrayBuffer(); } catch (e) { if (i >= tries - 1 || e.message === '404') throw e; await wait(400 * 3 ** i); } }
+  for (let i = 0; ; i++) { try { const r = await fetch(url, keepCache(url, i)); if (!r.ok) throw new Error(`${r.status}`); return await r.arrayBuffer(); } catch (e) { if (i >= tries - 1 || e.message === '404') throw Object.assign(e, { siet: true }); await wait(400 * 3 ** i); } }
 }
 /** Balíčky súborov s pamäťou na posledné použité; ten istý sa nikdy nesťahuje dvakrát naraz. */
 export class Packs {
