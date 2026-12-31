@@ -151,7 +151,7 @@ Pri generovaní kódu alebo prototypov hry Odotia sa drž nasledujúcich princí
 * **Ladenie bez kódu**: `public/ladenie.json` (živá hra) a `public/ladenie-skuska.json` (testovacia verzia `docs/?skuska`). Povolené polia, medze a použitie sú v `src/core/ladenie.js`; nový prvok HUD pridaj do `PRVKY`, nové herné číslo do `POLIA`. Súbory môže meniť administrácia priamo v `main`, preto ich pri spájaní vetiev ber z `main` a v `docs/` musia byť rovnaké.
 
 ## 8. Testy a vydanie
-* `npm test` skúša údaje, boj, príbeh a ukladanie. `tests/hra-5c68e54.json` je zoznam úloh staršej hry, z každého jej kroku sa musí dať pokračovať. `npm run test:hra` spustí hru v prehliadači (asi päť minút, časti s meraním snímok bežia samy; potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
+* `npm test` skúša údaje, boj, príbeh a ukladanie. `tests/hra-5c68e54.json` je zoznam úloh staršej hry, z každého jej kroku sa musí dať pokračovať. `npm run test:hra` spustí hru v prehliadači (asi desať minút, časti s meraním snímok bežia samy; potrebuje Playwright). Na GitHube ich spúšťa `.github/workflows/testy.yml` pri každom pull requeste.
 * Web beží z priečinka `docs/` vo vetve `main`. Pred odoslaním spusti `npm run release`; `docs/` ručne neupravuj a `docs/obrazky` nemaž.
 * Kvalitu grafiky (ultra, vysoká, stredná, nízka) určuje `src/render/gfx.js`. Každú zmenu vzhľadu pozri aj na nízkej a na šírke telefónu.
 

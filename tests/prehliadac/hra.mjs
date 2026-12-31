@@ -9,7 +9,6 @@ import { nastroje, vstup } from './admin.mjs';
 import { prechod, vypadok } from './poruchy.mjs';
 import { UL2 } from './ulohy.mjs';
 // Štyri nezávislé časti, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… hranice`, `… pribeh` alebo `… postup`. Bez mena prebehnú všetky.
-// Tri nezávislé časti bežia naraz, každá s vlastným prehliadačom: `node tests/prehliadac/hra.mjs svet`, `… pribeh` alebo `… postup`.
 const part = process.argv[2]; if (!part) { const spusti = (n) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, n], { stdio: 'inherit' }).on('exit', ok)), konce = []; // `hranice` a `svet` merajú trvanie snímky, preto bežia samy: vedľa iného prehliadača by merali jeho záťaž, nie hru
   for (const skupina of [['hranice'], ['svet'], ['pribeh', 'postup']]) konce.push(...await Promise.all(skupina.map(spusti))); process.exit(konce.some(Boolean) ? 1 : 0); }
 

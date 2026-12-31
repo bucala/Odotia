@@ -16,5 +16,6 @@ export async function prechod(browser, url, povrch, start) {
   const pred = await p.evaluate(() => { const g = odotia; g.quests.busy = false; g.save(); g.bag.coins += 7; g.state = 'play'; Object.defineProperty(g.data.zones.les, 'environment', { get() { throw new Error('skúška'); } }); g.travel('les'); return [g.zone.id, g.quests.step, g.bag.coins - 7]; });
   const b = p.getByRole('button', { name: 'Načítať znova' }); await b.waitFor(); assert.match(await p.locator('#load').innerText(), /posledného uloženia/i);
   assert.deepEqual(await p.evaluate(() => { odotia.keep(); odotia.frame(performance.now()); return [odotia.calm, odotia.errors.list.map((x) => x.text)]; }), [false, ['Error: skúška']]); assert.deepEqual(await ulozene(), pred, 'polovičný stav sa nesmie uložiť');
+  await p.evaluate(() => { localStorage['odotia-nastavenia'] = JSON.stringify({ ...JSON.parse(localStorage['odotia-nastavenia'] ?? '{}'), quality: 'low' }); }); // bez grafickej karty by nové načítanie vo vysokej kvalite trvalo dlhšie než limit
   await Promise.all([p.waitForEvent('load'), b.click()]); await menu(p); assert.deepEqual(await ulozene(), pred); await p.evaluate(() => { odotia.fast = true; odotia.continueGame(); }); await p.waitForFunction(() => odotia.state === 'play' && odotia.zone.id === 'mesto' && document.getElementById('fade').classList.contains('off')); await c.close();
 }

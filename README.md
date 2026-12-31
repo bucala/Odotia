@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%"></a>
+<img src="docs/obrazky/menu.jpg" alt="Odotia: Belle, Gadin, Mussuh a mačka Pirri pred hradom" width="100%">
 
 # Odotia
 
@@ -623,8 +623,9 @@ Na jednom zariadení môže hrať až osem hráčov. Každý má vlastný postup
 * **Pridať alebo vybrať hráča:** v úvodnej ponuke ťukni na **Hráč**.
 * **Exportovať:** stiahne súbor alebo skopíruje kód. Nájdeš to pri hráčovi aj v pauze.
 * **Importovať:** na druhom zariadení vyber súbor alebo vlož kód. Ak tam ten hráč už je, hra sa opýta, či ho má prepísať.
+* **Prihlásiť sa cez Google:** nepovinné. Postup sa potom ukladá aj na tvoj Disk Google a po prihlásení ho nájdeš na inom zariadení.
 
-Postup je uložený v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
+Bez prihlásenia je postup iba v prehliadači. Keď vymažeš jeho dáta, zmizne aj postup, preto sa oplatí mať export.
 
 ### Nová verzia hry
 
@@ -645,7 +646,7 @@ Potrebuješ Node.js 22. Funguje to na Windowse aj na Linuxe.
 npm install
 npm run dev      # vývoj na http://localhost:5173
 npm test         # testy dát, boja, príbehu a ukladania
-npm run test:hra # skúška celej hry v prehliadači, asi päť minút (treba Playwright)
+npm run test:hra # skúška celej hry v prehliadači, asi desať minút (treba Playwright)
 npm run build    # hotová hra v priečinku dist/ (skontroluješ ju cez npm run preview)
 npm run release  # to isté do docs/, odkiaľ beží na webe
 ```
@@ -678,6 +679,8 @@ Zadanie hry a pravidlá pre úpravy kódu sú v [CLAUDE.md](CLAUDE.md).
 | `src/render/` | modely postáv, animácie, úrovne kvality, textúry a podrobné modely, efekty, obloha a svetlo |
 | `src/ui/` | HUD a obrazovky |
 | `src/Game.js` | spojenie všetkého dohromady |
+| `admin/` | administrácia: skúšanie, úprava rozhrania, ladenie, konzola a vydanie |
+| `public/` | ikony, stránka o súkromí a súbory `ladenie.json` a `ladenie-skuska.json` z administrácie |
 | `tests/` | testy údajov a pravidiel, v `tests/prehliadac/` skúška hry v prehliadači |
 | `tools/` | vydanie, dabing, hudba, grafika a zábery na mapu |
 | `docs/` | zostavená hra pre web, ručne sa neupravuje |
@@ -688,18 +691,6 @@ Boj, úlohy ani dialógy nepoznajú grafiku. Komunikujú cez `EventBus`, preto s
 ### Ako zmeniť hru a nepokaziť rozohrané hry
 
 Pri každej zmene zoznamu úloh alebo oblastí zvýš `verzia` v `src/data/zmeny.json` a rovnaké zoznamy zapíš do `tests/stav.json`. Premenované id tam zapíš ako `"stare": "nove"`, zrušené ako `"stare": null`. Keď na to zabudneš, `npm test` neprejde. Ak sa mení tvar uloženej hry, pridaj úpravu do `STEPS` v `src/core/prenos.js`. Nemeň kľúče v `localStorage` a `sessionStorage` ani Client ID, inak sa hráči odhlásia alebo stratia postup. `npm run release` ponechá aj súbory práve nasadenej verzie, aby otvorená hra bežala ďalej.
-
-### Administrácia
-
-Na adrese [bucala.github.io/Odotia/admin](https://bucala.github.io/Odotia/admin/) je po prihlásení povoleným účtom Google skúšobná hra s nástrojmi:
-
-* **Skúšanie:** ľubovoľná úloha, oblasť, hrdina, nepriatelia, počasie, nesmrteľnosť či rýchlosť času,
-* **Rozhranie:** ťahanie a zmena veľkosti prvkov priamo v hre, zvlášť pre počítač a dotyk, a farby,
-* **Herné princípy:** zdravie, poškodenie, odmeny, kamera a čísla všetkých schopností,
-* **Ladenie a Konzola:** výkon, pamäť, dosah postáv, prekážky, chyby a príkazy do hry,
-* **Vydanie:** návrh ide najprv do testovacej verzie na vlastnej adrese, potom do živej hry.
-
-Skúšobná hra ukladá oddelene, takže skutočný postup nezmení. Vydať zmenu vie iba ten, kto vloží vlastný kľúč GitHubu s právom zápisu do repozitára. Prihlásenie na statickej stránke chráni nástroje pred bežným návštevníkom, živú hru chráni až tento kľúč. Prístup ďalšiemu účtu pridá `node tools/admin-pristup.mjs meno@gmail.com`. Pri vývoji sa na vlastnom počítači otvára `/admin/?zdroj`.
 
 ### Ako pridať obsah
 
@@ -745,6 +736,21 @@ Súbory `.json` bez cesty sú v `src/data/`.
 </details>
 
 <details>
+<summary><b>Administrácia</b></summary>
+
+Na adrese [bucala.github.io/Odotia/admin](https://bucala.github.io/Odotia/admin/) je po prihlásení povoleným účtom Google skúšobná hra s nástrojmi:
+
+* **Skúšanie:** ľubovoľná úloha, oblasť, hrdina, nepriatelia, počasie, nesmrteľnosť či rýchlosť času,
+* **Rozhranie:** ťahanie a zmena veľkosti prvkov priamo v hre, zvlášť pre počítač a dotyk, a farby,
+* **Herné princípy:** zdravie, poškodenie, odmeny, kamera a čísla všetkých schopností,
+* **Ladenie a Konzola:** výkon, pamäť, dosah postáv, prekážky, chyby a príkazy do hry,
+* **Vydanie:** návrh rozloženia, farieb a čísel ide najprv do [testovacej verzie](https://bucala.github.io/Odotia/docs/?skuska), potom do živej hry. Nový kód či príbeh sa takto vydať nedá.
+
+Skúšobná hra ukladá oddelene, takže skutočný postup nezmení. Vydať zmenu vie iba ten, kto vloží vlastný kľúč GitHubu s právom zápisu do repozitára. Prihlásenie na statickej stránke chráni nástroje pred bežným návštevníkom, živú hru chráni až tento kľúč. Prístup ďalšiemu účtu pridá `node tools/admin-pristup.mjs meno@gmail.com`. Pri vývoji sa na vlastnom počítači otvára `/admin/?zdroj`.
+
+</details>
+
+<details>
 <summary><b>Prihlásenie cez Google</b></summary>
 
 Každý, kto sa prihlási, má svojich hráčov na svojom Disku Google v skrytom priečinku, ktorý vidí iba hra. Na spoločnom zariadení sa účty nemiešajú: po prihlásení vidno len hráčov daného účtu a hráčov zo zariadenia hra prenesie iba po opýtaní. Raz za čas treba prihlásenie obnoviť ťuknutím, dovtedy sa postup ukladá v zariadení.
@@ -757,7 +763,7 @@ Identifikátor pre stránku tejto hry je už nastavený. Ak hru spustíš na ine
 4. Client ID vlož do `src/data/cloud.json` ako `clientId`. Nie je tajné. *Client secret* sem nepatrí a hra ho nepotrebuje.
 5. Spusti `npm run release` a odošli zmenu.
 
-Prihlásenie je v hlavnom menu a v časti Hráči. S ozajstným účtom Google zatiaľ nebolo vyskúšané, overené je iba náhradou v testoch.
+Prihlásenie je v hlavnom menu a v časti Hráči.
 
 </details>
 
