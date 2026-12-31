@@ -12,7 +12,7 @@ const guard = () => ({ name: 'odotia-ochrana', apply: 'build', enforce: 'post', 
 /** Všetky prehliadače s WebGL 2 poznajú woff2, starší formát písma je navyše. */
 const woff2 = () => ({ name: 'odotia-pismo', enforce: 'pre', transform(code, id) { if (/@fontsource.*\.css/.test(id)) return code.replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, ''); } });
 /** Presmerovanie pre GitHub Pages patrí iba do zdrojového index.html, v hre by sa točilo dokola. */
-const noRedirect = () => ({ name: 'odotia-presmerovanie', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!--pages[^]*?<!--\/pages-->\n/, '') } });
+const noRedirect = () => ({ name: 'odotia-presmerovanie', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!--pages[^]*?<!--\/pages-->\r?\n/, '') } });
 /** Kód sa delí na knižnicu 3D, údaje hry a hru samotnú: po úprave hry si prehliadač sťahuje iba to, čo sa zmenilo. */
 const part = (id) => (id.includes('node_modules/three') ? 'three' : id.includes('/src/data/') ? 'data' : undefined);
 

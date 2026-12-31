@@ -46,6 +46,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import * as data from './data/index.js';
 import { EventBus } from './core/EventBus.js';
+import { opona, paint, wait } from './core/opona.js';
 import { Input } from './core/Input.js';
 import { Pad } from './core/Pad.js';
 import { Gate, Tempo, PROBE } from './core/tempo.js';
@@ -199,7 +200,7 @@ export class Game {
 
   // ---- zóny -----------------------------------------------------------------
   clearZone() { this.horse.clear(); this.band.clear(); this.church.clear(); this.kat.clear(); this.beggar.clear(); this.taj.clear(); this.ext.clear(); this.farm.clear(); this.wild.clear(); this.treasure.clear(); this.witch.clear(); this.traders.clear(); this.unicorn.clear(); this.thief.clear(); this.yeti.clear(); this.jester.clear(); this.romance.clear(); this.shadow.clear(); this.wedding.clear(); this.homes.clear(); this.veza.clear(); this.abyss.clear(); this.escort.clear(); this.birds?.dispose(); this.birds = null; for (const c of this.combat.chars) if (c.team === 'enemy') this.dropView(c); this.combat.clear(); for (const n of this.npcs) { this.scene.remove(n.rig.group); n.rig.dispose(); } for (const p of [...this.props, ...this.barriers]) p.remove(); for (const p of this.portals) { this.scene.remove(p.mesh); zrusPortal(p.mesh); } this.npcs = []; this.props = []; this.barriers = []; this.portals = []; this.zone?.dispose(); this.zone = null; this.boss = null; this.target = null; this.lit = null; this.lampT = 0; }
-  async fade(fn, label = '') { const f = document.getElementById('fade'); document.getElementById('load').textContent = label; f.classList.remove('off'); await wait(this.fast ? 0 : 560); await paint(); fn(); await this.settled(); this.warm(); await paint(); f.classList.add('off'); }
+  fade(fn, label) { return opona(this, fn, label); }
   /** Počká na povrchy a modely oblasti. Na pomalom pripojení hra začne s jednoduchými a zvyšok sa doplní za behu. */
   async settled(max = 7000, pack = 2000, off) { this.waiting = true; try { await Promise.race([this.ready, wait(max)]); if (!this.fast) await this.skins.packer.drain(pack, this.gate, off); } finally { this.waiting = false; this.last = undefined; } }
   /** Preloží shadery pre výstup, do ktorého sa bude naozaj kresliť, vrátane efektov, ktoré ešte nikto nevyvolal. */
@@ -508,5 +509,4 @@ const CAST = { bodnutie: 'thrust', drvivy_sek: 'heavy', hodenie_meca: 'throw', s
 const FEMALE = new Set(['belle', 'vespera', 'tukta', 'klon']), ARMOR = new Set(['gadin', 'straz', 'vojak', 'vargo', 'morvan', 'smilenus', 'smilenus2', 'padly']);
 const SWING = new Set(['slash', 'overhead', 'charge']), TB = new THREE.Vector3(), TT = new THREE.Vector3();
 const PV = new THREE.Vector3(), PC = new THREE.Vector3(), CENTER = new THREE.Vector3(), STILL = { scale: 1, stat: () => 0, stunT: 0, dodgeT: 0, hitT: 0, active: true, anim: null };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms)), paint = () => new Promise((r) => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 120); });
 function inBox(p, c) { if (c.r !== undefined) return Math.hypot(p.x - c.x, p.z - c.z) < c.r + 0.2; const s = Math.sin(c.rot ?? 0), k = Math.cos(c.rot ?? 0), dx = p.x - c.x, dz = p.z - c.z; return Math.abs(dx * k - dz * s) < c.hx + 0.2 && Math.abs(dx * s + dz * k) < c.hz + 0.2; }
