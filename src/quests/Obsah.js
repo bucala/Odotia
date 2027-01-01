@@ -11,5 +11,5 @@ export function* obsah(g, id) {
   for (const [i, d] of def.props.entries()) { const p = makeProp(d, z.map, g.scene, z.lights); p.key = `${id}:${i}`; if (g.propDone(d.tag, d.who) || (g.usedProps[p.key] && !g.pending(d.tag))) p.use(true); g.props.push(p); yield; } for (const d of def.barriers ?? []) if (!reached(g.quests.step, d.after)) g.barriers.push(makeBarrier(d, z.map, g.scene));
   for (const d of def.portals) { const volny = !!spoj(id, d.to), m = portal(g, d, z, id, volny); g.scene.add(m); g.portals.push({ ...d, mesh: m, x: d.pos[0], z: d.pos[1], volny }); yield; }
   g.hud.bakeMap(id); g.hud.area(def.name); g.areaNow = new Set(); for (const [t, x, zz] of def.ambient) if (t !== 'ropusiak' || !g.flags.bazo_hotovo) { g.spawnEnemy(t, x, zz); yield; } for (const q of g.quests.data.side) { const s = g.quests.side[q.id]; if (q.zone === id && s?.state === 'active') { s.n = 0; if (q.objective.guards) for (const x of q.objective.groups) { g.spawnGroup(x); yield; }; if (q.objective.type === 'kill' || q.objective.clear) for (const x of q.objective.groups) { g.spawnGroup(x); yield; }; } }
-  g.escort.enter(); if (Birds.at(id)) g.birds = new Birds(g.scene, g, id);
+  g.escort.enter(); yield* Birds.priprav(id); if (Birds.at(id)) g.birds = new Birds(g.scene, g, id);
 }
