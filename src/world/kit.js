@@ -3,7 +3,7 @@ import { listMaterial } from './krik.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, branchTexture, grassTexture, glowTexture } from '../render/textures.js';
-import { MOKRO, DAZD, NOHY, N_NOH } from './ziva.js';
+import { MOKRO, DAZD, NOHY, N_NOH, HRDINA } from './ziva.js';
 import { compact } from '../render/lod.js';
 import { eaves, quoins, shutters } from './ozdoby.js';
 import { clamp, fbm, lerp, noise, rng, smooth } from '../core/math.js';
@@ -248,6 +248,13 @@ export function chunks(geo, mat, mats, cols, size) {
   return [...by.values()].map((l) => { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((i, j) => { m.setMatrixAt(j, mats[i]); if (cols) m.setColorAt(j, cols[i]); }); m.computeBoundingSphere(); m.boundingSphere.radius += 1; return m; });
 }
 let branch, blade;
+/** Posilnenie alfy v diaľke, mriežka pri kamere a okno okolo hrdinu zdieľa plný aj hĺbkový prechod listov, inak by sa ich výrezy rozišli. */
+const MIP_LISTY = '{ vec2 q=vMapUv*vec2(textureSize(map,0)); float l=.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))); diffuseColor.a*=1.+max(0.,l)*.22; }';
+const HASH_OKNO = 'fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))';
+const BLIZKO = (z) => `{ float z=${z}; if(z<6.5 && ${HASH_OKNO}>smoothstep(3.,6.5,z)) discard; }`;
+const OKNO = (z) => `if(uHrd.w>0.){ vec2 hp=gl_FragCoord.xy-uHrd.xy; float r2=dot(hp,hp); if(uHrd.z-(${z})>.5 && r2<uHrd.w*uHrd.w && smoothstep(uHrd.w,uHrd.w*.55,sqrt(r2))>${HASH_OKNO}) discard; }`;
+/** Chvenie konárov vo vetre; rovnaký kód musí mať plný aj hĺbkový prechod, inak by hĺbky nesadli. */
+const VERT_VIETOR = (amt) => `#include <begin_vertex>\n{ vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.); float w=sin(uT*1.6+ip.x*.4+ip.z*.3+position.y*.35)*.6+sin(uT*3.3+ip.x+position.x)*.25; transformed.x+=w*${amt}*position.y; transformed.z+=w*${amt * 0.6}*position.y; }`;
 const conifer = (lite, sparse) => {
   const L = [], r = rng(21); const trunk = new THREE.CylinderGeometry(0.05, 0.26, 9, lite ? 5 : 12).translate(0, 4.5, 0), tu = trunk.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 1.4, tu.getY(i) * 9);
   const T = sparse ? 10 : 19; // riedky strom do diaľky: menej vetiev, zato širších
@@ -259,22 +266,34 @@ export const wind = { value: 0 };
 export const tickWind = (t) => { wind.value = t; };
 const sway = (m, amt, name, snowy) => {
   const low = m.map; m.userData.skin = { names: [name], put(S) { const s = S?.[0]; m.map = s?.c ?? low; m.normalMap = s?.n ?? null; m.alphaToCoverage = !!RELIEF.msaa; define(m, { FOTO: !!s }); m.needsUpdate = true; } }; if (snowy) m.defines.SNEH = ''; m.customProgramCacheKey = () => `odotia-sway-${name}`;
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <map_fragment>', `#include <map_fragment>
- { vec2 q=vMapUv*vec2(textureSize(map,0)); float l=.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))); diffuseColor.a*=1.+max(0.,l)*.22; } // v diaľke by priehľadnosť listy zožrala
-${name === 'vetva' ? ' { float z=vViewPosition.z; if(z<6.5 && fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(3.,6.5,z)) discard; } // konáre tesne pred kamerou nezakrývajú hrdinu' : ' #ifdef FOTO\n diffuseColor.rgb*=vec3(1.75,2.05,1.35);\n #endif'}
+  m.onBeforeCompile = (s) => { if (name === 'vetva') s.uniforms.uHrd = HRDINA; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <map_fragment>', `#include <map_fragment>
+ ${MIP_LISTY} // v diaľke by priehľadnosť listy zožrala
+${name === 'vetva' ? ` ${BLIZKO('vViewPosition.z')} // konáre tesne pred kamerou nezakrývajú hrdinu\n ${OKNO('vViewPosition.z')} // okno okolo hrdinu: lístie medzi ním a kamerou sa rozplynie` : ' #ifdef FOTO\n diffuseColor.rgb*=vec3(1.75,2.05,1.35);\n #endif'}
  #ifdef SNEH
  { float g=dot(diffuseColor.rgb,vec3(.33)); diffuseColor.rgb=mix(diffuseColor.rgb*1.2,vec3(.80,.87,.97),smoothstep(.0,.09,g)*.72); }
- #endif`); s.uniforms.uT = wind; s.uniforms.uNohy = NOHY; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT; uniform vec4 uNohy[${N_NOH}];`).replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.); float w=sin(uT*1.6+ip.x*.4+ip.z*.3+position.y*.35)*.6+sin(uT*3.3+ip.x+position.x)*.25; transformed.x+=w*${amt}*position.y; transformed.z+=w*${amt * 0.6}*position.y;${name === 'trava' ? ` vec2 od=vec2(0.); for(int i=0;i<${N_NOH};i++){ vec4 n=uNohy[i]; vec2 d=ip.xz-n.xz; float L=length(d); if(L<1.25&&abs(ip.y-n.y)<1.) od+=d/max(L,.08)*(1.-L/1.25)*(.55+.75*n.w); } if(dot(od,od)>0.){ mat3 im=mat3(instanceMatrix); vec3 o=vec3(od.x,-length(od)*.55,od.y)*position.y*1.15; transformed+=transpose(im)*o/dot(im[0],im[0]); }` : ''} }`); }; return m; };
+ #endif`); if (name === 'vetva') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uHrd;'); s.uniforms.uT = wind; s.uniforms.uNohy = NOHY; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT; uniform vec4 uNohy[${N_NOH}];`).replace('#include <begin_vertex>', name === 'trava' ? `#include <begin_vertex>\n{ vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.); float w=sin(uT*1.6+ip.x*.4+ip.z*.3+position.y*.35)*.6+sin(uT*3.3+ip.x+position.x)*.25; transformed.x+=w*${amt}*position.y; transformed.z+=w*${amt * 0.6}*position.y; vec2 od=vec2(0.); for(int i=0;i<${N_NOH};i++){ vec4 n=uNohy[i]; vec2 d=ip.xz-n.xz; float L=length(d); if(L<1.25&&abs(ip.y-n.y)<1.) od+=d/max(L,.08)*(1.-L/1.25)*(.55+.75*n.w); } if(dot(od,od)>0.){ mat3 im=mat3(instanceMatrix); vec3 o=vec3(od.x,-length(od)*.55,od.y)*position.y*1.15; transformed+=transpose(im)*o/dot(im[0],im[0]); } }` : VERT_VIETOR(amt)); }; return m; };
+/** Lacný predkrok hĺbky pre koruny stromov: zapíše iba najbližšiu vrstvu lístia a hĺbkový test potom zahodí tieňovanie skrytých vrstiev ešte pred výpočtom. Vytrhnutie listov, diaľková alfa, mriežka pri kamere, chvenie aj okno okolo hrdinu musia byť rovnaké ako v plnom materiáli. */
+function hlbkaListov() {
+  const m = new THREE.MeshDepthMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide });
+  m.colorWrite = false;
+  m.userData.skin = { names: ['vetva'], put(S) { const s = S?.[0]; m.map = s?.c ?? branch; m.needsUpdate = true; } };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uT = wind; s.uniforms.uHrd = HRDINA;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; varying float vVz;').replace('#include <begin_vertex>', VERT_VIETOR(0.006)).replace('#include <project_vertex>', '#include <project_vertex>\nvVz=-mvPosition.z;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vVz; uniform vec4 uHrd;').replace('#include <map_fragment>', `#include <map_fragment>\n${MIP_LISTY}\n${BLIZKO('vVz')}\n${OKNO('vVz')}`);
+  };
+  m.customProgramCacheKey = () => 'odotia-vetva-hlbka'; return m;
+}
 /** items: [x, y, z, mierka, odtieň 0..1, sneh 0..1] */
 let bark; /** Kmeň s kôrou v metroch. */
 const trunkMat = () => (bark ??= weathered(new THREE.MeshStandardMaterial({ roughness: 1 }), 'bark'));
 export const trees = (items, o) => naraz(stromy(items, o));
 export function* stromy(items, { snowy = '#dfe8f0', white = false } = {}) {
-  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true), conifer(true, true)]; const [near, far, tiny] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat();
+  branch ??= branchTexture(); coniferGeo ??= [conifer(LITE), conifer(true), conifer(true, true)]; const [near, far, tiny] = coniferGeo, g = new THREE.Group(), N = items.length, r = rng(17); const lm = sway(new THREE.MeshStandardMaterial({ map: branch, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82 }), 0.006, 'vetva', white), tm = trunkMat(), dm = hlbkaListov();
   const mats = [], cols = [], c = new THREE.Color(), sn = new THREE.Color(snowy);
   items.forEach(([x, y, z, s, h = 0.5, snow = 0], i) => { M4.compose(V.set(x, y - 0.2, z), Q.setFromEuler(E.set((r() - 0.5) * 0.06, r() * 6.3, (r() - 0.5) * 0.06)), new THREE.Vector3(s * (0.85 + r() * 0.3), s, s * (0.85 + r() * 0.3))); mats.push(M4.clone()); c.setHSL(0.19 + h * 0.14, 0.34, 0.66 + r() * 0.24).multiplyScalar(1.3); if (white) c.set('#ffffff').multiplyScalar(0.92 + r() * 0.2); else if (snow) c.lerp(sn, snow * 0.7).multiplyScalar(1 + snow * 2.2); cols.push(c.clone()); });
   yield;
-  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves, tiny.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); } yield; for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk, null]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; g.userData.stromy = items; return g;
+  for (const m of chunks(near.leaves, lm, mats, cols, 40)) { m.userData.lod = [near.leaves, far.leaves, tiny.leaves]; m.castShadow = !LITE; m.receiveShadow = true; g.add(m); const p = new THREE.InstancedMesh(near.leaves, dm, m.count); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M4); p.setMatrixAt(i, M4); } p.computeBoundingSphere(); p.boundingSphere.radius += 1; p.renderOrder = -1; p.castShadow = false; p.userData.lod = m.userData.lod; p.userData.hlbka = true; m.userData.pre = p; g.add(p); } yield; for (const m of chunks(near.trunk, tm, mats, null, 40)) { m.userData.lod = [near.trunk, far.trunk, null]; m.castShadow = !LITE; g.add(m); } g.userData.trees = true; g.userData.stromy = items; return g;
 }
 /** Papradie, pne a popadané kmene pri stromoch. Kreslia sa iba s podrobnými modelmi. */
 export function litter(k, list, H, free) {

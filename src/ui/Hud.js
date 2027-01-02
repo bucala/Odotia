@@ -78,7 +78,7 @@ export class Hud {
   area(name) { setT($('m-area'), name); }
   toast(small, big) { this.toasts.push([small, big]); if (this.toasts.length === 1) this.runToast(); }
   runToast() { const [a, b] = this.toasts[0]; $('toast').innerHTML = `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`; setTimeout(() => { this.toasts.shift(); $('toast').innerHTML = ''; if (this.toasts.length) this.runToast(); }, 3400); }
-  prompt(t) { const el = $('prompt'); if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `${this.g.pad.key('use')}${esc(t)}`; }
+  prompt(t, ax, ay) { const el = $('prompt'); if (t && ax !== undefined) { el.style.setProperty('--px', ax.toFixed(1) + '%'); el.style.setProperty('--py', ay.toFixed(1) + '%'); } if (this.pr === t) return; this.pr = t; el.hidden = !t; if (t) el.innerHTML = `${this.g.pad.key('use')}${esc(t)}`; else { el.style.removeProperty('--px'); el.style.removeProperty('--py'); } }
   /** `now` je odpoveď na ťuk hráča: preskočí čakajúce hlášky. */
   bark(who, text, now) { if (now) { this.barks = []; this.barkT = 0; } this.barks.push({ who, text }); if (this.barks.length > 3) this.barks.shift(); if (!(this.barkT > 0) && !this.g.dialogue.active) this.nextBark(); }
   nextBark() { const b = this.barks.shift(); if (!b) return; this.barkWho = b.who; this.speak(b.who, b.text, false); const v = this.g.audio.say(b.who, b.text); if (v && !this.g.look.subs) $('sub').hidden = true; this.barkT = v ? Math.max(1.8, v + 0.5) : 2.4 + b.text.length * 0.052; if (b.who === 'pirri' && !v) this.g.audio.play('meow'); }
